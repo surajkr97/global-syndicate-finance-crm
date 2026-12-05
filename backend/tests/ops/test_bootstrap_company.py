@@ -45,3 +45,16 @@ def test_bootstrap_rejects_code_longer_than_three(db):
     with pytest.raises(bootstrap.BootstrapError):
         bootstrap.bootstrap_company(db, name="Acme", code="ACME", admin_email="a@acme.test", admin_name="A")
     assert db.query(Company).count() == 0
+
+
+def test_bootstrap_takes_over_the_empty_default_company(db):
+    db.add(Company(id=1, name="Default Company", status="active"))
+    db.commit()
+    company, _, _ = bootstrap.bootstrap_company(
+        db, name="Global Syndicate Finance", code="GSF", admin_email="a@gsf.test", admin_name="A"
+    )
+    assert company.id == 1
+    stored = db.query(Company).one()
+    assert stored.name == "Global Syndicate Finance" and stored.company_code == "GSF"
+    assert db.query(CompanySettings).filter_by(company_id=1).one().company_name == "Global Syndicate Finance"
+    assert db.query(User).filter_by(email="a@gsf.test").one().company_id == 1

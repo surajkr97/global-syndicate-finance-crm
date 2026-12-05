@@ -1,6 +1,7 @@
 """Create the one company this install runs, plus its admin user.
 
-Refuses to run if any company already exists. Run from backend/:
+A fresh database already holds the empty "Default Company" (id 1) that migration 002 inserts;
+the script takes that row over. It refuses to run once any company has users. Run from backend/:
   ./venv/bin/python scripts/bootstrap_company.py --name "Global Syndicate Finance" --code GSF
 
 The admin password is generated and printed once unless --admin-password is given.
@@ -43,16 +44,29 @@ def bootstrap_company(
         raise BootstrapError("--name must not be empty")
     if not code or len(code) > 3:
         raise BootstrapError("--code must be 1 to 3 characters (companies.company_code is 3 characters wide)")
-    if db.query(Company).first() is not None:
-        raise BootstrapError("A company already exists; refusing to create another one.")
+    if db.query(User).filter(User.company_id.isnot(None)).first() is not None:
+        raise BootstrapError("A company with users already exists; refusing to create another one.")
+    companies = db.query(Company).order_by(Company.id.asc()).all()
+    if len(companies) > 1:
+        raise BootstrapError("More than one company exists; refusing to choose one.")
 
     password = admin_password or secrets.token_urlsafe(16)
 
-    company = Company(name=name, company_code=code, status="active")
-    db.add(company)
+    if companies:
+        company = companies[0]
+        company.name = name
+        company.company_code = code
+        company.status = "active"
+    else:
+        company = Company(name=name, company_code=code, status="active")
+        db.add(company)
     db.flush()
 
-    db.add(CompanySettings(company_id=company.id, company_name=name))
+    settings_row = db.query(CompanySettings).filter(CompanySettings.company_id == company.id).first()
+    if settings_row is None:
+        db.add(CompanySettings(company_id=company.id, company_name=name))
+    else:
+        settings_row.company_name = name
 
     admin = User(
         email=admin_email,
@@ -80,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Create the company and its admin user")
     p.add_argument("--name", required=True, help="Company name")
     p.add_argument("--code", required=True, help="Company code (up to 3 characters)")
-    p.add_argument("--admin-email", default="admin@example.com")
+    p.add_argument("--admin-email", default="suraj@perioxia.com")
     p.add_argument("--admin-name", default="Suraj Gupta")
     p.add_argument("--admin-password", default=None, help="Generated and printed once if omitted")
     args = p.parse_args(argv)
@@ -98,9 +112,8 @@ def main(argv: list[str] | None = None) -> int:
         except BootstrapError as exc:
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
-
-    print(f"Created company {company.name} (id={company.id}, code={company.company_code}).")
-    print(f"Admin: {admin.email}")
+        print(f"Created company {company.name} (id={company.id}, code={company.company_code}).")
+        print(f"Admin: {admin.email}")
     if not args.admin_password:
         print(f"Password (shown once): {password}")
     return 0

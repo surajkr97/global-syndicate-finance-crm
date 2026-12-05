@@ -50,7 +50,7 @@ There is no public signup and no platform admin. The one company and its first a
 cd backend && python scripts/bootstrap_company.py --name "Global Syndicate Finance" --code GSF
 ```
 
-`--admin-email` defaults to `admin@example.com`. The script prints a generated password once, and refuses to run when a company already exists.
+`--admin-email` defaults to `suraj@perioxia.com`. The script prints a generated password once, and refuses to run when a company already exists.
 
 - [ ] `/signup` and `/platform/login` show the not-found page.
 - [ ] `/` sends a logged-out visitor to `/login`, and a logged-in user to their dashboard.

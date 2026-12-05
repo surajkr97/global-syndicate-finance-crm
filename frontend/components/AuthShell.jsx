@@ -7,7 +7,7 @@ import brand from '../lib/brand.cjs';
  * Split auth chrome: teal blotter + desk mock on the left, form on the right.
  * Signature: stacked quote → paid invoice — the product metaphor, not generic SaaS glow.
  */
-export default function AuthShell({ children, eyebrow = 'CRM for service businesses' }) {
+export default function AuthShell({ children, eyebrow = 'Loans · Investments · Insurance' }) {
     return (
         <div className="auth-shell">
             <aside className="auth-panel" aria-hidden="false">
@@ -20,12 +20,12 @@ export default function AuthShell({ children, eyebrow = 'CRM for service busines
                     <div className="auth-panel-copy">
                         <p className="auth-panel-eyebrow">{eyebrow}</p>
                         <h1 className="auth-panel-headline">
-                            Leads to paid invoices,
+                            Every enquiry, call and payment,
                             <br />
                             on one desk.
                         </h1>
                         <p className="auth-panel-sub">
-                            Capture the job, send the quote, collect with GST — without hopping tools.
+                            Capture the enquiry, follow up on time, log every call and collect fees with GST.
                         </p>
                     </div>
 
@@ -36,10 +36,10 @@ export default function AuthShell({ children, eyebrow = 'CRM for service busines
                                     <span>QUO-1092</span>
                                     <span className="auth-paper-chip auth-paper-chip--muted">Sent</span>
                                 </div>
-                                <p className="auth-paper-client">Sharma Interiors</p>
+                                <p className="auth-paper-client">Mehta Logistics Pvt Ltd</p>
                                 <div className="auth-paper-line">
-                                    <span>GEO Pro — monthly</span>
-                                    <span>₹8,500</span>
+                                    <span>Business loan advisory</span>
+                                    <span>₹25,000</span>
                                 </div>
                                 <div className="auth-paper-line auth-paper-line--faint">
                                     <span>Valid 5 days</span>
@@ -52,21 +52,21 @@ export default function AuthShell({ children, eyebrow = 'CRM for service busines
                                     <span>INV-2841</span>
                                     <span className="auth-paper-chip auth-paper-chip--paid">Paid</span>
                                 </div>
-                                <p className="auth-paper-client">Kitchen remodel · GST invoice</p>
+                                <p className="auth-paper-client">Home loan · GST invoice</p>
                                 <div className="auth-paper-line">
-                                    <span>Remodel deposit</span>
-                                    <span className="amt">₹48,000</span>
+                                    <span>Processing fee</span>
+                                    <span className="amt">₹15,000</span>
                                 </div>
                                 <div className="auth-paper-line">
-                                    <span>Site survey</span>
-                                    <span className="amt">₹2,500</span>
+                                    <span>Legal and valuation</span>
+                                    <span className="amt">₹4,500</span>
                                 </div>
                                 <div className="auth-paper-total">
                                     <span>Total collected</span>
-                                    <span>₹50,500</span>
+                                    <span>₹23,010</span>
                                 </div>
                                 <div className="auth-paper-meta">
-                                    <span>CGST + SGST</span>
+                                    <span>Incl. CGST + SGST</span>
                                     <span>UPI · Axis ****4678</span>
                                 </div>
                             </div>
@@ -75,7 +75,7 @@ export default function AuthShell({ children, eyebrow = 'CRM for service busines
                         <ol className="auth-flow">
                             <li>
                                 <span className="auth-flow-dot" />
-                                Lead
+                                Enquiry
                             </li>
                             <li>
                                 <span className="auth-flow-dot" />
