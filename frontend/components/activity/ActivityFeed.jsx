@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { History, Loader2 } from 'lucide-react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import api from '../../services/api';
+import { CallStatusBadge, CallDepartmentBadge } from '../calls/CallBadges';
 
 const KIND_LABEL = {
   email: 'Email',
@@ -30,6 +31,7 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [callsById, setCallsById] = useState({});
 
   useEffect(() => {
     if (!entityType || !entityId) {
@@ -53,6 +55,16 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
+      });
+    api
+      .get('/calls', { params: { [`${entityType}_id`]: entityId, limit: 200 } })
+      .then((res) => {
+        if (!cancelled) {
+          setCallsById(Object.fromEntries((res.data.items || []).map((c) => [c.id, c])));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) setCallsById({});
       });
     return () => {
       cancelled = true;
@@ -88,9 +100,17 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                     {formatWhen(item.occurred_at)}
                   </span>
                 </div>
-                <p className="text-[10px] uppercase tracking-wide text-slate-400">
-                  {KIND_LABEL[item.kind] || item.kind}
-                </p>
+                <div className="flex items-center gap-1.5">
+                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                    {KIND_LABEL[item.kind] || item.kind}
+                  </p>
+                  {item.kind === 'call' && callsById[item.source_id] && (
+                    <>
+                      <CallDepartmentBadge department={callsById[item.source_id].department} />
+                      <CallStatusBadge status={callsById[item.source_id].status} />
+                    </>
+                  )}
+                </div>
                 {item.body && (
                   <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">
                     {item.body}

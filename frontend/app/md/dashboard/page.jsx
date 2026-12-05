@@ -21,6 +21,7 @@ import { RetentionChart, LiquidityChart } from '../../../components/charts/Share
 
 import { useNotification } from '../../../contexts/NotificationContext';
 import KPICard from '../../../components/shared/KPICard';
+import MissedCallsTile from '../../../components/calls/MissedCallsTile';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
 import Skeleton, { CardSkeleton } from '../../../components/shared/Skeleton';
 
@@ -134,6 +135,7 @@ export default function MDDashboard() {
                         onClick={() => router.push(kpi.route || kpi.link || '#')}
                     />
                 ))}
+                <MissedCallsTile role="md" variant="md" />
             </div>
 
             <div className="grid grid-cols-12 gap-4">

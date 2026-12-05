@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/services/api';
+import MissedCallsTile from '@/components/calls/MissedCallsTile';
 import {
     Users,
     UserX,
@@ -87,6 +88,7 @@ export default function AdminDashboard() {
                         <div className="font-mono text-[22px] font-semibold text-primary tabular-nums">{stat.value}</div>
                     </div>
                 ))}
+                <MissedCallsTile role="admin" />
             </div>
 
             {/* Action Required + Recent Activity */}
