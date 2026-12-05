@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Calendar, Loader2, Phone } from 'lucide-react';
 import api from '../../services/api';
+import { CallStatusBadge, CallDepartmentBadge } from '../calls/CallBadges';
 
 function toLocalInput(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -258,10 +259,12 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
       {!hideHistory && !loading && (meetings.length > 0 || calls.length > 0) && (
         <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700/50">
           {calls.map((c) => (
-            <li key={`call-${c.id}`} className="text-xs text-slate-600 dark:text-slate-300">
+            <li key={`call-${c.id}`} className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-1.5">
               <span className="font-medium capitalize">{c.direction} call</span>
               {c.duration_seconds != null ? ` · ${c.duration_seconds}s` : ''}
               {c.outcome ? ` · ${c.outcome}` : ''}
+              <CallDepartmentBadge department={c.department} />
+              <CallStatusBadge status={c.status} />
             </li>
           ))}
           {meetings.map((m) => (

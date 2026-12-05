@@ -17,6 +17,7 @@ import {
     ArrowRight,
     AlertCircle,
 } from 'lucide-react';
+import MissedCallsTile from '../../../components/calls/MissedCallsTile';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
 
 export default function ManagerDashboard() {
@@ -145,7 +146,7 @@ export default function ManagerDashboard() {
             <div className="page-body space-y-5">
             <OnboardingChecklist />
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
                 {stats.map((stat) => (
                     <div
                         key={stat.id}
@@ -159,6 +160,7 @@ export default function ManagerDashboard() {
                         <div className="text-[12px] text-muted mt-1">{stat.hint}</div>
                     </div>
                 ))}
+                <MissedCallsTile role="manager" />
             </div>
 
             {metrics.totalRevenue > 0 && (

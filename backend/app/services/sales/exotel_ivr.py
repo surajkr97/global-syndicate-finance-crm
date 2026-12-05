@@ -35,7 +35,10 @@ PROVIDER = "exotel"
 STAGES = ("start", "menu", "end")
 DEPARTMENTS = ("sales", "support")
 STATUSES = ("live", "answered", "missed", "abandoned")
-STALE_AFTER = timedelta(minutes=10)
+# Nobody stays in a two-option menu this long; a call still in it was abandoned.
+MENU_TIMEOUT = timedelta(minutes=3)
+# Exotel sends the end passthru only after the call finishes, so a ringing or talking call stays live this long.
+RINGING_TIMEOUT = timedelta(hours=3)
 MIN_TOKEN_LENGTH = 20
 LEAD_SOURCE = "Phone call"
 
@@ -83,32 +86,39 @@ def derive_status(call: CallLog, now: Optional[datetime] = None) -> Optional[str
         return None
     now = now or naive_utc_now()
     started = call.started_at or call.logged_at
-    stale = started is not None and now - started > STALE_AFTER
+    age = (now - started) if started is not None else timedelta(0)
     if call.outcome == ANSWERED:
         return "answered"
     if call.outcome == MISSED:
         return "missed"
     if call.outcome == IN_MENU:
-        return "abandoned" if stale else "live"
+        return "abandoned" if age > MENU_TIMEOUT else "live"
     if call.outcome == RINGING:
-        return "missed" if stale else "live"
+        return "missed" if age > RINGING_TIMEOUT else "live"
     return None
 
 
 def status_clause(status: str, now: Optional[datetime] = None):
     """SQL twin of derive_status."""
     now = now or naive_utc_now()
-    cutoff = now - STALE_AFTER
+    menu_cutoff = now - MENU_TIMEOUT
+    ringing_cutoff = now - RINGING_TIMEOUT
     started = func.coalesce(CallLog.started_at, CallLog.logged_at)
     ivr = and_(CallLog.provider == PROVIDER, CallLog.direction == CallDirection.INBOUND.value)
     if status == "answered":
         return and_(ivr, CallLog.outcome == ANSWERED)
     if status == "missed":
-        return and_(ivr, or_(CallLog.outcome == MISSED, and_(CallLog.outcome == RINGING, started < cutoff)))
+        return and_(ivr, or_(CallLog.outcome == MISSED, and_(CallLog.outcome == RINGING, started < ringing_cutoff)))
     if status == "abandoned":
-        return and_(ivr, CallLog.outcome == IN_MENU, started < cutoff)
+        return and_(ivr, CallLog.outcome == IN_MENU, started < menu_cutoff)
     if status == "live":
-        return and_(ivr, CallLog.outcome.in_([IN_MENU, RINGING]), started >= cutoff)
+        return and_(
+            ivr,
+            or_(
+                and_(CallLog.outcome == IN_MENU, started >= menu_cutoff),
+                and_(CallLog.outcome == RINGING, started >= ringing_cutoff),
+            ),
+        )
     raise HTTPException(status_code=400, detail="Invalid status. Allowed: live, answered, missed, abandoned.")
 
 

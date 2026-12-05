@@ -46,6 +46,7 @@ import {
     MessagesSquare,
     Building2,
     Layers,
+    PhoneCall,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -81,6 +82,7 @@ const ICON_MAP = {
     MessagesSquare,
     Building2,
     Layers,
+    PhoneCall,
 };
 
 const ROLE_NAVIGATION = {
@@ -90,6 +92,7 @@ const ROLE_NAVIGATION = {
         { name: 'Tasks', href: '/sales/tasks', icon: 'CheckSquare' },
         { name: 'Follow-ups', href: '/sales/follow-ups', icon: 'Calendar' },
         { name: 'Conversations', href: '/sales/conversations', icon: 'MessageCircle' },
+        { name: 'Calls', href: '/sales/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/sales/appointments', icon: 'Calendar' },
         { name: 'AI Assistant', href: '/sales/assistant', icon: 'Sparkles' },
         { category: 'Pipeline' },
@@ -125,6 +128,7 @@ const ROLE_NAVIGATION = {
         { name: 'Team', href: '/manager/team', icon: 'UsersRound' },
         { name: 'Tasks', href: '/manager/tasks', icon: 'CheckSquare' },
         { name: 'Conversations', href: '/manager/conversations', icon: 'MessageCircle' },
+        { name: 'Calls', href: '/manager/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/manager/appointments', icon: 'Calendar' },
         { name: 'AI Assistant', href: '/manager/assistant', icon: 'Sparkles' },
         { category: 'Pipeline' },
@@ -158,6 +162,7 @@ const ROLE_NAVIGATION = {
         { name: 'User Management', href: '/admin/users', icon: 'UsersRound' },
         { name: 'Team Management', href: '/admin/teams', icon: 'GitBranch' },
         { name: 'Approvals', href: '/admin/approvals', icon: 'UserCheck' },
+        { name: 'Calls', href: '/admin/calls', icon: 'PhoneCall' },
         { name: 'Audit Logs', href: '/admin/audit', icon: 'FileText' },
         { name: 'Products', href: '/admin/products', icon: 'ShoppingBag' },
         { name: 'Saved reports', href: '/reports', icon: 'BarChart3' },
@@ -189,6 +194,7 @@ const ROLE_NAVIGATION = {
         { name: 'Employee Lookup', href: '/md/employee-lookup', icon: 'UserSearch' },
         { name: 'Appointments', href: '/md/appointments', icon: 'Calendar' },
         { name: 'Conversations', href: '/md/conversations', icon: 'MessageCircle' },
+        { name: 'Calls', href: '/md/calls', icon: 'PhoneCall' },
         { name: 'AI Assistant', href: '/md/assistant', icon: 'Sparkles' },
         { category: 'Pipeline' },
         { name: 'Leads', href: '/md/leads', icon: 'Target' },
