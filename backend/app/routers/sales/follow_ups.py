@@ -93,6 +93,10 @@ def _parse_hm_time(value: str, field_name: str):
 # Follow-ups Endpoints
 # ===============================
 
+
+def _lead_label(lead: Lead) -> str:
+    return f"{lead.name} - {lead.company}" if lead.company else lead.name
+
 @router.get("", response_model=FollowUpListResponse)
 def list_follow_ups(
     status: Optional[str] = Query(None, description="Pending, Completed, Cancelled"),
@@ -118,7 +122,7 @@ def list_follow_ups(
     result = []
     for fu in follow_ups:
         lead = leads.get(fu.lead_id)
-        lead_name = f"{lead.name} - {lead.company}" if lead else "Unknown Lead"
+        lead_name = _lead_label(lead) if lead else "Unknown Lead"
         result.append({
             "id": fu.id,
             "lead_id": fu.lead_id,
@@ -225,7 +229,7 @@ def get_follow_up(
     return {
         "id": fu.id,
         "lead_id": fu.lead_id,
-        "lead_name": f"{lead.name} - {lead.company}" if lead else "Unknown",
+        "lead_name": _lead_label(lead) if lead else "Unknown",
         "scheduled_date": fu.scheduled_date.strftime("%Y-%m-%d") if fu.scheduled_date else None,
         "scheduled_time": fu.scheduled_time.strftime("%I:%M %p") if fu.scheduled_time else None,
         "status": fu.status,
