@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
-import { Settings, LogOut, ChevronDown, User } from 'lucide-react';
+import { Settings, LogOut, ChevronDown, User, Menu } from 'lucide-react';
+import { useT } from '../contexts/LocaleContext';
 import ThemeToggle from './ThemeToggle';
 import SearchDropdown from './SearchDropdown';
 import NotificationDropdown from './NotificationDropdown';
@@ -17,7 +18,8 @@ const ROLE_LABEL = {
     sales: 'Sales',
 };
 
-export default function TopBar() {
+export default function TopBar({ onOpenMenu }) {
+    const t = useT();
     const { user, logout } = useAuth();
     const router = useRouter();
     const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -38,7 +40,15 @@ export default function TopBar() {
 
     return (
         <header className="relative z-40 bg-surface border-b border-border h-16 flex items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+                <button
+                    type="button"
+                    onClick={onOpenMenu}
+                    aria-label={t('Open menu')}
+                    className="lg:hidden -ml-1 h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-md text-secondary hover:bg-surface-elevated hover:text-primary"
+                >
+                    <Menu size={20} aria-hidden="true" />
+                </button>
                 {roleKey !== 'admin' && <SearchDropdown />}
             </div>
 

@@ -530,6 +530,7 @@ const hi = {
   "WhatsApp chats with leads and clients, newest first": "लीड और ग्राहकों के साथ व्हाट्सऐप चैट, नई पहले",
   "Conversation filter": "बातचीत छाँटें",
   "No conversations yet. Messages from leads and clients appear here as soon as they write to you.": "अभी कोई बातचीत नहीं। लीड और ग्राहकों के संदेश लिखते ही यहाँ दिखेंगे।",
+  "Open menu": "मेन्यू खोलें",
 };
 
 module.exports = hi;

@@ -409,14 +409,14 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             {/* Mobile overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-primary/20 z-20 lg:hidden"
+                    className="fixed inset-0 bg-ink/40 z-40 lg:hidden"
                     onClick={() => setIsOpen(false)}
                 />
             )}
 
             {/* Sidebar */}
             <div
-                className={`sidebar-ink fixed top-0 left-0 z-30 h-full bg-ink text-white transition-[width] duration-200 ${isOpen ? 'w-60' : 'w-16'}`}
+                className={`sidebar-ink fixed top-0 left-0 z-50 h-full bg-ink text-white transition-[width,transform] duration-200 ${isOpen ? 'w-60 translate-x-0' : 'w-16 -translate-x-full lg:translate-x-0'}`}
             >
                 <div className="flex flex-col h-full">
                     <div className={`relative flex items-center h-16 shrink-0 overflow-hidden border-b border-white/10 ${isOpen ? 'pl-4 pr-2 justify-between' : 'justify-center'}`}>
