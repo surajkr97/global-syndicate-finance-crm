@@ -12,7 +12,7 @@ const {
 test("initials use first and last word", () => {
   assert.equal(initials("Suraj Kumar"), "SK");
   assert.equal(initials("  qa   sales  team "), "QT");
-  assert.equal(initials("Mayank"), "M");
+  assert.equal(initials("Vivek"), "V");
   assert.equal(initials(""), "?");
   assert.equal(initials(null), "?");
 });

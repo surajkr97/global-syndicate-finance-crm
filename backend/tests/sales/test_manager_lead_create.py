@@ -26,7 +26,7 @@ def test_manager_create_lead_basic(client, db):
     client.headers["X-Team-Id"] = str(team.id)
 
     resp = client.post("/api/leads", json={
-        "name": "Mayank Sharma",
+        "name": "Vivek Sharma",
         "company": "tt",
         "email": "johndoe@gmail.com",
         "phone": "34",
@@ -60,7 +60,7 @@ def test_manager_create_lead_duplicate_client_email_returns_400(client, db):
     client.headers["X-Team-Id"] = str(team.id)
 
     resp = client.post("/api/leads", json={
-        "name": "Mayank Sharma",
+        "name": "Vivek Sharma",
         "company": "tt",
         "email": "johndoe@gmail.com",
         "phone": "34",

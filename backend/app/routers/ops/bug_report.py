@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from typing import Optional, List
 import logging
 
+from app.config import settings
 from app.database import get_db
 from app.utils.dependencies import get_current_user
 from app.models.core.user import User
@@ -18,8 +19,6 @@ from app.utils.email_service import send_email_with_attachments
 logger = logging.getLogger("uvicorn.error")
 
 router = APIRouter()
-
-BUG_REPORT_RECIPIENT = "mayanksharmarrk01@gmail.com"
 
 # Max 10 MB per file, max 5 files
 MAX_FILE_SIZE = 10 * 1024 * 1024
@@ -107,7 +106,7 @@ def submit_bug_report(
     subject = f"[CRM Bug Report] {category} — from {current_user.full_name}"
 
     success = send_email_with_attachments(
-        to_email=BUG_REPORT_RECIPIENT,
+        to_email=settings.BUG_REPORT_EMAIL,
         subject=subject,
         html_content=html_body,
         attachments=attachments if attachments else None,
