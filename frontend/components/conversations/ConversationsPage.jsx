@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import Segmented from '../ui/Segmented';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import LeadWhatsAppPanel from '../leads/LeadWhatsAppPanel';
@@ -130,8 +131,8 @@ export default function ConversationsPage() {
     }
     if (selected.client_id != null) {
       return (
-        <div className="bg-surface rounded border border-border p-5">
-          <p className="text-[11px] font-black text-muted mb-3">
+        <div className="panel px-5 py-4">
+          <p className="text-[16px] font-semibold text-primary mb-3">
             {t('Conversations')}
           </p>
           {clientLoading && (
@@ -141,8 +142,8 @@ export default function ConversationsPage() {
           )}
           {!clientLoading && clientError && (
             <div className="flex flex-col items-start gap-3">
-              <p className="text-[13px] text-error font-medium">{clientError}</p>
-              <button type="button" onClick={() => setClientRetry((n) => n + 1)} className="btn btn-primary">
+              <p className="text-[14px] text-error">{clientError}</p>
+              <button type="button" onClick={() => setClientRetry((n) => n + 1)} className="btn btn-secondary">
                 {t('Retry')}
               </button>
             </div>
@@ -172,7 +173,7 @@ export default function ConversationsPage() {
       );
     }
     return (
-      <div className="bg-surface rounded border border-border p-5 space-y-2">
+      <div className="panel px-5 py-4 space-y-2">
         {selected.last_body && (
           <p className="text-[13px] text-primary whitespace-pre-wrap break-words">{selected.last_body}</p>
         )}
@@ -183,53 +184,43 @@ export default function ConversationsPage() {
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-page">
-      <div className="bg-surface border-b border-border px-6 py-4">
-        <div className="max-w-[1400px] mx-auto">
-          <h1 className="text-xl font-bold text-primary tracking-tight">{t('Conversations')}</h1>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">{t('Conversations')}</h1>
+          <p className="page-subtitle">{t('WhatsApp chats with leads and clients, newest first')}</p>
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 py-6 space-y-4">
-        <div className="flex bg-surface-elevated p-1 rounded-md border border-border w-fit flex-wrap">
-          {FILTERS.map((chip) => (
-            <button
-              key={chip.id}
-              type="button"
-              aria-pressed={filter === chip.id}
-              onClick={() => setFilter(chip.id)}
-              className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${
-                filter === chip.id
-                  ? 'bg-surface text-primary shadow-sm'
-                  : 'text-muted hover:text-secondary'
-              }`}
-            >
-              {t(chip.label)}
-            </button>
-          ))}
-        </div>
+      <div className="page-body space-y-4">
+        <Segmented
+          label={t('Conversation filter')}
+          value={filter}
+          onChange={setFilter}
+          options={FILTERS.map((chip) => ({ id: chip.id, label: t(chip.label) }))}
+        />
 
         {loading && (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-accent" aria-label={t('Loading')} />
+            <Loader2 className="h-6 w-6 animate-spin text-accent" aria-label={t('Loading')} />
           </div>
         )}
 
         {!loading && error && (
           <div className="flex flex-col items-center gap-3 py-12">
-            <p className="text-[13px] text-error font-bold ">{error}</p>
-            <button type="button" onClick={() => loadList()} className="btn btn-primary">
+            <p className="text-[14px] text-error">{error}</p>
+            <button type="button" onClick={() => loadList()} className="btn btn-secondary">
               {t('Retry')}
             </button>
           </div>
         )}
 
         {!loading && !error && items.length === 0 && (
-          <p className="py-12 text-center text-muted text-[13px] font-medium">{t('No conversations yet')}</p>
+          <p className="py-16 text-center text-muted text-[14px]">{t('No conversations yet. Messages from leads and clients appear here as soon as they write to you.')}</p>
         )}
 
         {!loading && !error && items.length > 0 && (
-          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,22rem)_1fr] gap-4 items-start">
-            <ul className="bg-surface rounded border border-border overflow-hidden shadow-sm divide-y divide-border/50">
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,24rem)_1fr] gap-4 items-start">
+            <ul className="panel divide-y divide-border-subtle">
               {items.map((row) => {
                 const key = threadKey(row);
                 const isSelected = key === selectedKey;
@@ -238,22 +229,23 @@ export default function ConversationsPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedKey(key)}
-                      className={`w-full text-left px-4 py-3 transition-colors ${
-                        isSelected ? 'bg-accent/10' : 'hover:bg-surface-elevated'
+                      aria-current={isSelected ? 'true' : undefined}
+                      className={`w-full text-left px-5 py-3 min-h-[64px] focus-visible:outline-none focus-visible:bg-surface-elevated ${
+                        isSelected ? 'bg-accent-subtle' : 'hover:bg-surface-elevated'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <p className="text-[13px] font-bold text-primary truncate">
+                        <p className="text-[14px] font-medium text-primary truncate">
                           {row.name || row.phone || '—'}
                         </p>
+                        <span className="text-[13px] text-muted shrink-0">{formatLastAt(row.last_at)}</span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2 mt-0.5">
+                        <p className="text-[13px] text-muted truncate">{row.last_body || '—'}</p>
                         {row.unanswered && (
-                          <span className="shrink-0 inline-flex text-[11px] font-semibold px-1.5 py-0.5 rounded bg-accent-subtle text-accent">
-                            {t('Unanswered')}
-                          </span>
+                          <span className="badge badge-info shrink-0">{t('Unanswered')}</span>
                         )}
                       </div>
-                      <p className="text-[12px] text-muted truncate mt-0.5">{row.last_body || '—'}</p>
-                      <p className="text-[11px] text-muted mt-1">{formatLastAt(row.last_at)}</p>
                     </button>
                   </li>
                 );

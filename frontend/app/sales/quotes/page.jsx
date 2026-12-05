@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Download, FileText, Loader2, Plus } from 'lucide-react';
 import api from '../../../services/api';
+import { useT } from '../../../contexts/LocaleContext';
 
 function apiDetail(err, fallback) {
   const detail = err?.response?.data?.detail;
@@ -17,6 +18,7 @@ function money(v) {
 }
 
 function QuotesInner() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const clientFilter = searchParams.get('client_id');
@@ -75,81 +77,90 @@ function QuotesInner() {
 
   return (
     <div className="min-h-full bg-page pb-10">
-      <div className="bg-surface border-b border-border px-6 py-5">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-xl font-bold text-primary">Quotations</h1>
-            <p className="text-sm text-muted mt-1">Create plan-based quotes and download PDFs for clients.</p>
-          </div>
-          <Link
-            href={newHref}
-            className="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-semibold"
-          >
-            <Plus size={16} />
-            New quotation
-          </Link>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">{t('Quotations')}</h1>
+          <p className="page-subtitle">{t('Quotes you have prepared for clients. Download a PDF to send.')}</p>
         </div>
+        <Link href={newHref} className="btn btn-primary">
+          <Plus size={14} aria-hidden="true" />
+          {t('New quotation')}
+        </Link>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 py-6 space-y-4">
+      <div className="page-body space-y-4">
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          <div role="alert" className="rounded-md bg-error/10 px-4 py-2.5 text-[14px] text-error">
+            {error}
+            <button type="button" onClick={load} className="ml-3 underline">{t('Retry')}</button>
+          </div>
         )}
 
         {loading ? (
           <div className="flex justify-center py-16 text-muted">
-            <Loader2 className="animate-spin" size={22} />
+            <Loader2 className="animate-spin" size={22} aria-label={t('Loading')} />
           </div>
         ) : items.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface p-10 text-center">
-            <FileText className="mx-auto text-muted mb-3" size={28} />
-            <p className="text-sm text-secondary mb-4">No quotations yet.</p>
-            <Link href={newHref} className="text-sm font-semibold text-accent hover:underline">
-              Create your first quotation
+          <div className="panel p-12 text-center">
+            <FileText className="mx-auto text-muted mb-3" size={24} aria-hidden="true" />
+            <p className="text-[14px] text-secondary mb-3">{t('No quotations yet. Prepare one for a client and it will be listed here.')}</p>
+            <Link href={newHref} className="btn btn-secondary">
+              {t('Create your first quotation')}
             </Link>
           </div>
         ) : (
-          <ul className="space-y-3">
-            {items.map((q) => (
-              <li key={q.id} className="rounded-xl border border-border bg-surface p-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-primary">{q.quote_number}</span>
-                    <span className="text-[11px] font-bold text-muted">{q.status}</span>
-                  </div>
-                  <div className="text-sm text-secondary mt-1">
-                    {q.plan_name || q.title || 'Quotation'} · {money(q.total)}
-                    {q.billing_interval === 'monthly' ? ' / mo' : ''}
-                  </div>
-                  {(q.project || q.website) && (
-                    <div className="text-xs text-muted mt-1">
-                      {[q.project, q.website].filter(Boolean).join(' · ')}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => downloadPdf(q)}
-                    disabled={busyId === q.id}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-border hover:bg-surface-elevated disabled:opacity-50"
-                  >
-                    {busyId === q.id ? <Loader2 size={12} className="animate-spin" /> : <Download size={12} />}
-                    PDF
-                  </button>
-                  {q.deal_id && (
-                    <button
-                      type="button"
-                      onClick={() => router.push(`/sales/deals/${q.deal_id}`)}
-                      className="px-3 py-1.5 text-xs font-semibold rounded-lg border border-border"
-                    >
-                      Deal
-                    </button>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="panel">
+            <table className="w-full text-left text-[14px]">
+              <thead>
+                <tr className="bg-surface-elevated border-b border-border text-[13px] text-muted">
+                  <th className="h-10 pl-5 pr-3 font-normal">{t('Quotation')}</th>
+                  <th className="px-3 font-normal hidden md:table-cell">{t('For')}</th>
+                  <th className="px-3 font-normal">{t('Status')}</th>
+                  <th className="px-3 font-normal text-right">{t('Total')}</th>
+                  <th className="pr-5 pl-3 font-normal text-right"><span className="sr-only">{t('Actions')}</span></th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border-subtle">
+                {items.map((q) => (
+                  <tr key={q.id} className="h-[56px] hover:bg-surface-elevated">
+                    <td className="pl-5 pr-3 py-2">
+                      <div className="font-medium text-primary tabular-nums">{q.quote_number}</div>
+                      <div className="text-[13px] text-muted">{q.plan_name || q.title || t('Quotation')}</div>
+                    </td>
+                    <td className="px-3 text-secondary hidden md:table-cell">
+                      {[q.project, q.website].filter(Boolean).join(', ') || <span className="text-muted">–</span>}
+                    </td>
+                    <td className="px-3"><span className="badge badge-neutral">{q.status}</span></td>
+                    <td className="px-3 text-right font-medium text-primary tabular-nums whitespace-nowrap">
+                      {money(q.total)}{q.billing_interval === 'monthly' ? ` ${t('a month')}` : ''}
+                    </td>
+                    <td className="pr-5 pl-3">
+                      <div className="flex items-center justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => downloadPdf(q)}
+                          disabled={busyId === q.id}
+                          className="btn btn-secondary disabled:opacity-50"
+                        >
+                          {busyId === q.id ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} aria-hidden="true" />}
+                          {t('Download PDF')}
+                        </button>
+                        {q.deal_id && (
+                          <button
+                            type="button"
+                            onClick={() => router.push(`/sales/deals/${q.deal_id}`)}
+                            className="btn btn-ghost"
+                          >
+                            {t('Open deal')}
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>
