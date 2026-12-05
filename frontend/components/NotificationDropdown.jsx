@@ -99,24 +99,26 @@ export default function NotificationDropdown() {
             <button
                 onClick={() => { setOpen(!open); if (!open) fetchNotifications(); }}
                 className="relative p-2 text-secondary hover:text-primary hover:bg-surface-elevated rounded-md transition-colors"
+                aria-label="Notifications"
+                aria-expanded={open}
             >
                 <Bell size={18} />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-error text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-error text-white text-[11px] font-semibold rounded-full flex items-center justify-center">
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
                 )}
             </button>
 
             {open && (
-                <div className="absolute right-0 mt-2 w-80 bg-surface border border-border rounded-lg shadow-lg z-50">
+                <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-surface rounded-xl shadow-pop z-50 overflow-hidden">
                     {/* Header */}
                     <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <h3 className="text-sm font-bold text-primary">Notifications</h3>
+                        <h3 className="text-[15px] font-semibold text-primary">Notifications</h3>
                         {unreadCount > 0 && (
                             <button
                                 onClick={markAllRead}
-                                className="text-[11px] font-semibold text-accent hover:underline flex items-center gap-1"
+                                className="text-[13px] font-medium text-accent hover:underline flex items-center gap-1"
                             >
                                 <CheckCheck size={12} />
                                 Mark all read
@@ -136,14 +138,14 @@ export default function NotificationDropdown() {
                                 <button
                                     key={n.id}
                                     onClick={() => handleClick(n)}
-                                    className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-surface-elevated transition-colors border-b border-border/50 last:border-0 ${!n.is_read ? 'bg-accent/5' : ''}`}
+                                    className={`w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-surface-elevated transition-colors border-b border-border-subtle last:border-0 ${!n.is_read ? 'bg-surface-elevated' : ''}`}
                                 >
                                     <div className={`w-2 h-2 rounded-full mt-1.5 flex-shrink-0 ${n.is_read ? 'bg-transparent' : (TYPE_STYLES[n.type] || TYPE_STYLES.info)}`} />
                                     <div className="flex-1 min-w-0">
-                                        <p className={`text-sm truncate ${n.is_read ? 'text-secondary' : 'text-primary font-semibold'}`}>{n.title}</p>
-                                        {n.message && <p className="text-xs text-muted truncate mt-0.5">{n.message}</p>}
+                                        <p className={`text-[14px] truncate ${n.is_read ? 'text-secondary' : 'text-primary font-semibold'}`}>{n.title}</p>
+                                        {n.message && <p className="text-[13px] text-muted truncate mt-0.5">{n.message}</p>}
                                     </div>
-                                    <span className="text-[10px] text-muted flex-shrink-0 mt-0.5">{timeAgo(n.created_at)}</span>
+                                    <span className="text-[12px] text-muted flex-shrink-0 mt-0.5">{timeAgo(n.created_at)}</span>
                                 </button>
                             ))
                         )}

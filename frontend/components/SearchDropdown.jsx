@@ -72,17 +72,18 @@ export default function SearchDropdown() {
     };
 
     return (
-        <div className="flex-1 max-w-md relative" ref={dropdownRef}>
+        <div className="flex-1 max-w-lg relative" ref={dropdownRef}>
             <div className="relative">
-                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
                 <input
                     ref={inputRef}
                     type="text"
-                    placeholder={t('Search leads, clients, invoices...')}
+                    placeholder={t('Search leads, clients or invoices')}
+                    aria-label={t('Search leads, clients or invoices')}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => results.length > 0 && setOpen(true)}
-                    className="w-full pl-9 pr-4 py-2 text-sm bg-surface-elevated border border-transparent rounded-md focus:border-border focus:outline-none transition-colors"
+                    className="input !h-10 !pl-9 !pr-3 !text-[14px] !bg-surface-elevated"
                 />
                 {loading && (
                     <div className="absolute right-3 top-1/2 -translate-y-1/2">
@@ -93,7 +94,7 @@ export default function SearchDropdown() {
 
             {/* Results dropdown */}
             {open && results.length > 0 && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 max-h-80 overflow-y-auto">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-surface rounded-xl shadow-pop z-50 max-h-80 overflow-y-auto">
                     {results.map((r, i) => {
                         const Icon = TYPE_ICONS[r.type] || FileText;
                         const color = TYPE_COLORS[r.type] || 'bg-gray-100 text-gray-600';
@@ -101,7 +102,7 @@ export default function SearchDropdown() {
                             <button
                                 key={`${r.type}-${r.id}-${i}`}
                                 onClick={() => handleSelect(r)}
-                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-elevated transition-colors text-left border-b border-border/50 last:border-0"
+                                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-surface-elevated transition-colors text-left border-b border-border-subtle last:border-0"
                             >
                                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${color}`}>
                                     <Icon size={16} />
@@ -124,7 +125,7 @@ export default function SearchDropdown() {
 
             {/* No results */}
             {open && query.length >= 2 && results.length === 0 && !loading && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-surface border border-border rounded-lg shadow-lg z-50 p-6 text-center">
+                <div className="absolute top-full left-0 right-0 mt-1 bg-surface rounded-xl shadow-pop z-50 p-6 text-center">
                     <p className="text-sm text-muted">No results found for "{query}"</p>
                 </div>
             )}

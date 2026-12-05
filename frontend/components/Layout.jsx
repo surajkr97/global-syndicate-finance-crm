@@ -32,13 +32,13 @@ export default function Layout({ children }) {
             <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
             <div className={`flex-1 flex flex-col min-w-0 transition-[margin] duration-200 ${sidebarOpen ? 'ml-60' : 'ml-16'}`}>
                 {user?.is_sandbox && (
-                    <div className="bg-amber-500 text-amber-950 text-center text-sm font-medium py-1.5 px-4">
+                    <div className="bg-brass-subtle text-warning border-b border-border text-center text-[13px] font-medium py-1.5 px-4">
                         Sandbox — changes do not affect production.
                     </div>
                 )}
                 <TopBar />
                 <main className="flex-1 overflow-hidden">
-                    <div key={pathname} className="app-page-enter h-full min-h-0 overflow-hidden">
+                    <div key={pathname} className="h-full min-h-0 overflow-hidden">
                         {children}
                     </div>
                 </main>
