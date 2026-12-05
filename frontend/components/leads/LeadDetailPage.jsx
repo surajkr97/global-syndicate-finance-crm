@@ -5,25 +5,23 @@ import Link from 'next/link';
 import { useRouter, useParams, usePathname } from 'next/navigation';
 import {
   ArrowLeft,
-  Mail,
   Phone,
   Clock,
   Building2,
-  MapPin,
+  User,
   ChevronDown,
-  ChevronRight,
-  MoreHorizontal,
   PlusCircle,
-  Briefcase,
   AlertTriangle,
   Loader2
 } from 'lucide-react';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { format, formatDistanceToNow, parseISO } from 'date-fns';
 import { formatDistanceToTaskDue } from '../../lib/taskDue';
 import { clientsHomePath, leadsHomePath } from '../../lib/leadsPaths';
 import { announceLeadsChanged } from '../../lib/useLiveRefresh';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
+import { useT } from '../../contexts/LocaleContext';
+import Menu from '../ui/Menu';
 import TaskModal from './TaskModal';
 import NoteModal from './NoteModal';
 import ReassignModal from './ReassignModal';
@@ -55,6 +53,7 @@ export default function LeadDetailPage() {
   const [customDraft, setCustomDraft] = useState({});
   const [savingFields, setSavingFields] = useState(false);
   const { user } = useAuth();
+  const t = useT();
   const canPrivacy = user?.role === 'admin' || user?.role === 'md';
   const [activityTick, setActivityTick] = useState(0);
   const [loadError, setLoadError] = useState(null);
@@ -234,7 +233,7 @@ export default function LeadDetailPage() {
 
   if (loading) {
     return (
-      <div className="p-6 flex items-center gap-2 text-slate-500">
+      <div className="p-6 flex items-center gap-2 text-muted">
         <Loader2 size={18} className="animate-spin" /> Loading…
       </div>
     );
@@ -242,11 +241,11 @@ export default function LeadDetailPage() {
   if (loadError) {
     return (
       <div className="p-6 max-w-lg space-y-3">
-        <p className="text-red-600 text-sm">{loadError}</p>
+        <p className="text-error text-sm">{loadError}</p>
         <button
           type="button"
           onClick={() => router.push(leadsHomePath(pathname))}
-          className="text-sm text-blue-600 hover:underline"
+          className="text-sm text-accent hover:underline"
         >
           Back to leads
         </button>
@@ -265,170 +264,127 @@ export default function LeadDetailPage() {
   // A rep works only on leads they own; the API refuses the rest, so don't offer those buttons.
   const canWork = !isSalesPage || Number(lead.assigned_to_id) === Number(user?.id);
 
+  const openTasks = (lead.tasks || []).filter((task) => task.status !== 'Completed');
+  const followUp = lead.next_task ? (() => { try { return format(parseISO(lead.next_task), 'd MMM yyyy'); } catch { return lead.next_task; } })() : null;
+  const dateText = (iso) => { try { return iso ? format(parseISO(iso), 'd MMM yyyy') : null; } catch { return iso; } };
+  const lastContact = lead.last_contacted_at ? formatDistanceToNow(parseISO(lead.last_contacted_at), { addSuffix: true }) : null;
+  const statusLabel = statusStr === 'Converted' ? 'Client' : statusStr;
+  const statusBadge = statusStr === 'Converted' ? 'badge-success' : isLost ? 'badge-neutral' : 'badge-info';
+
+  const moreItems = [
+    ...(canWork && !lead.enriched_at ? [{ label: enriching ? t('Filling…') : t('Fill from domain'), onClick: handleEnrichLead, disabled: enriching }] : []),
+    ...(lead.permissions?.canReassign ? [{ label: t('Reassign Owner'), onClick: () => setIsReassignModalOpen(true) }] : []),
+    ...(lead.permissions?.canSendToPool ? [{ label: t('Back to Pool'), onClick: handleSendToPool }] : []),
+    ...(canPrivacy ? [{ label: t('Export data'), onClick: handleExportLead }] : []),
+    ...(canPrivacy ? [{ label: t('Erase PII'), onClick: handleEraseLead, danger: true }] : []),
+    ...(canWork ? [{ label: t('Delete'), onClick: handleDelete, danger: true }] : []),
+  ];
+
+  const facts = [
+    [t('Phone'), lead.phone],
+    [t('Email'), lead.email ? <a href={`mailto:${lead.email}`} className="text-accent hover:underline break-all">{lead.email}</a> : null],
+    [t('Company'), lead.company],
+    [t('Interested in'), lead.service_type || t('General enquiry')],
+    [t('Source'), lead.source || t('Direct')],
+    [t('Owner'), lead.assigned_to_id ? lead.assignee : <span className="badge badge-warning">{t('Open to anyone')}</span>],
+    [t('Next follow-up'), followUp],
+    [t('Last contacted'), lastContact],
+    [t('Added on'), dateText(lead.created_at)],
+    [t('Website'), lead.website],
+    [t('Industry'), lead.industry],
+    [t('LinkedIn'), lead.linkedin_url ? <a href={lead.linkedin_url} className="text-accent hover:underline break-all" target="_blank" rel="noreferrer">{lead.linkedin_url}</a> : null],
+    [t('Lead number'), `#${lead.id}`],
+  ].filter(([, v]) => v);
+
   return ( <>
-    <div className="bg-slate-50 dark:bg-slate-900 min-h-full font-sans text-slate-900 dark:text-slate-100 pb-12">
+    <div className="bg-page min-h-full pb-12">
 
       {/* --- PAGE HEADER --- */}
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-20 px-6 py-4 shadow-sm">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => router.push(leadsHomePath(pathname))}
-              className="p-2 -ml-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-            >
-              <ArrowLeft size={18} />
-            </button>
-            <div>
-              <div className="flex items-center gap-3">
-                <h1 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">
+      <header className="bg-surface border-b border-border">
+        <div className="max-w-[90rem] px-6 pt-4 pb-5">
+          <button
+            type="button"
+            onClick={() => router.push(leadsHomePath(pathname))}
+            className="inline-flex items-center gap-1.5 -ml-1 mb-3 px-1 text-[13px] text-muted hover:text-primary rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+          >
+            <ArrowLeft size={14} aria-hidden="true" /> {t('Back to leads')}
+          </button>
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="text-[30px] leading-[1.1] font-semibold text-primary" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>
                   {lead.name}
                 </h1>
-                <span className="text-sm font-semibold text-slate-400 tabular-nums">#{lead.id}</span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
-                  Lead
-                </span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-100 dark:border-blue-800/50">
-                  {lead.status === 'Converted' ? 'Client' : lead.status}
-                </span>
+                <span className={`badge ${statusBadge}`}>{t(statusLabel)}</span>
                 <ScoreBadge entity="leads" id={id} score={lead.score} />
               </div>
-              <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-secondary">
                 {lead.company && (
-                  <span className="flex items-center gap-1">
-                    <Building2 size={12} /> {lead.company}
-                  </span>
+                  <span className="inline-flex items-center gap-1.5"><Building2 size={14} className="text-muted" aria-hidden="true" /> {lead.company}</span>
                 )}
+                {lead.phone && (
+                  <span className="inline-flex items-center gap-1.5 tabular-nums"><Phone size={14} className="text-muted" aria-hidden="true" /> {lead.phone}</span>
+                )}
+                <span className="inline-flex items-center gap-1.5">
+                  <User size={14} className="text-muted" aria-hidden="true" />
+                  {lead.assigned_to_id ? lead.assignee : <span className="badge badge-warning">{t('Open to anyone')}</span>}
+                </span>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center gap-3">
-            {!canWork ? null : lead.enriched_at ? (
-              <span
-                className="px-3 py-2 text-xs font-medium text-slate-500 dark:text-slate-400"
-                title="Blank company, website, industry and LinkedIn were filled from the email or website domain"
-              >
-                Enriched
-              </span>
-            ) : (
-              <button
-                type="button"
-                onClick={handleEnrichLead}
-                disabled={enriching}
-                title="Fill blank company, website, industry and LinkedIn from the work email or website domain"
-                className="px-3 py-2 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg disabled:opacity-50"
-              >
-                {enriching ? 'Filling…' : 'Fill from domain'}
-              </button>
-            )}
-            {canPrivacy && (
-              <>
-                <button type="button" onClick={handleExportLead}
-                  className="px-3 py-2 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg">
-                  Export data
-                </button>
-                <button type="button" onClick={handleEraseLead}
-                  className="px-3 py-2 border border-red-200 text-red-700 text-sm font-medium rounded-lg">
-                  Erase PII
-                </button>
-              </>
-            )}
-            {isSalesPage && isOpenLead && (
-              <button
-                onClick={handleClaimLead}
-                disabled={claiming}
-                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50 flex items-center gap-2"
-              >
-                {claiming && <Loader2 size={14} className="animate-spin" />}
-                Claim this Lead
-              </button>
-            )}
-            {lead.permissions?.canReassign && (
-              <button 
-                onClick={() => setIsReassignModalOpen(true)}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
-               >
-                Reassign Owner
-              </button>
-            )}
-            {lead.permissions?.canSendToPool && (
-              <button
-                onClick={handleSendToPool}
-                className="px-4 py-2 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-medium rounded-lg hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
-              >
-                Back to Pool
-              </button>
-            )}
-            {canWork && (
-              <>
+            <div className="flex flex-wrap items-center gap-2">
+              {isSalesPage && isOpenLead && (
                 <button
-                  type="button"
-                  onClick={() => setIsEditModalOpen(true)}
-                  className="px-4 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors"
+                  onClick={handleClaimLead}
+                  disabled={claiming}
+                  className="btn btn-primary disabled:opacity-50"
                 >
-                  Edit
+                  {claiming && <Loader2 size={14} className="animate-spin" />}
+                  {t('Claim this Lead')}
                 </button>
-                <button
-                  type="button"
-                  onClick={handleDelete}
-                  className="px-4 py-2 border border-red-200 text-red-700 text-sm font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
-                >
-                  Delete
+              )}
+              {canWork && isLost && (
+                <button type="button" onClick={() => handleUpdateStatus('Active')} className="btn btn-primary">
+                  {t('Reopen Lead')}
                 </button>
-              </>
-            )}
-            {canWork && isLost && (
-              <button
-                type="button"
-                onClick={() => handleUpdateStatus('Active')}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
-              >
-                Reopen Lead
-              </button>
-            )}
-            {canWork && lead.permissions?.canEdit && (
-              <div className="relative group">
-                <button className="px-4 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors flex items-center gap-2">
-                  Update Status <ChevronDown size={14} />
+              )}
+              {canWork && lead.permissions?.canConvert && (
+                <button onClick={handleConvert} className="btn btn-primary">
+                  {t('Convert to Client')}
                 </button>
-                <div className="absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl hidden group-hover:block z-30 overflow-hidden">
-                  {['Active', 'Lost', 'Convert to Client'].map(status => (
-                    <button
-                      key={status}
-                      onClick={() => status === 'Convert to Client' ? handleConvert() : handleUpdateStatus(status)}
-                      className="w-full text-left px-4 py-2 text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
-                    >
-                      {status}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {canWork && lead.permissions?.canConvert && (
-              <button
-                onClick={handleConvert}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
-              >
-                Convert to Client
-              </button>
-            )}
-            {isConverted && lead.converted_client_id != null && (
-              <Link
-                href={`${clientsBase}/${lead.converted_client_id}`}
-                className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
-              >
-                Open client profile
-              </Link>
-            )}
+              )}
+              {isConverted && lead.converted_client_id != null && (
+                <Link href={`${clientsBase}/${lead.converted_client_id}`} className="btn btn-primary">
+                  {t('Open client profile')}
+                </Link>
+              )}
+              {canWork && lead.permissions?.canEdit && (
+                <Menu
+                  label={t('Update Status')}
+                  icon={null}
+                  buttonClass="btn btn-secondary"
+                  items={['Active', 'Lost', 'Convert to Client'].map((status) => ({
+                    label: status === 'Convert to Client' ? t(status) : t(status),
+                    onClick: () => (status === 'Convert to Client' ? handleConvert() : handleUpdateStatus(status)),
+                  }))}
+                />
+              )}
+              {canWork && (
+                <button type="button" onClick={() => setIsEditModalOpen(true)} className="btn btn-secondary">
+                  {t('Edit')}
+                </button>
+              )}
+              {moreItems.length > 0 && <Menu label={t('More')} items={moreItems} />}
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
       {missingClientRecord && (
-        <div className="bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/60">
-          <div className="max-w-6xl mx-auto px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-start gap-2 text-sm text-amber-900 dark:text-amber-100">
-              <AlertTriangle className="w-5 h-5 flex-shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" />
+        <div className="bg-brass-subtle border-b border-border">
+          <div className="max-w-[90rem] px-6 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start gap-2 text-[14px] text-primary">
+              <AlertTriangle className="w-5 h-5 flex-shrink-0 text-warning mt-0.5" />
               <p>
                 <span className="font-semibold">No client record linked.</span>{" "}
                 This lead is marked converted but has no entry in Clients (often from a status-only change). Create the record to use the Clients area and invoices.
@@ -438,7 +394,7 @@ export default function LeadDetailPage() {
               type="button"
               onClick={handleEnsureClientRecord}
               disabled={syncingClient}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-60 shrink-0"
+              className="btn btn-primary shrink-0 disabled:opacity-60"
             >
               {syncingClient ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
               {syncingClient ? "Creating…" : "Create client record"}
@@ -447,101 +403,98 @@ export default function LeadDetailPage() {
         </div>
       )}
 
-      <div className="max-w-6xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="max-w-[90rem] px-6 py-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
 
-        {/* --- LEFT COLUMN: CORE ACTIVITY (7 cols) --- */}
-        <div className="lg:col-span-7 space-y-6">
+        {/* --- LEFT: what has happened --- */}
+        <div className="space-y-6 min-w-0">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="text-[16px] font-semibold text-primary">{t('Notes')}</h2>
+              {canWork && lead.permissions?.canAddNote && (
+                <button onClick={handleAddNote} className="text-[14px] text-accent hover:underline">{t('Add Note')}</button>
+              )}
+            </div>
+            <div className="px-5 py-4 space-y-4">
+              {lead.notes && (
+                <div>
+                  <p className="text-[14px] text-primary leading-relaxed whitespace-pre-wrap">{lead.notes}</p>
+                  <p className="mt-1 text-[13px] text-muted">{t('Added when the lead came in')}</p>
+                </div>
+              )}
+              {lead.notes_list?.map((note) => (
+                <div key={note.id} className={lead.notes ? 'pt-4 border-t border-border-subtle' : ''}>
+                  <p className="text-[14px] text-primary leading-relaxed whitespace-pre-wrap">{note.content}</p>
+                  <p className="mt-1 text-[13px] text-muted">
+                    {note.created_by_name || 'System'}, {note.created_at ? (() => { try { return formatDistanceToNow(parseISO(note.created_at), { addSuffix: true }); } catch { return note.created_at; } })() : '—'}
+                  </p>
+                </div>
+              ))}
+              {!lead.notes && (!lead.notes_list || lead.notes_list.length === 0) && (
+                <p className="text-[14px] text-muted py-2">{t('No notes yet.')}</p>
+              )}
+            </div>
+          </section>
 
           <ActivityFeed entityType="lead" entityId={id} reloadKey={activityTick} />
 
+          {canWork && (
+            <>
+              <MeetingCallPanel parentType="lead" parentId={id} onChanged={fetchLeadData} hideHistory />
+              <LeadEmailPanel leadId={id} leadEmail={lead.email} hideHistory onChanged={fetchLeadData} />
+              <LeadWhatsAppPanel leadId={id} leadPhone={lead.phone} hideHistory onChanged={fetchLeadData} />
+            </>
+          )}
         </div>
 
-        {/* --- RIGHT COLUMN: CONTEXT & TASKS (5 cols) --- */}
-        <div className="lg:col-span-5 space-y-6">
+        {/* --- RIGHT: facts and tools --- */}
+        <div className="space-y-6 min-w-0">
 
-          {/* Section 1: Lead Overview (Compact) */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-            <h2 className="text-xs font-bold text-slate-500 mb-4">Lead Overview</h2>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-slate-500">Lead ID</span>
-                <span className="font-semibold text-slate-900 dark:text-white tabular-nums">#{lead.id}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Mail size={14} className="text-slate-400 w-4" />
-                <span className="text-blue-600 hover:underline cursor-pointer truncate">{lead.email}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Phone size={14} className="text-slate-400 w-4" />
-                <span className="text-slate-700 dark:text-slate-300">{lead.phone}</span>
-              </div>
-              <div className="flex items-center gap-3 text-sm">
-                <Briefcase size={14} className="text-slate-400 w-4" />
-                <span className="text-slate-700 dark:text-slate-300">{lead.source}</span>
-              </div>
-              {lead.website && (
-                <p className="text-sm text-slate-700 dark:text-slate-300 truncate">{lead.website}</p>
-              )}
-              {lead.industry && (
-                <p className="text-sm text-slate-700 dark:text-slate-300">{lead.industry}</p>
-              )}
-              {lead.linkedin_url && (
-                <a href={lead.linkedin_url} className="text-sm text-blue-600 truncate block" target="_blank" rel="noreferrer">
-                  {lead.linkedin_url}
-                </a>
-              )}
-              <div className="pt-3 mt-3 border-t border-slate-100 dark:border-slate-700/50 flex items-center justify-between text-xs">
-                <span className="text-slate-500">Assignee</span>
-                {lead.assigned_to_id ? (
-                  <span className="font-medium text-slate-900 dark:text-white">{lead.assignee}</span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Open to Anyone</span>
-                )}
-              </div>
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="text-[16px] font-semibold text-primary">{t('Lead details')}</h2>
             </div>
-          </div>
+            <dl className="px-5 py-1">
+              {facts.map(([label, value]) => (
+                <div key={label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 py-2.5 border-b border-border-subtle last:border-b-0 text-[14px]">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="text-primary break-words">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-          {/* Section 3: Tasks */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold text-slate-500 ">Pending Tasks</h2>
-              <span className="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">
-                {(lead.tasks || []).filter(t => t.status !== 'Completed').length} Open
-              </span>
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="text-[16px] font-semibold text-primary">{t('Tasks')}</h2>
+              <span className="text-[13px] text-muted tabular-nums">{openTasks.length} {t('open')}</span>
             </div>
-            <div className="space-y-1">
-              {(lead.tasks || []).filter(t => t.status !== 'Completed').map((task) => (
-                <div key={task.id} className="group p-2 rounded hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer">
-                  <div className="flex items-start gap-3">
-                    <button
-                      disabled={!canWork}
-                      onClick={async () => {
-                        try {
-                          await api.post(`/tasks/${task.id}/complete`);
-                          fetchLeadData();
-                        } catch (err) { console.error(err); }
-                      }}
-                      title="Mark as completed"
-                      className="mt-0.5 w-3.5 h-3.5 rounded border border-slate-300 dark:border-slate-500 hover:border-emerald-500 hover:bg-emerald-50 flex items-center justify-center transition-colors"
-                    >
-                    </button>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs font-medium truncate text-slate-700 dark:text-slate-200">
-                        {task.title}
+            <div className="px-3 py-2">
+              {openTasks.map((task) => (
+                <div key={task.id} className="flex items-start gap-3 px-2 py-2 rounded-md hover:bg-surface-elevated">
+                  <button
+                    disabled={!canWork}
+                    onClick={async () => {
+                      try {
+                        await api.post(`/tasks/${task.id}/complete`);
+                        fetchLeadData();
+                      } catch (err) { console.error(err); }
+                    }}
+                    title="Mark as completed"
+                    aria-label={`${t('Mark as completed')}: ${task.title}`}
+                    className="mt-0.5 w-4 h-4 shrink-0 rounded border border-border-strong hover:border-success hover:bg-success/10 transition-colors"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[14px] text-primary">{task.title}</p>
+                    {(task.status === 'Open' || task.status === 'Pending') && (
+                      <p className={`mt-0.5 text-[13px] flex items-center gap-1 ${task.due_date ? 'text-warning' : 'text-muted'}`}>
+                        <Clock size={12} aria-hidden="true" /> {task.due_date ? (formatDistanceToTaskDue(task.due_date, { addSuffix: true }) || task.due_date) : t('No date')}
                       </p>
-                      {(task.status === 'Open' || task.status === 'Pending') && (
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className={`text-[11px] ${task.due_date ? 'text-amber-600' : 'text-slate-400'} flex items-center gap-1`}>
-                            <Clock size={10} /> {task.due_date ? (formatDistanceToTaskDue(task.due_date, { addSuffix: true }) || task.due_date) : 'No date'}
-                          </span>
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
               ))}
-              {(lead.tasks || []).filter(t => t.status !== 'Completed').length === 0 && (
-                <p className="text-xs text-slate-400 text-center py-3 italic">No pending tasks</p>
+              {openTasks.length === 0 && (
+                <p className="text-[14px] text-muted px-2 py-3">{t('No pending tasks')}</p>
               )}
               {canWork && lead.permissions?.canAddTask && (
                 <button onClick={async () => {
@@ -553,151 +506,90 @@ export default function LeadDetailPage() {
                     await api.post('/tasks', { title, lead_id: parseInt(id), due_date: dueDate, priority: 'medium' });
                     fetchLeadData();
                   } catch (err) { alert(err.response?.data?.detail || 'Failed to add task'); }
-                }} className="w-full py-2 mt-2 text-xs font-medium text-slate-500 hover:text-blue-600 dashed border border-slate-200 rounded hover:border-blue-200 transition-all flex items-center justify-center gap-2">
-                  <PlusCircle size={12} /> Add Task
+                }} className="w-full h-9 mt-1 text-[14px] text-accent hover:bg-surface-elevated rounded-md flex items-center justify-center gap-1.5">
+                  <PlusCircle size={14} aria-hidden="true" /> {t('Add Task')}
                 </button>
               )}
             </div>
-          </div>
+          </section>
 
           {canWork && (
             <>
               <LeadDuplicatesPanel leadId={id} onMerged={fetchLeadData} />
-              <MeetingCallPanel parentType="lead" parentId={id} onChanged={fetchLeadData} hideHistory />
               <LeadTagsPanel leadId={id} tags={lead.tags} onChanged={fetchLeadData} />
-              <LeadEmailPanel leadId={id} leadEmail={lead.email} hideHistory onChanged={fetchLeadData} />
-              <LeadWhatsAppPanel leadId={id} leadPhone={lead.phone} hideHistory onChanged={fetchLeadData} />
             </>
           )}
 
-          {/* Section 4: Notes */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold text-slate-500 ">Recent Notes</h2>
-              {canWork && lead.permissions?.canAddNote && (
-                <button onClick={handleAddNote} className="text-xs text-blue-600 hover:underline">Add Note</button>
-              )}
-            </div>
-            <div className="space-y-4">
-              {lead.notes && (
-                <div className="text-xs">
-                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed bg-amber-50 dark:bg-amber-900/20 p-3 rounded-lg border border-amber-100 dark:border-amber-800/40 whitespace-pre-wrap">
-                    {lead.notes}
-                  </p>
-                  <div className="mt-1 px-1 text-slate-400">Added when the lead came in</div>
-                </div>
-              )}
-              {lead.notes_list?.map((note) => (
-                <div key={note.id} className="text-xs">
-                  <p className="text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-700/30 p-3 rounded-lg border border-slate-100 dark:border-slate-700/50">
-                    {note.content}
-                  </p>
-                  <div className="flex items-center justify-between mt-1 px-1">
-                    <span className="text-slate-400">{note.created_by_name || 'System'}</span>
-                    <span className="text-slate-400">{note.created_at ? (() => { try { return formatDistanceToNow(parseISO(note.created_at), { addSuffix: true }); } catch { return note.created_at; } })() : '—'}</span>
-                  </div>
-                </div>
-              ))}
-              {!lead.notes && (!lead.notes_list || lead.notes_list.length === 0) && (
-                <p className="text-xs text-slate-400 text-center py-4">No notes yet.</p>
-              )}
-            </div>
-          </div>
-
-          {/* Section: Documents */}
           {canWork && (
-            <DocumentsList 
-              entityType="lead" 
-              entityId={id} 
-              canDelete={true} 
-              canUpload={true} 
+            <DocumentsList
+              entityType="lead"
+              entityId={id}
+              canDelete={true}
+              canUpload={true}
             />
           )}
 
-          {/* Section 5: Lead Details (Collapsible) */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
-            <button
-              onClick={() => setIsDetailsOpen(!isDetailsOpen)}
-              className="w-full flex items-center justify-between px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
-            >
-              <span className="text-xs font-bold text-slate-500 ">Full Details</span>
-              <ChevronDown size={14} className={`text-slate-400 transition-transform ${isDetailsOpen ? 'rotate-180' : ''}`} />
-            </button>
-
-            {isDetailsOpen && (
-              <div className="px-5 pb-5 pt-0 border-t border-slate-100 dark:border-slate-700/50 animate-in slide-in-from-top-1">
-                <div className="space-y-3 pt-3">
-                  <div>
-                    <span className="block text-[11px] text-slate-400 ">Lead ID</span>
-                    <span className="text-sm text-slate-700 dark:text-slate-300">#{lead.id}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[11px] text-slate-400 ">Lead Source</span>
-                    <span className="text-sm text-slate-700 dark:text-slate-300">{lead.source || 'Direct'}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[11px] text-slate-400 ">Service Interested In</span>
-                    <span className="text-sm text-slate-700 dark:text-slate-300">{lead.service_type || 'General Inquiry'}</span>
-                  </div>
-                  <div>
-                    <span className="block text-[11px] text-slate-400 ">Created On</span>
-                    <span className="text-sm text-slate-700 dark:text-slate-300">
-                      {lead.created_at ? new Date(lead.created_at).toLocaleDateString() : '—'}
-                    </span>
-                  </div>
-                  {fieldDefs.length > 0 && (
-                    <div className="pt-2 space-y-2">
-                      <span className="block text-[11px] text-slate-400 ">Custom fields</span>
-                      {fieldDefs.map((f) => (
-                        <label key={f.id} className="block">
-                          <span className="block text-xs text-slate-500 mb-1">{f.name}</span>
-                          {f.field_type === 'picklist' ? (
-                            <select
-                              value={customDraft[f.field_key] || ''}
-                              onChange={(e) => setCustomDraft({ ...customDraft, [f.field_key]: e.target.value })}
-                              className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
-                            >
-                              <option value="">Select</option>
-                              {(f.options || []).map((opt) => (
-                                <option key={opt} value={opt}>{opt}</option>
-                              ))}
-                            </select>
-                          ) : (
-                            <input
-                              type={f.field_type === 'number' ? 'number' : f.field_type === 'date' ? 'date' : 'text'}
-                              value={customDraft[f.field_key] || ''}
-                              onChange={(e) => setCustomDraft({ ...customDraft, [f.field_key]: e.target.value })}
-                              className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
-                            />
-                          )}
-                        </label>
-                      ))}
-                      {canWork && lead.permissions?.canEdit && (
-                        <button
-                          type="button"
-                          disabled={savingFields}
-                          onClick={async () => {
-                            setSavingFields(true);
-                            try {
-                              await api.patch(`/leads/${id}`, { custom_fields: customDraft });
-                              await fetchLeadData();
-                            } catch (err) {
-                              alert(err.response?.data?.detail || 'Could not save fields');
-                            } finally {
-                              setSavingFields(false);
-                            }
-                          }}
-                          className="px-3 py-1.5 bg-slate-900 text-white text-xs rounded-lg disabled:opacity-50"
+          {fieldDefs.length > 0 && (
+            <section className="panel">
+              <button
+                type="button"
+                onClick={() => setIsDetailsOpen(!isDetailsOpen)}
+                aria-expanded={isDetailsOpen}
+                className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-surface-elevated"
+              >
+                <span className="text-[16px] font-semibold text-primary">{t('Custom fields')}</span>
+                <ChevronDown size={16} className={`text-muted transition-transform ${isDetailsOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {isDetailsOpen && (
+                <div className="px-5 pb-5 pt-3 border-t border-border-subtle space-y-3">
+                  {fieldDefs.map((f) => (
+                    <label key={f.id} className="block">
+                      <span className="block text-[13px] text-muted mb-1">{f.name}</span>
+                      {f.field_type === 'picklist' ? (
+                        <select
+                          value={customDraft[f.field_key] || ''}
+                          onChange={(e) => setCustomDraft({ ...customDraft, [f.field_key]: e.target.value })}
+                          className="input"
                         >
-                          {savingFields ? 'Saving…' : 'Save fields'}
-                        </button>
+                          <option value="">Select</option>
+                          {(f.options || []).map((opt) => (
+                            <option key={opt} value={opt}>{opt}</option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type={f.field_type === 'number' ? 'number' : f.field_type === 'date' ? 'date' : 'text'}
+                          value={customDraft[f.field_key] || ''}
+                          onChange={(e) => setCustomDraft({ ...customDraft, [f.field_key]: e.target.value })}
+                          className="input"
+                        />
                       )}
-                    </div>
+                    </label>
+                  ))}
+                  {canWork && lead.permissions?.canEdit && (
+                    <button
+                      type="button"
+                      disabled={savingFields}
+                      onClick={async () => {
+                        setSavingFields(true);
+                        try {
+                          await api.patch(`/leads/${id}`, { custom_fields: customDraft });
+                          await fetchLeadData();
+                        } catch (err) {
+                          alert(err.response?.data?.detail || 'Could not save fields');
+                        } finally {
+                          setSavingFields(false);
+                        }
+                      }}
+                      className="btn btn-primary disabled:opacity-50"
+                    >
+                      {savingFields ? 'Saving…' : 'Save fields'}
+                    </button>
                   )}
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </section>
+          )}
 
         </div>
 

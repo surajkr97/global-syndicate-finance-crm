@@ -4,18 +4,12 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import api from '../../../services/api';
 import { format, isPast, isToday, parseISO, compareAsc, differenceInDays } from 'date-fns';
-import { motion, AnimatePresence } from 'framer-motion';
-import { VARIANTS, TRANSITIONS } from '../../../lib/motion';
-import {
-  CheckCircle2,
-  AlertCircle,
-  Clock,
-  Calendar,
-  ChevronRight,
-  Filter
-} from 'lucide-react';
+import { useT } from '../../../contexts/LocaleContext';
+import Segmented from '../../../components/ui/Segmented';
+import { CheckCircle2, ChevronRight } from 'lucide-react';
 
 export default function FollowUps() {
+  const t = useT();
   const [followUps, setFollowUps] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all'); // all, today, overdue, pending
@@ -109,225 +103,116 @@ export default function FollowUps() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="w-5 h-5 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div role="status" aria-label={t('Loading')} className="w-5 h-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   const hasFollowUps = followUps.length > 0;
+  const sections = [
+    { key: 'overdue', title: 'Overdue', items: groupedData.overdue, dot: 'bg-error' },
+    { key: 'today', title: 'Due today', items: groupedData.today, dot: 'bg-accent' },
+    { key: 'upcoming', title: 'Coming up', items: groupedData.upcoming, dot: 'bg-border-strong' },
+    { key: 'completed', title: 'Done recently', items: groupedData.completed, dot: 'bg-success' },
+  ].filter((section) => section.items.length > 0);
 
   return (
-    <motion.div
-      variants={VARIANTS.page}
-      initial="hidden"
-      animate="show"
-      className="min-h-[calc(100vh-56px)] bg-page pb-8"
-    >
-      <motion.div variants={VARIANTS.header} className="page-header">
+    <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
+      <div className="page-header">
         <div>
-          <h1 className="page-title">Follow-ups</h1>
-          <p className="page-subtitle">Due, overdue, and upcoming</p>
+          <h1 className="page-title">{t('Follow-ups')}</h1>
+          <p className="page-subtitle">{t('Calls and messages you promised to make, by date')}</p>
         </div>
-        <div className="flex items-center gap-1 p-1 rounded-lg border border-border bg-surface" role="group" aria-label="Filter follow-ups">
-          {['all', 'today', 'overdue'].map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => setFilter(f)}
-              className={`px-3 py-1.5 text-[12px] font-medium rounded-md capitalize transition-colors ${
-                filter === f ? 'bg-accent/15 text-accent' : 'text-muted hover:text-primary'
-              }`}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
-      </motion.div>
+        <Segmented
+          label={t('Filter follow-ups')}
+          value={filter}
+          onChange={setFilter}
+          options={[
+            { id: 'all', label: t('All') },
+            { id: 'today', label: t('Today') },
+            { id: 'overdue', label: t('Overdue') },
+          ]}
+        />
+      </div>
 
-      <div className="page-body space-y-4">
+      <div className="page-body space-y-6">
         {!hasFollowUps ? (
-          <EmptyState />
+          <EmptyState t={t} />
         ) : (
-          <motion.div
-            variants={VARIANTS.container}
-            initial="hidden"
-            animate="show"
-            className="space-y-8"
-          >
-
-            {/* OVERDUE SECTION - "Pressure" */}
-            <AnimatePresence>
-              {groupedData.overdue.length > 0 && (
-                <motion.div key="overdue-section" variants={VARIANTS.container} className="space-y-2">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="flex h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    <h2 className="text-sm font-bold text-rose-600 ">Overdue Requirements</h2>
-                  </div>
-                  <div className="space-y-2">
-                    {groupedData.overdue.map((item) => (
-                      <FollowUpCard
-                        key={item.id}
-                        item={item}
-                        type="overdue"
-                        onStatusChange={handleStatusChange}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* TODAY SECTION */}
-            <AnimatePresence>
-              {groupedData.today.length > 0 && (
-                <motion.div key="today-section" variants={VARIANTS.container} className="space-y-2">
-                  <div className="flex items-center gap-2 mb-3">
-                    <span className="flex h-2 w-2 rounded-full bg-indigo-500"></span>
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white ">Today's Focus</h2>
-                  </div>
-                  <div className="space-y-2">
-                    {groupedData.today.map((item) => (
-                      <FollowUpCard
-                        key={item.id}
-                        item={item}
-                        type="today"
-                        onStatusChange={handleStatusChange}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* UPCOMING SECTION */}
-            <AnimatePresence>
-              {groupedData.upcoming.length > 0 && (
-                <motion.div key="upcoming-section" variants={VARIANTS.container} className="space-y-2">
-                  <div className="flex items-center gap-2 mb-3 opacity-60">
-                    <Calendar size={14} className="text-slate-500" />
-                    <h2 className="text-sm font-bold text-slate-500 ">Upcoming</h2>
-                  </div>
-                  <div className="space-y-2">
-                    {groupedData.upcoming.map((item) => (
-                      <FollowUpCard
-                        key={item.id}
-                        item={item}
-                        type="upcoming"
-                        onStatusChange={handleStatusChange}
-                      />
-                    ))}
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* COMPLETED SECTION */}
-            {groupedData.completed.length > 0 && (
-              <motion.div variants={VARIANTS.container} className="pt-8 opacity-60 hover:opacity-100 transition-opacity">
-                <h3 className="text-xs font-bold text-slate-400 mb-4">Completed Recently</h3>
-                <div className="space-y-2">
-                  {groupedData.completed.map((item) => (
-                    <FollowUpCard
-                      key={item.id}
-                      item={item}
-                      type="completed"
-                      onStatusChange={handleStatusChange}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
-
-          </motion.div>
+          sections.map((section) => (
+            <section key={section.key} aria-label={t(section.title)}>
+              <h2 className="flex items-center gap-2 mb-2 text-[15px] font-semibold text-primary">
+                <span aria-hidden="true" className={`h-2 w-2 rounded-full ${section.dot}`} />
+                {t(section.title)}
+                <span className="text-[13px] font-normal text-muted tabular-nums">{section.items.length}</span>
+              </h2>
+              <div className="panel divide-y divide-border-subtle">
+                {section.items.map((item) => (
+                  <FollowUpRow key={item.id} item={item} type={section.key} onStatusChange={handleStatusChange} t={t} />
+                ))}
+              </div>
+            </section>
+          ))
         )}
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-function FollowUpCard({ item, type, onStatusChange }) {
+function FollowUpRow({ item, type, onStatusChange, t }) {
   const isCompleted = type === 'completed';
   const isOverdue = type === 'overdue';
   const isTodayDate = type === 'today';
 
   const date = item.scheduled_date ? (() => { try { const d = parseISO(item.scheduled_date); return isNaN(d.getTime()) ? null : d; } catch { return null; } })() : null;
   const overdueDays = isOverdue && date ? differenceInDays(new Date(), date) : 0;
-  const overdueLabel = overdueDays > 0 ? `+${overdueDays}d` : '!';
-
-  const styles = {
-    overdue: "border-l-rose-500 bg-rose-50/10 dark:bg-rose-900/10 hover:border-l-[6px]",
-    today: "border-l-indigo-500 bg-card hover:border-l-[6px]",
-    upcoming: "border-l-subtle bg-card opacity-90",
-    completed: "border-l-emerald-500 bg-surface opacity-60 grayscale"
-  };
+  const whenText = isTodayDate ? t('Today') : (date ? format(date, 'd MMM') : (item.scheduled_date || '—'));
 
   return (
-    <motion.div
-      variants={VARIANTS.row}
-      layout
-      exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
-      className={`group relative flex items-center gap-4 p-4 rounded-r-lg border-l-4 shadow-sm border border-y-slate-100 dark:border-y-slate-800 border-r-slate-100 dark:border-r-slate-800 transition-all ${styles[type] || styles.upcoming}`}
-    >
-      {/* 1. Checkbox Action */}
-      <div className="flex-shrink-0">
-        <button
-          onClick={() => onStatusChange(item.id, isCompleted ? 'Pending' : 'Completed')}
-          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all
-               ${isCompleted
-              ? 'bg-emerald-500 border-emerald-500 text-white'
-              : 'border-slate-300 dark:border-slate-600 hover:border-indigo-500 text-transparent hover:text-indigo-500'}`}
-        >
-          <CheckCircle2 size={12} fill="currentColor" />
-        </button>
-      </div>
+    <div className="group flex items-center gap-4 px-5 min-h-[56px] py-2 hover:bg-surface-elevated">
+      <button
+        type="button"
+        onClick={() => onStatusChange(item.id, isCompleted ? 'Pending' : 'Completed')}
+        aria-label={isCompleted ? t('Mark as pending') : t('Mark as done')}
+        className={`w-5 h-5 shrink-0 rounded-full border flex items-center justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+          isCompleted ? 'bg-success border-success text-white' : 'border-border-strong hover:border-accent text-transparent hover:text-accent'
+        }`}
+      >
+        <CheckCircle2 size={12} fill="currentColor" aria-hidden="true" />
+      </button>
 
-      {/* 2. Content */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-4">
-          <h3 className={`text-sm font-bold text-slate-900 dark:text-white truncate ${isCompleted ? 'line-through text-slate-500' : ''}`}>
-            {item.channel ? `${item.channel.toUpperCase()} · ` : ''}{item.notes || 'Contact Lead'}
-          </h3>
-          {isOverdue && (
-            <span className="flex-shrink-0 text-[11px] font-black bg-rose-100 dark:bg-rose-900 text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded">
-              {overdueLabel}
-            </span>
+        <p className={`text-[14px] truncate ${isCompleted ? 'line-through text-muted' : 'text-primary font-medium'}`}>
+          {item.notes || t('Contact lead')}
+        </p>
+        <p className="flex items-center gap-2 text-[13px] text-muted truncate">
+          {item.channel && <span className="badge badge-neutral capitalize">{t(item.channel)}</span>}
+          {item.lead_name && (
+            <Link href={`/sales/leads/${item.lead_id}`} className="text-secondary hover:text-accent hover:underline truncate">{item.lead_name}</Link>
           )}
-        </div>
-
-        <div className="flex items-center gap-3 mt-1 text-xs text-muted font-medium">
-          <span className="flex items-center gap-1 hover:text-accent transition-colors cursor-pointer">
-            {item.lead_name}
-          </span>
-          <span>•</span>
-          <span className={`flex items-center gap-1 ${isOverdue ? 'text-error font-semibold' : ''}`}>
-            {isTodayDate ? 'Today' : (date ? format(date, 'MMM d') : (item.scheduled_date || '—'))}
-            {item.scheduled_time && ` @ ${item.scheduled_time}`}
-          </span>
-        </div>
+        </p>
       </div>
 
-      {/* 3. Hover Actions */}
-      <div className="flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-        <Link href={`/sales/leads/${item.lead_id}`}>
-          <div className="p-2 hover:bg-surface-elevated rounded-md text-muted hover:text-accent transition-colors">
-            <ChevronRight size={16} />
-          </div>
-        </Link>
-      </div>
-
-    </motion.div>
-  );
-}
-
-function EmptyState() {
-  return (
-    <div className="panel flex flex-col items-center justify-center py-16 text-center">
-      <div className="w-10 h-10 bg-success/10 rounded-full flex items-center justify-center mb-3">
-        <CheckCircle2 size={18} className="text-success" />
-      </div>
-      <h3 className="text-sm font-medium text-primary">All clear</h3>
-      <p className="text-[13px] text-muted max-w-[220px] mt-1">No follow-ups need attention in this view.</p>
+      {isOverdue && overdueDays > 0 && (
+        <span className="badge badge-error shrink-0">{overdueDays} {t(overdueDays === 1 ? 'day late' : 'days late')}</span>
+      )}
+      <span className="text-[14px] text-secondary tabular-nums shrink-0 text-right min-w-[88px]">
+        {whenText}
+        {item.scheduled_time && <span className="block text-[13px] text-muted">{item.scheduled_time}</span>}
+      </span>
+      <Link href={`/sales/leads/${item.lead_id}`} aria-label={t('Open lead')} className="p-1.5 rounded text-muted hover:text-accent shrink-0">
+        <ChevronRight size={16} aria-hidden="true" />
+      </Link>
     </div>
   );
 }
 
+function EmptyState({ t }) {
+  return (
+    <div className="panel flex flex-col items-center justify-center py-16 text-center">
+      <CheckCircle2 size={22} className="text-success mb-3" aria-hidden="true" />
+      <h3 className="text-[15px] font-medium text-primary">{t('All clear')}</h3>
+      <p className="text-[14px] text-muted max-w-[260px] mt-1">{t('No follow-ups need attention in this view.')}</p>
+    </div>
+  );
+}
