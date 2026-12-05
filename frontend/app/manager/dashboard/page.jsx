@@ -6,22 +6,19 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { format } from 'date-fns';
 import { parseTaskDueDate } from '../../../lib/taskDue';
 import api from '../../../services/api';
-import {
-    Plus,
-    CheckCircle,
-    ShieldAlert,
-    ArrowRight,
-    AlertCircle,
-} from 'lucide-react';
+import { Plus, CheckCircle, ChevronRight } from 'lucide-react';
+import { useT } from '../../../contexts/LocaleContext';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import DashPanel from '../../../components/dashboard/DashPanel';
+import { inr } from '../../../components/dashboard/format';
 import MissedCallsTile from '../../../components/calls/MissedCallsTile';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
 
 export default function ManagerDashboard() {
-    const router = useRouter();
+    const t = useT();
     const [metrics, setMetrics] = useState({
         totalLeads: 0,
         closedLeads: 0,
@@ -94,41 +91,27 @@ export default function ManagerDashboard() {
 
     const stats = [
         {
-            id: 'leads',
-            label: 'Team leads',
-            value: String(metrics.totalLeads),
-            hint: 'Active pipeline',
-            route: '/manager/leads',
+            key: 'revenue',
+            label: t('Team revenue'),
+            value: inr(metrics.totalRevenue),
+            hint: metrics.totalRevenue > 0
+                ? `${inr(metrics.paidRevenue)} ${t('paid')}, ${inr(metrics.outstandingRevenue)} ${t('still to collect')}`
+                : t('No invoices yet'),
+            href: '/manager/invoices',
         },
-        {
-            id: 'closed',
-            label: 'Closed deals',
-            value: String(metrics.closedLeads),
-            hint: 'Converted',
-            route: '/manager/deals',
-        },
-        {
-            id: 'win',
-            label: 'Win rate',
-            value: `${metrics.conversionRate}%`,
-            hint: 'Team conversion',
-            route: '/manager/reports',
-        },
-        {
-            id: 'revenue',
-            label: 'Team revenue',
-            value: `₹${(metrics.totalRevenue / 1000).toFixed(1)}k`,
-            hint: 'Invoiced',
-            route: '/manager/invoices',
-        },
+        { key: 'leads', label: t('Team leads'), value: String(metrics.totalLeads), href: '/manager/leads' },
+        { key: 'closed', label: t('Closed deals'), value: String(metrics.closedLeads), href: '/manager/deals' },
+        { key: 'win', label: t('Win rate'), value: `${metrics.conversionRate}%`, hint: t('Closed out of all leads'), href: '/manager/reports' },
     ];
+
+    const overdueCount = priorityTasks.filter((task) => task.statusReason === 'OVERDUE').length;
 
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Team</h1>
-                    <p className="page-subtitle">Pipeline and work that needs a manager</p>
+                    <p className="page-subtitle">{t('Your team at a glance')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link href="/manager/leads" className="btn btn-secondary">
@@ -144,155 +127,81 @@ export default function ManagerDashboard() {
             </div>
 
             <div className="page-body space-y-5">
-            <OnboardingChecklist />
+                <OnboardingChecklist />
 
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-                {stats.map((stat) => (
-                    <div
-                        key={stat.id}
-                        onClick={() => router.push(stat.route)}
-                        className="panel p-3 cursor-pointer hover:border-border-strong transition-colors"
+                <div className="grid grid-cols-12 items-start gap-5">
+                    <DashPanel
+                        className="col-span-12 lg:col-span-8"
+                        title={t('Team follow-ups')}
+                        subtitle={priorityTasks.length > 0 ? [overdueCount > 0 ? `${overdueCount} ${t('overdue')}` : null, priorityTasks.length - overdueCount > 0 ? `${priorityTasks.length - overdueCount} ${t('due today')}` : null].filter(Boolean).join(', ') : undefined}
                     >
-                        <div className="text-[12px] font-medium text-muted mb-1">{stat.label}</div>
-                        <div className="font-mono text-[22px] font-semibold text-primary tabular-nums">
-                            {stat.value}
-                        </div>
-                        <div className="text-[12px] text-muted mt-1">{stat.hint}</div>
-                    </div>
-                ))}
-                <MissedCallsTile role="manager" />
-            </div>
-
-            {metrics.totalRevenue > 0 && (
-                <div className="panel p-4">
-                    <div className="flex items-center justify-between mb-3">
-                        <h3 className="text-[13px] font-medium text-secondary">Team revenue</h3>
-                        <span className="font-mono text-[13px] font-medium text-primary tabular-nums">
-                            ₹{metrics.totalRevenue.toLocaleString()}
-                        </span>
-                    </div>
-                    <div className="flex h-1.5 rounded-full overflow-hidden bg-surface-elevated">
-                        <div
-                            className="bg-success rounded-l-full"
-                            style={{ width: `${(metrics.paidRevenue / metrics.totalRevenue) * 100}%` }}
-                        />
-                        <div
-                            className="bg-warning rounded-r-full"
-                            style={{
-                                width: `${(metrics.outstandingRevenue / metrics.totalRevenue) * 100}%`,
-                            }}
-                        />
-                    </div>
-                    <div className="flex items-center gap-4 mt-2.5">
-                        <div className="flex items-center gap-1.5">
-                            <div className="w-1.5 h-1.5 rounded-full bg-success" />
-                            <span className="text-[12px] text-secondary">
-                                Paid ₹{metrics.paidRevenue.toLocaleString()}
-                            </span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <div className="w-1.5 h-1.5 rounded-full bg-warning" />
-                            <span className="text-[12px] text-secondary">
-                                Outstanding ₹{metrics.outstandingRevenue.toLocaleString()}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="panel">
-                    <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-                        <AlertCircle size={16} className="text-warning" />
-                        <h3 className="text-[13px] font-medium text-secondary">Needs attention</h3>
-                        <span className="ml-auto text-[12px] text-muted tabular-nums">
-                            {priorityTasks.length}
-                        </span>
-                    </div>
-                    <div className="divide-y divide-border max-h-[280px] overflow-y-auto">
                         {priorityTasks.length === 0 ? (
-                            <div className="px-4 py-10 text-center">
-                                <CheckCircle className="text-success mx-auto mb-2" size={18} />
-                                <p className="text-sm font-medium text-primary">Team is caught up</p>
-                                <p className="text-[13px] text-muted mt-1">No overdue team tasks.</p>
+                            <div className="px-6 py-14 text-center">
+                                <CheckCircle className="mx-auto mb-3 text-success" size={22} strokeWidth={1.75} />
+                                <h3 className="text-[15px] font-medium text-primary">Team is caught up</h3>
+                                <p className="mx-auto mt-1 max-w-sm text-[14px] text-muted">
+                                    {t('No overdue team tasks. Check the team board to see who is working on what.')}
+                                </p>
+                                <Link href="/manager/team" className="btn btn-secondary mt-4">{t('Open team board')}</Link>
                             </div>
                         ) : (
-                            priorityTasks.map((task) => (
-                                <div
-                                    key={task.id}
-                                    onClick={() => router.push('/manager/tasks')}
-                                    className="group flex items-center justify-between px-4 py-2.5 hover:bg-surface-elevated cursor-pointer transition-colors"
-                                >
-                                    <div className="flex items-center gap-2 min-w-0">
-                                        <div
-                                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                                                task.statusReason === 'OVERDUE' ? 'bg-error' : 'bg-warning'
-                                            }`}
-                                        />
-                                        <div className="min-w-0">
-                                            <span className="text-sm text-secondary truncate block">
-                                                {task.title}
-                                            </span>
-                                            <span className="text-[11px] text-muted">
-                                                {task.statusReason === 'OVERDUE'
-                                                    ? 'Overdue'
-                                                    : task.statusReason}
-                                                {task.dueDate
-                                                    ? ` · ${(() => {
-                                                          const d = parseTaskDueDate(task.dueDate);
-                                                          return d ? format(d, 'MMM d') : task.dueDate;
-                                                      })()}`
-                                                    : ''}
-                                            </span>
-                                        </div>
-                                    </div>
-                                    <ArrowRight
-                                        size={14}
-                                        className="text-muted group-hover:text-primary shrink-0"
-                                    />
-                                </div>
-                            ))
+                            <ul className="divide-y divide-border-subtle">
+                                {priorityTasks.map((task) => {
+                                    const due = task.dueDate ? parseTaskDueDate(task.dueDate) : null;
+                                    return (
+                                        <li key={task.id}>
+                                            <Link
+                                                href="/manager/tasks"
+                                                className="group flex min-h-[60px] items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                                            >
+                                                <span className={`badge w-[84px] shrink-0 justify-center ${task.statusReason === 'OVERDUE' ? 'badge-error' : 'badge-warning'}`}>
+                                                    {task.statusReason === 'OVERDUE' ? 'Overdue' : t('Due today')}
+                                                </span>
+                                                <span className="min-w-0 flex-1 truncate text-[15px] font-medium text-primary">{task.title}</span>
+                                                {task.dueDate && (
+                                                    <span className="shrink-0 text-[13px] tabular-nums text-muted">
+                                                        {due ? format(due, 'd MMM') : task.dueDate}
+                                                    </span>
+                                                )}
+                                                <ChevronRight size={14} className="shrink-0 text-border-strong group-hover:text-accent" aria-hidden="true" />
+                                            </Link>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
                         )}
-                    </div>
-                    <div className="px-4 py-2.5 border-t border-border">
-                        <Link
-                            href="/manager/tasks"
-                            className="text-xs font-medium text-muted hover:text-primary inline-flex items-center gap-1"
-                        >
-                            Team tasks <ArrowRight size={12} />
-                        </Link>
-                    </div>
+                        <div className="border-t border-border-subtle px-5 py-3">
+                            <Link href="/manager/tasks" className="text-[13px] font-medium text-accent hover:text-accent-hover">
+                                Team tasks
+                            </Link>
+                        </div>
+                    </DashPanel>
+
+                    <DashPanel className="col-span-12 lg:col-span-4" title={t('Go to')}>
+                        <ul className="divide-y divide-border-subtle">
+                            {[
+                                { label: 'Unassigned pool', href: '/manager/leads/unassigned' },
+                                { label: 'Team board', href: '/manager/team' },
+                                { label: 'Deals', href: '/manager/deals' },
+                                { label: 'Reports', href: '/manager/reports' },
+                            ].map((item) => (
+                                <li key={item.href}>
+                                    <Link
+                                        href={item.href}
+                                        className="group flex min-h-[52px] items-center justify-between px-5 transition-colors hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                                    >
+                                        <span className="text-[14px] text-primary">{item.label}</span>
+                                        <ChevronRight size={14} className="text-border-strong group-hover:text-accent" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </DashPanel>
                 </div>
 
-                <div className="panel">
-                    <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-                        <ShieldAlert size={16} className="text-muted" />
-                        <h3 className="text-[13px] font-medium text-secondary">Quick links</h3>
-                    </div>
-                    <div className="divide-y divide-border">
-                        {[
-                            { label: 'Unassigned pool', href: '/manager/leads/unassigned' },
-                            { label: 'Team board', href: '/manager/team' },
-                            { label: 'Deals', href: '/manager/deals' },
-                            { label: 'Reports', href: '/manager/reports' },
-                        ].map((item) => (
-                            <Link
-                                key={item.href}
-                                href={item.href}
-                                className="group flex items-center justify-between px-4 py-2.5 hover:bg-surface-elevated transition-colors"
-                            >
-                                <span className="text-sm text-secondary group-hover:text-primary">
-                                    {item.label}
-                                </span>
-                                <ArrowRight
-                                    size={14}
-                                    className="text-muted group-hover:text-primary"
-                                />
-                            </Link>
-                        ))}
-                    </div>
-                </div>
-            </div>
+                <StatementStrip title={t('Summary')} items={stats}>
+                    <MissedCallsTile role="manager" />
+                </StatementStrip>
             </div>
         </div>
     );
