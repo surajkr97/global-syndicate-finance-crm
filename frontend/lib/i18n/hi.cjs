@@ -412,6 +412,7 @@ const hi = {
   "No one answered": "किसी ने जवाब नहीं दिया",
   "Hung up in the menu": "मेन्यू में कॉल काट दी",
   "Call in progress": "कॉल जारी है",
+  "Template message": "टेम्पलेट संदेश",
 };
 
 module.exports = hi;

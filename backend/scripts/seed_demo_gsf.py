@@ -377,6 +377,7 @@ def main():
     settings = db.query(CompanySettings).filter(CompanySettings.company_id == cid).first()
     token = exotel_ivr.new_token()
     settings.exotel_ivr_token = token
+    settings.onboarding_dismissed = 1
     settings.address = "Unit 402, Trade Centre, Bandra Kurla Complex, Mumbai, Maharashtra 400051"
     settings.gst_number = gstin("27", random.Random(7))
     settings.pan = "AABCG5678K"

@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import api from '../../services/api';
+import { useT } from '../../contexts/LocaleContext';
 
 export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onChanged }) {
+  const t = useT();
   const [templates, setTemplates] = useState([]);
   const [items, setItems] = useState([]);
   const [templateId, setTemplateId] = useState('');
@@ -127,25 +129,35 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
       )}
       {!hideHistory && (
       <div className="space-y-3">
-        {items.map((row) => (
-          <div key={row.id} className="text-xs">
-            <p className="font-medium text-slate-700 dark:text-slate-200">{row.to_phone}</p>
-            <div className="flex items-center justify-between mt-1 text-slate-400">
-              <span>{row.status}{row.error ? ` — ${row.error}` : ''}</span>
-              <span>
-                {row.created_at
-                  ? (() => {
-                      try {
-                        return formatDistanceToNow(parseISO(row.created_at), { addSuffix: true });
-                      } catch {
-                        return row.created_at;
-                      }
-                    })()
-                  : ''}
-              </span>
+        {items.map((row) => {
+          const inbound = row.direction === 'inbound';
+          let when = row.created_at || '';
+          if (row.created_at) {
+            try {
+              when = formatDistanceToNow(parseISO(row.created_at), { addSuffix: true });
+            } catch {
+              when = row.created_at;
+            }
+          }
+          return (
+            <div key={row.id} className={`flex ${inbound ? 'justify-start' : 'justify-end'}`}>
+              <div
+                className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                  inbound
+                    ? 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-100 rounded-bl-sm'
+                    : 'bg-emerald-50 text-emerald-950 dark:bg-emerald-900/40 dark:text-emerald-50 rounded-br-sm'
+                }`}
+              >
+                <p className="whitespace-pre-wrap break-words">{row.body || t('Template message')}</p>
+                <p className="mt-1 text-[11px] text-slate-400">
+                  {when}
+                  {!inbound && row.status ? ` · ${row.status}` : ''}
+                  {row.error ? ` — ${row.error}` : ''}
+                </p>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         {items.length === 0 && (
           <p className="text-xs text-slate-400 text-center py-2">No WhatsApp messages yet.</p>
         )}
