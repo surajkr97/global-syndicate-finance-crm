@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from decimal import Decimal
 
 from app.database import get_db
-from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, is_platform_admin
+from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access
 from app.models.core.user import User
 from app.models.sales.client import Client
 from app.models.finance.invoice import Invoice, InvoiceItem
@@ -45,8 +45,6 @@ class InvoiceCreate(BaseModel):
 
 
 def require_purchase(current_user: User = Depends(get_current_user)) -> User:
-    if is_platform_admin(current_user):
-        return current_user
     if current_user.role not in PURCHASE_ROLES:
         raise HTTPException(status_code=403, detail="Purchase department access required")
     return current_user
@@ -358,7 +356,7 @@ def create_invoice(
 ):
     """Create a new invoice from purchase department"""
     if current_user.company_id is None:
-        raise HTTPException(status_code=403, detail="Platform Admin cannot create invoices")
+        raise HTTPException(status_code=403, detail="Company context required")
     if not body.items:
         raise HTTPException(status_code=400, detail="At least one line item is required")
     if body.tax is not None and body.tax < 0:

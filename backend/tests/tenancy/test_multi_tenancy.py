@@ -50,7 +50,7 @@ def test_multi_tenancy_lead_isolation(client, db):
     assert len(leads) == 1
 
 
-def test_platform_admin_bypass(client, db):
+def test_user_without_company_sees_no_leads(client, db):
     company_a = create_company(db, name="Company A", company_code="COA")
 
     lead_a = Lead(
@@ -63,18 +63,16 @@ def test_platform_admin_bypass(client, db):
     db.add(lead_a)
     db.commit()
 
-    platform_admin = create_active_user(
+    orphan_admin = create_active_user(
         db,
-        email="platform@admin.com",
+        email="orphan@admin.com",
         role="admin",
         company_id=None,
-        full_name="Platform Admin",
+        full_name="Orphan Admin",
     )
 
-    login_user(client, platform_admin.email)
+    login_user(client, orphan_admin.email)
     response = client.get("/api/leads/")
     assert response.status_code == 200
 
-    leads = response.json()["items"]
-    assert any(l["name"] == "Lead A" for l in leads)
-    assert len(leads) == 1
+    assert response.json()["items"] == []

@@ -3,14 +3,8 @@
 import pytest
 
 from app.models.core.enums import CompanyStatus, UserStatus
-from app.services.billing.seed import seed_plans
 from app.services.company.sandbox import create_sandbox, destroy_sandbox, find_active_sandbox
 from tests.helpers.factories import create_company
-
-
-@pytest.fixture(autouse=True)
-def _plans(db):
-    seed_plans(db)
 
 
 def test_create_sandbox_returns_admin_and_password(db):

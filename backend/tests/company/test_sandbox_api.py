@@ -2,8 +2,6 @@
 
 import pytest
 
-from app.models.billing import Plan
-from app.services.billing.seed import seed_plans
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company
@@ -12,7 +10,6 @@ from tests.helpers.factories import create_company
 @pytest.fixture(autouse=True)
 def _reset_and_seed(db):
     auth_limiter._buckets.clear()
-    seed_plans(db)
     yield
     auth_limiter._buckets.clear()
 
@@ -75,17 +72,6 @@ def test_destroy_from_parent(client, db):
         headers={"Content-Type": "application/x-www-form-urlencoded"},
     )
     assert bad.status_code in (401, 403)
-
-
-def test_checkout_blocked_for_sandbox(client, db):
-    _admin(client, db, "S05")
-    created = client.post("/api/sandbox").json()
-    login_user(client, created["admin_email"], password=created["password"])
-    plan = db.query(Plan).filter(Plan.name == "Starter").first()
-    assert plan is not None
-    res = client.post("/api/billing/checkout", json={"plan_id": plan.id})
-    assert res.status_code == 400
-    assert "sandbox" in res.json()["detail"].lower()
 
 
 def test_me_is_sandbox_false_for_live(client, db):

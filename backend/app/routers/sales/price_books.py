@@ -12,7 +12,7 @@ from app.models.core.user import User
 from app.models.sales.price_book import PriceBook, PriceBookEntry
 from app.models.sales.product import Product
 from app.services.sales.price_books import set_default_book
-from app.utils.dependencies import apply_company_scope, get_current_user, is_platform_admin
+from app.utils.dependencies import apply_company_scope, get_current_user
 
 router = APIRouter()
 
@@ -40,7 +40,7 @@ class EntriesWrite(BaseModel):
 
 
 def _require_company(user: User) -> int:
-    if is_platform_admin(user) or user.company_id is None:
+    if user.company_id is None:
         raise HTTPException(status_code=403, detail="User must be assigned to a company")
     return user.company_id
 

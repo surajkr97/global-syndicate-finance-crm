@@ -10,8 +10,7 @@ export default function Layout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const pathname = usePathname();
     const { user } = useAuth();
-    const isPublic = ['/', '/login', '/signup'].includes(pathname)
-        || pathname.startsWith('/platform')
+    const isPublic = ['/', '/login'].includes(pathname)
         || pathname.startsWith('/admin')
         || pathname === '/f'
         || pathname.startsWith('/f/')

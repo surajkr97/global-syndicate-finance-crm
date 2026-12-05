@@ -9,7 +9,7 @@ from app.database import get_db
 from app.models.core.user import User
 from app.models.ops.stock_item import StockItem
 from app.models.finance.ledger import LedgerEntry
-from app.utils.dependencies import get_current_user, apply_company_scope, is_platform_admin
+from app.utils.dependencies import get_current_user, apply_company_scope
 
 
 router = APIRouter()
@@ -19,7 +19,7 @@ INVENTORY_MANAGE_ROLES = {"purchase", "md", "admin"}
 
 
 def require_inventory_view_user(current_user: User = Depends(get_current_user)) -> User:
-    if is_platform_admin(current_user) or current_user.company_id is None:
+    if current_user.company_id is None:
         raise HTTPException(status_code=403, detail="Company inventory context required")
     if current_user.role not in INVENTORY_VIEW_ROLES:
         raise HTTPException(status_code=403, detail="Inventory access required")

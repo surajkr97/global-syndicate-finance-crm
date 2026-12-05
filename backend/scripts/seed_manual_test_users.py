@@ -1,7 +1,7 @@
 """Create manual-testing accounts in the live dev DB (crm.db) without touching existing data.
 
 Creates one company ("Manual QA Co") with a user per app role (admin, manager,
-sales, md, purchase), plus a platform admin (company_id=NULL) for /platform/login.
+sales, md, purchase).
 Safe to re-run: skips any email that already exists.
 
 Run from backend/:
@@ -35,9 +35,6 @@ ROLE_USERS = [
 
 # Roles that need a primary team for pipeline writes (leads/clients/tasks).
 TEAM_MEMBER_ROLES = ("manager", "sales", "md", "purchase", "admin")
-
-PLATFORM_ADMIN_EMAIL = "qa-platform-admin@manualtest.local"
-PLATFORM_ADMIN_NAME = "QA Platform Admin"
 
 
 def _ensure_qa_team(db, company: Company, users_by_role: dict) -> Team:
@@ -123,22 +120,6 @@ def main():
             db.flush()
             users_by_role[role] = user
             created.append((role, email))
-
-        existing_pa = db.query(User).filter(User.email == PLATFORM_ADMIN_EMAIL).first()
-        if not existing_pa:
-            pa = User(
-                email=PLATFORM_ADMIN_EMAIL,
-                full_name=PLATFORM_ADMIN_NAME,
-                hashed_password=hashed,
-                role="admin",
-                company_id=None,
-                status="active",
-                is_active=True,
-            )
-            db.add(pa)
-            created.append(("platform_admin", PLATFORM_ADMIN_EMAIL))
-        else:
-            skipped.append(PLATFORM_ADMIN_EMAIL)
 
         db.flush()
         _ensure_qa_team(db, company, users_by_role)
