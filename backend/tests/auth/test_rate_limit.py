@@ -36,38 +36,15 @@ def test_rate_limiting_isolation(client, db):
     email1 = "user1@test.com"
     email2 = "user2@test.com"
 
-    for _ in range(5):
-        client.post(
-            "/api/auth/signup",
-            json={
-                "email": email1,
-                "password": "password123",
-                "full_name": "U1",
-                "company_name": "C1",
-                "phone": "1234567890",
-            },
+    def attempt(email):
+        return client.post(
+            "/api/auth/login",
+            data={"username": email, "password": "wrongpassword"},
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
         )
 
-    res1 = client.post(
-        "/api/auth/signup",
-        json={
-            "email": email1,
-            "password": "password123",
-            "full_name": "U1",
-            "company_name": "C1",
-            "phone": "1234567890",
-        },
-    )
-    assert res1.status_code == 429
+    for _ in range(10):
+        attempt(email1)
 
-    res2 = client.post(
-        "/api/auth/signup",
-        json={
-            "email": email2,
-            "password": "password123",
-            "full_name": "U2",
-            "company_name": "C2",
-            "phone": "1234567890",
-        },
-    )
-    assert res2.status_code != 429
+    assert attempt(email1).status_code == 429
+    assert attempt(email2).status_code != 429

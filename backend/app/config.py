@@ -64,7 +64,6 @@ class Settings(BaseSettings):
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
     RAZORPAY_WEBHOOK_SECRET: str = ""
-    TRIAL_DAYS: int = 14
 
     # Public API base for OAuth redirect_uri (no trailing slash)
     PUBLIC_API_URL: str = "http://localhost:8000"

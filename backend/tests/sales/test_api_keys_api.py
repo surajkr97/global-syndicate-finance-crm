@@ -4,7 +4,6 @@ import pytest
 
 from app.models.billing import Plan, Subscription
 from app.models.core.api_key import ApiUsageDaily
-from app.services.billing.seed import seed_plans, backfill_api_quotas
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company, create_client
@@ -147,10 +146,9 @@ def test_public_client_deal_invoice_and_foreign_fk(client, db):
 
 def test_quota_429_then_next_utc_day_allowed(client, db):
     company, admin = _company_with_admin(db, code="KQ")
-    seed_plans(db)
-    backfill_api_quotas(db)
-    plan = db.query(Plan).filter(Plan.name == "Starter").one()
-    plan.max_api_requests_per_day = 1
+    plan = Plan(name="Starter", price_monthly=0, max_users=10, max_teams=3, max_api_requests_per_day=1)
+    db.add(plan)
+    db.flush()
     db.add(Subscription(company_id=company.id, plan_id=plan.id, status="active"))
     db.commit()
     login_user(client, admin.email)

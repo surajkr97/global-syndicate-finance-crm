@@ -10,7 +10,7 @@ from app.models.finance.invoice import InvoiceItem
 from app.models.ops.stock_item import StockItem
 from app.models.sales.product import BILLING_INTERVALS, PRODUCT_KINDS, Product
 from app.models.sales.quote import QuoteItem
-from app.utils.dependencies import apply_company_scope, get_current_user, is_platform_admin
+from app.utils.dependencies import apply_company_scope, get_current_user
 
 router = APIRouter()
 
@@ -84,7 +84,7 @@ def _normalize_billing_interval(kind: str, billing_interval: Optional[str]) -> O
 
 
 def _require_company(user: User) -> None:
-    if is_platform_admin(user) or user.company_id is None:
+    if user.company_id is None:
         raise HTTPException(status_code=403, detail="User must be assigned to a company")
 
 

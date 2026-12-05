@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.utils.dependencies import get_current_user, is_platform_admin
+from app.utils.dependencies import get_current_user
 from app.models.core.user import User
 from app.services.team_bootstrap import ensure_user_teams
 
@@ -19,7 +19,7 @@ def list_my_teams(
     List teams the current user belongs to (company-scoped).
     Used for dropdowns / active-team switcher.
     """
-    if is_platform_admin(current_user) or current_user.company_id is None:
+    if current_user.company_id is None:
         return {"teams": []}
 
     teams = ensure_user_teams(db, current_user)

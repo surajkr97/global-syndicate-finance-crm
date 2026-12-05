@@ -14,7 +14,7 @@ class User(Base):
     hashed_password = Column(String(255), nullable=False)
     role = Column(Enum(UserRole, values_callable=lambda x: [e.value for e in x], native_enum=False, length=50), nullable=False, default=UserRole.SALES)
     status = Column(Enum(UserStatus, values_callable=lambda x: [e.value for e in x], native_enum=False, length=20), nullable=False, default=UserStatus.PENDING)
-    company_id = Column(Integer, ForeignKey("companies.id"), nullable=True, index=True)  # NULL for Platform Admin
+    company_id = Column(Integer, ForeignKey("companies.id"), nullable=True, index=True)
     team_id = Column(Integer, ForeignKey("teams.id"), nullable=True)
     manager_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     phone = Column(String(50), nullable=True)
@@ -31,7 +31,7 @@ class User(Base):
     totp_confirmed_at = Column(DateTime(timezone=True), nullable=True)
     token_version = Column(Integer, nullable=False, default=0)
 
-    # Company (Platform Admin may have company_id=NULL)
+    # Company
     company = relationship("Company", backref="users")
 
     # Multi-team memberships

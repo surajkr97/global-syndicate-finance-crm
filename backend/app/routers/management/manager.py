@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.database import get_db
 from app.services.sales.recycle import hide_deleted_lead_rows
-from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, is_platform_admin, get_active_team_id
+from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.task import Task
@@ -30,8 +30,6 @@ MANAGER_ROLES = {"manager", "md", "admin"}
 
 
 def require_manager(current_user: User = Depends(get_current_user)) -> User:
-    if is_platform_admin(current_user):
-        return current_user
     if current_user.role.value not in MANAGER_ROLES:
         raise HTTPException(status_code=403, detail="Manager access required")
     return current_user
@@ -186,7 +184,7 @@ def manager_remove_team_member(
     Manager can remove a Sales Executive from a team they belong to.
     MD/Admin can also use this endpoint (per MANAGER_ROLES), but Company Admin routes still exist.
     """
-    if is_platform_admin(current_user) or current_user.company_id is None:
+    if current_user.company_id is None:
         raise HTTPException(status_code=403, detail="Company context required")
 
     team = apply_company_scope(db.query(Team), Team, current_user).filter(Team.id == team_id).first()
@@ -834,7 +832,7 @@ def get_company_teams(
     current_user: User = Depends(require_manager),
 ):
     """List all teams in the manager's company (for transfer requests)"""
-    if is_platform_admin(current_user) or current_user.company_id is None:
+    if current_user.company_id is None:
         return {"teams": []}
         
     teams = apply_company_scope(db.query(Team), Team, current_user).order_by(Team.name.asc()).all()

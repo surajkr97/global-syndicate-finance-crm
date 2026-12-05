@@ -1,9 +1,7 @@
 from sqlalchemy import inspect
 
-from app.models.billing import Plan
 from app.models.core.api_key import ApiKey, ApiUsageDaily
 from app.models.core.enums import ApiKeyAccess
-from app.services.billing.seed import seed_plans, backfill_api_quotas
 from tests.helpers.factories import create_company
 
 
@@ -40,18 +38,3 @@ def test_can_persist_api_key_and_usage_row(db):
     assert key.id is not None
     assert usage.request_count == 3
 
-
-def test_seed_and_backfill_set_plan_api_quotas(db):
-    seed_plans(db)
-    backfill_api_quotas(db)
-    starter = db.query(Plan).filter(Plan.name == "Starter").one()
-    growth = db.query(Plan).filter(Plan.name == "Growth").one()
-    enterprise = db.query(Plan).filter(Plan.name == "Enterprise").one()
-    assert starter.max_api_requests_per_day == 1000
-    assert growth.max_api_requests_per_day == 10000
-    assert enterprise.max_api_requests_per_day is None
-    growth.max_api_requests_per_day = 50
-    db.commit()
-    backfill_api_quotas(db)
-    db.refresh(growth)
-    assert growth.max_api_requests_per_day == 50

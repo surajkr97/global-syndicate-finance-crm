@@ -16,7 +16,6 @@ from app.models.core.chat import ChatAttachment, ChatMessage
 from app.models.core.team import Team
 from app.models.core.team_membership import TeamMembership
 from app.routers.chat import files as files_router
-from app.services.billing.seed import seed_plans
 from app.services.chat import files, filetypes, service
 from app.services.chat.realtime import hub
 from app.services.chat.reconcile import reconcile
@@ -45,7 +44,6 @@ def files_on(chat_on, tmp_path, monkeypatch):
 
 @pytest.fixture
 def chat(org, files_on, db):
-    seed_plans(db)
     sales, md = As("sales@a.test"), As("md@a.test")
     conv_id = sales.start(org["users"]["md"].id).json()["id"]
     return {"sales": sales, "md": md, "conv": conv_id, "root": files_on, "org": org}
@@ -380,18 +378,6 @@ def test_low_disk_is_507(chat, monkeypatch):
     res = upload(upload_token(chat["sales"]), chat["conv"], JPEG)
     assert res.status_code == 507
     assert stored(chat["root"]) == [] and temp_files(chat["root"]) == []
-
-
-def test_storage_quota_is_402_and_counts_chat_files(chat, db, monkeypatch):
-    from app.services.billing import limits
-
-    upload(upload_token(chat["sales"]), chat["conv"], JPEG)
-    company_id = chat["org"]["a"].id
-    assert limits.storage_used_bytes(db, company_id) == len(JPEG)
-    monkeypatch.setattr(limits, "storage_used_bytes", lambda _db, _cid: 10**15)
-    res = upload(upload_token(chat["sales"]), chat["conv"], JPEG)
-    assert res.status_code == 402
-    assert len(stored(chat["root"])) == 1 and temp_files(chat["root"]) == []
 
 
 def test_failed_commit_after_move_leaves_no_file(chat, db, monkeypatch):

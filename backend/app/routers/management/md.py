@@ -7,7 +7,7 @@ import calendar
 
 from app.database import get_db
 from app.services.sales.recycle import hide_deleted_lead_rows
-from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, is_platform_admin, get_active_team_id
+from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.client import Client
@@ -35,8 +35,6 @@ def _role_str(user: User) -> str:
 
 
 def require_md(current_user: User = Depends(get_current_user)) -> User:
-    if is_platform_admin(current_user):
-        return current_user
     if _role_str(current_user) not in MD_ROLES:
         raise HTTPException(status_code=403, detail="MD access required")
     return current_user
@@ -902,9 +900,6 @@ def get_monthly_performance(
     """
     Monthly performance leaderboard (1st to end of month).
     """
-    if is_platform_admin(current_user):
-        raise HTTPException(status_code=403, detail="Company context required")
-
     start, end = _month_range_utc(year, month)
 
     # Sales users in the company

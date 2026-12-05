@@ -60,20 +60,6 @@ export function AuthProvider({ children }) {
         return data;
     };
 
-    const signup = async (userData) => {
-        // Map frontend fields (camelCase) to backend expectations (snake_case)
-        const payload = {
-            email: userData.email,
-            password: userData.password,
-            full_name: userData.fullName,
-            phone: userData.phone,
-            company_name: userData.businessName,
-            role: 'sales' // Backend overrides to 'admin' for company creator
-        };
-        const response = await api.post('/auth/signup', payload);
-        return response.data;
-    };
-
     const verify2FA = async (mfa_token, code) => {
         const response = await api.post('/auth/2fa/verify', { mfa_token, code });
         await fetchUser();          // hydrate the user after the session cookie is set
@@ -91,7 +77,7 @@ export function AuthProvider({ children }) {
     };
 
     return (
-        <AuthContext.Provider value={{ user, loading, login, requestOTP, loginOTP, verify2FA, signup, logout, fetchUser }}>
+        <AuthContext.Provider value={{ user, loading, login, requestOTP, loginOTP, verify2FA, logout, fetchUser }}>
             {children}
         </AuthContext.Provider>
     );

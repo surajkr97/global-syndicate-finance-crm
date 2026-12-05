@@ -15,7 +15,7 @@ import httpx
 
 from app.database import get_db
 from app.config import settings
-from app.utils.dependencies import get_current_user, apply_company_scope, is_platform_admin
+from app.utils.dependencies import get_current_user, apply_company_scope
 from app.models.core.user import User
 from app.models.core.enums import TaskPriority
 from app.models.core.team import Team
@@ -270,7 +270,7 @@ def _audit(db: Session, user: User, action: str, entity_type: str, entity_id: st
 
 
 def _ensure_company_user(user: User):
-    if is_platform_admin(user) or user.company_id is None:
+    if user.company_id is None:
         raise HTTPException(status_code=403, detail="Company context required")
 
 

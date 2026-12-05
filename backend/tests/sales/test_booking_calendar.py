@@ -31,11 +31,8 @@ def _future(hours: int = 48) -> str:
     return (datetime.now(timezone.utc) + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def _admin(client, db, code, *, status="active", trial_ends_at=None):
+def _admin(client, db, code, *, status="active"):
     company = create_company(db, name=f"Book {code}", company_code=code, status=status)
-    if trial_ends_at is not None:
-        company.trial_ends_at = trial_ends_at
-        db.commit()
     admin = create_active_user(
         db, email=f"admin@{code.lower()}.com", role="admin", company_id=company.id,
         full_name="Asha Rao",
@@ -166,18 +163,6 @@ def test_slug_without_host_is_404(client, db):
     row.booking_host_user_id = None
     db.commit()
     assert client.get("/api/public/book/hostless").status_code == 404
-
-
-def test_expired_trial_company_page_is_404(client, db):
-    company, admin = _admin(
-        client, db, "BKK", status="trial",
-        trial_ends_at=datetime.now(timezone.utc) + timedelta(days=5),
-    )
-    assert _configure(client, "trial-visit", admin.id).status_code == 200
-    assert client.get("/api/public/book/trial-visit").status_code == 200
-    company.trial_ends_at = datetime.now(timezone.utc) - timedelta(days=1)
-    db.commit()
-    assert client.get("/api/public/book/trial-visit").status_code == 404
 
 
 # --------------------------------------------------------------------------

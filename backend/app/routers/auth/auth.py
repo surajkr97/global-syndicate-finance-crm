@@ -28,7 +28,7 @@ from app.utils.security import (
 )
 from app.models.core.refresh_token import RefreshToken
 from app.models.core.mfa_recovery_code import MfaRecoveryCode
-from app.utils.dependencies import get_current_user, is_platform_admin
+from app.utils.dependencies import get_current_user
 from app.utils.email_service import send_otp_email
 from app.utils import totp
 from app.utils.totp_crypto import decrypt_secret, hash_recovery_code
@@ -37,7 +37,6 @@ from app.models.core.invite import Invite, InviteStatus
 from app.models.core.team import Team
 from app.models.core.team_membership import TeamMembership
 from app.utils.validators import ensure_one_manager_per_team
-from app.utils.notify import notify_platform_admins
 from app.services.sales.pipeline_seed import ensure_default_pipeline
 from app.services.sales.lead_form_seed import ensure_default_lead_form
 from app.services.sales.workflow import ensure_default_workflow_rules
@@ -51,7 +50,6 @@ from app.utils.rate_limit import auth_limiter
 
 _RATE_LIMITS = {
     "login": {"max_attempts": 10, "window_seconds": 300},        # 10 attempts / 5 minutes
-    "signup": {"max_attempts": 5, "window_seconds": 3600},      # 5 attempts / hour
     "request_otp": {"max_attempts": 5, "window_seconds": 600},  # 5 OTPs / 10 minutes
     "verify_otp": {"max_attempts": 10, "window_seconds": 600},  # 10 OTP verifications / 10 minutes
     "forgot_pw": {"max_attempts": 5, "window_seconds": 600},    # 5 attempts / 10 minutes
@@ -131,8 +129,6 @@ class ChangePasswordRequest(BaseModel):
 
 def _mfa_challenge_or_none(db: Session, user: User) -> Optional[dict]:
     """Return a challenge dict if this login must not mint a session yet, else None."""
-    if is_platform_admin(user):
-        return None
     if user.totp_enabled:
         token = create_access_token(
             data={"sub": user.email}, expires_delta=timedelta(minutes=5), audience="mfa"
@@ -148,129 +144,15 @@ def _mfa_challenge_or_none(db: Session, user: User) -> Optional[dict]:
 
 
 def _check_company_status(user: User, db: Session) -> None:
-    """Block login if the user's company is not active. Platform admins bypass."""
+    """Block login if the user's company is missing or not active."""
     if user.company_id is None:
         return
     company = db.query(Company).filter(Company.id == user.company_id).first()
     if not company:
         raise HTTPException(status_code=403, detail="Company not found")
-    if company.status == "pending":
-        raise HTTPException(status_code=403, detail="Company account is pending approval")
-    if company.status == "suspended":
-        raise HTTPException(status_code=403, detail="Company account is suspended")
-    if company.status == "rejected":
-        raise HTTPException(status_code=403, detail="Company account has been rejected")
-    if company.status == "trial" and company.trial_ends_at is not None:
-        trial_ends_at = company.trial_ends_at
-        if trial_ends_at.tzinfo is None:
-            trial_ends_at = trial_ends_at.replace(tzinfo=timezone.utc)
-        if trial_ends_at < datetime.now(timezone.utc):
-            raise HTTPException(status_code=403, detail="Trial expired — please upgrade")
-
-
-@router.post("/signup", status_code=status.HTTP_201_CREATED)
-def signup(request: Request, user_data: UserCreate, db: Session = Depends(get_db)):
-    """Register a company and its admin. The company stays pending until a platform admin approves it."""
-    # Rate limit by email to prevent abuse
-    auth_limiter.check(request, f"signup:{user_data.email.lower()}", **_RATE_LIMITS["signup"])
-    existing_user = db.query(User).filter(sa_func.lower(User.email) == user_data.email.lower()).first()
-    if existing_user:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Email already registered"
-        )
-
-    hashed_password = get_password_hash(user_data.password)
-
-    # Company creator is always the company admin
-    role = "admin"
-
-    try:
-        company_name = (user_data.company_name or "").strip() or f"{user_data.full_name}'s Company"
-        from app.utils.helpers import generate_company_code
-        from app.services.billing.seed import seed_plans
-        from app.models.billing import Plan, Subscription
-        company_code = generate_company_code(db)
-        if db.query(Plan).filter(Plan.name == "Starter").first() is None:
-            seed_plans(db)
-
-        trial_ends_at = datetime.now(timezone.utc) + timedelta(days=settings.TRIAL_DAYS)
-        new_company = Company(
-            name=company_name,
-            company_code=company_code,
-            status="pending",
-            trial_ends_at=trial_ends_at,
-        )
-        db.add(new_company)
-        db.flush()
-
-        db_user = User(
-            email=user_data.email,
-            full_name=user_data.full_name,
-            hashed_password=hashed_password,
-            role=role,
-            company_id=new_company.id,
-            phone=user_data.phone,
-            status="pending",
-            employee_num=1,  # First user in a new company
-        )
-
-        db.add(db_user)
-
-        starter = db.query(Plan).filter(Plan.name == "Starter").first()
-        if starter:
-            db.add(Subscription(
-                company_id=new_company.id, plan_id=starter.id, provider="razorpay",
-                status="trialing", trial_ends_at=trial_ends_at,
-            ))
-
-        db.commit()
-        db_user_id = db_user.id # Store to use after commit
-        db.refresh(db_user)
-        try:
-            ensure_default_pipeline(db, new_company.id)
-        except Exception:
-            logger.exception("Default pipeline seed failed for company_id=%s", new_company.id)
-        try:
-            ensure_default_lead_form(db, new_company.id)
-            ensure_default_workflow_rules(db, new_company.id)
-            db.commit()
-        except Exception:
-            logger.exception("Default lead form seed failed for company_id=%s", new_company.id)
-    except Exception:
-        db.rollback()
-        logger.exception("SIGNUP ERROR for email=%s", user_data.email)
-        raise HTTPException(
-            status_code=500,
-            detail="Registration failed. Please try again."
-        )
-
-    try:
-        notify_platform_admins(
-            db,
-            title=f"New Company: {new_company.name}",
-            message=f"Signup by {db_user.full_name} ({db_user.email}). Waiting for approval.",
-            type="info",
-            link="/platform/requests",
-            category="admin",
-        )
-        db.commit()
-    except Exception:
-        db.rollback()
-        logger.exception("SIGNUP NOTIFY ERROR for email=%s", user_data.email)
-        # The platform notification step is part of the signup workflow; fail with a sanitized error.
-        raise HTTPException(status_code=500, detail="Registration failed. Please try again.")
-
-    return {
-        "user": {
-            "id": db_user.id,
-            "email": db_user.email,
-            "full_name": db_user.full_name,
-            "role": db_user.role,
-            "company_id": db_user.company_id
-        },
-        "message": "Pending approval."
-    }
+    status_value = str(getattr(company.status, "value", company.status)).lower()
+    if status_value != "active":
+        raise HTTPException(status_code=403, detail=f"Company account is {status_value}")
 
 
 @router.post("/login", response_model=LoginResponse)

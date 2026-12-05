@@ -16,7 +16,6 @@ test("auth pages and package do not use CRM Inc or local-service package name", 
 
   const authFiles = [
     "app/login/page.jsx",
-    "app/signup/page.jsx",
     "app/forgot-password/page.jsx",
   ];
   for (const rel of authFiles) {
