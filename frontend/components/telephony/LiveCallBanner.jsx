@@ -10,6 +10,7 @@ import { useT } from '../../contexts/LocaleContext';
 import { leadsHomePath, clientsHomePath } from '../../lib/objectPaths.cjs';
 
 const POLL_MS = 5000;
+const RINGING_WINDOW_MS = 3 * 60 * 1000;
 const ROLES = ['sales', 'manager', 'md', 'admin'];
 
 export default function LiveCallBanner() {
@@ -47,13 +48,17 @@ export default function LiveCallBanner() {
   }, [enabled]);
 
   if (!enabled) return null;
-  const visible = calls.filter((c) => !dismissed.has(c.id));
+  const now = Date.now();
+  const visible = calls.filter((c) => {
+    const started = Date.parse(c.started_at || c.logged_at);
+    return !dismissed.has(c.id) && Number.isFinite(started) && now - started <= RINGING_WINDOW_MS;
+  });
   if (visible.length === 0) return null;
 
   const dismiss = (id) => setDismissed((prev) => new Set(prev).add(id));
 
   return (
-    <div className="fixed top-16 right-4 z-[60] flex flex-col gap-2 w-[340px] max-w-[calc(100vw-2rem)]" aria-live="polite">
+    <div className="fixed bottom-6 right-6 z-[60] flex flex-col-reverse gap-3 w-[340px] max-w-[calc(100vw-2rem)]" aria-live="polite">
       {visible.map((c) => {
         const dept = c.department === 'sales' ? t('Sales') : c.department === 'support' ? t('Support') : null;
         const title = dept ? `${t('Incoming call')} · ${dept}` : `${t('Incoming call')} · ${t('choosing option')}`;
@@ -66,9 +71,9 @@ export default function LiveCallBanner() {
         return (
           <div key={c.id} className="bg-surface border border-border rounded-md shadow-lg p-3">
             <div className="flex items-start gap-3">
-              <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
+              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                 <span className="absolute inset-0 rounded-full bg-info opacity-25 animate-ping" />
-                <span className="badge-info relative flex h-9 w-9 items-center justify-center rounded-full">
+                <span className="badge-info relative flex h-10 w-10 items-center justify-center rounded-full">
                   <Phone size={16} />
                 </span>
               </span>

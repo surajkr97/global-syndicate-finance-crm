@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { History, Loader2 } from 'lucide-react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import api from '../../services/api';
-import { CallStatusBadge, CallDepartmentBadge } from '../calls/CallBadges';
+import { useT } from '../../contexts/LocaleContext';
+import { CallStatusBadge, CallDepartmentBadge, formatDuration } from '../calls/CallBadges';
 
 const KIND_LABEL = {
   email: 'Email',
@@ -27,7 +28,19 @@ function formatWhen(iso) {
   }
 }
 
+function ivrCallLine(call, t) {
+  if (call.status === 'answered') {
+    const by = call.agent_name ? `${t('Answered by')} ${call.agent_name}` : t('Answered');
+    return call.duration_seconds != null ? `${by} · ${formatDuration(call.duration_seconds)}` : by;
+  }
+  if (call.status === 'missed') return t('No one answered');
+  if (call.status === 'abandoned') return t('Hung up in the menu');
+  if (call.status === 'live') return t('Call in progress');
+  return null;
+}
+
 export default function ActivityFeed({ entityType, entityId, reloadKey }) {
+  const t = useT();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -111,7 +124,11 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                     </>
                   )}
                 </div>
-                {item.body && (
+                {item.kind === 'call' && callsById[item.source_id]?.status ? (
+                  <p className="text-xs text-slate-600 dark:text-slate-300">
+                    {ivrCallLine(callsById[item.source_id], t)}
+                  </p>
+                ) : item.body && (
                   <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">
                     {item.body}
                   </p>

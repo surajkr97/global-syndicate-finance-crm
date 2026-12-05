@@ -408,6 +408,10 @@ const hi = {
   "Working…": "हो रहा है…",
   "calls": "कॉल",
   "choosing option": "विकल्प चुन रहा है",
+  "Answered by": "जवाब दिया",
+  "No one answered": "किसी ने जवाब नहीं दिया",
+  "Hung up in the menu": "मेन्यू में कॉल काट दी",
+  "Call in progress": "कॉल जारी है",
 };
 
 module.exports = hi;

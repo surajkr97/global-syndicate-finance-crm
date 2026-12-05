@@ -213,8 +213,10 @@ def _backdate(ivr, sid, minutes):
 def test_status_derivation_and_filters(ivr):
     start(ivr, "LIVE1", caller="9000000001")                        # in menu, fresh -> live
     start(ivr, "LIVE2", caller="9000000002"); menu(ivr, "LIVE2")    # ringing, fresh -> live
-    start(ivr, "ABAN", caller="9000000003"); _backdate(ivr, "ABAN", 11)
+    start(ivr, "ABAN", caller="9000000003"); _backdate(ivr, "ABAN", 4)
     start(ivr, "STALE", caller="9000000004"); menu(ivr, "STALE", dept="support"); _backdate(ivr, "STALE", 5 * 24 * 60)
+    start(ivr, "TALK", caller="9000000007"); menu(ivr, "TALK"); _backdate(ivr, "TALK", 120)   # long conversation -> still live
+    start(ivr, "NOEND", caller="9000000008"); menu(ivr, "NOEND"); _backdate(ivr, "NOEND", 181)  # no end passthru -> missed
     start(ivr, "ANS", caller="9000000005"); menu(ivr, "ANS"); end(ivr, "ANS", DialCallDuration="5")
     start(ivr, "MISS", caller="9000000006"); menu(ivr, "MISS"); end(ivr, "MISS", status="busy")
 
@@ -225,26 +227,26 @@ def test_status_derivation_and_filters(ivr):
 
     by_sid = {c["provider_call_id"]: c for c in listing()["items"]}
     assert {k: v["status"] for k, v in by_sid.items()} == {
-        "LIVE1": "live", "LIVE2": "live", "ABAN": "abandoned", "STALE": "missed", "ANS": "answered", "MISS": "missed",
+        "LIVE1": "live", "LIVE2": "live", "TALK": "live", "NOEND": "missed", "ABAN": "abandoned", "STALE": "missed", "ANS": "answered", "MISS": "missed",
     }
     for status, expected in {
-        "live": {"LIVE1", "LIVE2"}, "abandoned": {"ABAN"}, "answered": {"ANS"}, "missed": {"STALE", "MISS"},
+        "live": {"LIVE1", "LIVE2", "TALK"}, "abandoned": {"ABAN"}, "answered": {"ANS"}, "missed": {"STALE", "MISS", "NOEND"},
     }.items():
         body = listing(status=status, limit=500)
         assert {c["provider_call_id"] for c in body["items"]} == expected
         assert body["total"] == len(expected)
     assert {c["provider_call_id"] for c in listing(department="support")["items"]} == {"STALE"}
-    assert listing(status="missed", limit=1)["total"] == 2
+    assert listing(status="missed", limit=1)["total"] == 3
     assert len(listing(status="missed", limit=1)["items"]) == 1
 
     today = naive_utc_now().date().isoformat()
     yesterday = (naive_utc_now() - timedelta(days=1)).date().isoformat()
-    assert listing(date_from=today, date_to=today)["total"] == 5   # STALE is five days old
+    assert listing(date_from=today, date_to=today)["total"] == 7   # STALE is five days old
     assert listing(date_to=yesterday)["total"] == 1
-    assert listing(date_from=yesterday)["total"] == 5
+    assert listing(date_from=yesterday)["total"] == 7
 
     # a sales rep holds none of these leads yet sees every live call
-    assert {c["provider_call_id"] for c in listing(ivr.sales, status="live")["items"]} == {"LIVE1", "LIVE2"}
+    assert {c["provider_call_id"] for c in listing(ivr.sales, status="live")["items"]} == {"LIVE1", "LIVE2", "TALK"}
     assert listing(ivr.sales)["total"] == 0
     assert listing(ivr.sales, status="answered")["total"] == 0
 
