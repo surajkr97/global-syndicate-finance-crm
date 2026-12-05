@@ -33,6 +33,7 @@ const hi = {
   "Collapse sidebar": "साइडबार समेटें",
   "Expand sidebar": "साइडबार खोलें",
   "Search leads, clients, invoices...": "लीड, ग्राहक, इनवॉइस खोजें...",
+  "Search leads, clients or invoices": "लीड, ग्राहक या इनवॉइस खोजें",
   Stock: "स्टॉक",
   Products: "उत्पाद",
   Tasks: "कार्य",

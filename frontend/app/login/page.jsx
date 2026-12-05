@@ -7,7 +7,6 @@ import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import AuthShell from '../../components/AuthShell';
 import brand from '../../lib/brand.cjs';
-import BrandMark from '../../components/BrandMark';
 
 const OAUTH_ERRORS = {
     no_account: 'No account exists for that email. Ask your admin for an invite.',
@@ -190,13 +189,6 @@ function LoginInner() {
     return (
         <AuthShell>
             <div className="auth-card">
-                <Link href="/" className="auth-card-brand hover:opacity-80 transition-opacity lg:hidden">
-                    <BrandMark />
-                    <span className="font-display text-[15px] font-semibold tracking-tight text-primary">
-                        {brand.name}
-                    </span>
-                </Link>
-
                 <h2 className="auth-card-title">
                     {stage === '2fa' ? 'Two-factor verification' : 'Welcome back'}
                 </h2>
