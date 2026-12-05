@@ -13,6 +13,7 @@ from app.models.sales.call_log import CallLog
 from app.models.sales.client import Client
 from app.models.sales.lead import Lead
 from app.services.sales.activity_parents import naive_utc_now
+from app.services.sales.phone_match import find_client_by_phone, find_lead_by_phone  # noqa: F401
 from app.utils.helpers import normalize_phone, phone_variants
 from app.utils.totp_crypto import decrypt_secret, encrypt_secret
 
@@ -217,28 +218,6 @@ def find_user_by_twilio_number(db: Session, *, company_id: int, to_phone: Option
     for user in users:
         if phone_variants(user.twilio_phone_number) & variants:
             return user
-    return None
-
-
-def find_lead_by_phone(db: Session, *, company_id: int, from_phone: Optional[str]) -> Optional[Lead]:
-    variants = phone_variants(from_phone)
-    if not variants:
-        return None
-    leads = db.query(Lead).filter(Lead.company_id == company_id, Lead.phone.isnot(None)).all()
-    for lead in leads:
-        if phone_variants(lead.phone) & variants:
-            return lead
-    return None
-
-
-def find_client_by_phone(db: Session, *, company_id: int, from_phone: Optional[str]) -> Optional[Client]:
-    variants = phone_variants(from_phone)
-    if not variants:
-        return None
-    clients = db.query(Client).filter(Client.company_id == company_id, Client.phone.isnot(None)).all()
-    for client in clients:
-        if phone_variants(client.phone) & variants:
-            return client
     return None
 
 

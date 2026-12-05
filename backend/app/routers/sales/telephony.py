@@ -26,7 +26,7 @@ from app.services.sales.telephony import (
     telephony_configured,
     webhook_url,
 )
-from app.services.sales import twilio_voice
+from app.services.sales import exotel_ivr, twilio_voice
 from app.utils.audit import log_activity
 from app.utils.dependencies import apply_company_scope, get_active_team_id, get_current_user, require_admin_or_md
 from app.utils.helpers import normalize_phone
@@ -620,3 +620,38 @@ async def twilio_status_webhook(request: Request, db: Session = Depends(get_db))
         call_log_id=call_log_id,
     )
     return None
+
+
+@router.api_route("/exotel/ivr/{token}/{stage}", methods=["GET", "POST"])
+async def exotel_ivr_stage(token: str, stage: str, request: Request, db: Session = Depends(get_db)):
+    params = {key: str(value) for key, value in request.query_params.items()}
+    if request.method == "POST":
+        try:
+            params.update(_form_dict(await request.form()))
+        except Exception:
+            pass
+    await _db(exotel_ivr.handle_stage, db, token, stage, params)
+    return Response(content="ok", media_type="text/plain")
+
+
+@router.get("/ivr/settings")
+def get_ivr_settings(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin_or_md),
+):
+    company_id = _company_id(current_user)
+    row = db.query(CompanySettings).filter(CompanySettings.company_id == company_id).first()
+    return exotel_ivr.serialize_ivr_settings(row)
+
+
+@router.post("/ivr/settings/token")
+def rotate_ivr_token(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin_or_md),
+):
+    company_id = _company_id(current_user)
+    row = _settings(db, company_id)
+    row.exotel_ivr_token = exotel_ivr.new_token()
+    db.commit()
+    db.refresh(row)
+    return exotel_ivr.serialize_ivr_settings(row)
