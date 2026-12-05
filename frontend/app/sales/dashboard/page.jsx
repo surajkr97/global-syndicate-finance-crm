@@ -13,6 +13,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { format, parseISO } from 'date-fns';
 import api from '../../../services/api';
 import {
   Plus,
@@ -27,6 +28,15 @@ import {
 } from 'lucide-react';
 import KPICard from '../../../components/shared/KPICard';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
+
+function formatDue(value) {
+    if (!value) return '';
+    try {
+        return format(parseISO(value), 'd MMM, h:mm a');
+    } catch {
+        return value;
+    }
+}
 
 export default function Dashboard() {
   const [metrics, setMetrics] = useState({
@@ -197,7 +207,7 @@ export default function Dashboard() {
                                 >
                                     <div className="flex-1 min-w-0 pr-6">
                                         <span className={`inline-block mb-1 badge ${task.statusReason === 'OVERDUE' ? 'badge-error' : 'badge-warning'}`}>
-                                            {task.statusReason === 'OVERDUE' ? 'Overdue' : task.statusReason}
+                                            {task.statusReason === 'OVERDUE' ? 'Overdue' : 'Due today'}
                                         </span>
                                         <h3 className="text-[13px] font-medium text-primary truncate">
                                             {task.title}
@@ -208,7 +218,7 @@ export default function Dashboard() {
                                             <p className="text-[11px] text-muted mb-0.5">Due</p>
                                             <div className="flex items-center justify-end gap-1.5 text-[13px] text-secondary tabular-nums">
                                                 <Clock size={12} className="text-muted" />
-                                                {task.dueDate}
+                                                {formatDue(task.dueDate)}
                                             </div>
                                         </div>
                                         <ArrowRight size={14} className="text-muted group-hover:text-accent" />
