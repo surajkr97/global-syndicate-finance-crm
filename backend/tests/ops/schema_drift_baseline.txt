@@ -1,0 +1,1 @@
+# Known differences between the models and the database the migrations build (see test_schema_drift.py).

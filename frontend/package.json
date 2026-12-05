@@ -1,0 +1,38 @@
+{
+  "name": "perioxia-crm-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test:paths": "node --test lib/objectPaths.test.cjs",
+    "test:landing": "node --test lib/landingHonesty.test.cjs",
+    "test:brand": "node --test lib/brandDrift.test.cjs",
+    "test:store": "node --test lib/storePrivacy.test.cjs",
+    "test:i18n": "node --test lib/i18n/i18n.test.cjs",
+    "test:chat": "node --test lib/chatFormat.test.cjs lib/chatMedia.test.cjs lib/chatCalls.test.cjs",
+    "test:auth": "node --test lib/authRefresh.test.cjs",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:local": "PW_USE_EXTERNAL=1 playwright test --project=local-chromium"
+  },
+  "dependencies": {
+    "@twilio/voice-sdk": "^2.18.5",
+    "axios": "1.21.0",
+    "date-fns": "2.30.0",
+    "framer-motion": "12.23.26",
+    "lucide-react": "0.562.0",
+    "next": "15.5.29",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "recharts": "2.12.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "autoprefixer": "^10.4.16",
+    "postcss": "^8.4.32",
+    "tailwindcss": "^3.4.1"
+  }
+}
