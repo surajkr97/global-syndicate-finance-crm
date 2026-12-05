@@ -177,14 +177,14 @@ export default function TeamListPage() {
                             <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
                                 <div className="flex items-center gap-3 text-blue-500 mb-2">
                                     <Users size={18} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Active Agents</span>
+                                    <span className="text-xs font-bold ">Active Agents</span>
                                 </div>
                                 <p className="text-2xl font-bold text-primary">{team.length}</p>
                             </div>
                             <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
                                 <div className="flex items-center gap-3 text-emerald-500 mb-2">
                                     <TrendingUp size={18} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Top Performer</span>
+                                    <span className="text-xs font-bold ">Top Performer</span>
                                 </div>
                                 <p className="text-2xl font-bold text-primary">
                                     {team.length > 0 ? team.reduce((prev, current) => (prev.order_count > current.order_count) ? prev : current).full_name : 'N/A'}
@@ -193,7 +193,7 @@ export default function TeamListPage() {
                             <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
                                 <div className="flex items-center gap-3 text-amber-500 mb-2">
                                     <AlertCircle size={18} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Total Pipeline</span>
+                                    <span className="text-xs font-bold ">Total Pipeline</span>
                                 </div>
                                 <p className="text-2xl font-bold text-primary">
                                     {team.reduce((sum, m) => sum + m.lead_count, 0)} Leads
@@ -204,7 +204,7 @@ export default function TeamListPage() {
                         {/* Team Roster */}
                         <div className="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
                             <div className="px-6 py-4 border-b border-border bg-surface-elevated/50">
-                                <h3 className="text-xs font-bold text-muted uppercase tracking-widest leading-none">Management Core</h3>
+                                <h3 className="text-xs font-bold text-muted leading-none">Management Core</h3>
                             </div>
                             
                             <div className="divide-y divide-border/50">
@@ -221,7 +221,7 @@ export default function TeamListPage() {
                                             <div className="flex-1 min-w-0">
                                                 <h4 className="text-sm font-bold text-primary group-hover:text-accent transition-colors">{member.full_name}</h4>
                                                 <div className="flex items-center gap-4 mt-1">
-                                                    <span className="flex items-center gap-1.5 text-[11px] text-muted font-medium uppercase tracking-wide">
+                                                    <span className="flex items-center gap-1.5 text-[11px] text-muted font-medium ">
                                                         <Mail size={10} /> {member.email}
                                                     </span>
                                                 </div>
@@ -229,22 +229,22 @@ export default function TeamListPage() {
 
                                             <div className="hidden sm:flex items-center gap-12 text-right px-8">
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Leads</p>
+                                                    <p className="text-[11px] font-bold text-muted mb-0.5">Leads</p>
                                                     <p className="text-sm font-bold text-primary">{member.lead_count}</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Orders</p>
+                                                    <p className="text-[11px] font-bold text-muted mb-0.5">Orders</p>
                                                     <p className="text-sm font-bold text-primary">{member.order_count}</p>
                                                 </div>
                                                 <div>
-                                                    <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Status</p>
-                                                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${member.status === 'active' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-50 text-slate-500 border border-slate-200'}`}>
+                                                    <p className="text-[11px] font-bold text-muted mb-0.5">Status</p>
+                                                    <span className={`px-1.5 py-0.5 rounded text-[11px] font-bold ${member.status === 'active' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-50 text-slate-500 border border-slate-200'}`}>
                                                         {member.status}
                                                     </span>
                                                 </div>
                                                 <button
                                                     onClick={(e) => handleTransferClick(e, member)}
-                                                    className="px-2 py-1 bg-surface-elevated text-muted hover:text-accent border border-border rounded flex items-center gap-1.5 transition-all text-[10px] font-bold uppercase"
+                                                    className="px-2 py-1 bg-surface-elevated text-muted hover:text-accent border border-border rounded flex items-center gap-1.5 transition-all text-[11px] font-bold "
                                                 >
                                                     <Shuffle size={12} />
                                                     Transfer
@@ -279,7 +279,7 @@ export default function TeamListPage() {
                         
                         <div className="p-6 space-y-4">
                             <div>
-                                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Asset</label>
+                                <label className="block text-[11px] font-bold text-muted mb-1.5">Asset</label>
                                 <div className="p-3 bg-surface-elevated/50 rounded-lg border border-border flex items-center gap-3">
                                     <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent text-xs font-bold">
                                         {selectedMember?.full_name?.charAt(0)}
@@ -289,7 +289,7 @@ export default function TeamListPage() {
                             </div>
 
                             <div>
-                                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Target Cluster</label>
+                                <label className="block text-[11px] font-bold text-muted mb-1.5">Target Cluster</label>
                                 <select 
                                     value={targetTeam}
                                     onChange={(e) => setTargetTeam(e.target.value)}
@@ -306,7 +306,7 @@ export default function TeamListPage() {
                             </div>
 
                             <div>
-                                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Strategic Justification</label>
+                                <label className="block text-[11px] font-bold text-muted mb-1.5">Strategic Justification</label>
                                 <textarea 
                                     value={transferReason}
                                     onChange={(e) => setTransferReason(e.target.value)}

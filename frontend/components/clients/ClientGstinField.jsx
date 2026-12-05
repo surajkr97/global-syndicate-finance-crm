@@ -22,7 +22,7 @@ export default function ClientGstinField({ clientId, gstin, canEdit, onSaved }) 
 
     return (
         <div>
-            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">GSTIN</span>
+            <span className="block text-[11px] font-semibold text-slate-400 mb-1">GSTIN</span>
             {canEdit ? (
                 <div className="flex gap-2">
                     <input

@@ -172,7 +172,7 @@ export default function ClientDetailPage() {
                         <div>
                             <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
                                 {client.name}
-                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 uppercase tracking-wide">
+                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 ">
                                     Client
                                 </span>
                                 <ChurnBadge id={params.id} />
@@ -304,19 +304,19 @@ export default function ClientDetailPage() {
                                             onSaved={() => fetchClientData()}
                                         />
                                         <div>
-                                            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Industry</span>
+                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Industry</span>
                                             <p className="text-sm text-slate-700 dark:text-slate-300">{client.industry}</p>
                                         </div>
                                         <div>
-                                            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Source</span>
+                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Source</span>
                                             <p className="text-sm text-slate-700 dark:text-slate-300">{client.source}</p>
                                         </div>
                                         <div>
-                                            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Internal Ref</span>
+                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Internal Ref</span>
                                             <p className="text-sm text-slate-700 dark:text-slate-300 font-mono text-xs">{client.internal_id}</p>
                                         </div>
                                         <div>
-                                            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Account Owner</span>
+                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Account Owner</span>
                                             <p className="text-sm text-slate-700 dark:text-slate-300">{client.owner}</p>
                                         </div>
                                     </div>
@@ -355,7 +355,7 @@ export default function ClientDetailPage() {
                                             </div>
                                             <div className="flex items-center gap-6">
                                                 {task.priority === 'High' && (
-                                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-red-50 text-red-700 border border-red-100 dark:bg-red-900/20 dark:text-red-400">High Priority</span>
+                                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-700 border border-red-100 dark:bg-red-900/20 dark:text-red-400">High Priority</span>
                                                 )}
                                                 <div className="flex items-center gap-1.5 text-xs text-slate-500 w-24 justify-end">
                                                     <Calendar size={12} className="opacity-70" />
@@ -411,7 +411,7 @@ export default function ClientDetailPage() {
                                                     <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
                                                         {inv.invoice_number}
                                                     </p>
-                                                    <p className="text-[10px] text-slate-500 dark:text-slate-400 uppercase tracking-widest font-bold">
+                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold">
                                                         Issue: {inv.issued_date || 'Draft'}
                                                     </p>
                                                 </div>
@@ -421,7 +421,7 @@ export default function ClientDetailPage() {
                                                     <p className="text-sm font-bold text-slate-900 dark:text-white">
                                                         ${inv.total?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                                     </p>
-                                                    <p className={`text-[10px] font-black uppercase tracking-tighter ${
+                                                    <p className={`text-[11px] font-black tracking-tighter ${
                                                         inv.status === 'Paid' ? 'text-emerald-500' : 
                                                         inv.status === 'Draft' ? 'text-slate-400' :
                                                         inv.status === 'Rejected' ? 'text-red-500' : 'text-amber-500'

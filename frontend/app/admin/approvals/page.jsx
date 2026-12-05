@@ -198,12 +198,12 @@ export default function AdminApprovalsPage() {
                         <table className="w-full text-left text-[13px] whitespace-nowrap">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Name</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Contact</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Requested Role</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Submitted</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Status</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px] text-right">Actions</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Name</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Contact</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Requested Role</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Submitted</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Status</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px] text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -220,7 +220,7 @@ export default function AdminApprovalsPage() {
                                         </td>
                                         <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">{user.requested_at}</td>
                                         <td className="px-5 py-3.5">
-                                            <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded text-[11px] font-bold uppercase">
+                                            <span className="px-2 py-0.5 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 rounded text-[11px] font-bold ">
                                                 Pending
                                             </span>
                                         </td>
@@ -263,12 +263,12 @@ export default function AdminApprovalsPage() {
                         <table className="w-full text-left text-[13px] whitespace-nowrap">
                             <thead>
                                 <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Employee</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">From → To</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Requested By</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Reason</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px]">Submitted</th>
-                                    <th className="px-5 py-3 font-semibold text-slate-500 uppercase tracking-wide text-[10px] text-right">Actions</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Employee</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">From → To</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Requested By</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Reason</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px]">Submitted</th>
+                                    <th className="px-5 py-3 font-semibold text-slate-500 text-[11px] text-right">Actions</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -276,7 +276,7 @@ export default function AdminApprovalsPage() {
                                     <tr key={req.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
                                         <td className="px-5 py-3.5">
                                             <div className="font-medium text-slate-800 dark:text-slate-200">{req.user?.full_name}</div>
-                                            <div className="text-[11px] text-slate-500 uppercase font-bold">{req.user?.role}</div>
+                                            <div className="text-[11px] text-slate-500 font-bold">{req.user?.role}</div>
                                         </td>
                                         <td className="px-5 py-3.5">
                                             <div className="flex items-center gap-2">

@@ -127,7 +127,7 @@ function KpiGrid({ kpis, reportType }) {
     <div className="grid grid-cols-2 gap-3">
       {cards.map((c) => (
         <div key={c.label} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{c.label}</p>
+          <p className="text-[11px] font-bold text-slate-500">{c.label}</p>
           <p className="text-lg font-black text-slate-900 dark:text-white mt-1">{c.value}</p>
         </div>
       ))}
@@ -168,7 +168,7 @@ function GridTable({ gridData, reportType }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead>
-            <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
+            <tr className="text-slate-500 text-[11px] font-black ">
               <th className="py-2 pr-3">Deal</th>
               <th className="py-2 pr-3">Client</th>
               <th className="py-2 pr-3">Stage</th>
@@ -196,7 +196,7 @@ function GridTable({ gridData, reportType }) {
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead>
-            <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
+            <tr className="text-slate-500 text-[11px] font-black ">
               <th className="py-2 pr-3">Invoice</th>
               <th className="py-2 pr-3">Client</th>
               <th className="py-2 pr-3">GSTIN</th>
@@ -227,7 +227,7 @@ function GridTable({ gridData, reportType }) {
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm whitespace-nowrap">
         <thead>
-          <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
+          <tr className="text-slate-500 text-[11px] font-black ">
             <th className="py-2 pr-3">Invoice</th>
             <th className="py-2 pr-3">Client</th>
             <th className="py-2 pr-3">Date</th>
@@ -499,24 +499,24 @@ export default function SavedReportsPage() {
                   Filters
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest col-span-2 md:col-span-3">
+                  <label className="block text-[11px] font-bold text-slate-500 col-span-2 md:col-span-3">
                     Report type
                     <select value={reportType} onChange={(e) => changeReportType(e.target.value)}
                       className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
                       {REPORT_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
                     </select>
                   </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <label className="block text-[11px] font-bold text-slate-500 ">
                     Start
                     <input type="date" value={filters.start_date} onChange={(e) => setFilter('start_date', e.target.value)}
                       className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm" />
                   </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <label className="block text-[11px] font-bold text-slate-500 ">
                     End
                     <input type="date" value={filters.end_date} onChange={(e) => setFilter('end_date', e.target.value)}
                       className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm" />
                   </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <label className="block text-[11px] font-bold text-slate-500 ">
                     Group by
                     <select value={filters.group_by} onChange={(e) => setFilter('group_by', e.target.value)}
                       className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
@@ -526,14 +526,14 @@ export default function SavedReportsPage() {
                   </label>
                   {reportType === 'leads_invoices' && (
                     <>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                      <label className="block text-[11px] font-bold text-slate-500 ">
                         Source
                         <select value={filters.source} onChange={(e) => setFilter('source', e.target.value)}
                           className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
                           {SOURCES.map((s) => <option key={s} value={s}>{s === 'All' ? 'All sources' : s}</option>)}
                         </select>
                       </label>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                      <label className="block text-[11px] font-bold text-slate-500 ">
                         Product
                         <select value={filters.service_type} onChange={(e) => setFilter('service_type', e.target.value)}
                           className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
@@ -543,7 +543,7 @@ export default function SavedReportsPage() {
                     </>
                   )}
                   {reportType === 'gst_invoices' && (
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                    <label className="block text-[11px] font-bold text-slate-500 ">
                       Status
                       <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)}
                         className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
@@ -554,11 +554,11 @@ export default function SavedReportsPage() {
                 </div>
                 <div className="flex flex-wrap gap-2 mt-4">
                   <button type="button" onClick={runPreview} disabled={running}
-                    className="px-3 py-2 rounded-lg bg-violet-600 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50">
+                    className="px-3 py-2 rounded-lg bg-violet-600 text-white text-xs font-bold disabled:opacity-50">
                     {running ? 'Running…' : 'Run selected'}
                   </button>
                   <button type="button" onClick={downloadCsv} disabled={!selectedId}
-                    className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs font-bold uppercase tracking-wider disabled:opacity-40">
+                    className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs font-bold disabled:opacity-40">
                     Download CSV
                   </button>
                 </div>
@@ -569,7 +569,7 @@ export default function SavedReportsPage() {
                       placeholder="Name this report"
                       className="flex-1 min-w-[160px] px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm" />
                     <button type="submit" disabled={saving}
-                      className="px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold uppercase tracking-wider disabled:opacity-50">
+                      className="px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold disabled:opacity-50">
                       {saving ? 'Saving…' : 'Save'}
                     </button>
                   </form>
@@ -577,7 +577,7 @@ export default function SavedReportsPage() {
               </section>
 
               <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
-                <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-3">Library</h2>
+                <h2 className="text-xs font-black text-slate-500 mb-3">Library</h2>
                 {reports.length === 0 ? (
                   <p className="text-xs text-slate-400 italic">No saved reports yet.</p>
                 ) : (
@@ -586,7 +586,7 @@ export default function SavedReportsPage() {
                       <li key={r.id} className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ${selectedId === r.id ? 'border-violet-500 bg-violet-50 dark:bg-violet-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
                         <button type="button" onClick={() => selectReport(r)} className="text-left text-sm font-semibold truncate">
                           {r.name}
-                          <span className="block text-[10px] font-normal text-slate-400 uppercase tracking-wide">
+                          <span className="block text-[11px] font-normal text-slate-400 ">
                             {REPORT_TYPES.find((t) => t.id === r.report_type)?.label || r.report_type}
                           </span>
                         </button>
@@ -604,7 +604,7 @@ export default function SavedReportsPage() {
 
             {runData && (
               <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
-                <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">Result</h2>
+                <h2 className="text-xs font-black text-slate-500 ">Result</h2>
                 <KpiGrid kpis={runData.kpis || {}} reportType={reportType} />
                 <ChartBars chartData={runData.chartData} reportType={reportType} />
                 <GridTable gridData={runData.gridData} reportType={reportType} />
@@ -615,7 +615,7 @@ export default function SavedReportsPage() {
               <div className="flex items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-2">
                   <LayoutDashboard size={14} className="text-slate-400" />
-                  <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">
+                  <h2 className="text-xs font-black text-slate-500 ">
                     {dashboard?.name || 'Company dashboard'}
                   </h2>
                 </div>
@@ -627,7 +627,7 @@ export default function SavedReportsPage() {
                       {VIZ.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
                     </select>
                     <button type="button" onClick={pinWidget} disabled={!selectedId}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-40">
+                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold disabled:opacity-40">
                       <Plus size={12} /> Pin selected
                     </button>
                   </div>
@@ -643,12 +643,12 @@ export default function SavedReportsPage() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-sm font-bold text-slate-900 dark:text-white">{w.title || w.report?.name || 'Widget'}</p>
-                          <p className="text-[10px] uppercase tracking-widest text-slate-400">{w.visualization}</p>
+                          <p className="text-[11px] text-slate-400">{w.visualization}</p>
                         </div>
                         {canEdit && (
                           <div className="flex gap-1">
-                            <button type="button" onClick={() => moveWidget(w, -1)} className="text-[10px] font-bold px-2 py-1 border rounded">Up</button>
-                            <button type="button" onClick={() => moveWidget(w, 1)} className="text-[10px] font-bold px-2 py-1 border rounded">Down</button>
+                            <button type="button" onClick={() => moveWidget(w, -1)} className="text-[11px] font-bold px-2 py-1 border rounded">Up</button>
+                            <button type="button" onClick={() => moveWidget(w, 1)} className="text-[11px] font-bold px-2 py-1 border rounded">Down</button>
                             <button type="button" onClick={() => removeWidget(w.id)} aria-label="Remove widget" className="text-slate-400 hover:text-red-600 px-1">
                               <Trash2 size={14} />
                             </button>
@@ -664,7 +664,7 @@ export default function SavedReportsPage() {
 
             {canEdit && (
               <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
-                <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">Scheduled email</h2>
+                <h2 className="text-xs font-black text-slate-500 ">Scheduled email</h2>
                 <p className="text-xs text-slate-500">
                   Email the CSV export to all admin and MD users. Point a daily cron at POST /api/settings/report-schedule/run.
                 </p>
@@ -677,7 +677,7 @@ export default function SavedReportsPage() {
                     />
                     Enable schedule
                   </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <label className="block text-[11px] font-bold text-slate-500 ">
                     Frequency
                     <select
                       value={schedule.frequency || 'weekly'}
@@ -688,7 +688,7 @@ export default function SavedReportsPage() {
                       <option value="weekly">Weekly</option>
                     </select>
                   </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+                  <label className="block text-[11px] font-bold text-slate-500 ">
                     Saved report
                     <select
                       value={schedule.saved_report_id || ''}
@@ -712,7 +712,7 @@ export default function SavedReportsPage() {
                   type="button"
                   onClick={saveSchedule}
                   disabled={scheduleSaving}
-                  className="px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold uppercase tracking-wider disabled:opacity-50"
+                  className="px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold disabled:opacity-50"
                 >
                   {scheduleSaving ? 'Saving…' : 'Save schedule'}
                 </button>

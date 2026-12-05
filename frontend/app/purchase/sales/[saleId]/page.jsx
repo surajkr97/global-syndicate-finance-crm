@@ -289,7 +289,7 @@ export default function SalesReviewDetailPage() {
                                     <Receipt size={16} className="text-emerald-500" />
                                     <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">{sale.invoiceLinkage.invoiceId}</span>
                                 </div>
-                                <span className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${sale.invoiceLinkage.invoiceStatus === 'Draft' ? 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}`}>
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${sale.invoiceLinkage.invoiceStatus === 'Draft' ? 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}`}>
                                     {sale.invoiceLinkage.invoiceStatus}
                                 </span>
                             </div>
@@ -369,7 +369,7 @@ function StatusBadge({ status }) {
     }
 
     return (
-        <span className={`inline-flex px-2.5 py-1 rounded text-[11px] font-bold uppercase ${colors}`}>
+        <span className={`inline-flex px-2.5 py-1 rounded text-[11px] font-bold ${colors}`}>
             {status === 'Pending Review' ? 'Pending' : status}
         </span>
     );

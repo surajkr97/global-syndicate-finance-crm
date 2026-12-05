@@ -133,7 +133,7 @@ export default function ForecastReportPage() {
 
         <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
           <div className="flex flex-wrap gap-4">
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            <label className="block text-[11px] font-bold text-slate-500 ">
               Year
               <select
                 value={period.year}
@@ -145,7 +145,7 @@ export default function ForecastReportPage() {
                 ))}
               </select>
             </label>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+            <label className="block text-[11px] font-bold text-slate-500 ">
               Month
               <select
                 value={period.month}
@@ -170,7 +170,7 @@ export default function ForecastReportPage() {
           <section className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest border-b border-slate-100 dark:border-slate-700">
+                <tr className="text-slate-500 text-[11px] font-black border-b border-slate-100 dark:border-slate-700">
                   <th className="py-3 px-4">User</th>
                   <th className="py-3 px-4">Quota</th>
                   <th className="py-3 px-4">Closed won</th>

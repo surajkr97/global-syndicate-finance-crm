@@ -155,7 +155,7 @@ export default function MDDashboard() {
                         <div className="w-[160px] flex flex-col justify-center gap-4 border-l border-border pl-5">
                             {data.salesMomentum.outcomes.map((outcome, i) => (
                                 <div key={i}>
-                                    <span className="block text-[10px] text-muted font-black uppercase tracking-widest mb-0.5">{outcome.stage}</span>
+                                    <span className="block text-[11px] text-muted font-black mb-0.5">{outcome.stage}</span>
                                     <div className="text-[20px] font-black tabular-nums font-mono" style={{ color: outcome.color }}>{outcome.count}</div>
                                 </div>
                             ))}
@@ -197,11 +197,11 @@ export default function MDDashboard() {
                         </div>
                         <div className="w-[120px] space-y-3">
                             <div>
-                                <span className="text-[10px] text-muted font-black uppercase tracking-widest block mb-0.5">Total Active</span>
+                                <span className="text-[11px] text-muted font-black block mb-0.5">Total Active</span>
                                 <div className="text-[18px] font-black text-primary tabular-nums">{data.clientSnapshot.status.active}</div>
                             </div>
                             <div>
-                                <span className="text-[10px] text-muted font-black uppercase tracking-widest block mb-0.5">Risk Vectors</span>
+                                <span className="text-[11px] text-muted font-black block mb-0.5">Risk Vectors</span>
                                 <div className="text-[18px] font-black text-warning tabular-nums">{data.clientSnapshot.status.risk}</div>
                             </div>
                         </div>
@@ -240,7 +240,7 @@ export default function MDDashboard() {
                     <div className="divide-y divide-border/50">
                         {data.trendWatchlist.map((trend, i) => (
                             <div key={i} className="flex items-center justify-between px-5 py-2.5 hover:bg-surface-elevated/10 transition-colors">
-                                <span className="text-[12px] font-bold text-secondary uppercase tracking-tight">{trend.name}</span>
+                                <span className="text-[12px] font-bold text-secondary tracking-tight">{trend.name}</span>
                                 <div className={`flex items-center gap-1.5 ${trend.trend === 'up' ? 'text-success' : trend.trend === 'down' ? 'text-error' : 'text-muted'}`}>
                                     {trend.trend === 'up' ? <TrendingUp size={14} strokeWidth={2.5} /> : <TrendingDown size={14} strokeWidth={2.5} />}
                                     <span className="text-[13px] font-black tabular-nums">{trend.delta}</span>
@@ -259,7 +259,7 @@ export default function MDDashboard() {
                             {data.aiBrief.slice(0, 2).map((insight) => (
                                 <div key={insight.id} onClick={() => router.push(insight.link)} className="p-2.5 rounded border border-border bg-surface-elevated/20 hover:border-accent/40 cursor-pointer transition-all group">
                                     <div className="flex justify-between items-start">
-                                        <h4 className="text-[12px] font-bold text-primary uppercase tracking-tight group-hover:text-accent transition-colors">{insight.title}</h4>
+                                        <h4 className="text-[12px] font-bold text-primary tracking-tight group-hover:text-accent transition-colors">{insight.title}</h4>
                                         <ArrowUpRight size={12} className="text-muted group-hover:text-accent transition-all" />
                                     </div>
                                     <p className="text-[11px] text-muted font-medium mt-1 line-clamp-1 leading-relaxed opacity-80">{insight.summary}</p>
@@ -282,7 +282,7 @@ export default function MDDashboard() {
 function InsightTile({ label, value, highlight }) {
     return (
         <div className="flex justify-between items-center px-3 py-1.5 rounded border border-border bg-surface-elevated/10">
-            <span className="text-[11px] font-bold text-muted uppercase tracking-tight">{label}</span>
+            <span className="text-[11px] font-bold text-muted tracking-tight">{label}</span>
             <span className={`text-[13px] font-black tabular-nums ${highlight === 'amber' ? 'text-warning' :
                 highlight === 'red' ? 'text-error' :
                     'text-primary'
@@ -294,7 +294,7 @@ function InsightTile({ label, value, highlight }) {
 function StatRow({ label, value, color }) {
     return (
         <div className="flex justify-between items-center py-1 border-b border-border/50 last:border-0">
-            <span className="text-[11px] font-bold text-muted uppercase tracking-tight">{label}</span>
+            <span className="text-[11px] font-bold text-muted tracking-tight">{label}</span>
             <span className={`text-[13px] font-black tabular-nums ${color}`}>{value}</span>
         </div>
     );
@@ -303,7 +303,7 @@ function StatRow({ label, value, color }) {
 function LinkText({ href, children }) {
     const router = useRouter();
     return (
-        <button onClick={() => router.push(href)} className="text-[11px] font-black text-accent hover:text-accent-hover uppercase tracking-tight transition-all">
+        <button onClick={() => router.push(href)} className="text-[11px] font-black text-accent hover:text-accent-hover tracking-tight transition-all">
             {children}
         </button>
     );

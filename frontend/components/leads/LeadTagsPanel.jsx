@@ -37,7 +37,7 @@ export default function LeadTagsPanel({ leadId, tags = [], onChanged }) {
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-3">Tags</h2>
+      <h2 className="text-xs font-bold text-slate-500 mb-3">Tags</h2>
       <div className="flex flex-wrap gap-1.5 mb-3">
         {current.map((name) => (
           <span

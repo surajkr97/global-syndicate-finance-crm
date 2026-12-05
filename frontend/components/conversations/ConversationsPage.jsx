@@ -131,7 +131,7 @@ export default function ConversationsPage() {
     if (selected.client_id != null) {
       return (
         <div className="bg-surface rounded border border-border p-5">
-          <p className="text-[11px] font-black text-muted uppercase tracking-widest mb-3">
+          <p className="text-[11px] font-black text-muted mb-3">
             {t('Conversations')}
           </p>
           {clientLoading && (
@@ -197,7 +197,7 @@ export default function ConversationsPage() {
               type="button"
               aria-pressed={filter === chip.id}
               onClick={() => setFilter(chip.id)}
-              className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black uppercase tracking-tight transition-all ${
+              className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${
                 filter === chip.id
                   ? 'bg-surface text-primary shadow-sm'
                   : 'text-muted hover:text-secondary'
@@ -216,7 +216,7 @@ export default function ConversationsPage() {
 
         {!loading && error && (
           <div className="flex flex-col items-center gap-3 py-12">
-            <p className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</p>
+            <p className="text-[13px] text-error font-bold ">{error}</p>
             <button type="button" onClick={() => loadList()} className="btn btn-primary">
               {t('Retry')}
             </button>
@@ -247,7 +247,7 @@ export default function ConversationsPage() {
                           {row.name || row.phone || '—'}
                         </p>
                         {row.unanswered && (
-                          <span className="shrink-0 inline-flex text-[10px] font-semibold px-1.5 py-0.5 rounded bg-accent-subtle text-accent">
+                          <span className="shrink-0 inline-flex text-[11px] font-semibold px-1.5 py-0.5 rounded bg-accent-subtle text-accent">
                             {t('Unanswered')}
                           </span>
                         )}

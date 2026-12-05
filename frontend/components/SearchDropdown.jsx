@@ -111,7 +111,7 @@ export default function SearchDropdown() {
                                     <p className="text-xs text-muted truncate">{r.subtitle}</p>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted bg-surface-elevated px-2 py-0.5 rounded">
+                                    <span className="text-[11px] font-bold text-muted bg-surface-elevated px-2 py-0.5 rounded">
                                         {r.type}
                                     </span>
                                     <ArrowRight size={14} className="text-muted" />

@@ -57,10 +57,10 @@ export default function AdminDashboard() {
         return (
             <div className="mx-auto max-w-[1360px] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
                 <div className="mt-8 flex flex-col items-center gap-3">
-                    <div className="text-sm font-bold text-red-600 uppercase tracking-widest">{error}</div>
+                    <div className="text-sm font-bold text-red-600 ">{error}</div>
                     <button
                         onClick={() => window.location.reload()}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black uppercase tracking-tight"
+                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight"
                     >
                         Retry
                     </button>
@@ -147,7 +147,7 @@ export default function AdminDashboard() {
                                         <p className="text-xs text-secondary truncate">
                                             <span className="font-medium text-primary">{item.action}</span>: {item.entity}
                                         </p>
-                                        <p className="text-[10px] text-muted mt-0.5">{item.time}</p>
+                                        <p className="text-[11px] text-muted mt-0.5">{item.time}</p>
                                     </div>
                                 </div>
                             </div>

@@ -1,3 +1,16 @@
+const NEUTRAL = {
+  50: '#f7f8f5', 100: '#eff0ec', 200: '#e0e2dc', 300: '#c8cbc4', 400: '#9ca1ab', 500: '#6f7584',
+  600: '#535a6b', 700: '#3c4357', 800: '#262d44', 900: '#182036', 950: '#0d1224',
+};
+const INK = {
+  50: '#f0f3fd', 100: '#e1e7fa', 200: '#c6d0f4', 300: '#9daeea', 400: '#6e85dc', 500: '#4a64cb',
+  600: '#2b46b5', 700: '#233995', 800: '#1f3178', 900: '#1c2b5f', 950: '#121b3d',
+};
+const BRASS = {
+  50: '#fbf6ec', 100: '#f5ead2', 200: '#ead3a3', 300: '#ddb76e', 400: '#cf9c45', 500: '#b98330',
+  600: '#9c6a22', 700: '#7d531d', 800: '#66441c', 900: '#55391b', 950: '#301e0c',
+};
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -39,24 +52,16 @@ export default {
         error: 'var(--color-error)',
         info: 'var(--color-info)',
 
-        // Stone palette kept for direct utility usage if needed
-        stone: {
-          50: '#FAFAF9',
-          100: '#F5F5F4',
-          200: '#E7E5E4',
-          300: '#D6D3D1',
-          400: '#A8A29E',
-          500: '#78716C',
-          600: '#57534E',
-          700: '#44403C',
-          800: '#292524',
-          900: '#1C1917',
-          950: '#0C0A09',
-        },
+        // Paper-to-navy neutrals: every gray/slate/zinc/neutral utility lands on the Passbook palette
+        gray: NEUTRAL, slate: NEUTRAL, zinc: NEUTRAL, neutral: NEUTRAL, stone: NEUTRAL,
+        // Cheque-blue ink for blue/indigo utilities
+        blue: INK, indigo: INK,
+        brass: BRASS,
+        ink: 'var(--color-ink)',
       },
       fontFamily: {
-        sans: ['Source Sans 3', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Outfit', 'Source Sans 3', 'sans-serif'],
+        sans: ['Anek Latin', 'Anek Devanagari', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Anek Latin', 'Anek Devanagari', 'system-ui', 'sans-serif'],
         mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
       fontSize: {
@@ -76,11 +81,21 @@ export default {
         'narrow': '48rem',
       },
       borderRadius: {
-        'editorial': '0.5rem',
+        'editorial': '0.625rem',
+        'xl': '0.625rem',
+        '2xl': '0.75rem',
+        '3xl': '1rem',
       },
       boxShadow: {
-        'subtle': '0 1px 3px rgba(0, 0, 0, 0.04)',
-        'card': '0 2px 8px rgba(0, 0, 0, 0.04)',
+        'subtle': '0 1px 2px rgba(23, 32, 66, 0.05)',
+        'card': '0 1px 2px rgba(23, 32, 66, 0.05)',
+        'sm': '0 1px 2px rgba(23, 32, 66, 0.06)',
+        'DEFAULT': '0 1px 3px rgba(23, 32, 66, 0.08)',
+        'md': '0 4px 12px -4px rgba(23, 32, 66, 0.14)',
+        'lg': 'var(--shadow-pop)',
+        'xl': 'var(--shadow-pop)',
+        '2xl': 'var(--shadow-pop)',
+        'pop': 'var(--shadow-pop)',
       },
       animation: {
         'fade-in': 'fadeIn 0.4s ease-out forwards',

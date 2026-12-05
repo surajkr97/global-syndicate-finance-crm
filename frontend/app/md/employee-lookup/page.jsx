@@ -208,20 +208,20 @@ export default function MDEmployeeLookupPage() {
                             <div>
                                 <h2 className="text-[20px] font-black text-primary tracking-tight">{employee.name}</h2>
                                 <div className="flex items-center gap-3 mt-0.5">
-                                    <span className="text-[12px] font-mono font-bold text-muted uppercase">{employee.id}</span>
-                                    <span className="text-[11px] font-black text-accent uppercase tracking-widest px-2 py-0.5 bg-accent/5 rounded-[4px] border border-accent/20">{employee.role}</span>
+                                    <span className="text-[12px] font-mono font-bold text-muted ">{employee.id}</span>
+                                    <span className="text-[11px] font-black text-accent px-2 py-0.5 bg-accent/5 rounded-[4px] border border-accent/20">{employee.role}</span>
                                 </div>
                             </div>
                         </div>
                         <div className="text-right border-l border-border pl-8 flex flex-col items-end">
-                            <div className="text-[10px] font-black text-muted uppercase tracking-widest mb-1">Structural Unit</div>
+                            <div className="text-[11px] font-black text-muted mb-1">Structural Unit</div>
                             <div className="text-[14px] font-bold text-primary">{employee.team}</div>
                             <div className="text-[11px] font-bold text-muted mt-0.5 italic mb-3">Supervisor: {employee.reportingTo}</div>
                             
                             {(employee.role === 'MANAGER' || employee.role === 'SALES') && (
                                 <button 
                                     onClick={() => setIsTransferModalOpen(true)}
-                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-elevated hover:bg-accent/10 border border-border hover:border-accent/40 rounded text-[10px] font-black text-muted hover:text-accent uppercase tracking-widest transition-all"
+                                    className="flex items-center gap-1.5 px-3 py-1.5 bg-surface-elevated hover:bg-accent/10 border border-border hover:border-accent/40 rounded text-[11px] font-black text-muted hover:text-accent transition-all"
                                 >
                                     <Shuffle size={12} />
                                     Initiate Transfer
@@ -237,10 +237,10 @@ export default function MDEmployeeLookupPage() {
                                     ? 'border-accent/30 bg-accent/5'
                                     : ''
                                 }`}>
-                                <span className="text-[10px] font-black uppercase tracking-widest text-muted group-hover:text-secondary">{kpi.label}</span>
+                                <span className="text-[11px] font-black text-muted group-hover:text-secondary">{kpi.label}</span>
                                 <div className="mt-1 flex flex-col">
                                     <span className="text-[24px] font-black tracking-tighter tabular-nums leading-none text-primary">{kpi.value}</span>
-                                    <span className="text-[11px] font-bold text-muted uppercase tracking-tight mt-1 opacity-70 italic">{kpi.sub}</span>
+                                    <span className="text-[11px] font-bold text-muted tracking-tight mt-1 opacity-70 italic">{kpi.sub}</span>
                                 </div>
                             </div>
                         ))}
@@ -250,13 +250,13 @@ export default function MDEmployeeLookupPage() {
                     <div className="grid grid-cols-12 gap-5">
                         <div className="col-span-12 lg:col-span-8 bg-surface rounded-md border border-border shadow-sm p-5 space-y-6">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-[14px] font-bold text-primary uppercase tracking-tight">Behavioral Latency Trends</h3>
+                                <h3 className="text-[14px] font-bold text-primary tracking-tight">Behavioral Latency Trends</h3>
                                 <div className="flex bg-surface-elevated p-1 rounded-md border border-border">
                                     {['sales', 'conversion', 'activity'].map((tab) => (
                                         <button
                                             key={tab}
                                             onClick={() => setTrendTab(tab)}
-                                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black uppercase tracking-tight transition-all ${trendTab === tab ? 'bg-surface text-primary shadow-sm' : 'text-muted hover:text-secondary'
+                                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${trendTab === tab ? 'bg-surface text-primary shadow-sm' : 'text-muted hover:text-secondary'
                                                 }`}
                                         >
                                             {tab}
@@ -277,7 +277,7 @@ export default function MDEmployeeLookupPage() {
                         </div>
 
                         <div className="col-span-12 lg:col-span-4 bg-surface rounded-md border border-border shadow-sm p-5">
-                            <h3 className="text-[14px] font-bold text-primary uppercase tracking-tight mb-4">Risk Isolation</h3>
+                            <h3 className="text-[14px] font-bold text-primary tracking-tight mb-4">Risk Isolation</h3>
                             <div className="space-y-3">
                                 {employee.signals.map((signal) => (
                                     <div
@@ -286,19 +286,19 @@ export default function MDEmployeeLookupPage() {
                                         className="group p-3 rounded-md border border-border bg-surface-elevated/20 hover:border-accent hover:bg-surface-elevated/40 cursor-pointer transition-all"
                                     >
                                         <div className="flex items-center justify-between mb-2">
-                                            <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-[4px] border ${signal.severity === 'High' ? 'bg-error/10 text-error border-error/20' :
+                                            <span className={`text-[11px] font-black px-2 py-0.5 rounded-[4px] border ${signal.severity === 'High' ? 'bg-error/10 text-error border-error/20' :
                                                     signal.severity === 'Medium' ? 'bg-warning/10 text-warning border-warning/20' :
                                                         'bg-info/10 text-info border-info/20'
                                                 }`}>
                                                 {signal.severity} PRIORITY
                                             </span>
-                                            <span className="text-[10px] font-bold text-muted uppercase">{signal.detected}</span>
+                                            <span className="text-[11px] font-bold text-muted ">{signal.detected}</span>
                                         </div>
                                         <p className="text-[13px] font-bold text-primary mb-2 group-hover:text-accent transition-colors">{signal.title}</p>
                                         <div className="flex items-center justify-between">
                                             <div className="flex gap-2">
                                                 {signal.evidence.map((ev, j) => (
-                                                    <span key={j} className="text-[10px] font-bold text-muted uppercase tracking-tight px-1.5 py-0.5 bg-surface border border-border rounded-[4px]">{ev}</span>
+                                                    <span key={j} className="text-[11px] font-bold text-muted tracking-tight px-1.5 py-0.5 bg-surface border border-border rounded-[4px]">{ev}</span>
                                                 ))}
                                             </div>
                                             <ChevronRight size={14} className="text-muted group-hover:translate-x-0.5 transition-all" />
@@ -308,7 +308,7 @@ export default function MDEmployeeLookupPage() {
                                 {employee.signals.length === 0 && (
                                     <div className="flex flex-col items-center justify-center py-12 text-muted/30">
                                         <Zap size={32} />
-                                        <p className="mt-3 text-[11px] font-black uppercase tracking-widest">No signals isolated</p>
+                                        <p className="mt-3 text-[11px] font-black ">No signals isolated</p>
                                     </div>
                                 )}
                             </div>
@@ -323,7 +323,7 @@ export default function MDEmployeeLookupPage() {
                     <div className="absolute inset-0 bg-primary/20 backdrop-blur-sm" onClick={() => setSelectedSignal(null)}></div>
                     <div className="relative w-full max-w-md bg-surface h-full shadow-2xl border-l border-border p-8 overflow-y-auto" style={{ animation: 'slideInRight 160ms ease-out forwards' }}>
                         <div className="flex items-center justify-between mb-8">
-                            <h2 className="text-[18px] font-black text-primary uppercase tracking-tight">Signal Analysis</h2>
+                            <h2 className="text-[18px] font-black text-primary tracking-tight">Signal Analysis</h2>
                             <button onClick={() => setSelectedSignal(null)} className="p-2 rounded-md hover:bg-surface-elevated text-muted transition-colors">
                                 <X size={20} strokeWidth={2.5} />
                             </button>
@@ -331,17 +331,17 @@ export default function MDEmployeeLookupPage() {
 
                         <div className="space-y-8">
                             <section>
-                                <span className={`text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-[4px] border ${selectedSignal.severity === 'High' ? 'bg-error text-white border-error' :
+                                <span className={`text-[11px] font-black px-2.5 py-1 rounded-[4px] border ${selectedSignal.severity === 'High' ? 'bg-error text-white border-error' :
                                         'bg-surface-elevated text-primary border-border'
                                     }`}>
                                     {selectedSignal.severity} SEVERITY
                                 </span>
                                 <h3 className="text-[22px] font-black text-primary tracking-tight mt-4 leading-tight">{selectedSignal.title}</h3>
-                                <p className="text-[12px] font-bold text-muted uppercase tracking-wide mt-2 opacity-70 italic">Detected: {selectedSignal.detected}</p>
+                                <p className="text-[12px] font-bold text-muted mt-2 opacity-70 italic">Detected: {selectedSignal.detected}</p>
                             </section>
 
                             <section className="p-4 bg-surface-elevated/30 rounded-md border border-border">
-                                <h4 className="text-[10px] font-black text-muted uppercase tracking-widest mb-3">Isolated Evidence</h4>
+                                <h4 className="text-[11px] font-black text-muted mb-3">Isolated Evidence</h4>
                                 <div className="flex flex-wrap gap-2">
                                     {selectedSignal.evidence.map((ev, i) => (
                                         <div key={i} className="px-3 py-1.5 bg-surface border border-border rounded-md text-[13px] font-mono font-bold text-primary">
@@ -352,14 +352,14 @@ export default function MDEmployeeLookupPage() {
                             </section>
 
                             <section>
-                                <h4 className="text-[10px] font-black text-muted uppercase tracking-widest mb-3">Contextual Analysis</h4>
+                                <h4 className="text-[11px] font-black text-muted mb-3">Contextual Analysis</h4>
                                 <p className="text-[14px] font-bold text-secondary leading-relaxed opacity-80">{selectedSignal.description}</p>
                             </section>
 
                             <section className="pt-8 border-t border-border mt-auto">
                                 <button
                                     onClick={() => router.push('/md/sales')}
-                                    className="w-full flex items-center justify-between px-5 py-4 bg-accent text-white rounded-md text-[14px] font-black uppercase tracking-tight shadow-md shadow-accent/20 hover:bg-accent-hover transition-all"
+                                    className="w-full flex items-center justify-between px-5 py-4 bg-accent text-white rounded-md text-[14px] font-black tracking-tight shadow-md shadow-accent/20 hover:bg-accent-hover transition-all"
                                 >
                                     Proceed to System Monitoring
                                     <ArrowRight size={18} strokeWidth={2.5} />
@@ -375,7 +375,7 @@ export default function MDEmployeeLookupPage() {
                 <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-primary/40 backdrop-blur-sm">
                     <div className="bg-surface border border-border w-full max-w-md rounded-lg shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-150">
                         <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface-elevated/50">
-                            <h3 className="text-[11px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                            <h3 className="text-[11px] font-black text-primary flex items-center gap-2">
                                 <Shuffle size={14} className="text-accent" />
                                 Transfer Protocol Initialization
                             </h3>
@@ -390,13 +390,13 @@ export default function MDEmployeeLookupPage() {
                                     {employee.name.charAt(0)}
                                 </div>
                                 <div>
-                                    <div className="text-[13px] font-black text-primary uppercase tracking-tight">{employee.name}</div>
-                                    <div className="text-[10px] font-bold text-muted uppercase tracking-widest">{employee.id} // {employee.role}</div>
+                                    <div className="text-[13px] font-black text-primary tracking-tight">{employee.name}</div>
+                                    <div className="text-[11px] font-bold text-muted ">{employee.id} // {employee.role}</div>
                                 </div>
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="block text-[9px] font-black text-muted uppercase tracking-[0.15em]">Deployment Target (Team)</label>
+                                <label className="block text-[11px] font-black text-muted ">Deployment Target (Team)</label>
                                 <select 
                                     value={targetTeam}
                                     onChange={(e) => setTargetTeam(e.target.value)}
@@ -414,7 +414,7 @@ export default function MDEmployeeLookupPage() {
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="block text-[9px] font-black text-muted uppercase tracking-[0.15em]">Justification Metadata</label>
+                                <label className="block text-[11px] font-black text-muted ">Justification Metadata</label>
                                 <textarea 
                                     value={transferReason}
                                     onChange={(e) => setTransferReason(e.target.value)}
@@ -428,14 +428,14 @@ export default function MDEmployeeLookupPage() {
                         <div className="px-6 py-4 bg-surface-elevated/50 border-t border-border flex gap-3">
                             <button 
                                 onClick={() => setIsTransferModalOpen(false)}
-                                className="flex-1 px-4 py-2.5 text-[11px] font-black text-muted hover:text-primary transition-colors uppercase tracking-widest"
+                                className="flex-1 px-4 py-2.5 text-[11px] font-black text-muted hover:text-primary transition-colors "
                             >
                                 Abort
                             </button>
                             <button 
                                 onClick={handleTransferSubmit}
                                 disabled={!targetTeam || isSubmitting}
-                                className="flex-1 px-4 py-2.5 bg-accent text-white rounded text-[11px] font-black hover:bg-accent-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2 uppercase tracking-widest"
+                                className="flex-1 px-4 py-2.5 bg-accent text-white rounded text-[11px] font-black hover:bg-accent-hover transition-all disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-2 "
                             >
                                 {isSubmitting ? 'PROCESSING...' : 'EXECUTE PLEA'}
                                 {!isSubmitting && <Check size={14} strokeWidth={3} />}

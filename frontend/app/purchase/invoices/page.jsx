@@ -68,7 +68,7 @@ export default function PurchaseInvoicesPage() {
                     <button
                         type="button"
                         onClick={fetchInvoices}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-surface-elevated border border-border rounded-md text-[12px] font-bold uppercase tracking-tight hover:bg-surface text-secondary transition-all"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-surface-elevated border border-border rounded-md text-[12px] font-bold tracking-tight hover:bg-surface text-secondary transition-all"
                     >
                         <Search size={14} />
                         Retry
@@ -102,18 +102,18 @@ export default function PurchaseInvoicesPage() {
             <div className="flex items-center justify-between py-4 border-b border-border">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-primary">Purchase Invoices</h1>
-                    <p className="text-[13px] text-muted font-bold uppercase tracking-widest mt-0.5 opacity-80">Forensic Settlement Ledger</p>
+                    <p className="text-[13px] text-muted font-bold mt-0.5 opacity-80">Forensic Settlement Ledger</p>
                 </div>
                 <div className="flex items-center gap-2.5">
                     {statusCounts.Overdue > 0 && (
                         <div className="flex items-center gap-2 px-3 py-1.5 bg-error/10 border border-error/20 rounded-md">
                             <AlertTriangle size={14} className="text-error" strokeWidth={2.5} />
-                            <span className="text-[12px] font-black text-error uppercase tracking-tight">{statusCounts.Overdue} Critical Lag</span>
+                            <span className="text-[12px] font-black text-error tracking-tight">{statusCounts.Overdue} Critical Lag</span>
                         </div>
                     )}
                     <button
                         onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-black uppercase tracking-tight transition-all shadow-sm shadow-accent/10"
+                        className="flex items-center gap-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-black tracking-tight transition-all shadow-sm shadow-accent/10"
                     >
                         <FileText size={14} strokeWidth={2.5} />
                         New Entry
@@ -136,7 +136,7 @@ export default function PurchaseInvoicesPage() {
                         <button
                             key={status}
                             onClick={() => setFilter(status)}
-                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black uppercase tracking-tight transition-all ${filter === status
+                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${filter === status
                                 ? 'bg-surface text-primary shadow-sm'
                                 : 'text-muted hover:text-secondary'
                                 }`}
@@ -154,7 +154,7 @@ export default function PurchaseInvoicesPage() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="SEARCH FORENSICS..."
-                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold uppercase tracking-widest placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
+                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
                         />
                     </div>
                 </div>
@@ -166,14 +166,14 @@ export default function PurchaseInvoicesPage() {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="border-b border-border bg-surface-elevated/20">
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Identifier</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Counterparty</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Sales Rep</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Fiscal Value</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Lifecycle</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Maturity Date</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Issued</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Settlement</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Identifier</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Counterparty</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Sales Rep</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Fiscal Value</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Lifecycle</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Maturity Date</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Issued</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Settlement</th>
                                 <th className="py-3 px-5"></th>
                             </tr>
                         </thead>
@@ -188,7 +188,7 @@ export default function PurchaseInvoicesPage() {
                                     <td className="py-3.5 px-5 text-[13px] font-bold text-secondary">{invoice.client}</td>
                                     <td className="py-3.5 px-5">
                                         <div className="flex items-center gap-2">
-                                            <span className="w-5 h-5 rounded flex items-center justify-center bg-surface border border-border text-[10px] font-black text-muted">
+                                            <span className="w-5 h-5 rounded flex items-center justify-center bg-surface border border-border text-[11px] font-black text-muted">
                                                 {invoice.sales_rep_name ? invoice.sales_rep_name.charAt(0) : 'S'}
                                             </span>
                                             <span className="text-[12px] font-bold text-muted">
@@ -202,8 +202,8 @@ export default function PurchaseInvoicesPage() {
                                     <td className="py-3.5 px-5">
                                         <InvoiceStatusBadge status={invoice.status} />
                                     </td>
-                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted uppercase tracking-tight">{invoice.dueDate || '—'}</td>
-                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted uppercase tracking-tight">{invoice.originDate || '—'}</td>
+                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight">{invoice.dueDate || '—'}</td>
+                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight">{invoice.originDate || '—'}</td>
                                     <td className="py-3.5 px-5">
                                         <PaymentStatusBadge status={invoice.status === 'Paid' ? 'Settled' : invoice.status === 'Draft' ? null : 'Awaiting'} />
                                     </td>
@@ -221,7 +221,7 @@ export default function PurchaseInvoicesPage() {
                         <div className="w-12 h-12 rounded-full bg-surface-elevated border border-border flex items-center justify-center mb-4">
                             <Search size={20} className="text-muted/30" />
                         </div>
-                        <p className="text-[13px] font-bold text-muted uppercase tracking-widest">No matching records found</p>
+                        <p className="text-[13px] font-bold text-muted ">No matching records found</p>
                     </div>
                 )}
             </div>
@@ -242,10 +242,10 @@ export default function PurchaseInvoicesPage() {
 function KPIMini({ label, value, sub, color = "text-primary" }) {
     return (
         <div className="bg-surface rounded-md border border-border p-4 shadow-sm hover:bg-surface-elevated transition-colors group">
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted group-hover:text-secondary">{label}</span>
+            <span className="text-[11px] font-black text-muted group-hover:text-secondary">{label}</span>
             <div className="mt-1 flex items-baseline gap-2">
                 <span className={`text-[24px] font-black tracking-tighter tabular-nums leading-none ${color}`}>{value}</span>
-                <span className="text-[11px] font-bold text-muted uppercase tracking-tight opacity-70">{sub}</span>
+                <span className="text-[11px] font-bold text-muted tracking-tight opacity-70">{sub}</span>
             </div>
         </div>
     );
@@ -263,7 +263,7 @@ function InvoiceStatusBadge({ status }) {
     const { colors, icon: Icon } = maps[status] || maps.Draft;
 
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[10px] font-black uppercase tracking-widest ${colors}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[11px] font-black ${colors}`}>
             <Icon size={12} strokeWidth={2.5} />
             {status}
         </span>
@@ -275,7 +275,7 @@ function PaymentStatusBadge({ status }) {
         return (
             <div className="flex items-center gap-1.5">
                 <div className="w-1 h-1 rounded-full bg-success"></div>
-                <span className="text-[11px] font-black text-success uppercase tracking-widest">Settled</span>
+                <span className="text-[11px] font-black text-success ">Settled</span>
             </div>
         );
     }
@@ -283,7 +283,7 @@ function PaymentStatusBadge({ status }) {
         return (
             <div className="flex items-center gap-1.5 text-muted/60">
                 <div className="w-1 h-1 rounded-full bg-current"></div>
-                <span className="text-[11px] font-black uppercase tracking-widest">Awaiting</span>
+                <span className="text-[11px] font-black ">Awaiting</span>
             </div>
         );
     }

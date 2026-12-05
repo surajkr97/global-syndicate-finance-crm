@@ -148,7 +148,7 @@ export default function ManagerTasksPage() {
                 <div className="flex items-center gap-1 p-1 bg-surface-elevated/50 border border-border rounded-lg w-fit">
                     {['all', 'Overdue', 'Today', 'Upcoming', 'Completed'].map((tab) => (
                         <button key={tab} onClick={() => setActiveTab(tab)}
-                            className={`px-3 py-1 text-[11px] font-bold uppercase tracking-wider rounded-md transition-all ${activeTab === tab
+                            className={`px-3 py-1 text-[11px] font-bold rounded-md transition-all ${activeTab === tab
                                 ? 'bg-surface text-accent shadow-sm ring-1 ring-border' : 'text-muted hover:text-secondary hover:bg-surface-elevated'}`}>
                             {tab === 'all' ? 'All' : tab}
                         </button>
@@ -179,14 +179,14 @@ export default function ManagerTasksPage() {
                                                     {task.title}
                                                 </span>
                                                 {task.assigned_to && (
-                                                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted bg-surface-elevated px-1.5 py-0.5 rounded border border-border">
+                                                    <span className="text-[11px] font-bold text-muted bg-surface-elevated px-1.5 py-0.5 rounded border border-border">
                                                         <User size={9} className="inline mr-1" />{task.assigned_to}
                                                     </span>
                                                 )}
                                                 {task.priority && (() => {
                                                     const priority = String(task.priority).toLowerCase();
                                                     return (
-                                                        <span className={`text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded border ${priority === 'high' ? 'text-red-600 bg-red-50 border-red-200' :
+                                                        <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${priority === 'high' ? 'text-red-600 bg-red-50 border-red-200' :
                                                             priority === 'medium' ? 'text-amber-600 bg-amber-50 border-amber-200' :
                                                                 'text-slate-500 bg-slate-50 border-slate-200'}`}>
                                                             {priority}
@@ -196,7 +196,7 @@ export default function ManagerTasksPage() {
                                             </div>
                                         </div>
                                         <div className="shrink-0 flex items-center gap-2 tabular-nums">
-                                            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-tight text-muted">
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight text-muted">
                                                 <Clock size={12} strokeWidth={2.5} />
                                                 {task.dueDate || task.due_date || 'No date'}
                                             </div>
@@ -209,7 +209,7 @@ export default function ManagerTasksPage() {
                     </div>
                 </div>
 
-                <div className="bg-surface-elevated/30 border border-border p-3 rounded flex items-center justify-between text-[11px] font-bold text-muted uppercase tracking-tight">
+                <div className="bg-surface-elevated/30 border border-border p-3 rounded flex items-center justify-between text-[11px] font-bold text-muted tracking-tight">
                     <div className="flex items-center gap-4">
                         <span>{getTasksForTab().length} tasks</span>
                         <div className="w-1 h-1 bg-border rounded-full" />

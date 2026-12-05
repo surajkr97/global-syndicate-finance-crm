@@ -216,7 +216,7 @@ export default function CsvImportModal({ entity, isOpen, onClose, onRefresh }) {
               <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
                 {config.fields.map((field) => (
                   <label key={field.key} className="block text-xs">
-                    <span className="text-slate-500 uppercase font-semibold">{field.label}</span>
+                    <span className="text-slate-500 font-semibold">{field.label}</span>
                     <select
                       value={mapping[field.key] || NONE}
                       onChange={(e) => {
@@ -242,7 +242,7 @@ export default function CsvImportModal({ entity, isOpen, onClose, onRefresh }) {
               </div>
               {entity === 'leads' && extraNoteColumns.length > 0 && (
                 <div className="rounded border border-slate-200 dark:border-slate-600 p-3 space-y-2">
-                  <p className="text-xs font-semibold text-slate-500 uppercase">
+                  <p className="text-xs font-semibold text-slate-500 ">
                     Extra CSV columns → append to notes (optional)
                   </p>
                   <div className="flex flex-wrap gap-x-4 gap-y-2 max-h-36 overflow-y-auto">

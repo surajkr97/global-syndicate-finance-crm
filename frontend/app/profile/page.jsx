@@ -85,23 +85,23 @@ export default function ProfilePage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div className="space-y-1">
-                                <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-2">
+                                <label className="text-xs font-semibold text-muted flex items-center gap-2">
                                     <Mail size={12} /> Email Address
                                 </label>
                                 <p className="text-secondary font-medium">{user.email}</p>
                             </div>
                             <div className="space-y-1">
-                                <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-2">
+                                <label className="text-xs font-semibold text-muted flex items-center gap-2">
                                     <Phone size={12} /> Phone Number
                                 </label>
                                 <p className="text-secondary font-medium">{user.phone || 'Not provided'}</p>
                             </div>
                             <div className="space-y-1">
-                                <label className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-2">
+                                <label className="text-xs font-semibold text-muted flex items-center gap-2">
                                     <Shield size={12} /> Role
                                 </label>
                                 <div className="flex items-center gap-2">
-                                    <span className="px-2 py-0.5 bg-accent/10 text-accent rounded text-xs font-bold uppercase tracking-tight">
+                                    <span className="px-2 py-0.5 bg-accent/10 text-accent rounded text-xs font-bold tracking-tight">
                                         {user.role}
                                     </span>
                                 </div>

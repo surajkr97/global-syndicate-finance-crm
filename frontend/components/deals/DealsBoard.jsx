@@ -257,8 +257,8 @@ export default function DealsBoard() {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
         <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</div>
-          <button onClick={() => (pipelineId != null ? fetchBoard(pipelineId, view) : fetchPipelines())} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black uppercase tracking-tight">Retry</button>
+          <div className="text-[13px] text-error font-bold ">{error}</div>
+          <button onClick={() => (pipelineId != null ? fetchBoard(pipelineId, view) : fetchPipelines())} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Retry</button>
         </div>
       </div>
     );
@@ -301,7 +301,7 @@ export default function DealsBoard() {
                   if (e.target.value) applySavedFilter(e.target.value);
                   e.target.value = '';
                 }}
-                className="text-[11px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-2 py-1.5 text-primary focus:outline-none focus:border-accent"
+                className="text-[11px] font-bold tracking-tight bg-surface border border-border rounded px-2 py-1.5 text-primary focus:outline-none focus:border-accent"
               >
                 <option value="">{t('Saved views')}</option>
                 {savedFilters.map((f) => (
@@ -313,7 +313,7 @@ export default function DealsBoard() {
               type="button"
               onClick={handleSaveFilter}
               disabled={savingFilter}
-              className="px-2.5 py-1.5 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary disabled:opacity-50"
+              className="px-2.5 py-1.5 border border-border rounded-md text-[11px] font-bold tracking-tight text-primary disabled:opacity-50"
             >
               {t('Save view')}
             </button>
@@ -322,7 +322,7 @@ export default function DealsBoard() {
               <select
                 value={pipelineId ?? ''}
                 onChange={(e) => setPipelineId(Number(e.target.value))}
-                className="text-[11px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-2 py-1.5 text-primary focus:outline-none focus:border-accent"
+                className="text-[11px] font-bold tracking-tight bg-surface border border-border rounded px-2 py-1.5 text-primary focus:outline-none focus:border-accent"
               >
                 {pipelines.map((p) => (
                   <option key={p.id} value={p.id}>
@@ -332,7 +332,7 @@ export default function DealsBoard() {
               </select>
             </label>
             {canConfigure && pipelineId != null && selected && (
-              <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-tight text-primary">
+              <label className="flex items-center gap-2 text-[11px] font-bold tracking-tight text-primary">
                 <input
                   type="checkbox"
                   checked={Boolean(selected.blueprint_enabled)}
@@ -347,7 +347,7 @@ export default function DealsBoard() {
               <button
                 type="button"
                 onClick={handleNewPipeline}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[12px] font-bold uppercase tracking-tight text-primary hover:border-accent"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[12px] font-bold tracking-tight text-primary hover:border-accent"
               >
                 {t('New pipeline')}
               </button>
@@ -355,13 +355,13 @@ export default function DealsBoard() {
             <div className="hidden sm:flex items-center gap-4 px-4 py-1.5 bg-surface-elevated/50 border border-border rounded-md shadow-inner">
               <div className="flex items-center gap-1.5">
                 <TrendingUp size={14} strokeWidth={2.5} className="text-accent" />
-                <span className="text-[10px] font-black text-muted uppercase tracking-widest">{t('Open Forecast')}</span>
+                <span className="text-[11px] font-black text-muted ">{t('Open Forecast')}</span>
                 <span className="text-[12px] font-bold text-primary tabular-nums">{formatMoney(board?.open_forecast)}</span>
               </div>
               <div className="w-px h-4 bg-border" />
               <div className="flex items-center gap-1.5">
                 <Trophy size={14} strokeWidth={2.5} className="text-success" />
-                <span className="text-[10px] font-black text-muted uppercase tracking-widest">{t('Won')}</span>
+                <span className="text-[11px] font-black text-muted ">{t('Won')}</span>
                 <span className="text-[12px] font-bold text-primary tabular-nums">{formatMoney(board?.won_value)}</span>
               </div>
             </div>
@@ -370,7 +370,7 @@ export default function DealsBoard() {
                 type="button"
                 onClick={undo}
                 disabled={undoing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary hover:bg-surface-elevated disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[11px] font-bold tracking-tight text-primary hover:bg-surface-elevated disabled:opacity-50"
               >
                 <Undo2 size={14} strokeWidth={2.5} /> {t('Undo last import')}
               </button>
@@ -378,14 +378,14 @@ export default function DealsBoard() {
             <button
               type="button"
               onClick={() => setImportOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary hover:bg-surface-elevated"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[11px] font-bold tracking-tight text-primary hover:bg-surface-elevated"
             >
               <Upload size={14} strokeWidth={2.5} /> {t('Import CSV')}
             </button>
             <button
               onClick={handleCreateDeal}
               disabled={creating}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-bold uppercase tracking-tight transition-all shadow-sm shadow-accent/10 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-bold tracking-tight transition-all shadow-sm shadow-accent/10 disabled:opacity-50"
             >
               <Plus size={14} strokeWidth={2.5} /> {t('New Deal')}
             </button>
@@ -408,10 +408,10 @@ export default function DealsBoard() {
             <div key={stage.stage_id} className="w-72 shrink-0 flex flex-col bg-surface rounded border border-border shadow-sm">
               <div className="px-4 py-3 border-b border-border bg-surface-elevated/50">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[12px] font-black text-primary uppercase tracking-tight truncate">{stage.name}</h2>
-                  <span className="text-[10px] font-bold text-muted bg-surface px-1.5 py-0.5 rounded border border-border">{stage.deals?.length || 0}</span>
+                  <h2 className="text-[12px] font-black text-primary tracking-tight truncate">{stage.name}</h2>
+                  <span className="text-[11px] font-bold text-muted bg-surface px-1.5 py-0.5 rounded border border-border">{stage.deals?.length || 0}</span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] font-bold text-muted uppercase tracking-wide">
+                <div className="mt-1 flex items-center justify-between text-[11px] font-bold text-muted ">
                   <span>Total {formatMoney(stage.stage_total)}</span>
                   <span>Wtd {formatMoney(stage.weighted_value)}</span>
                 </div>
@@ -420,7 +420,7 @@ export default function DealsBoard() {
                     {stage.required_fields.map((field) => (
                       <span
                         key={field}
-                        className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 bg-accent/10 text-accent border border-accent/20 rounded"
+                        className="text-[11px] font-bold px-1.5 py-0.5 bg-accent/10 text-accent border border-accent/20 rounded"
                       >
                         {field}
                       </span>
@@ -429,7 +429,7 @@ export default function DealsBoard() {
                 )}
                 {canConfigure && selected?.blueprint_enabled && (
                   <label className="mt-2 block">
-                    <span className="text-[9px] font-bold text-muted uppercase tracking-wide">Required to leave</span>
+                    <span className="text-[11px] font-bold text-muted ">Required to leave</span>
                     <select
                       multiple
                       value={stage.required_fields || []}
@@ -437,7 +437,7 @@ export default function DealsBoard() {
                         const keys = Array.from(e.target.selectedOptions, (o) => o.value);
                         handleRequiredFieldsChange(stage.stage_id, keys);
                       }}
-                      className="mt-1 w-full text-[10px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-1.5 py-1 text-primary focus:outline-none focus:border-accent"
+                      className="mt-1 w-full text-[11px] font-bold tracking-tight bg-surface border border-border rounded px-1.5 py-1 text-primary focus:outline-none focus:border-accent"
                       size={3}
                     >
                       {ALLOWED_REQUIRED_FIELDS.map((field) => (
@@ -457,13 +457,13 @@ export default function DealsBoard() {
                         <div className="flex items-start justify-between gap-2">
                           <p className="text-[12px] font-bold text-primary truncate">{deal.title}</p>
                           {deal.missing_next_activity && (
-                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded">
+                            <span className="shrink-0 text-[11px] font-bold px-1.5 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded">
                               {t('No next step')}
                             </span>
                           )}
                         </div>
                         <p className="text-[12px] font-bold text-accent tabular-nums mt-1">{formatMoney(deal.amount)}</p>
-                        <p className="text-[10px] text-muted font-medium uppercase tracking-wide mt-0.5">
+                        <p className="text-[11px] text-muted font-medium mt-0.5">
                           {deal.effective_probability != null ? `${deal.effective_probability}% probability` : ''}
                         </p>
                       </Link>
@@ -471,7 +471,7 @@ export default function DealsBoard() {
                         value={stage.stage_id}
                         disabled={movingId === deal.id}
                         onChange={(e) => handleMoveStage(deal.id, Number(e.target.value))}
-                        className="mt-2 w-full text-[10px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-1.5 py-1 text-muted focus:outline-none focus:border-accent disabled:opacity-50"
+                        className="mt-2 w-full text-[11px] font-bold tracking-tight bg-surface border border-border rounded px-1.5 py-1 text-muted focus:outline-none focus:border-accent disabled:opacity-50"
                       >
                         {stages.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>

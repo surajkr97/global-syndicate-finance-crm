@@ -66,7 +66,7 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-4">Email</h2>
+      <h2 className="text-xs font-bold text-slate-500 mb-4">Email</h2>
       {mailbox && !mailbox.connected && (
         <p className="text-xs text-slate-500 mb-3">
           Sending via company SMTP.{' '}

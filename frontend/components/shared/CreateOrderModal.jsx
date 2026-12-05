@@ -259,7 +259,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                     {!clientId && (
                         <div>
-                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">{t('Client Selection')}</label>
+                            <label className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Client Selection')}</label>
                             <select
                                 value={selectedClientId}
                                 onChange={(e) => setSelectedClientId(e.target.value)}
@@ -275,14 +275,14 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
 
                     {clientId && (
                         <div className="bg-slate-50 dark:bg-slate-800/50 rounded-lg px-4 py-3 border border-slate-100 dark:border-slate-700/50">
-                            <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-0.5">{t('Order For')}</span>
+                            <span className="block text-[11px] font-bold text-slate-400 mb-0.5">{t('Order For')}</span>
                             <span className="text-sm font-semibold text-slate-900 dark:text-white">{clientName || t('Selected Client')}</span>
                         </div>
                     )}
 
                     {priceBooks.length > 0 && (
                         <div>
-                            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">{t('Price book')}</label>
+                            <label className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Price book')}</label>
                             <select
                                 value={priceBookId}
                                 onChange={(e) => setPriceBookId(e.target.value)}
@@ -300,7 +300,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
 
                     <div>
                         <div className="flex items-center justify-between mb-2 ml-1">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{t('Order Items')}</label>
+                            <label className="text-[11px] font-bold text-slate-400 ">{t('Order Items')}</label>
                             <button type="button" onClick={addItem} className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-bold">
                                 <Plus size={12} /> {t('Add Row')}
                             </button>
@@ -324,7 +324,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                                                 </option>
                                             ))}
                                         </select>
-                                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5">
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
                                             {t('Catalog product (fills price / HSN / tax)')}
                                         </p>
                                     </div>
@@ -344,7 +344,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                                                 </option>
                                             ))}
                                         </select>
-                                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1.5">
+                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
                                             {inventoryLoading ? t('Loading stock...') : t('Select stock to auto-fill name and price')}
                                         </p>
                                     </div>
@@ -360,7 +360,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                                             className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
                                         />
                                         {item.stock_item_id && stockById[item.stock_item_id] && (
-                                            <p className="text-[10px] mt-1.5 font-semibold text-slate-500 dark:text-slate-400">
+                                            <p className="text-[11px] mt-1.5 font-semibold text-slate-500 dark:text-slate-400">
                                                 {t('Available')}: {stockById[item.stock_item_id].quantity} {stockById[item.stock_item_id].unit}
                                             </p>
                                         )}
@@ -420,7 +420,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label htmlFor="order-tax" className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">{t('Tax Offset (₹)')}</label>
+                            <label htmlFor="order-tax" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Tax Offset (₹)')}</label>
                             <input
                                 id="order-tax"
                                 type="number"
@@ -435,11 +435,11 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                                 step={0.01}
                             />
                             {!taxTouched && (
-                                <p className="text-[10px] text-slate-500 mt-1 ml-1">{t('Auto from line rates (edit to override)')}</p>
+                                <p className="text-[11px] text-slate-500 mt-1 ml-1">{t('Auto from line rates (edit to override)')}</p>
                             )}
                         </div>
                         <div>
-                            <label htmlFor="order-discount" className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">{t('Discount (₹)')}</label>
+                            <label htmlFor="order-discount" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Discount (₹)')}</label>
                             <input
                                 id="order-discount"
                                 type="number"
@@ -454,7 +454,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                     </div>
 
                     <div>
-                        <label htmlFor="order-notes" className="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1.5 ml-1">{t('Order Memo')}</label>
+                        <label htmlFor="order-notes" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Order Memo')}</label>
                         <textarea
                             id="order-notes"
                             value={notes}
@@ -479,7 +479,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                             <span className="text-red-400 font-mono">-₹{discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between font-bold text-white pt-2.5 border-t border-slate-800">
-                            <span className="text-sm uppercase tracking-wider">{t('Final Order Value')}</span>
+                            <span className="text-sm ">{t('Final Order Value')}</span>
                             <span className="text-lg font-mono">₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                     </div>

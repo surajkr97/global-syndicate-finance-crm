@@ -61,7 +61,7 @@ export default function MDClientsPage() {
                     <p className="page-subtitle">Portfolio health and growth</p>
                 </div>
                 <div className="flex items-center gap-2.5">
-                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold uppercase tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
+                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
                         <Calendar size={14} className="text-muted" strokeWidth={2.5} />
                         <span>Analysis Period</span>
                     </button>
@@ -84,7 +84,7 @@ export default function MDClientsPage() {
             {/* SECTION 2: CHARTS (7 + 5) */}
             <div className="grid grid-cols-12 gap-5">
                 <div className="col-span-12 lg:col-span-7 bg-surface rounded-md border border-border shadow-sm p-5">
-                    <h3 className="text-[14px] font-bold text-primary uppercase tracking-tight mb-8">Growth Trajectory</h3>
+                    <h3 className="text-[14px] font-bold text-primary tracking-tight mb-8">Growth Trajectory</h3>
                     <div className="h-[280px]">
                         <ChartWrapper width="100%" height="100%">
                             <AreaChart data={data.growthTrend}>
@@ -106,7 +106,7 @@ export default function MDClientsPage() {
 
                 <div className="col-span-12 lg:col-span-5 bg-surface rounded-md border border-border shadow-sm p-5 flex flex-col items-center">
                     <div className="w-full text-left mb-8">
-                        <h3 className="text-[14px] font-bold text-primary uppercase tracking-tight">Portfolio Integrity</h3>
+                        <h3 className="text-[14px] font-bold text-primary tracking-tight">Portfolio Integrity</h3>
                     </div>
                     <div className="h-[240px] w-full">
                         <ChartWrapper width="100%" height="100%">
@@ -138,20 +138,20 @@ export default function MDClientsPage() {
             {/* SECTION 3: DATA TABLE */}
             <div className="bg-surface rounded-md border border-border shadow-sm overflow-hidden mt-6">
                 <div className="px-5 py-4 border-b border-border flex items-center justify-between bg-surface-elevated/30">
-                    <h3 className="text-[14px] font-bold text-primary uppercase tracking-tight flex items-center gap-2">
+                    <h3 className="text-[14px] font-bold text-primary tracking-tight flex items-center gap-2">
                         <Users size={16} className="text-secondary" />
                         Comprehensive Client Roster
                     </h3>
-                    <span className="text-[11px] font-black text-muted uppercase tracking-widest bg-surface border border-border px-2 py-0.5 rounded shadow-sm">{data.clients.length} Records</span>
+                    <span className="text-[11px] font-black text-muted bg-surface border border-border px-2 py-0.5 rounded shadow-sm">{data.clients.length} Records</span>
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-left whitespace-nowrap">
                         <thead>
                             <tr className="border-b border-border bg-surface-elevated/10">
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest bg-transparent">Identification</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest bg-transparent">Client Identity</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest bg-transparent">Organization</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest bg-transparent text-right">Action</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted bg-transparent">Identification</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted bg-transparent">Client Identity</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted bg-transparent">Organization</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted bg-transparent text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border/50">
@@ -172,7 +172,7 @@ export default function MDClientsPage() {
                                 ))
                             ) : (
                                 <tr>
-                                    <td colSpan={4} className="py-8 text-center text-[12px] font-bold text-muted uppercase tracking-widest">No active clients in registry</td>
+                                    <td colSpan={4} className="py-8 text-center text-[12px] font-bold text-muted ">No active clients in registry</td>
                                 </tr>
                             )}
                         </tbody>
@@ -190,10 +190,10 @@ export default function MDClientsPage() {
 function KPIMini({ label, value, sub, color = "text-primary" }) {
     return (
         <div className="bg-surface rounded-md border border-border p-5 shadow-sm hover:bg-surface-elevated transition-colors group">
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted group-hover:text-secondary">{label}</span>
+            <span className="text-[11px] font-black text-muted group-hover:text-secondary">{label}</span>
             <div className="mt-1 flex items-baseline gap-2">
                 <span className={`text-[28px] font-black tracking-tighter tabular-nums leading-none ${color}`}>{value}</span>
-                <span className="text-[11px] font-bold text-muted uppercase tracking-tight opacity-70">{sub}</span>
+                <span className="text-[11px] font-bold text-muted tracking-tight opacity-70">{sub}</span>
             </div>
         </div>
     );

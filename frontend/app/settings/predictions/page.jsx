@@ -186,7 +186,7 @@ export default function PredictionsSettingsPage() {
                       <span className="text-slate-700 dark:text-slate-200">{c.client_name}</span>
                       <span className="flex items-center gap-2 text-slate-500">
                         <span>{c.days_since_last_invoice}d since last invoice</span>
-                        <span className={`px-2 py-0.5 rounded font-semibold uppercase ${bandPill(c.band)}`}>{c.band}</span>
+                        <span className={`px-2 py-0.5 rounded font-semibold ${bandPill(c.band)}`}>{c.band}</span>
                       </span>
                     </li>
                   ))}

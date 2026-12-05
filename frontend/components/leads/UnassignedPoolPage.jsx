@@ -152,7 +152,7 @@ export default function UnassignedPoolPage() {
       <div className="bg-surface border-b border-border px-6 py-4">
         <div className="max-w-[1400px] mx-auto">
           <h1 className="text-xl font-bold text-primary tracking-tight">{t('Unassigned Pool')}</h1>
-          <p className="text-[12px] text-muted font-medium mt-0.5 opacity-80 uppercase tracking-wider">
+          <p className="text-[12px] text-muted font-medium mt-0.5 opacity-80 ">
             {t('Leads with no owner')}
           </p>
         </div>
@@ -186,7 +186,7 @@ export default function UnassignedPoolPage() {
 
         {!loading && error && (
           <div className="flex flex-col items-center gap-3 py-12">
-            <p className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</p>
+            <p className="text-[13px] text-error font-bold ">{error}</p>
             <button type="button" onClick={() => load()} className="btn btn-primary">
               {t('Retry')}
             </button>
@@ -200,11 +200,11 @@ export default function UnassignedPoolPage() {
         {!loading && !error && items.length > 0 && (
           <div className="bg-surface rounded border border-border overflow-hidden shadow-sm">
             <div className="hidden lg:flex items-center gap-4 px-5 py-2.5 bg-surface-elevated/50 border-b border-border">
-              <div className="w-[24%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Name')}</div>
-              <div className="w-[16%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Phone')}</div>
-              <div className="w-[16%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Source')}</div>
-              <div className="w-[14%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Created')}</div>
-              <div className="flex-1 text-[10px] font-black text-muted uppercase tracking-widest">{t('Actions')}</div>
+              <div className="w-[24%] text-[11px] font-black text-muted ">{t('Name')}</div>
+              <div className="w-[16%] text-[11px] font-black text-muted ">{t('Phone')}</div>
+              <div className="w-[16%] text-[11px] font-black text-muted ">{t('Source')}</div>
+              <div className="w-[14%] text-[11px] font-black text-muted ">{t('Created')}</div>
+              <div className="flex-1 text-[11px] font-black text-muted ">{t('Actions')}</div>
             </div>
             <ul className="divide-y divide-border/50">
               {items.map((lead) => {

@@ -54,7 +54,7 @@ export default function MDInvoicesPage() {
                     <button
                         type="button"
                         onClick={fetchInvoices}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-surface-elevated border border-border rounded-md text-[12px] font-bold uppercase tracking-tight hover:bg-surface text-secondary transition-all"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-surface-elevated border border-border rounded-md text-[12px] font-bold tracking-tight hover:bg-surface text-secondary transition-all"
                     >
                         <RefreshCw size={14} />
                         Retry
@@ -92,11 +92,11 @@ export default function MDInvoicesPage() {
                     {statusCounts.Overdue > 0 && (
                         <div className="flex items-center gap-2 px-3 py-1.5 bg-error/10 border border-error/20 rounded-md">
                             <AlertTriangle size={14} className="text-error" strokeWidth={2.5} />
-                            <span className="text-[12px] font-black text-error uppercase tracking-tight">{statusCounts.Overdue} Arrears Detected</span>
+                            <span className="text-[12px] font-black text-error tracking-tight">{statusCounts.Overdue} Arrears Detected</span>
                         </div>
                     )}
                     <div className="h-6 w-px bg-border mx-1"></div>
-                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold uppercase tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
+                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
                         <Calendar size={14} className="text-muted" strokeWidth={2.5} />
                         <span>Fiscal Period</span>
                     </button>
@@ -120,7 +120,7 @@ export default function MDInvoicesPage() {
                         <button
                             key={status}
                             onClick={() => setFilter(status)}
-                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black uppercase tracking-tight transition-all ${filter === status
+                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${filter === status
                                 ? 'bg-surface text-primary shadow-sm'
                                 : 'text-muted hover:text-secondary'
                                 }`}
@@ -138,7 +138,7 @@ export default function MDInvoicesPage() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="SEARCH SETTLEMENTS..."
-                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold uppercase tracking-widest placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
+                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
                         />
                     </div>
                 </div>
@@ -150,14 +150,14 @@ export default function MDInvoicesPage() {
                     <table className="w-full text-left whitespace-nowrap">
                         <thead>
                             <tr className="border-b border-border bg-surface-elevated/20">
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Identifier</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Client Identity</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Sales Rep</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Value (₹)</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Lifecycle</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Maturity Date</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Linked Sale</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest">Settlement</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Identifier</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Client Identity</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Sales Rep</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Value (₹)</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Lifecycle</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Maturity Date</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Linked Sale</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Settlement</th>
                                 <th className="py-3 px-5"></th>
                             </tr>
                         </thead>
@@ -173,7 +173,7 @@ export default function MDInvoicesPage() {
                                         <td className="py-3.5 px-5 text-[13px] font-bold text-secondary">{invoice.client}</td>
                                         <td className="py-3.5 px-5">
                                             <div className="flex items-center gap-2">
-                                                <span className="w-5 h-5 rounded flex items-center justify-center bg-surface border border-border text-[10px] font-black text-muted">
+                                                <span className="w-5 h-5 rounded flex items-center justify-center bg-surface border border-border text-[11px] font-black text-muted">
                                                     {invoice.sales_rep_name ? invoice.sales_rep_name.charAt(0) : 'S'}
                                                 </span>
                                                 <span className="text-[12px] font-bold text-muted">
@@ -185,10 +185,10 @@ export default function MDInvoicesPage() {
                                         <td className="py-3.5 px-5">
                                             <InvoiceStatusBadge status={invoice.status} />
                                         </td>
-                                        <td className="py-3.5 px-5 text-[12px] font-bold text-muted uppercase tracking-tight">{invoice.dueDate}</td>
+                                        <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight">{invoice.dueDate}</td>
                                         <td className="py-3.5 px-5">
                                             {invoice.linkedSale ? (
-                                                <span className="text-[11px] font-black text-accent uppercase tracking-widest bg-accent/5 px-1.5 py-0.5 rounded-[4px] border border-accent/10">
+                                                <span className="text-[11px] font-black text-accent bg-accent/5 px-1.5 py-0.5 rounded-[4px] border border-accent/10">
                                                     {invoice.linkedSale}
                                                 </span>
                                             ) : (
@@ -217,7 +217,7 @@ export default function MDInvoicesPage() {
                                                 </div>
                                                 {invoice.items && invoice.items.length > 0 && (
                                                     <div className="mt-4 pt-4 border-t border-border/30">
-                                                        <h4 className="text-[10px] font-black text-muted uppercase tracking-widest mb-2">Line Items</h4>
+                                                        <h4 className="text-[11px] font-black text-muted mb-2">Line Items</h4>
                                                         <div className="space-y-1">
                                                             {invoice.items.map((item, ii) => (
                                                                 <div key={ii} className="flex justify-between text-[12px] py-1">
@@ -242,7 +242,7 @@ export default function MDInvoicesPage() {
                         <div className="w-12 h-12 rounded-full bg-surface-elevated border border-border flex items-center justify-center mb-4">
                             <Search size={20} className="text-muted/30" />
                         </div>
-                        <p className="text-[13px] font-bold text-muted uppercase tracking-widest">No matching records found</p>
+                        <p className="text-[13px] font-bold text-muted ">No matching records found</p>
                     </div>
                 )}
             </div>
@@ -256,10 +256,10 @@ export default function MDInvoicesPage() {
 function KPIMini({ label, value, sub, color = "text-primary" }) {
     return (
         <div className="bg-surface rounded-md border border-border p-4 shadow-sm hover:bg-surface-elevated transition-colors group">
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted group-hover:text-secondary">{label}</span>
+            <span className="text-[11px] font-black text-muted group-hover:text-secondary">{label}</span>
             <div className="mt-1 flex items-baseline gap-2">
                 <span className={`text-[24px] font-black tracking-tighter tabular-nums leading-none ${color}`}>{value}</span>
-                <span className="text-[11px] font-bold text-muted uppercase tracking-tight opacity-70">{sub}</span>
+                <span className="text-[11px] font-bold text-muted tracking-tight opacity-70">{sub}</span>
             </div>
         </div>
     );
@@ -277,7 +277,7 @@ function InvoiceStatusBadge({ status }) {
     const { colors, icon: Icon } = maps[status] || maps.Draft;
 
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[10px] font-black uppercase tracking-widest ${colors}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[11px] font-black ${colors}`}>
             <Icon size={12} strokeWidth={2.5} />
             {status}
         </span>
@@ -289,7 +289,7 @@ function PaymentStatusBadge({ status }) {
         return (
             <div className="flex items-center gap-1.5">
                 <div className="w-1 h-1 rounded-full bg-success"></div>
-                <span className="text-[11px] font-black text-success uppercase tracking-widest">Settled</span>
+                <span className="text-[11px] font-black text-success ">Settled</span>
             </div>
         );
     }
@@ -297,7 +297,7 @@ function PaymentStatusBadge({ status }) {
         return (
             <div className="flex items-center gap-1.5 text-muted/60">
                 <div className="w-1 h-1 rounded-full bg-current"></div>
-                <span className="text-[11px] font-black uppercase tracking-widest">Awaiting</span>
+                <span className="text-[11px] font-black ">Awaiting</span>
             </div>
         );
     }
@@ -307,7 +307,7 @@ function PaymentStatusBadge({ status }) {
 function DetailField({ label, value, highlight }) {
     return (
         <div>
-            <div className="text-[10px] font-black text-muted uppercase tracking-widest mb-1">{label}</div>
+            <div className="text-[11px] font-black text-muted mb-1">{label}</div>
             <div className={`text-[13px] font-bold ${highlight ? 'text-accent' : 'text-primary'}`}>{value}</div>
         </div>
     );

@@ -215,7 +215,7 @@ export default function TasksPage() {
 
                                         {/* Entity Badge: Precise */}
                                         <span className={`
-                                            inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] text-[9px] font-black uppercase tracking-widest border shadow-sm
+                                            inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[4px] text-[11px] font-black border shadow-sm
                                             ${task.entityType === 'Lead' ? 'bg-info/10 text-info border-info/20' :
                                                 task.entityType === 'Client' ? 'bg-accent/10 text-accent border-accent/20' :
                                                     'bg-muted/10 text-muted border-border'}
@@ -228,12 +228,12 @@ export default function TasksPage() {
                                     {/* Metadata Row: Minimal */}
                                     <div className="flex items-center gap-3">
                                         {task.assignedBy === 'manager' && (
-                                            <span className="flex items-center gap-1 text-[10px] text-warning font-black uppercase tracking-tight bg-warning/5 px-1 rounded-sm">
+                                            <span className="flex items-center gap-1 text-[11px] text-warning font-black tracking-tight bg-warning/5 px-1 rounded-sm">
                                                 <ShieldAlert size={10} strokeWidth={2.5} /> Assigned By Manager
                                             </span>
                                         )}
                                         {task.assignedBy === 'self' && (
-                                            <span className="text-[10px] text-muted font-bold uppercase tracking-tight opacity-50">
+                                            <span className="text-[11px] text-muted font-bold tracking-tight opacity-50">
                                                 Self Assigned
                                             </span>
                                         )}
@@ -243,7 +243,7 @@ export default function TasksPage() {
                                 {/* 3. Right: Due Time: Tabular */}
                                 <div className="text-right flex-shrink-0">
                                     <div className={`
-                                        flex items-center justify-end gap-1.5 text-[11px] font-black uppercase tracking-widest tabular-nums
+                                        flex items-center justify-end gap-1.5 text-[11px] font-black tabular-nums
                                         ${activeTab === 'Overdue' ? 'text-error' : activeTab === 'Today' ? 'text-success' : 'text-muted'}
                                     `}>
                                         <Clock size={12} strokeWidth={2.5} />
@@ -260,7 +260,7 @@ export default function TasksPage() {
                                 <div className="w-12 h-12 bg-surface-elevated rounded-full flex items-center justify-center mx-auto mb-3 border border-border/50">
                                     <Check className="text-muted/30" size={24} strokeWidth={1} />
                                 </div>
-                                <p className="text-muted text-[13px] font-bold uppercase tracking-widest opacity-40">Queue Purged</p>
+                                <p className="text-muted text-[13px] font-bold opacity-40">Queue Purged</p>
                             </div>
                         )}
                     </div>
@@ -270,9 +270,9 @@ export default function TasksPage() {
                 <div className="mt-3 flex items-center justify-between px-1">
                     <div className="flex items-center gap-2">
                         <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse"></div>
-                        <span className="text-[10px] font-black text-muted uppercase tracking-widest">Task Matrix Operational</span>
+                        <span className="text-[11px] font-black text-muted ">Task Matrix Operational</span>
                     </div>
-                    <span className="text-[10px] font-black text-muted uppercase tracking-widest tabular-nums">{getTasksForTab().length} Vectors ACTIVE</span>
+                    <span className="text-[11px] font-black text-muted tabular-nums">{getTasksForTab().length} Vectors ACTIVE</span>
                 </div>
 
             </div>

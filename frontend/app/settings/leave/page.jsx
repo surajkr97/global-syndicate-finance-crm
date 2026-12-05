@@ -40,7 +40,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                 <form onSubmit={handleSubmit} className="space-y-6 max-w-xl">
 
                     <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Leave Type</label>
+                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">Leave Type</label>
                         <div className="relative">
                             <select
                                 name="type"
@@ -60,7 +60,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
 
                     <div className="grid grid-cols-2 gap-6">
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Start Date</label>
+                            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">Start Date</label>
                             <input
                                 type="date"
                                 name="start"
@@ -71,7 +71,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">End Date</label>
+                            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">End Date</label>
                             <input
                                 type="date"
                                 name="end"
@@ -84,7 +84,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Reason (Optional)</label>
+                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">Reason (Optional)</label>
                         <textarea
                             name="reason"
                             value={formData.reason}
@@ -155,9 +155,9 @@ const LeaveRequestList = ({ requests }) => {
                     <table className="w-full text-left text-sm whitespace-nowrap">
                         <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
                             <tr>
-                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Type</th>
-                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Dates</th>
-                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Status</th>
+                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Type</th>
+                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Dates</th>
+                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Status</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -204,10 +204,10 @@ const LeaveApprovalList = ({ requests, onAction }) => {
                 <table className="w-full text-left text-sm whitespace-nowrap">
                     <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
                         <tr>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Employee</th>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Reason</th>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Dates</th>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider">Action</th>
+                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Employee</th>
+                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Reason</th>
+                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Dates</th>
+                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Action</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -342,7 +342,7 @@ export default function LeaveRequestsPage() {
                                 <span>{error}</span>
                                 <button
                                     onClick={fetchData}
-                                    className="ml-4 px-3 py-1 bg-red-600 text-white rounded-md text-[11px] font-bold uppercase tracking-tight"
+                                    className="ml-4 px-3 py-1 bg-red-600 text-white rounded-md text-[11px] font-bold tracking-tight"
                                 >
                                     Retry
                                 </button>

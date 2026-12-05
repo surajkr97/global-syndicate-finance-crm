@@ -418,10 +418,10 @@ function ToolRunBlock({ action }) {
       <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-border/60 bg-surface-elevated/40">
         <Wrench size={13} className="text-muted shrink-0" aria-hidden />
         <span className="text-[13px] font-semibold text-primary">{displayName}</span>
-        <code className="text-[10px] text-muted font-mono hidden sm:inline">({name})</code>
+        <code className="text-[11px] text-muted font-mono hidden sm:inline">({name})</code>
         {outcome.badge ? (
           <span
-            className={`text-[10px] font-semibold uppercase ml-auto ${
+            className={`text-[11px] font-semibold ml-auto ${
               issue
                 ? 'text-red-600 dark:text-red-400'
                 : skipped || preview
@@ -463,19 +463,19 @@ function ToolRunBlock({ action }) {
       ) : null}
 
       <details className="border-t border-border/50 bg-page/40">
-        <summary className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted cursor-pointer hover:bg-surface-elevated/30">
+        <summary className="px-3 py-2 text-[11px] font-bold text-muted cursor-pointer hover:bg-surface-elevated/30">
           Technical details (JSON)
         </summary>
         <div className="grid sm:grid-cols-2 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-border/50 px-0 pb-2">
           <div className="p-2.5 min-w-0">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-muted mb-1">Parameters</div>
-            <pre className="text-[10px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
+            <div className="text-[11px] font-bold text-muted mb-1">Parameters</div>
+            <pre className="text-[11px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
               {params && Object.keys(params).length ? JSON.stringify(params, null, 2) : '{}'}
             </pre>
           </div>
           <div className="p-2.5 min-w-0">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-muted mb-1">Raw result</div>
-            <pre className="text-[10px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
+            <div className="text-[11px] font-bold text-muted mb-1">Raw result</div>
+            <pre className="text-[11px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
               {result !== undefined && result !== null ? JSON.stringify(result, null, 2) : '—'}
             </pre>
           </div>
@@ -667,7 +667,7 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
                   : 'bg-page border-border/60 text-secondary'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-widest text-muted mb-1">
+              <div className="text-[11px] font-black text-muted mb-1">
                 {m.role === 'user' ? 'You' : 'AI'}
               </div>
               {m.role === 'user' ? (
@@ -677,15 +677,15 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
                   <div className="whitespace-pre-wrap text-primary">{m.text}</div>
                   {m.executedActions && m.executedActions.length > 0 ? (
                     <details className="rounded-md border border-border/80 bg-surface-elevated/20 overflow-hidden">
-                      <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted hover:bg-surface-elevated/35 transition-colors flex flex-wrap items-center gap-2 marker:text-muted">
+                      <summary className="cursor-pointer px-3 py-2 text-[11px] font-black text-muted hover:bg-surface-elevated/35 transition-colors flex flex-wrap items-center gap-2 marker:text-muted">
                         <Wrench size={14} className="shrink-0" aria-hidden />
                         <span className="text-left">
                           Supporting data
-                          <span className="block text-[9px] font-normal normal-case tracking-normal text-muted/90 mt-0.5">
+                          <span className="block text-[11px] font-normal normal-case tracking-normal text-muted/90 mt-0.5">
                             Plain-language summaries — expand for raw JSON
                           </span>
                         </span>
-                        <span className="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal ml-auto">
+                        <span className="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[11px] font-bold normal-case tracking-normal ml-auto">
                           {m.executedActions.length} step{m.executedActions.length === 1 ? '' : 's'}
                         </span>
                       </summary>

@@ -62,7 +62,7 @@ export default function ShareLinkControls({ kind, id, shareActive, onChange }) {
           type="button"
           onClick={mint}
           disabled={busy}
-          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold uppercase rounded-lg disabled:opacity-50"
+          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-lg disabled:opacity-50"
         >
           {mintLabel}
         </button>
@@ -71,7 +71,7 @@ export default function ShareLinkControls({ kind, id, shareActive, onChange }) {
             type="button"
             onClick={revoke}
             disabled={busy}
-            className="px-3 py-1.5 border border-slate-300 dark:border-slate-600 text-[11px] font-bold uppercase rounded-lg disabled:opacity-50"
+            className="px-3 py-1.5 border border-slate-300 dark:border-slate-600 text-[11px] font-bold rounded-lg disabled:opacity-50"
           >
             Revoke
           </button>

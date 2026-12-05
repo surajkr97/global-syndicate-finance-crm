@@ -105,7 +105,7 @@ export default function AccountDetailPage() {
                     <ArrowLeft size={14} /> Accounts
                 </Link>
                 <form onSubmit={save} className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 mb-6">
-                    <label htmlFor="account-name" className="block text-xs font-semibold text-slate-400 uppercase mb-1">Name</label>
+                    <label htmlFor="account-name" className="block text-xs font-semibold text-slate-400 mb-1">Name</label>
                     <div className="flex gap-2">
                         <input
                             id="account-name"

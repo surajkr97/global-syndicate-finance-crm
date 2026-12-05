@@ -195,20 +195,20 @@ export default function PriceBooksSettingsPage() {
 
             <div className="grid md:grid-cols-3 gap-4">
               <div className="md:col-span-1 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-2">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Books</p>
+                <p className="text-xs font-semibold text-slate-500 ">Books</p>
                 {books.length === 0 && <p className="text-xs text-slate-400">No books yet.</p>}
                 {books.map((b) => (
                   <div key={b.id} className={`rounded-lg border p-2 ${selectedId === String(b.id) ? 'border-blue-400 bg-blue-50/50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
                     <button type="button" onClick={() => setSelectedId(String(b.id))} className="text-left w-full text-sm font-medium text-slate-900 dark:text-white">
                       {b.name}
-                      {b.is_default && <span className="ml-1 text-[10px] text-emerald-600">default</span>}
+                      {b.is_default && <span className="ml-1 text-[11px] text-emerald-600">default</span>}
                     </button>
-                    <p className="text-[10px] text-slate-400 mt-1">{b.entry_count || 0} prices</p>
+                    <p className="text-[11px] text-slate-400 mt-1">{b.entry_count || 0} prices</p>
                     <div className="flex gap-2 mt-2">
                       {!b.is_default && (
-                        <button type="button" onClick={() => setDefault(b.id)} className="text-[10px] text-blue-600 hover:underline">Set default</button>
+                        <button type="button" onClick={() => setDefault(b.id)} className="text-[11px] text-blue-600 hover:underline">Set default</button>
                       )}
-                      <button type="button" onClick={() => deleteBook(b.id)} className="text-[10px] text-red-600 hover:underline inline-flex items-center gap-0.5">
+                      <button type="button" onClick={() => deleteBook(b.id)} className="text-[11px] text-red-600 hover:underline inline-flex items-center gap-0.5">
                         <Trash2 size={10} /> Delete
                       </button>
                     </div>

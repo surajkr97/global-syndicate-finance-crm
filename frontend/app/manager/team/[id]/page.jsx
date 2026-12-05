@@ -67,7 +67,7 @@ export default function TeamMemberDetailPage() {
                     <div className="flex items-center gap-3">
                         <div className="text-right mr-4">
                             <h1 className="text-lg font-bold text-primary leading-tight">{member.full_name}</h1>
-                            <p className="text-[11px] text-muted font-bold uppercase tracking-widest">{member.role} Profile</p>
+                            <p className="text-[11px] text-muted font-bold ">{member.role} Profile</p>
                         </div>
                         <div className="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center font-bold text-lg">
                             {member.full_name.charAt(0)}
@@ -98,11 +98,11 @@ export default function TeamMemberDetailPage() {
 
                     <div className="flex gap-4">
                         <div className="px-6 py-3 bg-accent/5 border border-accent/10 rounded-xl text-center min-w-[120px]">
-                            <p className="text-[10px] font-bold text-accent uppercase tracking-widest mb-1">Conversion</p>
+                            <p className="text-[11px] font-bold text-accent mb-1">Conversion</p>
                             <p className="text-2xl font-black text-primary">{metrics.leads.conversion_rate}%</p>
                         </div>
                         <div className="px-6 py-3 bg-emerald-500/5 border border-emerald-500/10 rounded-xl text-center min-w-[120px]">
-                            <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mb-1">Orders</p>
+                            <p className="text-[11px] font-bold text-emerald-600 mb-1">Orders</p>
                             <p className="text-2xl font-black text-primary">{metrics.orders.total_count}</p>
                         </div>
                     </div>
@@ -132,11 +132,11 @@ export default function TeamMemberDetailPage() {
                             </div>
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="bg-emerald-50 p-3 rounded-lg border border-emerald-100">
-                                    <p className="text-[10px] font-bold text-emerald-600 uppercase mb-1">Client</p>
+                                    <p className="text-[11px] font-bold text-emerald-600 mb-1">Client</p>
                                     <p className="text-lg font-bold text-emerald-700">{metrics.leads.converted}</p>
                                 </div>
                                 <div className="bg-slate-50 p-3 rounded-lg border border-slate-200">
-                                    <p className="text-[10px] font-bold text-slate-500 uppercase mb-1">Dropped/Lost</p>
+                                    <p className="text-[11px] font-bold text-slate-500 mb-1">Dropped/Lost</p>
                                     <p className="text-lg font-bold text-slate-600">{metrics.leads.lost}</p>
                                 </div>
                             </div>
@@ -156,7 +156,7 @@ export default function TeamMemberDetailPage() {
                         </div>
                         <div className="space-y-6">
                             <div>
-                                <p className="text-[10px] font-bold text-muted uppercase tracking-widest mb-1">Total Revenue Sourced</p>
+                                <p className="text-[11px] font-bold text-muted mb-1">Total Revenue Sourced</p>
                                 <p className="text-3xl font-black text-primary">₹ {metrics.orders.total_value.toLocaleString()}</p>
                             </div>
                             <div className="pt-4 border-t border-border">
@@ -189,7 +189,7 @@ export default function TeamMemberDetailPage() {
                             <div className="p-4 rounded-xl bg-violet-500/5 border border-violet-500/10">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <p className="text-[11px] font-bold text-violet-600 uppercase mb-0.5">Completed Tasks</p>
+                                        <p className="text-[11px] font-bold text-violet-600 mb-0.5">Completed Tasks</p>
                                         <p className="text-2xl font-bold text-primary">{metrics.tasks.completed}</p>
                                     </div>
                                     <CheckCircle2 className="text-violet-200" size={32} />
@@ -198,7 +198,7 @@ export default function TeamMemberDetailPage() {
                             <div className="p-4 rounded-xl bg-orange-500/5 border border-orange-500/10">
                                 <div className="flex items-center justify-between">
                                     <div>
-                                        <p className="text-[11px] font-bold text-orange-600 uppercase mb-0.5">Pending Follow-ups</p>
+                                        <p className="text-[11px] font-bold text-orange-600 mb-0.5">Pending Follow-ups</p>
                                         <p className="text-2xl font-bold text-primary">{metrics.tasks.pending}</p>
                                     </div>
                                     <Clock className="text-orange-200" size={32} />
@@ -210,7 +210,7 @@ export default function TeamMemberDetailPage() {
 
                 {/* Footnote */}
                 <div className="text-center">
-                    <p className="text-[11px] text-muted font-bold uppercase tracking-widest opacity-60">
+                    <p className="text-[11px] text-muted font-bold opacity-60">
                         Performance data is calculated based on verified invoices and lead conversion cycles.
                     </p>
                 </div>

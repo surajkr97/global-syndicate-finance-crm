@@ -81,16 +81,16 @@ export default function PurchaseSalesPage() {
             <div className="flex items-center justify-between py-4 border-b border-border">
                 <div>
                     <h1 className="text-2xl font-bold tracking-tight text-primary">Sales Review Matrix</h1>
-                    <p className="text-[13px] text-muted font-bold uppercase tracking-widest mt-0.5 opacity-80">Transaction Approval & Fiscal Validation</p>
+                    <p className="text-[13px] text-muted font-bold mt-0.5 opacity-80">Transaction Approval & Fiscal Validation</p>
                 </div>
                 <div className="flex items-center gap-2.5">
                     {statusCounts['Pending Review'] > 0 && (
                         <div className="flex items-center gap-2 px-3 py-1.5 bg-warning/10 border border-warning/20 rounded-md">
                             <Clock size={14} className="text-warning" strokeWidth={2.5} />
-                            <span className="text-[12px] font-black text-warning uppercase tracking-tight">{statusCounts['Pending Review']} Awaiting Verification</span>
+                            <span className="text-[12px] font-black text-warning tracking-tight">{statusCounts['Pending Review']} Awaiting Verification</span>
                         </div>
                     )}
-                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold uppercase tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
+                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
                         <Calendar size={14} className="text-muted" strokeWidth={2.5} />
                         <span>Filter Period</span>
                     </button>
@@ -104,7 +104,7 @@ export default function PurchaseSalesPage() {
                         <button
                             key={status}
                             onClick={() => setStatusFilter(status)}
-                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black uppercase tracking-tight transition-all ${statusFilter === status
+                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${statusFilter === status
                                 ? 'bg-surface text-primary shadow-sm'
                                 : 'text-muted hover:text-secondary'
                                 }`}
@@ -123,7 +123,7 @@ export default function PurchaseSalesPage() {
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="SEARCH TRANSACTIONS..."
-                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold uppercase tracking-widest placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
+                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
                         />
                     </div>
                 </div>
@@ -135,13 +135,13 @@ export default function PurchaseSalesPage() {
                     <table className="w-full text-left">
                         <thead>
                             <tr className="border-b border-border bg-surface-elevated/20">
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Sale ID</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Client Identity</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Value (₹)</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Variance</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Status</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Origin Date</th>
-                                <th className="py-3 px-5 text-[10px] font-black text-muted uppercase tracking-widest whitespace-nowrap">Audit State</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Sale ID</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Client Identity</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Value (₹)</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Variance</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Status</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Origin Date</th>
+                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Audit State</th>
                                 <th className="py-3 px-5"></th>
                             </tr>
                         </thead>
@@ -164,7 +164,7 @@ export default function PurchaseSalesPage() {
                                     <td className="py-3.5 px-5 whitespace-nowrap">
                                         <StatusBadge status={sale.status} />
                                     </td>
-                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted uppercase tracking-tight font-mono whitespace-nowrap">{sale.createdDate}</td>
+                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight font-mono whitespace-nowrap">{sale.createdDate}</td>
                                     <td className="py-3.5 px-5 whitespace-nowrap">
                                         <ReviewerBadge status={sale.reviewerStatus} />
                                     </td>
@@ -182,7 +182,7 @@ export default function PurchaseSalesPage() {
                         <div className="w-12 h-12 rounded-full bg-surface-elevated border border-border flex items-center justify-center mb-4">
                             <ShoppingCart size={20} className="text-muted/30" />
                         </div>
-                        <p className="text-[13px] font-bold text-muted uppercase tracking-widest">No matching sales records</p>
+                        <p className="text-[13px] font-bold text-muted ">No matching sales records</p>
                     </div>
                 )}
             </div>
@@ -202,7 +202,7 @@ function StatusBadge({ status }) {
     const { colors, icon: Icon } = maps[status] || { colors: 'bg-surface-elevated text-muted border-border', icon: Filter };
 
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[10px] font-black uppercase tracking-widest ${colors}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[11px] font-black ${colors}`}>
             <Icon size={12} strokeWidth={2.5} />
             {status === 'Pending Review' ? 'Pending' : status}
         </span>
@@ -218,7 +218,7 @@ function ReviewerBadge({ status }) {
     return (
         <div className="flex items-center gap-1.5">
             <div className={`w-1 h-1 rounded-full bg-current ${maps[status] || 'text-muted'}`}></div>
-            <span className={`text-[11px] font-bold uppercase tracking-tight ${maps[status] || 'text-muted'}`}>
+            <span className={`text-[11px] font-bold tracking-tight ${maps[status] || 'text-muted'}`}>
                 {status}
             </span>
         </div>

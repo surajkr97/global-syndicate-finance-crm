@@ -222,15 +222,15 @@ export default function AdminUsersPage() {
                     <table className="w-full text-left text-sm whitespace-nowrap">
                         <thead>
                             <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">ID</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Name</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Contact</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Role</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Team</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Status</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Joined</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Last Active</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs text-right">Action</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">ID</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Name</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Contact</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Role</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Team</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Status</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Joined</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Last Active</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs text-right">Action</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
@@ -243,13 +243,13 @@ export default function AdminUsersPage() {
                                     <td className="px-4 py-2.5 font-medium text-slate-800 dark:text-slate-200">{user.name}</td>
                                     <td className="px-4 py-2.5">
                                         <div className="text-slate-700 dark:text-slate-300 text-xs">{user.email}</div>
-                                        <div className="text-[10px] text-slate-400">{user.phone}</div>
+                                        <div className="text-[11px] text-slate-400">{user.phone}</div>
                                     </td>
                                     <td className="px-4 py-2.5">
                                         <select
                                             value={user.role.toLowerCase()}
                                             onChange={(e) => handleUpdateUser(user.rawId, { role: e.target.value })}
-                                            className="bg-transparent border-none text-[10px] font-medium focus:ring-0 p-0 cursor-pointer"
+                                            className="bg-transparent border-none text-[11px] font-medium focus:ring-0 p-0 cursor-pointer"
                                         >
                                             <option value="sales">Sales</option>
                                             <option value="manager">Manager</option>
@@ -262,7 +262,7 @@ export default function AdminUsersPage() {
                                         <select
                                             value={teams.find(t => t.name === user.team)?.id || ''}
                                             onChange={(e) => handleUpdateUser(user.rawId, { team_id: e.target.value })}
-                                            className="bg-transparent border-none text-[10px] font-medium focus:ring-0 p-0 cursor-pointer max-w-[100px] truncate"
+                                            className="bg-transparent border-none text-[11px] font-medium focus:ring-0 p-0 cursor-pointer max-w-[100px] truncate"
                                         >
                                             <option value="">No Team</option>
                                             {teams.map(t => (
@@ -274,7 +274,7 @@ export default function AdminUsersPage() {
                                         <select
                                             value={(user.status || '').toLowerCase()}
                                             onChange={(e) => handleUpdateUser(user.rawId, { status: e.target.value })}
-                                            className="bg-transparent border-none text-[10px] font-medium focus:ring-0 p-0 cursor-pointer"
+                                            className="bg-transparent border-none text-[11px] font-medium focus:ring-0 p-0 cursor-pointer"
                                         >
                                             <option value="active">Active</option>
                                             <option value="disabled">Disabled</option>
@@ -295,7 +295,7 @@ export default function AdminUsersPage() {
                                                             status: isActive ? 'disabled' : 'active',
                                                         })
                                                     }
-                                                    className={`text-[10px] px-2 py-1 rounded border min-w-[60px] ${
+                                                    className={`text-[11px] px-2 py-1 rounded border min-w-[60px] ${
                                                         isActive
                                                             ? 'text-red-500 border-red-500/30'
                                                             : 'text-emerald-500 border-emerald-500/30'
@@ -426,7 +426,7 @@ function RoleBadge({ role }) {
     };
 
     return (
-        <span className={`inline-flex px-2 py-0.5 rounded text-[10px] font-medium ${colors[role] || 'bg-slate-100 text-slate-600'}`}>
+        <span className={`inline-flex px-2 py-0.5 rounded text-[11px] font-medium ${colors[role] || 'bg-slate-100 text-slate-600'}`}>
             {role}
         </span>
     );
@@ -435,28 +435,28 @@ function RoleBadge({ role }) {
 function StatusBadge({ status }) {
     if (status === 'Active') {
         return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded text-[11px] font-medium">
                 <CheckCircle size={10} /> Active
             </span>
         );
     }
     if (status === 'Disabled') {
         return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 rounded text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 rounded text-[11px] font-medium">
                 <XCircle size={10} /> Disabled
             </span>
         );
     }
     if (status === 'Invite Pending') {
         return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 rounded text-[11px] font-medium">
                 <Mail size={10} /> Pending
             </span>
         );
     }
     if (status === 'Invite Expired') {
         return (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded text-[10px] font-medium">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 rounded text-[11px] font-medium">
                 <Clock size={10} /> Expired
             </span>
         );

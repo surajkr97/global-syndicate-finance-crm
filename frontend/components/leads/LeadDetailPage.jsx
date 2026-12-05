@@ -284,10 +284,10 @@ export default function LeadDetailPage() {
                   {lead.name}
                 </h1>
                 <span className="text-sm font-semibold text-slate-400 tabular-nums">#{lead.id}</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 uppercase tracking-wide border border-slate-200 dark:border-slate-600">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-600">
                   Lead
                 </span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 uppercase tracking-wide border border-blue-100 dark:border-blue-800/50">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-100 dark:border-blue-800/50">
                   {lead.status === 'Converted' ? 'Client' : lead.status}
                 </span>
                 <ScoreBadge entity="leads" id={id} score={lead.score} />
@@ -461,7 +461,7 @@ export default function LeadDetailPage() {
 
           {/* Section 1: Lead Overview (Compact) */}
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-4">Lead Overview</h2>
+            <h2 className="text-xs font-bold text-slate-500 mb-4">Lead Overview</h2>
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="text-slate-500">Lead ID</span>
@@ -495,7 +495,7 @@ export default function LeadDetailPage() {
                 {lead.assigned_to_id ? (
                   <span className="font-medium text-slate-900 dark:text-white">{lead.assignee}</span>
                 ) : (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-amber-50 text-amber-700 border border-amber-200">Open to Anyone</span>
+                  <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Open to Anyone</span>
                 )}
               </div>
             </div>
@@ -504,8 +504,8 @@ export default function LeadDetailPage() {
           {/* Section 3: Tasks */}
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Pending Tasks</h2>
-              <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">
+              <h2 className="text-xs font-bold text-slate-500 ">Pending Tasks</h2>
+              <span className="text-[11px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">
                 {(lead.tasks || []).filter(t => t.status !== 'Completed').length} Open
               </span>
             </div>
@@ -531,7 +531,7 @@ export default function LeadDetailPage() {
                       </p>
                       {(task.status === 'Open' || task.status === 'Pending') && (
                         <div className="flex items-center gap-2 mt-1">
-                          <span className={`text-[10px] ${task.due_date ? 'text-amber-600' : 'text-slate-400'} flex items-center gap-1`}>
+                          <span className={`text-[11px] ${task.due_date ? 'text-amber-600' : 'text-slate-400'} flex items-center gap-1`}>
                             <Clock size={10} /> {task.due_date ? (formatDistanceToTaskDue(task.due_date, { addSuffix: true }) || task.due_date) : 'No date'}
                           </span>
                         </div>
@@ -573,7 +573,7 @@ export default function LeadDetailPage() {
           {/* Section 4: Notes */}
           <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Recent Notes</h2>
+              <h2 className="text-xs font-bold text-slate-500 ">Recent Notes</h2>
               {canWork && lead.permissions?.canAddNote && (
                 <button onClick={handleAddNote} className="text-xs text-blue-600 hover:underline">Add Note</button>
               )}
@@ -620,7 +620,7 @@ export default function LeadDetailPage() {
               onClick={() => setIsDetailsOpen(!isDetailsOpen)}
               className="w-full flex items-center justify-between px-5 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
             >
-              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">Full Details</span>
+              <span className="text-xs font-bold text-slate-500 ">Full Details</span>
               <ChevronDown size={14} className={`text-slate-400 transition-transform ${isDetailsOpen ? 'rotate-180' : ''}`} />
             </button>
 
@@ -628,26 +628,26 @@ export default function LeadDetailPage() {
               <div className="px-5 pb-5 pt-0 border-t border-slate-100 dark:border-slate-700/50 animate-in slide-in-from-top-1">
                 <div className="space-y-3 pt-3">
                   <div>
-                    <span className="block text-[10px] text-slate-400 uppercase">Lead ID</span>
+                    <span className="block text-[11px] text-slate-400 ">Lead ID</span>
                     <span className="text-sm text-slate-700 dark:text-slate-300">#{lead.id}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-400 uppercase">Lead Source</span>
+                    <span className="block text-[11px] text-slate-400 ">Lead Source</span>
                     <span className="text-sm text-slate-700 dark:text-slate-300">{lead.source || 'Direct'}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-400 uppercase">Service Interested In</span>
+                    <span className="block text-[11px] text-slate-400 ">Service Interested In</span>
                     <span className="text-sm text-slate-700 dark:text-slate-300">{lead.service_type || 'General Inquiry'}</span>
                   </div>
                   <div>
-                    <span className="block text-[10px] text-slate-400 uppercase">Created On</span>
+                    <span className="block text-[11px] text-slate-400 ">Created On</span>
                     <span className="text-sm text-slate-700 dark:text-slate-300">
                       {lead.created_at ? new Date(lead.created_at).toLocaleDateString() : '—'}
                     </span>
                   </div>
                   {fieldDefs.length > 0 && (
                     <div className="pt-2 space-y-2">
-                      <span className="block text-[10px] text-slate-400 uppercase">Custom fields</span>
+                      <span className="block text-[11px] text-slate-400 ">Custom fields</span>
                       {fieldDefs.map((f) => (
                         <label key={f.id} className="block">
                           <span className="block text-xs text-slate-500 mb-1">{f.name}</span>

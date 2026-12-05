@@ -122,7 +122,7 @@ export default function ReportBugPage() {
                 <form onSubmit={handleSubmit}>
                     {/* Reporter Info (Read-Only) */}
                     <div className="bg-surface rounded-2xl border border-border shadow-sm p-6 mb-6">
-                        <h3 className="text-xs font-bold text-muted uppercase tracking-widest mb-4">Reporter Details</h3>
+                        <h3 className="text-xs font-bold text-muted mb-4">Reporter Details</h3>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                             <div>
                                 <span className="text-muted text-xs font-medium">Name</span>
@@ -141,7 +141,7 @@ export default function ReportBugPage() {
 
                     {/* Category */}
                     <div className="bg-surface rounded-2xl border border-border shadow-sm p-6 mb-6">
-                        <label className="text-xs font-bold text-muted uppercase tracking-widest block mb-3">Category</label>
+                        <label className="text-xs font-bold text-muted block mb-3">Category</label>
                         <div className="flex flex-wrap gap-2">
                             {CATEGORIES.map(cat => (
                                 <button
@@ -162,7 +162,7 @@ export default function ReportBugPage() {
 
                     {/* Description */}
                     <div className="bg-surface rounded-2xl border border-border shadow-sm p-6 mb-6">
-                        <label className="text-xs font-bold text-muted uppercase tracking-widest block mb-3">
+                        <label className="text-xs font-bold text-muted block mb-3">
                             Describe the Issue <span className="text-red-500">*</span>
                         </label>
                         <textarea
@@ -181,7 +181,7 @@ export default function ReportBugPage() {
 
                     {/* File Attachments */}
                     <div className="bg-surface rounded-2xl border border-border shadow-sm p-6 mb-8">
-                        <label className="text-xs font-bold text-muted uppercase tracking-widest block mb-3">
+                        <label className="text-xs font-bold text-muted block mb-3">
                             Attachments (Optional)
                         </label>
                         <p className="text-[11px] text-muted mb-4">
@@ -218,7 +218,7 @@ export default function ReportBugPage() {
                                         <div className="flex items-center gap-3 min-w-0">
                                             {getFileIcon(file.type)}
                                             <span className="text-sm text-primary font-medium truncate">{file.name}</span>
-                                            <span className="text-[10px] text-muted font-bold uppercase flex-shrink-0">
+                                            <span className="text-[11px] text-muted font-bold flex-shrink-0">
                                                 {(file.size / 1024 / 1024).toFixed(1)}MB
                                             </span>
                                         </div>

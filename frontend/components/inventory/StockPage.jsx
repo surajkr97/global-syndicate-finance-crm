@@ -151,7 +151,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                     <h2 className="text-[13px] font-semibold text-primary mb-4">Add item</h2>
                     <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-7 gap-4 items-end">
                         <div className="space-y-1.5 md:col-span-2">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Item Name</label>
+                            <label className="text-[11px] font-bold text-muted ml-1">Item Name</label>
                             <input
                                 aria-label="Name"
                                 className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary placeholder:text-muted/40 focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
@@ -159,7 +159,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                                 value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">SKU</label>
+                            <label className="text-[11px] font-bold text-muted ml-1">SKU</label>
                             <input
                                 aria-label="SKU"
                                 className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary placeholder:text-muted/40 focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
@@ -167,7 +167,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                                 value={newItem.sku} onChange={(e) => setNewItem({ ...newItem, sku: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Category</label>
+                            <label className="text-[11px] font-bold text-muted ml-1">Category</label>
                             <input
                                 aria-label="Category"
                                 className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary placeholder:text-muted/40 focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
@@ -175,7 +175,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                                 value={newItem.category} onChange={(e) => setNewItem({ ...newItem, category: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Price</label>
+                            <label className="text-[11px] font-bold text-muted ml-1">Price</label>
                             <input
                                 aria-label="Price"
                                 type="number"
@@ -184,7 +184,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                                 value={newItem.unit_price} onChange={(e) => setNewItem({ ...newItem, unit_price: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Qty</label>
+                            <label className="text-[11px] font-bold text-muted ml-1">Qty</label>
                             <input
                                 aria-label="Qty"
                                 type="number"
@@ -193,7 +193,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                                 value={newItem.quantity} onChange={(e) => setNewItem({ ...newItem, quantity: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Reorder</label>
+                            <label className="text-[11px] font-bold text-muted ml-1">Reorder</label>
                             <input
                                 aria-label="Reorder"
                                 type="number"
@@ -256,7 +256,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                                     <td className="py-4 px-6">
                                         <div className="flex flex-col">
                                             <span className="text-sm font-black tabular-nums text-primary">{item.quantity}</span>
-                                            <span className="text-[10px] font-bold text-muted uppercase tracking-tighter opacity-60">{item.unit || 'pcs'}</span>
+                                            <span className="text-[11px] font-bold text-muted tracking-tighter opacity-60">{item.unit || 'pcs'}</span>
                                         </div>
                                     </td>
                                     <td className="py-4 px-6">

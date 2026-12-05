@@ -85,7 +85,7 @@ export default function WebsiteWidgetPage() {
       {status === 'form' && (
         <form onSubmit={onSubmit} className="space-y-3 relative">
           {meta.company_name && (
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-slate-500">{meta.company_name}</p>
+            <p className="text-[11px] font-semibold text-slate-500">{meta.company_name}</p>
           )}
           <h1 className="text-lg font-semibold">{meta.headline}</h1>
           <label className="block text-[12px] font-medium text-slate-600">

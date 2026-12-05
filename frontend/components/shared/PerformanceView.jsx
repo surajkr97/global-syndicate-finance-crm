@@ -94,7 +94,7 @@ export default function PerformanceView({ data }) {
 
                         <div className="space-y-5">
                             <div>
-                                <p className="text-[11px] font-medium text-muted uppercase tracking-wide mb-2">
+                                <p className="text-[11px] font-medium text-muted mb-2">
                                     {activity?.section1?.title || 'Recent'}
                                 </p>
                                 <div className="space-y-2 pl-3 border-l-2 border-border">
@@ -108,7 +108,7 @@ export default function PerformanceView({ data }) {
                             </div>
 
                             <div>
-                                <p className="text-[11px] font-medium text-muted uppercase tracking-wide mb-2">
+                                <p className="text-[11px] font-medium text-muted mb-2">
                                     {activity?.section2?.title || 'Historical'}
                                 </p>
                                 <div className="space-y-2 pl-3 border-l-2 border-border">

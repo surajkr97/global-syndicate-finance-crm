@@ -157,7 +157,7 @@ export default function AccountingSettingsPage() {
                 Status: {connected ? `Connected (${connection.provider})` : 'Disconnected'}
                 {connected && (
                   <span
-                    className={`ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${connection.live
+                    className={`ml-2 px-1.5 py-0.5 rounded text-[11px] font-bold ${connection.live
                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                       : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}
                   >

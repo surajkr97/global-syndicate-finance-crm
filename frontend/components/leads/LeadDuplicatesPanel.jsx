@@ -36,7 +36,7 @@ export default function LeadDuplicatesPanel({ leadId, onMerged }) {
 
   return (
     <div className="bg-amber-50 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-800 p-5">
-      <h2 className="text-xs font-bold text-amber-800 dark:text-amber-200 uppercase tracking-wide mb-3">
+      <h2 className="text-xs font-bold text-amber-800 dark:text-amber-200 mb-3">
         Possible duplicates
       </h2>
       {error && <p className="text-xs text-red-600 mb-2">{error}</p>}

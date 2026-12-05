@@ -128,7 +128,7 @@ export default function PublicQuotePage() {
           <div className="space-y-6">
             <div>
               {doc.companyName && (
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted mb-1">{doc.companyName}</p>
+                <p className="text-[11px] font-bold text-muted mb-1">{doc.companyName}</p>
               )}
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -136,7 +136,7 @@ export default function PublicQuotePage() {
                   {doc.title && <p className="text-sm text-muted mt-1">{doc.title}</p>}
                   <p className="text-sm text-muted mt-1">{doc.clientName}</p>
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-wide text-muted">{doc.status}</span>
+                <span className="text-[11px] font-bold text-muted">{doc.status}</span>
               </div>
             </div>
 

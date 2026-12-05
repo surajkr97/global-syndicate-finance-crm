@@ -13,7 +13,7 @@ export default function PipelineChart({
         return (
             <div
                 style={{ width: '100%', height: '120px' }}
-                className="flex items-center justify-center text-[10px] text-muted uppercase font-bold bg-surface-elevated/5 rounded"
+                className="flex items-center justify-center text-[11px] text-muted font-bold bg-surface-elevated/5 rounded"
             >
                 No Data Available
             </div>

@@ -166,7 +166,7 @@ export default function ProductsPage({ canManage = false, roleLabel = 'Team', ma
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             <div className="page-header">
                 <div>
-                    <p className="text-[11px] font-medium text-muted uppercase tracking-[0.12em] mb-1">
+                    <p className="text-[11px] font-medium text-muted mb-1">
                         {roleLabel} · Catalog
                     </p>
                     <h1 className="page-title">Products</h1>

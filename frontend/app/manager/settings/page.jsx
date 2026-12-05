@@ -106,7 +106,7 @@ export default function ManagerSettingsPage() {
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <Building2 size={64} />
                         </div>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">My Team</p>
+                        <p className="text-xs font-bold text-slate-400 mb-2">My Team</p>
                         <h3 className="text-lg font-bold text-slate-900 dark:text-white">{teamData?.name}</h3>
                         <div className="flex items-center gap-2 mt-2">
                             <span className="px-2 py-0.5 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 text-xs font-bold rounded border border-blue-100 dark:border-blue-800">
@@ -118,7 +118,7 @@ export default function ManagerSettingsPage() {
 
                     {/* Card 2: Manager Profile */}
                     <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Team Lead</p>
+                        <p className="text-xs font-bold text-slate-400 mb-2">Team Lead</p>
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-bold">
                                 {teamData?.manager?.name.charAt(0)}
@@ -132,7 +132,7 @@ export default function ManagerSettingsPage() {
 
                     {/* Card 3: Action Required */}
                     <div className="bg-white dark:bg-slate-800 p-6 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm">
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Pending Requests</p>
+                        <p className="text-xs font-bold text-slate-400 mb-2">Pending Requests</p>
                         <div className="flex items-center justify-between">
                             <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
                                 {requests.filter(r => r.status === 'Pending').length}
@@ -168,7 +168,7 @@ export default function ManagerSettingsPage() {
                             }`}
                     >
                         Change Requests
-                        <span className="ml-2 inline-flex px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
+                        <span className="ml-2 inline-flex px-1.5 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300">
                             Read Only
                         </span>
                         {view === 'requests' && <div className="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 rounded-t-full"></div>}
@@ -188,7 +188,7 @@ export default function ManagerSettingsPage() {
                             </span>
                         </div>
                         <table className="w-full text-left text-sm">
-                            <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-slate-500 font-medium uppercase tracking-wider text-[11px]">
+                            <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-slate-500 font-medium text-[11px]">
                                 <tr>
                                     <th className="px-6 py-3">User</th>
                                     <th className="px-6 py-3">Role</th>
@@ -244,7 +244,7 @@ export default function ManagerSettingsPage() {
                                     <div key={req.id} className="p-6 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
                                         <div className="flex items-start justify-between mb-2">
                                             <div className="flex items-center gap-3">
-                                                <span className={`px-2 py-1 rounded text-[10px] font-bold uppercase ${req.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
+                                                <span className={`px-2 py-1 rounded text-[11px] font-bold ${req.status === 'Approved' ? 'bg-emerald-100 text-emerald-700' :
                                                     req.status === 'Rejected' ? 'bg-red-100 text-red-700' :
                                                         'bg-amber-100 text-amber-700'
                                                     }`}>
@@ -252,7 +252,7 @@ export default function ManagerSettingsPage() {
                                                 </span>
                                                 <span className="text-xs text-slate-400 font-mono">{req.date}</span>
                                             </div>
-                                            <span className="text-xs font-bold text-slate-500 uppercase tracking-wide">{req.type.replace('_', ' ')}</span>
+                                            <span className="text-xs font-bold text-slate-500 ">{req.type.replace('_', ' ')}</span>
                                         </div>
                                         <h4 className="text-sm font-bold text-slate-900 dark:text-white mb-1">
                                             Target: {req.target}

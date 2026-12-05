@@ -132,7 +132,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Meetings & calls</h2>
+      <h2 className="text-xs font-bold text-slate-500 ">Meetings & calls</h2>
 
       {!hideHistory && loading && (
         <p className="text-xs text-slate-400 flex items-center gap-2">
@@ -143,7 +143,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
       {error && <p className="text-xs text-red-600">{typeof error === 'string' ? error : 'Something went wrong'}</p>}
 
       <form onSubmit={handleCall} className="space-y-2">
-        <p className="text-[10px] font-bold text-slate-400 uppercase">Log call</p>
+        <p className="text-[11px] font-bold text-slate-400 ">Log call</p>
         <label className="block">
           <span className="sr-only">Direction</span>
           <select
@@ -198,7 +198,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
       </form>
 
       <form onSubmit={handleMeeting} className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-700/50">
-        <p className="text-[10px] font-bold text-slate-400 uppercase">Schedule meeting</p>
+        <p className="text-[11px] font-bold text-slate-400 ">Schedule meeting</p>
         {calendar && !calendar.connected && (
           <p className="text-xs text-slate-500">
             Saves in CRM only.{' '}

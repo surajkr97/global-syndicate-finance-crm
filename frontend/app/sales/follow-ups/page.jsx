@@ -161,7 +161,7 @@ export default function FollowUps() {
                 <motion.div key="overdue-section" variants={VARIANTS.container} className="space-y-2">
                   <div className="flex items-center gap-2 mb-3">
                     <span className="flex h-2 w-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    <h2 className="text-sm font-bold text-rose-600 uppercase tracking-widest">Overdue Requirements</h2>
+                    <h2 className="text-sm font-bold text-rose-600 ">Overdue Requirements</h2>
                   </div>
                   <div className="space-y-2">
                     {groupedData.overdue.map((item) => (
@@ -183,7 +183,7 @@ export default function FollowUps() {
                 <motion.div key="today-section" variants={VARIANTS.container} className="space-y-2">
                   <div className="flex items-center gap-2 mb-3">
                     <span className="flex h-2 w-2 rounded-full bg-indigo-500"></span>
-                    <h2 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-widest">Today's Focus</h2>
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-white ">Today's Focus</h2>
                   </div>
                   <div className="space-y-2">
                     {groupedData.today.map((item) => (
@@ -205,7 +205,7 @@ export default function FollowUps() {
                 <motion.div key="upcoming-section" variants={VARIANTS.container} className="space-y-2">
                   <div className="flex items-center gap-2 mb-3 opacity-60">
                     <Calendar size={14} className="text-slate-500" />
-                    <h2 className="text-sm font-bold text-slate-500 uppercase tracking-widest">Upcoming</h2>
+                    <h2 className="text-sm font-bold text-slate-500 ">Upcoming</h2>
                   </div>
                   <div className="space-y-2">
                     {groupedData.upcoming.map((item) => (
@@ -224,7 +224,7 @@ export default function FollowUps() {
             {/* COMPLETED SECTION */}
             {groupedData.completed.length > 0 && (
               <motion.div variants={VARIANTS.container} className="pt-8 opacity-60 hover:opacity-100 transition-opacity">
-                <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4">Completed Recently</h3>
+                <h3 className="text-xs font-bold text-slate-400 mb-4">Completed Recently</h3>
                 <div className="space-y-2">
                   {groupedData.completed.map((item) => (
                     <FollowUpCard
@@ -288,7 +288,7 @@ function FollowUpCard({ item, type, onStatusChange }) {
             {item.channel ? `${item.channel.toUpperCase()} · ` : ''}{item.notes || 'Contact Lead'}
           </h3>
           {isOverdue && (
-            <span className="flex-shrink-0 text-[10px] font-black bg-rose-100 dark:bg-rose-900 text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded">
+            <span className="flex-shrink-0 text-[11px] font-black bg-rose-100 dark:bg-rose-900 text-rose-600 dark:text-rose-400 px-1.5 py-0.5 rounded">
               {overdueLabel}
             </span>
           )}

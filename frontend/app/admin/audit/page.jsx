@@ -106,11 +106,11 @@ export default function AdminAuditPage() {
                     <table className="w-full text-left text-sm whitespace-nowrap">
                         <thead>
                             <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Timestamp</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Admin</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Action</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Entity</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Change</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Timestamp</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Admin</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Action</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Entity</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Change</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">

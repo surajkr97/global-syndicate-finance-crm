@@ -423,7 +423,7 @@ function StatusBadge({ status }) {
     }
 
     return (
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold uppercase ${colors}`}>
+        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold ${colors}`}>
             <Icon size={12} />
             {status}
         </span>

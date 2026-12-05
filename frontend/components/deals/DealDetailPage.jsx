@@ -214,8 +214,8 @@ export default function DealDetailPage() {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
         <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-muted font-bold uppercase tracking-widest">Deal not found</div>
-          <button onClick={() => router.push(backHref)} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black uppercase tracking-tight">Back to Deals</button>
+          <div className="text-[13px] text-muted font-bold ">Deal not found</div>
+          <button onClick={() => router.push(backHref)} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Back to Deals</button>
         </div>
       </div>
     );
@@ -225,8 +225,8 @@ export default function DealDetailPage() {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
         <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</div>
-          <button onClick={fetchDeal} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black uppercase tracking-tight">Retry</button>
+          <div className="text-[13px] text-error font-bold ">{error}</div>
+          <button onClick={fetchDeal} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Retry</button>
         </div>
       </div>
     );
@@ -245,18 +245,18 @@ export default function DealDetailPage() {
           <div>
             <div className="flex items-center gap-3">
               <h1 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{deal.title}</h1>
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 uppercase tracking-wide border border-blue-100 dark:border-blue-800/50">
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-100 dark:border-blue-800/50">
                 {deal.stage_name || deal.stage?.name || `Stage ${deal.stage_id ?? ''}`}
               </span>
               <ScoreBadge entity="deals" id={id} />
               <PredictionBadge id={id} />
               {deal.approval_status === 'pending' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase tracking-wide border border-amber-200">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
                   Pending approval
                 </span>
               )}
               {deal.approval_status === 'rejected' && (
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 uppercase tracking-wide border border-red-200">
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
                   Approval rejected
                 </span>
               )}
@@ -272,7 +272,7 @@ export default function DealDetailPage() {
 
       <div className="max-w-4xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-4">
-          <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Deal Overview</h2>
+          <h2 className="text-xs font-bold text-slate-500 ">Deal Overview</h2>
           <div className="space-y-1 text-sm">
             <div className="flex justify-between">
               <span className="text-slate-500">Created</span>
@@ -290,10 +290,10 @@ export default function DealDetailPage() {
         </div>
 
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-4">
-          <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Edit Deal</h2>
+          <h2 className="text-xs font-bold text-slate-500 ">Edit Deal</h2>
 
           <label className="block">
-            <span className="block text-[10px] text-slate-400 uppercase mb-1">Amount</span>
+            <span className="block text-[11px] text-slate-400 mb-1">Amount</span>
             <input
               type="number"
               value={amount}
@@ -303,7 +303,7 @@ export default function DealDetailPage() {
           </label>
 
           <label className="block">
-            <span className="block text-[10px] text-slate-400 uppercase mb-1">Probability (%)</span>
+            <span className="block text-[11px] text-slate-400 mb-1">Probability (%)</span>
             <input
               type="number"
               min="0"
@@ -315,7 +315,7 @@ export default function DealDetailPage() {
           </label>
 
           <label className="block">
-            <span className="block text-[10px] text-slate-400 uppercase mb-1">Expected close</span>
+            <span className="block text-[11px] text-slate-400 mb-1">Expected close</span>
             <input
               type="date"
               value={expectedClose}
@@ -351,7 +351,7 @@ export default function DealDetailPage() {
       {deal.missing_next_activity && (
         <div className="max-w-4xl mx-auto px-6 pb-6">
           <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-5 space-y-3">
-            <h2 className="text-xs font-bold text-amber-800 dark:text-amber-200 uppercase tracking-wide">
+            <h2 className="text-xs font-bold text-amber-800 dark:text-amber-200 ">
               Schedule next step
             </h2>
             <p className="text-sm text-amber-900/80 dark:text-amber-100/80">
@@ -359,7 +359,7 @@ export default function DealDetailPage() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label className="block sm:col-span-2">
-                <span className="block text-[10px] text-amber-800/70 dark:text-amber-200/70 uppercase mb-1">Task title</span>
+                <span className="block text-[11px] text-amber-800/70 dark:text-amber-200/70 mb-1">Task title</span>
                 <input
                   type="text"
                   value={nextTaskTitle}
@@ -368,7 +368,7 @@ export default function DealDetailPage() {
                 />
               </label>
               <label className="block">
-                <span className="block text-[10px] text-amber-800/70 dark:text-amber-200/70 uppercase mb-1">Due date</span>
+                <span className="block text-[11px] text-amber-800/70 dark:text-amber-200/70 mb-1">Due date</span>
                 <input
                   type="date"
                   value={nextTaskDue}
@@ -395,11 +395,11 @@ export default function DealDetailPage() {
       <div className="max-w-4xl mx-auto px-6">
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Quotes</h2>
+            <h2 className="text-xs font-bold text-slate-500 ">Quotes</h2>
             <div className="flex items-center gap-2">
               <Link
                 href={`/sales/quotes?deal_id=${id}`}
-                className="px-3 py-1.5 border border-slate-300 text-[11px] font-bold uppercase rounded-lg text-slate-600"
+                className="px-3 py-1.5 border border-slate-300 text-[11px] font-bold rounded-lg text-slate-600"
               >
                 View all
               </Link>
@@ -407,7 +407,7 @@ export default function DealDetailPage() {
                 type="button"
                 onClick={openQuoteEditor}
                 disabled={quoteBusy || !deal.client_id}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold uppercase rounded-lg disabled:opacity-50"
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-lg disabled:opacity-50"
               >
                 New quotation
               </button>
@@ -448,13 +448,13 @@ export default function DealDetailPage() {
                 <li key={q.id} className="border border-slate-200 dark:border-slate-600 rounded-lg p-3 text-sm">
                   <div className="flex justify-between gap-2">
                     <span className="font-semibold">{q.quote_number}</span>
-                    <span className="uppercase text-[10px] font-bold tracking-wide">{q.status}</span>
+                    <span className="text-[11px] font-bold ">{q.status}</span>
                   </div>
                   {(q.plan_name || q.title) && (
                     <div className="text-slate-600 mt-1">{q.plan_name || q.title}</div>
                   )}
                   {q.approval_status === 'pending' && (
-                    <div className="text-[10px] font-bold uppercase text-amber-700 mt-1">Discount pending approval</div>
+                    <div className="text-[11px] font-bold text-amber-700 mt-1">Discount pending approval</div>
                   )}
                   <div className="text-slate-500 mt-1">
                     Subtotal {q.subtotal ?? '—'} · Tax {q.tax ?? 0} · Total {q.total}
@@ -471,7 +471,7 @@ export default function DealDetailPage() {
                       type="button"
                       disabled={quoteBusy}
                       onClick={() => downloadQuotePdf(q)}
-                      className="px-2 py-1 border border-slate-300 text-[11px] font-bold uppercase rounded"
+                      className="px-2 py-1 border border-slate-300 text-[11px] font-bold rounded"
                     >
                       PDF
                     </button>
@@ -488,7 +488,7 @@ export default function DealDetailPage() {
                         type="button"
                         disabled={quoteBusy}
                         onClick={() => convertQuoteToInvoice(q.id, q.sales_order_id)}
-                        className="px-2 py-1 bg-blue-600 text-white text-[11px] font-bold uppercase rounded"
+                        className="px-2 py-1 bg-blue-600 text-white text-[11px] font-bold rounded"
                       >
                         Create invoice
                       </button>
@@ -500,7 +500,7 @@ export default function DealDetailPage() {
                         type="button"
                         disabled={quoteBusy}
                         onClick={() => approveQuote(q.id)}
-                        className="px-2 py-1 bg-emerald-600 text-white text-[11px] font-bold uppercase rounded"
+                        className="px-2 py-1 bg-emerald-600 text-white text-[11px] font-bold rounded"
                       >
                         Approve quote
                       </button>
@@ -509,9 +509,9 @@ export default function DealDetailPage() {
                   {q.status === 'draft' && q.approval_status !== 'pending' && (
                     <div className="flex gap-2 mt-2">
                       <button type="button" disabled={quoteBusy} onClick={() => quoteAction(q.id, 'accept')}
-                        className="px-2 py-1 bg-emerald-600 text-white text-[11px] font-bold uppercase rounded">Accept</button>
+                        className="px-2 py-1 bg-emerald-600 text-white text-[11px] font-bold rounded">Accept</button>
                       <button type="button" disabled={quoteBusy} onClick={() => quoteAction(q.id, 'reject')}
-                        className="px-2 py-1 border border-slate-300 text-[11px] font-bold uppercase rounded">Reject</button>
+                        className="px-2 py-1 border border-slate-300 text-[11px] font-bold rounded">Reject</button>
                     </div>
                   )}
                 </li>

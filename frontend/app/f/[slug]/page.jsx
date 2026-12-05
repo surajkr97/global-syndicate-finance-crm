@@ -94,36 +94,36 @@ export default function PublicLeadFormPage() {
           <form onSubmit={onSubmit} className="space-y-4 relative">
             <div>
               {meta.company_name && (
-                <p className="text-[11px] font-bold uppercase tracking-widest text-muted mb-1">{meta.company_name}</p>
+                <p className="text-[11px] font-bold text-muted mb-1">{meta.company_name}</p>
               )}
               <h1 className="text-xl font-bold text-primary">{meta.headline}</h1>
             </div>
-            <label className="block text-[11px] font-bold uppercase tracking-tight text-muted">
+            <label className="block text-[11px] font-bold tracking-tight text-muted">
               Name *
               <input name="name" value={form.name} onChange={onChange} required
                 className="mt-1 w-full border border-border rounded-md px-3 py-2 text-sm text-primary bg-surface" />
             </label>
-            <label className="block text-[11px] font-bold uppercase tracking-tight text-muted">
+            <label className="block text-[11px] font-bold tracking-tight text-muted">
               Phone
               <input name="phone" value={form.phone} onChange={onChange}
                 className="mt-1 w-full border border-border rounded-md px-3 py-2 text-sm text-primary bg-surface" />
             </label>
-            <label className="block text-[11px] font-bold uppercase tracking-tight text-muted">
+            <label className="block text-[11px] font-bold tracking-tight text-muted">
               Email
               <input name="email" type="email" value={form.email} onChange={onChange}
                 className="mt-1 w-full border border-border rounded-md px-3 py-2 text-sm text-primary bg-surface" />
             </label>
-            <label className="block text-[11px] font-bold uppercase tracking-tight text-muted">
+            <label className="block text-[11px] font-bold tracking-tight text-muted">
               Company
               <input name="company" value={form.company} onChange={onChange}
                 className="mt-1 w-full border border-border rounded-md px-3 py-2 text-sm text-primary bg-surface" />
             </label>
-            <label className="block text-[11px] font-bold uppercase tracking-tight text-muted">
+            <label className="block text-[11px] font-bold tracking-tight text-muted">
               Service type
               <input name="service_type" value={form.service_type} onChange={onChange}
                 className="mt-1 w-full border border-border rounded-md px-3 py-2 text-sm text-primary bg-surface" />
             </label>
-            <label className="block text-[11px] font-bold uppercase tracking-tight text-muted">
+            <label className="block text-[11px] font-bold tracking-tight text-muted">
               Notes
               <textarea name="notes" value={form.notes} onChange={onChange} rows={3}
                 className="mt-1 w-full border border-border rounded-md px-3 py-2 text-sm text-primary bg-surface" />
@@ -136,7 +136,7 @@ export default function PublicLeadFormPage() {
             </div>
             {error && <p className="text-sm text-error">{error}</p>}
             <button type="submit"
-              className="w-full py-2.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-bold uppercase tracking-tight">
+              className="w-full py-2.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-bold tracking-tight">
               Submit
             </button>
           </form>

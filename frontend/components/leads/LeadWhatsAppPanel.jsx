@@ -76,7 +76,7 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-4">WhatsApp</h2>
+      <h2 className="text-xs font-bold text-slate-500 mb-4">WhatsApp</h2>
       <form onSubmit={handleSend} className="space-y-2 mb-4">
         <p className="text-xs text-slate-500">
           To: {leadPhone || 'this lead has no phone'}

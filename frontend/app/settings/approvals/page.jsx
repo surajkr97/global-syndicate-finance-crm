@@ -89,7 +89,7 @@ export default function ApprovalSettingsPage() {
           <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-4">
             {error && <p className="text-sm text-red-600">{error}</p>}
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-500 uppercase mb-1">Deal amount threshold (₹)</span>
+              <span className="block text-xs font-semibold text-slate-500 mb-1">Deal amount threshold (₹)</span>
               <input
                 type="number"
                 min={0}
@@ -100,7 +100,7 @@ export default function ApprovalSettingsPage() {
               />
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-500 uppercase mb-1">Max discount off list (%)</span>
+              <span className="block text-xs font-semibold text-slate-500 mb-1">Max discount off list (%)</span>
               <input
                 type="number"
                 min={0}

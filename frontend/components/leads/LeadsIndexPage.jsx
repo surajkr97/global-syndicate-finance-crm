@@ -296,7 +296,7 @@ export default function Leads() {
             )}
             <Link
               href={unassignedLeadsPath(pathname)}
-              className="h-8 px-3 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary hover:bg-surface-elevated inline-flex items-center"
+              className="h-8 px-3 border border-border rounded-md text-[11px] font-bold tracking-tight text-primary hover:bg-surface-elevated inline-flex items-center"
             >
               {t('Unassigned Pool')}
             </Link>

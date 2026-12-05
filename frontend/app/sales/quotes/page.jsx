@@ -115,7 +115,7 @@ function QuotesInner() {
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="font-semibold text-primary">{q.quote_number}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wide text-muted">{q.status}</span>
+                    <span className="text-[11px] font-bold text-muted">{q.status}</span>
                   </div>
                   <div className="text-sm text-secondary mt-1">
                     {q.plan_name || q.title || 'Quotation'} · {money(q.total)}

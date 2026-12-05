@@ -251,7 +251,7 @@ export default function AdminTeamsPage() {
                                 <div className="flex items-center gap-3">
                                     <Shield size={18} className="text-purple-500" />
                                     <div>
-                                        <div className="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Team Manager</div>
+                                        <div className="text-[11px] text-slate-400 font-medium">Team Manager</div>
                                         <div className="text-[14px] font-semibold text-slate-800 dark:text-slate-200">
                                             {selectedTeam.manager?.name || 'No manager assigned'}
                                         </div>

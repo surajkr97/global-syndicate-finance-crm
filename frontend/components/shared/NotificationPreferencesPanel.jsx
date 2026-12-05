@@ -202,7 +202,7 @@ export default function NotificationPreferencesPanel() {
                   <div className="text-sm font-semibold text-slate-900 dark:text-white">
                     {meta.label}
                     {category === 'general' ? (
-                      <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 uppercase">
+                      <span className="ml-2 text-[11px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 ">
                         Required
                       </span>
                     ) : null}

@@ -109,12 +109,12 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                   <span className="text-xs font-semibold text-slate-900 dark:text-white">
                     {item.title}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-medium shrink-0">
+                  <span className="text-[11px] text-slate-400 font-medium shrink-0">
                     {formatWhen(item.occurred_at)}
                   </span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
+                  <p className="text-[11px] text-slate-400">
                     {KIND_LABEL[item.kind] || item.kind}
                   </p>
                   {item.kind === 'call' && callsById[item.source_id] && (
@@ -138,7 +138,7 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
           ))}
           <div className="relative pl-6">
             <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700" />
-            <p className="text-[10px] text-slate-400 italic">Start of timeline</p>
+            <p className="text-[11px] text-slate-400 italic">Start of timeline</p>
           </div>
         </div>
       )}

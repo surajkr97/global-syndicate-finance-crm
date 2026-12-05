@@ -141,7 +141,7 @@ export default function QuotationWizard({
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Client</span>
+          <span className="block text-[11px] text-muted mb-1">Client</span>
           <select
             value={clientId}
             disabled={lockClient}
@@ -157,7 +157,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Deal ID (optional)</span>
+          <span className="block text-[11px] text-muted mb-1">Deal ID (optional)</span>
           <input
             type="number"
             value={dealId}
@@ -169,7 +169,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block md:col-span-2">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Plan</span>
+          <span className="block text-[11px] text-muted mb-1">Plan</span>
           <select
             value={planId}
             onChange={(e) => setPlanId(e.target.value)}
@@ -185,7 +185,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Plan name</span>
+          <span className="block text-[11px] text-muted mb-1">Plan name</span>
           <input
             type="text"
             value={planName}
@@ -196,7 +196,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Billing</span>
+          <span className="block text-[11px] text-muted mb-1">Billing</span>
           <select
             value={billingInterval}
             onChange={(e) => setBillingInterval(e.target.value)}
@@ -208,7 +208,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Fee (₹)</span>
+          <span className="block text-[11px] text-muted mb-1">Fee (₹)</span>
           <input
             type="number"
             min={0}
@@ -231,7 +231,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Project</span>
+          <span className="block text-[11px] text-muted mb-1">Project</span>
           <input
             type="text"
             value={project}
@@ -241,7 +241,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Website</span>
+          <span className="block text-[11px] text-muted mb-1">Website</span>
           <input
             type="text"
             value={website}
@@ -252,7 +252,7 @@ export default function QuotationWizard({
         </label>
 
         <label className="block">
-          <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Validity (days)</span>
+          <span className="block text-[11px] text-muted mb-1">Validity (days)</span>
           <input
             type="number"
             min={1}
@@ -264,7 +264,7 @@ export default function QuotationWizard({
       </div>
 
       <label className="block">
-        <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Executive summary</span>
+        <span className="block text-[11px] text-muted mb-1">Executive summary</span>
         <textarea
           value={executiveSummary}
           onChange={(e) => setExecutiveSummary(e.target.value)}
@@ -275,7 +275,7 @@ export default function QuotationWizard({
       </label>
 
       <label className="block">
-        <span className="block text-[10px] uppercase tracking-wide text-muted mb-1">Scope (one bullet per line)</span>
+        <span className="block text-[11px] text-muted mb-1">Scope (one bullet per line)</span>
         <textarea
           value={scopeText}
           onChange={(e) => setScopeText(e.target.value)}

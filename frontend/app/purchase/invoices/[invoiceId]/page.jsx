@@ -395,7 +395,7 @@ export default function InvoiceDetailPage() {
                         </div>
                         <div className="space-y-4">
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Payment Date</label>
+                                <label className="block text-xs font-bold text-slate-500 mb-1.5">Payment Date</label>
                                 <input
                                     type="date"
                                     value={paymentData.payment_date}
@@ -404,7 +404,7 @@ export default function InvoiceDetailPage() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Payment Method</label>
+                                <label className="block text-xs font-bold text-slate-500 mb-1.5">Payment Method</label>
                                 <select
                                     value={paymentData.payment_method}
                                     onChange={(e) => setPaymentData({ ...paymentData, payment_method: e.target.value })}
@@ -417,7 +417,7 @@ export default function InvoiceDetailPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Reference / UTR Number</label>
+                                <label className="block text-xs font-bold text-slate-500 mb-1.5">Reference / UTR Number</label>
                                 <input
                                     type="text"
                                     value={paymentData.reference}
@@ -464,7 +464,7 @@ function StatusBadge({ status }) {
     }
 
     return (
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold uppercase ${colors}`}>
+        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold ${colors}`}>
             <Icon size={12} />
             {status}
         </span>

@@ -83,7 +83,7 @@ export default function LedgerView({ data }) {
                 <div className="flex items-center gap-4">
                     <h1 className="text-lg font-bold text-primary tracking-tight">{ledger_name || 'Ledger'}</h1>
                     {!can_edit && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-muted bg-surface-elevated border border-border rounded">
+                        <div className="flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-bold text-muted bg-surface-elevated border border-border rounded">
                             <Lock size={12} /> Read Only
                         </div>
                     )}
@@ -124,14 +124,14 @@ export default function LedgerView({ data }) {
                             {columns.map((col, idx) => (
                                 <th
                                     key={idx}
-                                    className="px-4 py-2 text-[11px] font-bold text-muted uppercase tracking-wider border-b border-border border-r border-border/50 last:border-r-0 select-none whitespace-nowrap"
+                                    className="px-4 py-2 text-[11px] font-bold text-muted border-b border-border border-r border-border/50 last:border-r-0 select-none whitespace-nowrap"
                                     style={{ width: col.width || 'auto' }}
                                 >
                                     {col.label || col}
                                 </th>
                             ))}
                             {can_edit && (
-                                <th className="px-4 py-2 text-[11px] font-bold text-muted uppercase tracking-wider border-b border-border w-16 text-center">
+                                <th className="px-4 py-2 text-[11px] font-bold text-muted border-b border-border w-16 text-center">
                                     Actions
                                 </th>
                             )}
@@ -192,7 +192,7 @@ export default function LedgerView({ data }) {
                 </div>
                 <div className="flex items-center gap-2">
                     <div className={`w-1.5 h-1.5 rounded-full ${can_edit ? 'bg-success' : 'bg-warning'}`} />
-                    <span className="uppercase tracking-wider">{can_edit ? 'Full Access' : 'View Only'}</span>
+                    <span className="">{can_edit ? 'Full Access' : 'View Only'}</span>
                 </div>
             </div>
 
