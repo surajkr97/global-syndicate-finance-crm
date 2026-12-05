@@ -80,7 +80,7 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="Create the company and its admin user")
     p.add_argument("--name", required=True, help="Company name")
     p.add_argument("--code", required=True, help="Company code (up to 3 characters)")
-    p.add_argument("--admin-email", default="suraj@perioxia.com")
+    p.add_argument("--admin-email", default="admin@example.com")
     p.add_argument("--admin-name", default="Suraj Gupta")
     p.add_argument("--admin-password", default=None, help="Generated and printed once if omitted")
     args = p.parse_args(argv)

@@ -103,7 +103,7 @@ export default function WebhooksSettingsPage() {
             required
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.com/hooks/perioxia"
+            placeholder="https://example.com/hooks/crm"
             className="w-full rounded-md border px-3 py-2 text-sm"
           />
           <button type="submit" disabled={creating} className="px-3 py-2 text-sm font-semibold rounded-md bg-slate-900 text-white disabled:opacity-50">

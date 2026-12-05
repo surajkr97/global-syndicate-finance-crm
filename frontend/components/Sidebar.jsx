@@ -10,6 +10,8 @@ import LanguageToggle from './LanguageToggle';
 import { financeService } from '../services/financeService';
 import api from '../services/api';
 import { useLiveRefresh } from '../lib/useLiveRefresh';
+import brand from '../lib/brand.cjs';
+import BrandMark from './BrandMark';
 import {
     LayoutDashboard,
     Users,
@@ -422,8 +424,8 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                                 href="/"
                                 className="flex items-center gap-2.5 min-w-0 text-primary hover:opacity-80 transition-opacity"
                             >
-                                <span className="brand-mark shrink-0">P</span>
-                                <span className="font-display text-[15px] font-semibold tracking-tight truncate">Perioxia</span>
+                                <BrandMark />
+                                <span className="font-display text-[14px] font-semibold tracking-tight truncate" title={brand.name}>{brand.name}</span>
                             </Link>
                         )}
                         <button

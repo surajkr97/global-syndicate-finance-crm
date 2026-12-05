@@ -15,7 +15,7 @@ from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company
 
 BASE = "http://api.test"
-LINK = "https://perioxia.com/site-visit?ref=7"
+LINK = "https://example.com/site-visit?ref=7"
 SHIPPED_DEFAULT = Settings.model_fields["PUBLIC_API_URL"].default
 
 
@@ -231,17 +231,17 @@ def test_shipped_default_public_api_url_is_loopback(monkeypatch):
     monkeypatch.setattr(settings, "PUBLIC_API_URL", SHIPPED_DEFAULT)
     assert tracking_base() is None
 
-    monkeypatch.setattr(settings, "PUBLIC_API_URL", "https://api.perioxia.com/")
-    assert tracking_base() == "https://api.perioxia.com"
+    monkeypatch.setattr(settings, "PUBLIC_API_URL", "https://api.example.com/")
+    assert tracking_base() == "https://api.example.com"
 
 
 def test_non_loopback_base_injects_both_pixel_and_click(client, db, monkeypatch):
     _admin(client, db, "TKK")
-    monkeypatch.setattr(settings, "PUBLIC_API_URL", "https://api.perioxia.com")
+    monkeypatch.setattr(settings, "PUBLIC_API_URL", "https://api.example.com")
     payload, sent_html = _send(client, body=f"Book here: {LINK}")
 
-    assert 'src="https://api.perioxia.com/api/public/track/o/' in sent_html
-    assert 'href="https://api.perioxia.com/api/public/track/c/' in sent_html
+    assert 'src="https://api.example.com/api/public/track/o/' in sent_html
+    assert 'href="https://api.example.com/api/public/track/c/' in sent_html
 
     row = db.query(EmailLog).filter(EmailLog.id == payload["id"]).one()
     assert row.open_token_hash and row.click_token_hash

@@ -12,6 +12,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
 from email import encoders
+from email.utils import formataddr
 from typing import Optional, List, Tuple
 
 from app.config import settings
@@ -22,6 +23,12 @@ logger = logging.getLogger("uvicorn.error")
 def _is_configured() -> bool:
     """Check if SMTP settings are present."""
     return bool(settings.SMTP_HOST and settings.SMTP_PORT and settings.SMTP_USER and settings.SMTP_PASSWORD)
+
+
+def _from_header(from_email: str) -> str:
+    if "<" in (from_email or ""):
+        return from_email
+    return formataddr((settings.APP_NAME, from_email))
 
 
 def send_email(to_email: str, subject: str, html_content: str) -> bool:
@@ -38,7 +45,7 @@ def send_email(to_email: str, subject: str, html_content: str) -> bool:
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
-    msg["From"] = from_email
+    msg["From"] = _from_header(from_email)
     msg["To"] = to_email
     msg.attach(MIMEText(html_content, "html"))
 
@@ -89,7 +96,7 @@ def send_email_with_attachments(
 
     msg = MIMEMultipart("mixed")
     msg["Subject"] = subject
-    msg["From"] = from_email
+    msg["From"] = _from_header(from_email)
     msg["To"] = to_email
 
     # HTML body

@@ -6,6 +6,8 @@ import struct
 import time
 from urllib.parse import quote, urlencode
 
+from app.config import settings
+
 
 def generate_secret() -> str:
     """Return a fresh Base32 TOTP secret (160 bits)."""
@@ -45,7 +47,8 @@ def verify_totp(secret: str, code: str, window: int = 1, at: int | None = None,
     return False
 
 
-def provisioning_uri(secret: str, account_email: str, issuer: str = "Perioxia CRM") -> str:
+def provisioning_uri(secret: str, account_email: str, issuer: str | None = None) -> str:
+    issuer = issuer or settings.APP_NAME
     label = quote(f"{issuer}:{account_email}", safe=":@")
     params = urlencode({"secret": secret, "issuer": issuer, "digits": 6, "period": 30})
     return f"otpauth://totp/{label}?{params}"

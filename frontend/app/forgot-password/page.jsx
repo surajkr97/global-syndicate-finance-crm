@@ -4,6 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '../../services/api';
+import brand from '../../lib/brand.cjs';
+import BrandMark from '../../components/BrandMark';
 
 export default function ForgotPasswordPage() {
     const router = useRouter();
@@ -91,8 +93,8 @@ export default function ForgotPasswordPage() {
 
                     <div className="mb-8">
                         <Link href="/" className="inline-flex items-center gap-2.5 mb-6 hover:opacity-80 transition-opacity">
-                            <span className="brand-mark">P</span>
-                            <span className="font-display text-[15px] font-semibold tracking-tight text-primary">Perioxia</span>
+                            <BrandMark />
+                            <span className="font-display text-[15px] font-semibold tracking-tight text-primary">{brand.name}</span>
                         </Link>
                         <h2 className="page-title">
                             {step === 'email' ? 'Forgot password' : 'Reset password'}
@@ -220,7 +222,7 @@ export default function ForgotPasswordPage() {
 
                 </div>
                 <p className="text-center text-xs text-muted mt-8">
-                    &copy; 2026 Perioxia CRM.
+                    &copy; 2026 {brand.productName}.
                 </p>
             </div>
         </div>

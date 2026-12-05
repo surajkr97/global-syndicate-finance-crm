@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
+import brand from '../../lib/brand.cjs';
 import { 
     User, 
     Mail, 
@@ -177,7 +178,7 @@ export default function ProfilePage() {
                         <p className="text-sm text-secondary mb-4">
                             If you're having trouble with your account or permissions, please contact your organization's admin.
                         </p>
-                        <a href="mailto:support@perioxia.com" className="text-sm font-semibold text-accent hover:underline">
+                        <a href={`mailto:${brand.contactEmail}`} className="text-sm font-semibold text-accent hover:underline">
                             Contact Support
                         </a>
                     </div>

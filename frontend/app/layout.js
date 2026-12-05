@@ -1,4 +1,5 @@
 import './globals.css';
+import brand from '../lib/brand.cjs';
 import { AuthProvider } from '../contexts/AuthContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { LocaleProvider } from '../contexts/LocaleContext';
@@ -13,8 +14,8 @@ import RouteGuard from '../components/RouteGuard';
 import ErrorBoundary from '../components/ErrorBoundary';
 
 export const metadata = {
-    title: 'Perioxia CRM — Leads, quotes, GST invoices, and payment',
-    description: 'CRM for local service businesses. Capture leads from your website and WhatsApp, send quotes, invoice with GST, and collect payment.',
+    title: brand.productName,
+    description: `${brand.productName}: leads, quotes, GST invoices, and payments for loans, investments, and insurance.`,
 };
 
 export default function RootLayout({ children }) {

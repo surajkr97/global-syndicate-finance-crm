@@ -346,7 +346,7 @@ def _build_system_prompt(role: str, allowed_actions: set[str], max_actions: int)
         ledger_schema_block = "\n".join(ledger_schemas)
 
     return f"""
-You are the CRM Company Assistant for role '{role}'.
+You are the {settings.APP_NAME} Company Assistant for role '{role}'.
 Return ONLY valid JSON with this exact shape:
 {{
   "reasoning": "2-5 short sentences: what you understood, which data/actions you chose and why (shown as 'thinking' in the UI)",

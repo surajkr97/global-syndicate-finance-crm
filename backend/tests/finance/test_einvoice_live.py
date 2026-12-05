@@ -146,7 +146,7 @@ def _setup_invoice(client, db, code="IRN1", buyer_gstin="29AAAAA0000A1Z5"):
     db.add(
         CompanySettings(
             company_id=company.id,
-            company_name="Perioxia Demo",
+            company_name="Demo Co",
             gst_number="27AABCU9603R1ZM",
             tax_rate=18.0,
         )

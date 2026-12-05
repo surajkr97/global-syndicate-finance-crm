@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import brand from '../lib/brand.cjs';
 
 /**
  * Split auth chrome: teal blotter + desk mock on the left, form on the right.
@@ -12,8 +13,8 @@ export default function AuthShell({ children, eyebrow = 'CRM for service busines
             <aside className="auth-panel" aria-hidden="false">
                 <div className="auth-panel-inner">
                     <Link href="/" className="auth-panel-brand">
-                        <span className="brand-mark brand-mark--on-ink">P</span>
-                        <span className="auth-panel-brand-name">Perioxia</span>
+                        <span className="brand-mark brand-mark--on-ink">{brand.monogram}</span>
+                        <span className="auth-panel-brand-name">{brand.name}</span>
                     </Link>
 
                     <div className="auth-panel-copy">

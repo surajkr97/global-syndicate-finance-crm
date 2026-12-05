@@ -13,6 +13,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    APP_NAME: str = "Global Syndicate Finance CRM"
     ENVIRONMENT: str = "development"
     LOG_LEVEL: str = "INFO"
     # Hosts trusted for X-Forwarded-* headers (the reverse proxy), comma-separated.
@@ -31,7 +32,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
-    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000,https://crm.perioxia.com,https://perioxia.com,https://www.crm.perioxia.com,https://www.perioxia.com"
+    CORS_ORIGINS: str = "http://localhost:3000,http://127.0.0.1:3000"
 
     SMTP_HOST: Optional[str] = None
     SMTP_PORT: Optional[int] = None
@@ -40,7 +41,7 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: Optional[str] = None
     SMTP_TLS: bool = True
 
-    FRONTEND_URL: str = "https://crm.perioxia.com"
+    FRONTEND_URL: str = "http://localhost:3000"
 
     # Auth cookie settings
     # - If frontend and backend are on different sites (different registrable domain),
@@ -74,7 +75,7 @@ class Settings(BaseSettings):
     CHAT_ENCRYPTION_KEY: str = ""
     # Exact browser origins allowed to open the chat WebSocket. Empty ⇒ CORS_ORIGINS.
     CHAT_WS_ALLOWED_ORIGINS: str = ""
-    # Public WebSocket URL the browser connects to, e.g. wss://api.perioxia.com/api/chat/ws.
+    # Public WebSocket URL the browser connects to, e.g. wss://api.example.com/api/chat/ws.
     # Empty ⇒ the web app falls back to polling.
     CHAT_WS_PUBLIC_URL: str = ""
     # Shared by all workers: WS tickets, cross-worker events, presence, rate limits.
@@ -137,7 +138,7 @@ def _warn_if_production_urls_point_to_localhost() -> None:
         warnings.warn(
             "FRONTEND_URL is set to localhost/127.0.0.1 while ENVIRONMENT=production. "
             "Browsers will block cookies/CORS for your real site. Set FRONTEND_URL to your "
-            "live CRM origin (e.g. https://crm.perioxia.com) in the host environment, not only in a local .env file.",
+            "live CRM origin (e.g. https://crm.example.com) in the host environment, not only in a local .env file.",
             stacklevel=1,
         )
     api = (settings.PUBLIC_API_URL or "").strip().lower()
@@ -170,7 +171,7 @@ def _warn_if_production_urls_point_to_localhost() -> None:
         warnings.warn(
             "CORS_ORIGINS has no public https origin while ENVIRONMENT=production. "
             "Set CORS_ORIGINS to your live frontend URL(s), e.g. "
-            "https://crm.perioxia.com (comma-separated). Remove duplicate keys in .env — "
+            "https://crm.example.com (comma-separated). Remove duplicate keys in .env — "
             "only one CORS_ORIGINS line; hosting dashboards often override .env.",
             stacklevel=1,
         )

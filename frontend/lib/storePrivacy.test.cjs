@@ -45,7 +45,7 @@ test("public privacy page exists with the required disclosures", () => {
     "must carry a Last updated date"
   );
   assert.ok(
-    lower.includes("@") && lower.includes("perioxia"),
+    PRIVACY.includes("brand.contactEmail") && require("./brand.cjs").contactEmail.includes("@"),
     "must give a contact address"
   );
 });

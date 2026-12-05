@@ -3,7 +3,7 @@ import { createRenewer, shouldRenew } from '../lib/authRefresh.cjs';
 
 // Always same-origin `/api` so Next.js rewrites (next.config.mjs → BACKEND_URL) handle the hop.
 // The browser never calls AWS directly → no CORS. Do not set NEXT_PUBLIC_API_URL to another host
-// unless you also configure CORS on the API for https://crm.perioxia.com.
+// unless you also configure CORS on the API for https://crm.example.com.
 const API_BASE_URL = '';
 const ACTIVE_TEAM_KEY = 'crm.activeTeamId';
 const api = axios.create({

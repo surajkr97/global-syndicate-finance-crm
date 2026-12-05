@@ -127,9 +127,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Perioxia CRM API",
+    title=f"{settings.APP_NAME} API",
     version="1.0.0",
-    description="Perioxia CRM HTTP API",
+    description=f"{settings.APP_NAME} HTTP API",
     docs_url=None if is_production else "/docs",
     redoc_url=None if is_production else "/redoc",
     openapi_url=None if is_production else "/openapi.json",
@@ -263,7 +263,7 @@ app.include_router(chat_files_router, prefix="/api/chat", tags=["Chat"], include
 
 @app.get("/")
 def root():
-    resp = {"message": "Perioxia CRM API is running", "version": "1.0.0"}
+    resp = {"message": f"{settings.APP_NAME} API is running", "version": "1.0.0"}
     if not is_production:
         resp["docs"] = "/docs"
     return resp
