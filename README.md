@@ -1,6 +1,6 @@
 # Global Syndicate Finance CRM
 
-A production-grade, multi-tenant CRM system built for service businesses, agencies, and teams. The platform features robust company-level isolation, a sophisticated role-based access control (RBAC) system, financial ledgers, and a comprehensive platform administration layer.
+CRM for Global Syndicate Finance: leads, pipeline, follow-ups, quotes to invoices, WhatsApp, email, and an Exotel phone menu (IVR) whose calls are logged against leads and clients. One company runs on it; the company admin is the top role.
 
 ## 🚀 Key Features
 
@@ -53,7 +53,6 @@ The backend is organized into functional domains to maximize maintainability and
 | **Managing Director** | Strategic Analysis | Company-wide analytics, revenue reports, and custom builders. |
 | **Purchase Head** | Financial Operations | Sales approval workflow and invoice management. |
 | **Company Admin** | Organization Setup | Team management, user invites, and company settings. |
-| **Platform Admin** | System Oversight | Tenant approval, system logs, and global monitoring. |
 
 ## 📁 Project Structure
 
@@ -72,8 +71,8 @@ CRM-/                          # Monorepo root (npm workspaces; see package.json
 │   ├── alembic/               # Migrations (alembic upgrade head)
 │   └── tests/                 # Pytest
 ├── frontend/                  # Next.js 15 (App Router)
-│   ├── app/                   # Routes & layouts by role (/sales, /manager, /md, /platform, …)
-│   ├── components/            # Shared UI (charts, finance, leads, platform, …)
+│   ├── app/                   # Routes & layouts by role (/sales, /manager, /md, /admin, …)
+│   ├── components/            # Shared UI (charts, finance, leads, calls, …)
 │   ├── contexts/              # Auth, notifications
 │   ├── services/              # API client (axios)
 │   └── jsconfig.json          # Path alias @/* → ./*
