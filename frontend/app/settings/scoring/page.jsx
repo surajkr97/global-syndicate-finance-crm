@@ -278,7 +278,7 @@ export default function ScoringSettingsPage() {
                   className="flex items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-900/50 rounded px-2 py-1.5"
                 >
                   <span className="text-slate-700 dark:text-slate-200">
-                    <span className="font-mono text-slate-500">{fieldLabel(rule.field)}</span>
+                    <span className="text-slate-500">{fieldLabel(rule.field)}</span>
                     {' '}
                     {OP_LABELS[rule.operator] || rule.operator}
                     {!NO_VALUE.has(rule.operator) && rule.value != null && ` ${rule.value}`}

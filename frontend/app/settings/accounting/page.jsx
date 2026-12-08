@@ -253,7 +253,7 @@ export default function AccountingSettingsPage() {
                         Invoice #{row.invoice_id}
                         <span className="ml-2 text-xs text-slate-500">{row.provider}</span>
                       </span>
-                      <span className="text-xs text-slate-500 font-mono">
+                      <span className="text-xs text-slate-500">
                         {row.status}
                         {row.external_id ? ` · ${row.external_id.slice(0, 8)}` : ''}
                       </span>

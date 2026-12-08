@@ -149,7 +149,7 @@ export default function UserDetailPage() {
                                 <h1 className="page-title">{user.full_name || user.name || 'Unknown'}</h1>
                                 <StatusBadge status={user.status} />
                             </div>
-                            <p className="text-[13px] font-mono text-slate-500">ID: {user.id}</p>
+                            <p className="text-[13px] tabular-nums text-slate-500">ID: {user.id}</p>
                             <div className="flex items-center gap-4 mt-3 text-[13px] text-slate-600 dark:text-slate-400">
                                 <span className="flex items-center gap-1.5"><Mail size={14} /> {user.email}</span>
                                 {user.phone && <span className="flex items-center gap-1.5"><Phone size={14} /> {user.phone}</span>}
@@ -271,13 +271,13 @@ export default function UserDetailPage() {
                             <div>
                                 <span className="text-slate-500">Created</span>
                                 <p className="font-medium text-slate-800 dark:text-slate-200">
-                                    {user.created_at ? new Date(user.created_at).toLocaleDateString() : '—'}
+                                    {user.created_at ? new Date(user.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
                                 </p>
                             </div>
                             <div>
                                 <span className="text-slate-500">Last Login</span>
                                 <p className="font-medium text-slate-800 dark:text-slate-200">
-                                    {user.last_login ? new Date(user.last_login).toLocaleString() : '—'}
+                                    {user.last_login ? new Date(user.last_login).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'}
                                 </p>
                             </div>
                             <div>

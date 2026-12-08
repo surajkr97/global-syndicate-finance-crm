@@ -294,7 +294,7 @@ export default function AdminApprovalsPage() {
                                             </div>
                                         </td>
                                         <td className="px-5 py-3.5 text-slate-500 dark:text-slate-400">
-                                            {new Date(req.created_at).toLocaleDateString()}
+                                            {new Date(req.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                                         </td>
                                         <td className="px-5 py-3.5 text-right">
                                             <div className="flex items-center justify-end gap-2">

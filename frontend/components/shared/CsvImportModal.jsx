@@ -277,7 +277,7 @@ export default function CsvImportModal({ entity, isOpen, onClose, onRefresh }) {
                   <tbody>
                     {(preview.rows || []).slice(0, 20).map((row) => (
                       <tr key={row.index} className="border-b border-slate-100 dark:border-slate-700">
-                        <td className="px-2 py-1 font-mono">{row.status}</td>
+                        <td className="px-2 py-1">{row.status}</td>
                         <td className="px-2 py-1">{JSON.stringify(row.values)}</td>
                       </tr>
                     ))}

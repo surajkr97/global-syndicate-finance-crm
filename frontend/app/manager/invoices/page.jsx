@@ -130,7 +130,7 @@ export default function InvoicesPage() {
                                     {invoices.length > 0 ? (
                                         invoices.map((invoice) => (
                                             <tr key={invoice.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors group">
-                                                <td className="px-6 py-4 font-mono text-slate-600 dark:text-slate-300 text-xs">
+                                                <td className="px-6 py-4 tabular-nums text-slate-600 dark:text-slate-300 text-[13px]">
                                                     {invoice.id}
                                                 </td>
                                                 <td className="px-6 py-4 font-medium text-slate-900 dark:text-white">

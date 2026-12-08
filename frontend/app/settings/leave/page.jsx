@@ -1,378 +1,257 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-
-import { Calendar, Clock, FileText, CheckCircle, XCircle, AlertCircle, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import api from '../../../services/api';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useT } from '../../../contexts/LocaleContext';
+import { SettingsSection, Field, FormError } from '../../../components/settings/SettingsParts';
 
-// --- COMPONENTS ---
+const LEAVE_TYPES = ['Annual', 'Sick', 'Compassionate', 'Unpaid'];
+const TYPE_LABEL = { Annual: 'Annual leave', Sick: 'Sick leave', Compassionate: 'Compassionate leave', Unpaid: 'Unpaid leave' };
+const STATUS_BADGE = { Approved: 'badge-success', Rejected: 'badge-error', Pending: 'badge-warning' };
+const APPROVERS = ['manager', 'admin', 'md'];
+const REQUESTERS = ['sales', 'manager', 'purchase'];
+const EMPTY_FORM = { type: 'Annual', start: '', end: '', reason: '' };
 
-const LeaveRequestForm = ({ onSubmit, isLoading }) => {
-    const [formData, setFormData] = useState({
-        type: 'Annual',
-        start: '',
-        end: '',
-        reason: '',
-    });
+function fmtDay(value) {
+  if (!value) return '–';
+  const d = new Date(String(value).length === 10 ? `${value}T00:00:00` : value);
+  return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-        onSubmit(formData);
-        setFormData({ type: 'Annual', start: '', end: '', reason: '' });
-    };
+function DateRange({ from, to }) {
+  return <span className="tabular-nums">{fmtDay(from)} – {fmtDay(to)}</span>;
+}
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
-    };
+const TH = 'px-5 py-2.5 text-left text-[13px] font-medium text-muted';
+const TD = 'px-5 py-3 align-middle';
 
-    return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800">
-                <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <Calendar size={16} className="text-blue-600 dark:text-blue-400" />
-                    New Leave Request
-                </h2>
-            </div>
+function RequestForm({ onSubmit, saving }) {
+  const t = useT();
+  const [form, setForm] = useState(EMPTY_FORM);
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-            <div className="p-6">
-                <form onSubmit={handleSubmit} className="space-y-6 max-w-xl">
+  const submit = async (e) => {
+    e.preventDefault();
+    if (await onSubmit(form)) setForm(EMPTY_FORM);
+  };
 
-                    <div className="space-y-1.5">
-                        <label className="block text-[13px] font-medium text-primary">Leave Type</label>
-                        <div className="relative">
-                            <select
-                                name="type"
-                                value={formData.type}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-none appearance-none"
-                                required
-                            >
-                                <option value="Annual">Annual Leave</option>
-                                <option value="Sick">Sick Leave</option>
-                                <option value="Compassionate">Compassionate Leave</option>
-                                <option value="Unpaid">Unpaid Leave</option>
-                            </select>
-                            <ChevronRight className="absolute right-3 top-3 text-slate-400 rotate-90 pointer-events-none" size={14} />
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-6">
-                        <div className="space-y-1.5">
-                            <label className="block text-[13px] font-medium text-primary">Start Date</label>
-                            <input
-                                type="date"
-                                name="start"
-                                value={formData.start}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-none"
-                                required
-                            />
-                        </div>
-                        <div className="space-y-1.5">
-                            <label className="block text-[13px] font-medium text-primary">End Date</label>
-                            <input
-                                type="date"
-                                name="end"
-                                value={formData.end}
-                                onChange={handleChange}
-                                className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-none"
-                                required
-                            />
-                        </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                        <label className="block text-[13px] font-medium text-primary">Reason (Optional)</label>
-                        <textarea
-                            name="reason"
-                            value={formData.reason}
-                            onChange={handleChange}
-                            rows={3}
-                            placeholder="e.g. Family vacation"
-                            className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-none resize-none"
-                        />
-                    </div>
-
-                    <div className="pt-2 border-t border-slate-100 dark:border-slate-700/50">
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {isLoading ? 'Processing...' : 'Submit Request'}
-                        </button>
-                    </div>
-                </form>
-            </div>
+  return (
+    <form onSubmit={submit}>
+      <SettingsSection
+        title={t('Ask for leave')}
+        help={t('Your manager or an admin approves it. You will get a notification either way.')}
+        footer={(
+          <button type="submit" disabled={saving} className="btn btn-primary">
+            {saving ? t('Sending…') : t('Send request')}
+          </button>
+        )}
+      >
+        <Field label={t('Type')}>
+          <select className="input w-full sm:max-w-xs" value={form.type} onChange={set('type')} required>
+            {LEAVE_TYPES.map((type) => <option key={type} value={type}>{t(TYPE_LABEL[type])}</option>)}
+          </select>
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label={t('From')}>
+            <input type="date" className="input w-full" value={form.start} onChange={set('start')} required />
+          </Field>
+          <Field label={t('To')}>
+            <input type="date" className="input w-full" value={form.end} min={form.start || undefined} onChange={set('end')} required />
+          </Field>
         </div>
-    );
-};
+        <Field label={t('Reason (optional)')}>
+          <textarea rows={3} className="input w-full resize-none py-2" value={form.reason} onChange={set('reason')}
+            placeholder={t('For example, family wedding')} />
+        </Field>
+      </SettingsSection>
+    </form>
+  );
+}
 
-const LeaveRequestList = ({ requests }) => {
-    const getStatusBadge = (status) => {
-        switch (status) {
-            case 'Approved':
-                return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-success text-xs font-semibold rounded border border-emerald-100 dark:border-emerald-800">
-                        <CheckCircle size={10} /> Approved
-                    </span>
-                );
-            case 'Rejected':
-                return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-xs font-semibold rounded border border-red-100 dark:border-red-800">
-                        <XCircle size={10} /> Rejected
-                    </span>
-                );
-            default:
-                return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold rounded border border-slate-200 dark:border-slate-700">
-                        <Clock size={10} /> Pending
-                    </span>
-                );
-        }
-    };
+function ApprovalTable({ requests, onAction, busyId }) {
+  const t = useT();
+  return (
+    <section className="panel overflow-hidden">
+      <h2 className="flex items-center gap-2 px-5 py-4 text-[15px] font-semibold text-primary">
+        {t('Waiting for you')}
+        <span className="badge badge-warning tabular-nums">{requests.length}</span>
+      </h2>
+      <div className="overflow-x-auto">
+        <table className="w-full whitespace-nowrap text-sm">
+          <thead className="border-y border-border-subtle bg-surface-elevated">
+            <tr>
+              <th className={TH}>{t('Person')}</th>
+              <th className={TH}>{t('Reason')}</th>
+              <th className={TH}>{t('Dates')}</th>
+              <th className={`${TH} text-right`}><span className="sr-only">{t('Actions')}</span></th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border-subtle">
+            {requests.map((req) => (
+              <tr key={req.id}>
+                <td className={`${TD} font-medium text-primary`}>{req.user_name}</td>
+                <td className={`${TD} text-secondary`}>{req.reason}</td>
+                <td className={`${TD} text-secondary`}><DateRange from={req.from_date} to={req.to_date} /></td>
+                <td className={`${TD} text-right`}>
+                  <div className="inline-flex gap-2">
+                    <button type="button" disabled={busyId === req.id} onClick={() => onAction(req.id, 'Approved')} className="btn btn-primary">
+                      {t('Approve')}
+                    </button>
+                    <button type="button" disabled={busyId === req.id} onClick={() => onAction(req.id, 'Rejected')} className="btn btn-secondary">
+                      {t('Reject')}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
-    return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800">
-                <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <FileText size={16} className="text-slate-400" />
-                    Request History
-                </h2>
-            </div>
-
-            {requests.length === 0 ? (
-                <div className="p-12 text-center">
-                    <div className="w-12 h-12 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <FileText className="text-slate-300" size={24} />
-                    </div>
-                    <p className="text-slate-500 text-sm">No leave requests found.</p>
-                </div>
-            ) : (
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm whitespace-nowrap">
-                        <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
-                            <tr>
-                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Type</th>
-                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Dates</th>
-                                <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Status</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-                            {requests.map((req) => (
-                                <tr key={req.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-none">
-                                    <td className="px-6 py-4">
-                                        <span className="font-medium text-slate-800 dark:text-slate-200 block">{req.reason || req.type}</span>
-                                        <span className="text-xs text-slate-400 block mt-0.5">ID: #{req.id}</span>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
-                                            <span>{req.from_date}</span>
-                                            <span className="text-slate-300">→</span>
-                                            <span>{req.to_date}</span>
-                                        </div>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        {getStatusBadge(req.status)}
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            )}
+function HistoryTable({ requests, showPerson }) {
+  const t = useT();
+  return (
+    <section className="panel overflow-hidden">
+      <h2 className="px-5 py-4 text-[15px] font-semibold text-primary">{t('History')}</h2>
+      {requests.length === 0 ? (
+        <p className="border-t border-border-subtle px-5 py-8 text-center text-[13px] text-muted">{t('No leave requests yet.')}</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full whitespace-nowrap text-sm">
+            <thead className="border-y border-border-subtle bg-surface-elevated">
+              <tr>
+                {showPerson && <th className={TH}>{t('Person')}</th>}
+                <th className={TH}>{t('Reason')}</th>
+                <th className={TH}>{t('Dates')}</th>
+                <th className={TH}>{t('Status')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border-subtle">
+              {requests.map((req) => (
+                <tr key={req.id}>
+                  {showPerson && <td className={`${TD} font-medium text-primary`}>{req.user_name || '–'}</td>}
+                  <td className={`${TD} text-primary`}>{req.reason || req.type}</td>
+                  <td className={`${TD} text-secondary`}><DateRange from={req.from_date} to={req.to_date} /></td>
+                  <td className={TD}>
+                    <span className={`badge ${STATUS_BADGE[req.status] || 'badge-neutral'}`}>{t(req.status || 'Pending')}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-    );
-};
-
-const LeaveApprovalList = ({ requests, onAction }) => {
-    return (
-        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
-            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800">
-                <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <CheckCircle size={16} className="text-success" />
-                    Pending Approvals
-                </h2>
-                <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold">
-                    {requests.length}
-                </span>
-            </div>
-
-            <div className="overflow-x-auto">
-                <table className="w-full text-left text-sm whitespace-nowrap">
-                    <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700">
-                        <tr>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Employee</th>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Reason</th>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Dates</th>
-                            <th className="px-6 py-3 font-semibold text-slate-500 dark:text-slate-400 text-xs ">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-                        {requests.map((req) => (
-                            <tr key={req.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-none">
-                                <td className="px-6 py-4 font-medium text-slate-900 dark:text-white">{req.user_name}</td>
-                                <td className="px-6 py-4 text-slate-600 dark:text-slate-300">{req.reason}</td>
-                                <td className="px-6 py-4 text-slate-600 dark:text-slate-300">
-                                    {req.from_date} → {req.to_date}
-                                </td>
-                                <td className="px-6 py-4">
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            onClick={() => onAction(req.id, 'Approved')}
-                                            className="btn btn-primary"
-                                        >
-                                            Approve
-                                        </button>
-                                        <button
-                                            onClick={() => onAction(req.id, 'Rejected')}
-                                            className="px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold rounded transition-colors dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-slate-600"
-                                        >
-                                            Reject
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    );
-};
-
-// --- MAIN PAGE ---
+      )}
+    </section>
+  );
+}
 
 export default function LeaveRequestsPage() {
-    const { user } = useAuth();
-    const [history, setHistory] = useState([]);
-    const [pendingApprovals, setPendingApprovals] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [submitting, setSubmitting] = useState(false);
-    const [error, setError] = useState(null);
+  const { user } = useAuth();
+  const t = useT();
+  const [history, setHistory] = useState([]);
+  const [pending, setPending] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
 
-    const fetchData = async () => {
-        try {
-            setLoading(true);
-            setError(null);
-            const response = await api.get('/leaves');
-            const raw = response.data?.items ?? response.data;
-            const allLeaves = Array.isArray(raw) ? raw : [];
+  const role = user?.role;
+  const canApprove = APPROVERS.includes(role);
 
-            // If user is manager, admin, or md, they handle approvals
-            if (['manager', 'admin', 'md'].includes(user?.role)) {
-                setPendingApprovals(allLeaves.filter(l => l.status === 'Pending' && l.user_id !== user.id));
-                if (user?.role === 'manager') {
-                    // Manager sees their own leaves in history
-                    setHistory(allLeaves.filter(l => l.user_id === user.id));
-                } else {
-                    // Admin/MD see all non-pending, or their own pending
-                    setHistory(allLeaves.filter(l => l.status !== 'Pending' || l.user_id === user.id));
-                }
-            } else {
-                setHistory(allLeaves);
-            }
-        } catch (error) {
-            console.error("Failed to load leave data", error);
-            setError('Unable to load leave records. Please try again.');
-        } finally {
-            setLoading(false);
-        }
-    };
+  const load = useCallback(async () => {
+    if (!user) return;
+    setError('');
+    try {
+      const res = await api.get('/leaves');
+      const raw = res.data?.items ?? res.data;
+      const all = Array.isArray(raw) ? raw : [];
+      if (canApprove) {
+        setPending(all.filter((l) => l.status === 'Pending' && l.user_id !== user.id));
+        setHistory(role === 'manager'
+          ? all.filter((l) => l.user_id === user.id)
+          : all.filter((l) => l.status !== 'Pending' || l.user_id === user.id));
+      } else {
+        setHistory(all);
+      }
+    } catch {
+      setError('Could not load leave requests. Try again.');
+    } finally {
+      setLoading(false);
+    }
+  }, [user, canApprove, role]);
 
-    useEffect(() => {
-        if (user) {
-            fetchData();
-        }
-    }, [user]);
+  useEffect(() => { load(); }, [load]);
 
-    const handleCreateRequest = async (formData) => {
-        setSubmitting(true);
-        try {
-            const payload = {
-                from_date: new Date(formData.start).toISOString(),
-                to_date: new Date(formData.end).toISOString(),
-                reason: formData.reason ? `${formData.type}: ${formData.reason}` : formData.type
-            };
-            await api.post('/leaves', payload);
-            fetchData();
-            window.scrollTo(0, 0);
-        } catch (error) {
-            console.error('Failed to submit');
-            setError('Failed to submit leave request. Please try again.');
-        } finally {
-            setSubmitting(false);
-        }
-    };
+  const createRequest = async (form) => {
+    setSaving(true);
+    setError('');
+    try {
+      await api.post('/leaves', {
+        from_date: new Date(form.start).toISOString(),
+        to_date: new Date(form.end).toISOString(),
+        reason: form.reason ? `${form.type}: ${form.reason}` : form.type,
+      });
+      await load();
+      return true;
+    } catch (err) {
+      const detail = err?.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Could not send the request. Try again.');
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
 
-    const handleAction = async (leaveId, status) => {
-        try {
-            await api.post(`/leaves/${leaveId}/approve`, { status });
-            fetchData();
-        } catch (error) {
-            console.error('Failed to update status');
-            setError('Failed to update leave status. Please try again.');
-        }
-    };
+  const decide = async (leaveId, status) => {
+    setBusyId(leaveId);
+    setError('');
+    try {
+      await api.post(`/leaves/${leaveId}/approve`, { status });
+      await load();
+    } catch {
+      setError('Could not update the request. Try again.');
+    } finally {
+      setBusyId(null);
+    }
+  };
 
-    return (
+  return (
+    <div className="min-h-full bg-page">
+      <header className="page-header">
+        <div>
+          <p className="mb-1 text-[13px] text-muted">
+            <Link href="/settings" className="hover:text-primary">{t('Settings')}</Link>
+          </p>
+          <h1 className="page-title">{t('Leave')}</h1>
+          <p className="page-subtitle">
+            {canApprove ? t('Approve your team’s leave and see past requests') : t('Ask for time off and track your requests')}
+          </p>
+        </div>
+      </header>
 
-            <div className="h-full overflow-y-auto bg-slate-50 dark:bg-navy-950">
+      <div className="page-body max-w-5xl space-y-6">
+        {error && (
+          <div className="flex items-center justify-between gap-4">
+            <FormError>{t(error)}</FormError>
+            <button type="button" onClick={load} className="btn btn-secondary">{t('Try again')}</button>
+          </div>
+        )}
 
-                {/* Header Section */}
-                <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-8 mb-8">
-                    <div className="max-w-4xl mx-0"> {/* Strictly left aligned */}
-                        <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
-                            Leave Management
-                        </h1>
-                        <p className="text-slate-500 dark:text-slate-400 text-base max-w-2xl">
-                            Submit leave requests for administrative approval. Please ensure all dates are correct before submission as this action cannot be undone.
-                        </p>
-                    </div>
-                </div>
-
-                {/* Content Section */}
-                <div className="px-8 pb-12">
-                    <div className="max-w-4xl mx-0 space-y-8">
-
-                        {error && !loading && (
-                            <div className="p-4 mb-4 bg-red-50 border border-red-100 text-error text-xs font-semibold rounded-lg flex items-center justify-between">
-                                <span>{error}</span>
-                                <button
-                                    onClick={fetchData}
-                                    className="ml-4 px-3 py-1 bg-red-600 text-white rounded-md text-[11px] font-bold tracking-tight"
-                                >
-                                    Retry
-                                </button>
-                            </div>
-                        )}
-
-                        {loading ? (
-                            <div className="p-8 text-center text-slate-500 text-sm animate-pulse">
-                                Accessing administrative records...
-                            </div>
-                        ) : (
-                            <>
-                                {/* Section 1: Form (Conditional) */}
-
-                                {['sales', 'manager', 'purchase'].includes(user?.role) && (
-                                    <LeaveRequestForm onSubmit={handleCreateRequest} isLoading={submitting} />
-                                )}
-
-                                {['manager', 'admin', 'md'].includes(user?.role) && pendingApprovals.length > 0 && (
-                                    <LeaveApprovalList requests={pendingApprovals} onAction={handleAction} />
-                                )}
-
-                                {/* Section 2: List (Always Visible) */}
-                                <LeaveRequestList requests={history} />
-                            </>
-                        )}
-
-                    </div>
-                </div>
-            </div>
-
-    );
+        {loading ? (
+          <p className="text-[13px] text-muted" aria-busy="true">{t('Loading…')}</p>
+        ) : (
+          <>
+            {REQUESTERS.includes(role) && <RequestForm onSubmit={createRequest} saving={saving} />}
+            {canApprove && pending.length > 0 && <ApprovalTable requests={pending} onAction={decide} busyId={busyId} />}
+            <HistoryTable requests={history} showPerson={canApprove && role !== 'manager'} />
+          </>
+        )}
+      </div>
+    </div>
+  );
 }

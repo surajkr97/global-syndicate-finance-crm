@@ -148,7 +148,7 @@ export default function AdminHierarchyPage() {
                                                 </div>
                                                 <div>
                                                     <div className="text-[13px] font-medium text-slate-700 dark:text-slate-300">{member.name || member.full_name}</div>
-                                                    <div className="text-[10px] text-slate-400 font-mono">EMP{String(member.user_id || member.id).padStart(3, '0')}</div>
+                                                    <div className="text-[11px] text-slate-400 tabular-nums">EMP{String(member.user_id || member.id).padStart(3, '0')}</div>
                                                 </div>
                                             </div>
                                             <button

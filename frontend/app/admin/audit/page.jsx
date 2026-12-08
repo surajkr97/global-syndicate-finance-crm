@@ -28,12 +28,12 @@ export default function AdminAuditPage() {
             const response = await api.get(`/admin/audit-log?${params.toString()}`);
             const logsData = (response.data.logs || []).map(log => ({
                 id: log.id,
-                timestamp: log.timestamp ? new Date(log.timestamp).toLocaleString() : '–',
-                admin: log.admin_name || 'System',
+                timestamp: log.timestamp ? new Date(log.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '–',
+                admin: log.admin || 'System',
                 action: log.action?.replace(/_/g, ' ') || 'Unknown',
-                entity: log.entity_name || log.entity_type || '–',
-                before: log.before_value ? (typeof log.before_value === 'string' ? log.before_value : JSON.stringify(log.before_value).slice(0, 50)) : null,
-                after: log.after_value ? (typeof log.after_value === 'string' ? log.after_value : JSON.stringify(log.after_value).slice(0, 50)) : null
+                entity: (log.entity || '').replace(/:\s*$/, '').replace(/_/g, ' ') || '–',
+                before: log.before ? (typeof log.before === 'string' ? log.before : JSON.stringify(log.before).slice(0, 50)) : null,
+                after: log.after ? (typeof log.after === 'string' ? log.after : JSON.stringify(log.after).slice(0, 50)) : null
             }));
             setLogs(logsData);
         } catch (err) {
@@ -116,7 +116,7 @@ export default function AdminAuditPage() {
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
                             {filteredLogs.map((log) => (
                                 <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">{log.timestamp}</td>
+                                    <td className="px-4 py-2.5 whitespace-nowrap text-xs tabular-nums text-slate-500 dark:text-slate-400">{log.timestamp}</td>
                                     <td className="px-4 py-2.5">
                                         <div className="flex items-center gap-2">
                                             <Shield size={14} className="text-slate-500" />

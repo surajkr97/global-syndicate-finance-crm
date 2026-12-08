@@ -59,7 +59,7 @@ export function Party({ title, name, lines = [] }) {
       <p className="mt-1 text-[15px] font-semibold text-primary break-words">{name || 'Not provided'}</p>
       {lines.filter((l) => l && l.value).map((l) => (
         <p key={l.label} className="pub-muted mt-0.5 text-[13px] text-secondary">
-          {l.label} <span className="font-mono text-[12px] text-primary">{l.value}</span>
+          {l.label} <span className="text-[13px] text-primary tabular-nums">{l.value}</span>
         </p>
       ))}
     </div>
@@ -89,7 +89,7 @@ export function LineItems({ items }) {
                 {item.description}
                 <span className="sm:hidden block text-xs text-muted mt-0.5">{item.qty} x {item.unitPrice}</span>
               </td>
-              <td className="py-3 px-3 text-secondary font-mono text-[12px] hidden sm:table-cell">{item.hsn || '–'}</td>
+              <td className="py-3 px-3 text-secondary tabular-nums text-[13px] hidden sm:table-cell">{item.hsn || '–'}</td>
               <td className="py-3 px-3 text-right text-secondary tabular-nums hidden sm:table-cell">{item.qty}</td>
               <td className="py-3 px-3 text-right text-secondary tabular-nums hidden sm:table-cell">{item.unitPrice}</td>
               <td className="py-3 pl-3 pr-4 sm:pr-6 text-right font-medium text-primary tabular-nums">{item.total}</td>

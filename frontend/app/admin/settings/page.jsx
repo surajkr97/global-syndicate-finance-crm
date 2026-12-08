@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import api, { companySecurity } from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
-import NotificationPreferencesPanel from '@/components/shared/NotificationPreferencesPanel';
+import Link from 'next/link';
 import {
     Building2,
     FileText,
@@ -543,13 +543,9 @@ export default function AdminSettingsPage() {
                             Emails go to the assignee when SMTP is configured. Point a daily cron at POST /api/reminders/run. WhatsApp is not sent yet.
                         </p>
 
-                        <div className="pt-4 mt-4 border-t border-slate-200 dark:border-slate-700">
-                            <div className="mb-3">
-                                <p className="text-sm font-medium text-slate-800 dark:text-slate-200">Personal Notification Preferences</p>
-                                <p className="text-xs text-slate-500">Control which in-app categories appear in your own inbox.</p>
-                            </div>
-                            <NotificationPreferencesPanel />
-                        </div>
+                        <p className="pt-4 mt-4 border-t border-border-subtle text-[13px] text-muted">
+                            Your own alerts are set in <Link href="/settings" className="font-medium text-accent hover:underline">Settings</Link>.
+                        </p>
                     </div>
                 )}
 

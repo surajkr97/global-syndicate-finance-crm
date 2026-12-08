@@ -112,7 +112,7 @@ export default function SamlSettingsPage() {
           <form onSubmit={onSubmit} className="panel p-5 space-y-4">
             {error && <p className="text-sm text-error">{error}</p>}
             <div className="text-sm space-y-1">
-              <p><span className="text-slate-500">Company code</span> <span className="font-mono">{form.company_code || '—'}</span></p>
+              <p><span className="text-slate-500">Company code</span> <span className="font-medium text-primary">{form.company_code || '—'}</span></p>
               <p><span className="text-slate-500">ACS URL</span> <span className="font-mono break-all">{form.acs_url || '—'}</span></p>
               <p><span className="text-slate-500">SP entity ID</span> <span className="font-mono break-all">{form.sp_entity_id || '—'}</span></p>
             </div>

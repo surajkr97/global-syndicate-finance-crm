@@ -468,19 +468,19 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                     <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-2.5">
                         <div className="flex justify-between text-xs text-slate-400 font-medium">
                             <span>{t('Subtotal')}</span>
-                            <span className="text-slate-300 font-mono">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                            <span className="text-slate-300 tabular-nums">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-400 font-medium">
                             <span>{t('Admin/Tax (+)')}</span>
-                            <span className="text-emerald-500 font-mono">+₹{displayedTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                            <span className="text-emerald-500 tabular-nums">+₹{displayedTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-400 font-medium">
                             <span>{t('Incentive/Disc (-)')}</span>
-                            <span className="text-red-400 font-mono">-₹{discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                            <span className="text-red-400 tabular-nums">-₹{discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between font-bold text-white pt-2.5 border-t border-slate-800">
                             <span className="text-sm ">{t('Final Order Value')}</span>
-                            <span className="text-lg font-mono">₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                            <span className="text-lg tabular-nums">₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                     </div>
                 </div>

@@ -63,7 +63,7 @@ export default function PurchaseMonitoringPage() {
                         },
                         {
                             label: 'Amount still to pay',
-                            delta: `₹${Number(apiData.metrics?.pending_amount || 0).toLocaleString()}`,
+                            delta: `₹${Number(apiData.metrics?.pending_amount || 0).toLocaleString('en-IN')}`,
                             route: '/purchase/invoices',
                             trend: (apiData.metrics?.pending_amount || 0) > 0 ? 'down' : 'up'
                         }
