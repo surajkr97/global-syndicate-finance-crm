@@ -256,7 +256,7 @@ export default function DealDetailPage() {
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>{deal.title}</h1>
+                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ letterSpacing: '-0.015em' }}>{deal.title}</h1>
                 <span className="badge badge-info">{stageName}</span>
                 <ScoreBadge entity="deals" id={id} />
                 <PredictionBadge id={id} />
@@ -355,7 +355,7 @@ export default function DealDetailPage() {
                         <span className={`badge ${quoteBadge(q.status)}`}>{t(q.status)}</span>
                         {q.approval_status === 'pending' && <span className="badge badge-warning">{t('Discount waiting for approval')}</span>}
                       </div>
-                      <span className="text-[18px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{inr(q.total)}</span>
+                      <span className="text-[18px] font-semibold text-primary tabular-nums">{inr(q.total)}</span>
                     </div>
                     {(q.plan_name || q.title) && <p className="mt-1 text-secondary">{q.plan_name || q.title}</p>}
                     <p className="mt-1 text-[13px] text-muted tabular-nums">

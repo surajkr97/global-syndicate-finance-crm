@@ -185,7 +185,7 @@ export default function MDDashboard() {
                                 {data.salesMomentum.outcomes.map((outcome) => (
                                     <div key={outcome.stage} className="flex-1 px-5 py-3">
                                         <span className="text-[13px] text-muted">{outcome.stage}</span>
-                                        <div className="text-[20px] font-semibold tabular-nums text-primary" style={{ fontStretch: '90%' }}>{outcome.count}</div>
+                                        <div className="text-[20px] font-semibold tabular-nums text-primary">{outcome.count}</div>
                                     </div>
                                 ))}
                             </div>
@@ -213,11 +213,11 @@ export default function MDDashboard() {
                         <div className="grid grid-cols-2 divide-x divide-border-subtle">
                             <div className="px-5 py-4">
                                 <div className="text-[13px] text-muted">{t('At risk')}</div>
-                                <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-primary" style={{ fontStretch: '90%' }}>{data.clientSnapshot.status.risk}</div>
+                                <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-primary">{data.clientSnapshot.status.risk}</div>
                             </div>
                             <div className="px-5 py-4">
                                 <div className="text-[13px] text-muted">{t('Active clients')}</div>
-                                <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-primary" style={{ fontStretch: '90%' }}>{data.clientSnapshot.status.active}</div>
+                                <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-primary">{data.clientSnapshot.status.active}</div>
                             </div>
                         </div>
                         <div className="border-t border-border-subtle px-5 pb-3 pt-4">

@@ -433,7 +433,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                         >
                             <BrandMark />
                             {isOpen && (
-                                <span className="font-display text-[14px] font-semibold leading-tight truncate max-w-[8.5rem]" style={{ fontStretch: '90%' }} title={brand.name}>{brand.name}</span>
+                                <span className="font-display text-[14px] font-semibold leading-tight truncate max-w-[8.5rem]" title={brand.name}>{brand.name}</span>
                             )}
                         </Link>
                         {isOpen && (

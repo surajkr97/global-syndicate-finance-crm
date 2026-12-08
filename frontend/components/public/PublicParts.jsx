@@ -124,7 +124,7 @@ export function Totals({ doc, totalLabel = 'Total', children }) {
         ))}
         <div className="mt-2 flex items-baseline justify-between border-t border-border-strong pt-3">
           <dt className="font-semibold text-primary">{totalLabel}</dt>
-          <dd className="text-[22px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{doc.total}</dd>
+          <dd className="text-[22px] font-semibold text-primary tabular-nums">{doc.total}</dd>
         </div>
         {children}
       </dl>

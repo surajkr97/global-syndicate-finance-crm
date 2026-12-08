@@ -312,7 +312,7 @@ export default function LeadDetailPage() {
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <h1 className="text-[30px] leading-[1.1] font-semibold text-primary" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>
+                <h1 className="text-[30px] leading-[1.1] font-semibold text-primary" style={{ letterSpacing: '-0.015em' }}>
                   {lead.name}
                 </h1>
                 <span className={`badge ${statusBadge}`}>{t(statusLabel)}</span>

@@ -50,7 +50,7 @@ export default function EmployeeProfile({ data, actions = null }) {
                         {emp.name?.charAt(0) || '?'}
                     </div>
                     <div className="min-w-0">
-                        <h2 className="text-[24px] font-semibold leading-tight text-primary" style={{ fontStretch: '90%' }}>{emp.name}</h2>
+                        <h2 className="text-[24px] font-semibold leading-tight text-primary">{emp.name}</h2>
                         <p className="mt-1 text-[14px] text-secondary">
                             {t(ROLE_LABEL[role] || emp.role || '')}
                             <span className="text-muted">{emp.team ? `, ${emp.team}` : `, ${t('No team yet')}`}</span>

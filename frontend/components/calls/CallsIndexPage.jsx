@@ -199,7 +199,7 @@ export default function CallsIndexPage() {
         <dl className="flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
           {summary.map((s) => (
             <div key={s.key} className="px-5 py-2 min-w-[96px]">
-              <dd className={`text-[22px] leading-tight font-semibold tabular-nums ${s.color}`} style={{ fontStretch: '90%' }}>
+              <dd className={`text-[22px] leading-tight font-semibold tabular-nums ${s.color}`}>
                 {counts ? counts[s.key] : '–'}
               </dd>
               <dt className="text-[13px] text-muted">{t(s.label)}</dt>

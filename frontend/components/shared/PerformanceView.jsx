@@ -11,7 +11,7 @@ function Lines({ items }) {
             {items.map((item) => (
                 <div key={item.label} className="flex items-baseline justify-between gap-4 px-5 py-3 text-[14px]">
                     <dt className="text-secondary">{t(item.label)}</dt>
-                    <dd className={`text-[18px] font-semibold tabular-nums ${item.tone === 'error' ? 'text-error' : 'text-primary'}`} style={{ fontStretch: '90%' }}>{item.value ?? 0}</dd>
+                    <dd className={`text-[18px] font-semibold tabular-nums ${item.tone === 'error' ? 'text-error' : 'text-primary'}`}>{item.value ?? 0}</dd>
                 </div>
             ))}
         </dl>
