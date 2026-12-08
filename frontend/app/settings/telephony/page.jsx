@@ -64,7 +64,7 @@ function IvrCard() {
   useEffect(() => { load(); }, [load]);
 
   const generate = async () => {
-    if (urls && !window.confirm(t('Generate new links? The old links stop working immediately, so update them in Exotel right away.'))) {
+    if (urls && !window.confirm(t('Generate new links? The old links stop working immediately, so update them with your phone provider right away.'))) {
       return;
     }
     setBusy(true);
@@ -82,7 +82,7 @@ function IvrCard() {
   return (
     <SettingsSection
       title={t('IVR (inbound calls)')}
-      help={`${t('Exotel calls these links during an inbound call to play the menu and ring your agents.')} ${t('Paste each link into the matching step of your Exotel call flow.')}`}
+      help={`${t('Your phone provider calls these links during an inbound call to play the menu and ring your agents.')} ${t('Paste each link into the matching step of your call flow.')}`}
       footer={urls ? (
         <button type="button" onClick={generate} disabled={busy} className="btn btn-secondary">
           {busy ? t('Working…') : t('Generate new links')}
@@ -106,7 +106,7 @@ function IvrCard() {
         </div>
       ) : (
         <div>
-          <p className="text-[13px] text-muted mb-3">{t('No links yet. Create them, then paste each one into Exotel.')}</p>
+          <p className="text-[13px] text-muted mb-3">{t('No links yet. Create them, then add each one to your call flow.')}</p>
           <button type="button" onClick={generate} disabled={busy} className="btn btn-primary">
             {busy ? t('Working…') : t('Create IVR links')}
           </button>
@@ -153,7 +153,7 @@ export default function TelephonySettingsPage() {
     load();
   }, [load]);
 
-  const saveExotel = async (e) => {
+  const saveConnection = async (e) => {
     e.preventDefault();
     setSaving(true);
     setError('');
@@ -168,7 +168,7 @@ export default function TelephonySettingsPage() {
       setApiToken('');
       setApiKey('');
     } catch (err) {
-      setError(err.response?.data?.detail || 'We could not save the Exotel details. Check the account SID and token, then try again.');
+      setError(err.response?.data?.detail || 'We could not save these details. Check the account ID and token, then try again.');
     } finally {
       setSaving(false);
     }
@@ -183,7 +183,7 @@ export default function TelephonySettingsPage() {
           </p>
           <h1 className="page-title">{t('Telephony')}</h1>
           <p className="page-subtitle">
-            {t('Inbound call menu and Exotel click-to-call. Agents answer on their phones.')}
+            {t('Inbound call menu and click-to-call. Agents answer on their phones.')}
           </p>
         </div>
       </header>
@@ -197,10 +197,10 @@ export default function TelephonySettingsPage() {
             {loading ? (
               <p className="text-[13px] text-muted">{t('Loading…')}</p>
             ) : (
-              <form onSubmit={saveExotel}>
+              <form onSubmit={saveConnection}>
                 <SettingsSection
                   as="div"
-                  title={t('Exotel click-to-call')}
+                  title={t('Click-to-call')}
                   help={t('We dial the agent’s phone, then the customer. Set your user phone so you can be called.')}
                   footer={(
                     <>
@@ -208,15 +208,15 @@ export default function TelephonySettingsPage() {
                         {saving ? t('Saving…') : t('Save changes')}
                       </button>
                       <span className={`text-[13px] ${configured ? 'text-success' : 'text-muted'}`}>
-                        {configured ? t('Exotel is connected.') : t('Not connected yet.')}
+                        {configured ? t('Connected.') : t('Not connected yet.')}
                       </span>
                     </>
                   )}
                 >
-                  <Field label={t('Account SID')}>
+                  <Field label={t('Account ID')}>
                     <input value={sid} onChange={(e) => setSid(e.target.value)} className="input" />
                   </Field>
-                  <Field label={t('API key')} help={t('Optional. Leave empty to use the account SID.')}>
+                  <Field label={t('API key')} help={t('Optional. Leave empty to use the account ID.')}>
                     <input value={apiKey} onChange={(e) => setApiKey(e.target.value)} className="input" />
                   </Field>
                   <Field label={t('API token')} help={configured ? t('Leave empty to keep the saved token.') : undefined}>
@@ -225,7 +225,7 @@ export default function TelephonySettingsPage() {
                   <Field label={t('Subdomain')}>
                     <input value={subdomain} onChange={(e) => setSubdomain(e.target.value)} className="input" />
                   </Field>
-                  <Field label={t('Exotel phone number (caller ID)')}>
+                  <Field label={t('Business phone number (caller ID)')}>
                     <input value={callerId} onChange={(e) => setCallerId(e.target.value)} className="input" />
                   </Field>
                 </SettingsSection>

@@ -33,7 +33,7 @@ const SECTIONS = [
   {
     title: "Calls and messages",
     rows: [
-      { href: "/settings/telephony", title: "Telephony", text: "Set up inbound call menu and Exotel click-to-call.", admin: true },
+      { href: "/settings/telephony", title: "Telephony", text: "Set up the inbound call menu and click-to-call.", admin: true },
       { href: "/settings/whatsapp", title: "WhatsApp", text: "Gupshup connection and approved message templates.", admin: true },
       { href: "/campaigns", title: "Email campaigns", text: "Send one message to a list of leads or clients.", admin: true },
       { href: "/mass-email", title: "Mass email", text: "Send a one-time email to up to 25 people at once, 100 a day.", admin: true },
