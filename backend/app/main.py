@@ -8,7 +8,7 @@ from app.routers.auth import auth
 from app.routers.auth import mfa as auth_mfa
 from app.routers.auth import oauth as auth_oauth
 from app.routers.auth import saml as auth_saml
-from app.routers.admin import users, admin, platform, notifications, company_security, api_keys as company_api_keys
+from app.routers.admin import users, admin, notifications, company_security, api_keys as company_api_keys
 from app.routers.admin.saml_settings import router as saml_settings_router
 from app.routers.privacy import router as privacy_router
 from app.routers.sales import leads, tasks, clients, follow_ups, search, timeline
@@ -127,9 +127,9 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="Perioxia CRM API",
+    title=f"{settings.APP_NAME} API",
     version="1.0.0",
-    description="Perioxia CRM HTTP API",
+    description=f"{settings.APP_NAME} HTTP API",
     docs_url=None if is_production else "/docs",
     redoc_url=None if is_production else "/redoc",
     openapi_url=None if is_production else "/openapi.json",
@@ -245,7 +245,6 @@ app.include_router(company_api_keys.router, prefix="/api/api-keys", tags=["API K
 app.include_router(public_v1_router, prefix="/api/v1", tags=["Public API"])
 app.include_router(ledgers.router) # Prefix is defined in the router itself
 app.include_router(leaves.router, prefix="/api/leaves", tags=["Leaves"])
-app.include_router(platform.router, prefix="/api/platform", tags=["Platform"])
 app.include_router(documents.router, prefix="/api/documents", tags=["Documents"])
 app.include_router(export.router, prefix="/api/export", tags=["Export"])
 app.include_router(search.router, prefix="/api/search", tags=["Search"])
@@ -264,7 +263,7 @@ app.include_router(chat_files_router, prefix="/api/chat", tags=["Chat"], include
 
 @app.get("/")
 def root():
-    resp = {"message": "Perioxia CRM API is running", "version": "1.0.0"}
+    resp = {"message": f"{settings.APP_NAME} API is running", "version": "1.0.0"}
     if not is_production:
         resp["docs"] = "/docs"
     return resp

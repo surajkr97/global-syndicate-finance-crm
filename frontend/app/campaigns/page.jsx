@@ -130,21 +130,18 @@ export default function CampaignsPage() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Mail size={18} />
-            Email campaigns
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Email campaigns</h1>
+          <p className="page-subtitle">
             One message to leads or clients, sent through the CRM mailbox or SMTP. Max 50 recipients. Not Mailchimp.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
-        {error && <div className="text-sm text-red-600 dark:text-red-400">{error}</div>}
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <div className="text-sm text-error">{error}</div>}
         {loading ? (
           <div className="text-sm text-slate-500">Loading…</div>
         ) : (
@@ -153,7 +150,7 @@ export default function CampaignsPage() {
               {allowed && (
                 <form
                   onSubmit={create}
-                  className="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3"
+                  className="panel p-5 space-y-3"
                 >
                   <div className="text-sm font-semibold text-slate-900 dark:text-white">New campaign</div>
                   <label className="block text-xs text-slate-500">
@@ -162,7 +159,7 @@ export default function CampaignsPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                      className="input mt-1 w-full"
                     />
                   </label>
                   {!body.trim() && templates.length > 0 && (
@@ -174,7 +171,7 @@ export default function CampaignsPage() {
                           applyTemplate(e.target.value);
                           e.target.value = '';
                         }}
-                        className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                        className="input mt-1 w-full"
                       >
                         <option value="">Choose a template</option>
                         {templates.map((tpl) => (
@@ -189,7 +186,7 @@ export default function CampaignsPage() {
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       required
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                      className="input mt-1 w-full"
                     />
                   </label>
                   <label className="block text-xs text-slate-500">
@@ -199,7 +196,7 @@ export default function CampaignsPage() {
                       onChange={(e) => setBody(e.target.value)}
                       required
                       rows={4}
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                      className="input mt-1 w-full"
                     />
                   </label>
                   <label className="block text-xs text-slate-500">
@@ -207,7 +204,7 @@ export default function CampaignsPage() {
                     <select
                       value={audience}
                       onChange={(e) => setAudience(e.target.value)}
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                      className="input mt-1 w-full"
                     >
                       <option value="leads">Leads with email</option>
                       <option value="clients">Clients with email</option>
@@ -216,7 +213,7 @@ export default function CampaignsPage() {
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                    className="btn btn-primary disabled:opacity-50"
                   >
                     Create draft
                   </button>
@@ -244,7 +241,7 @@ export default function CampaignsPage() {
                 ))}
               </ul>
             </div>
-            <div className="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+            <div className="panel p-5 space-y-3">
               {!detail ? (
                 <p className="text-sm text-slate-500">Select a campaign.</p>
               ) : (
@@ -258,7 +255,7 @@ export default function CampaignsPage() {
                         type="button"
                         onClick={send}
                         disabled={busy}
-                        className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                        className="btn btn-primary disabled:opacity-50"
                       >
                         Send
                       </button>
@@ -268,7 +265,7 @@ export default function CampaignsPage() {
                         type="button"
                         onClick={() => remove(detail.id)}
                         disabled={busy}
-                        className="px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                        className="btn btn-secondary disabled:opacity-50"
                       >
                         Delete
                       </button>

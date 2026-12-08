@@ -3,12 +3,15 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, usePathname, useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
+import { LoadingBlock } from '../insights/PageHead';
 import api from '../../services/api';
 import { useAuth } from '../../contexts/AuthContext';
 import { accountsHomePath, clientsHomePath } from '../../lib/leadsPaths';
 
 export default function AccountDetailPage() {
+    const t = useT();
     const params = useParams();
     const pathname = usePathname();
     const router = useRouter();
@@ -31,7 +34,7 @@ export default function AccountDetailPage() {
             setName(res.data.name || '');
             setError(null);
         } catch (err) {
-            setError(err.response?.status === 404 ? 'Account not found' : 'Failed to load account');
+            setError(err.response?.status === 404 ? 'Account not found' : 'The account could not be loaded.');
             setAccount(null);
         } finally {
             setLoading(false);
@@ -51,7 +54,7 @@ export default function AccountDetailPage() {
             await load();
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Could not save');
+            alert(typeof detail === 'string' ? detail : 'The account could not be saved.');
         } finally {
             setSaving(false);
         }
@@ -64,99 +67,97 @@ export default function AccountDetailPage() {
             await load();
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Could not enrich');
+            alert(typeof detail === 'string' ? detail : 'Details could not be filled in.');
         } finally {
             setEnriching(false);
         }
     };
 
     const remove = async () => {
-        if (!window.confirm('Delete this account? Contacts must be unlinked first.')) return;
+        if (!window.confirm('Delete this account? Unlink its people first.')) return;
         try {
             await api.delete(`/accounts/${params.id}`);
             router.push(basePath);
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Could not delete');
+            alert(typeof detail === 'string' ? detail : 'The account could not be deleted.');
         }
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-            </div>
-        );
+        return <div className="min-h-full bg-page pt-6"><LoadingBlock rows={3} /></div>;
     }
 
     if (error || !account) {
         return (
-            <div className="p-8">
-                <p className="text-red-500">{error || 'Account not found'}</p>
-                <Link href={basePath} className="text-sm text-blue-600 mt-4 inline-block">Back to accounts</Link>
+            <div className="min-h-full bg-page px-6 py-10">
+                <div className="panel max-w-xl px-6 py-8">
+                    <h2 className="text-[17px] font-semibold text-primary">{t(error || 'Account not found')}</h2>
+                    <Link href={basePath} className="btn btn-secondary mt-5">{t('Back to accounts')}</Link>
+                </div>
             </div>
         );
     }
 
     return (
-        <div className="bg-slate-50 dark:bg-slate-900 min-h-full p-8">
-            <div className="max-w-3xl mx-auto">
-                <Link href={basePath} className="inline-flex items-center gap-1 text-sm text-slate-500 mb-6">
-                    <ArrowLeft size={14} /> Accounts
-                </Link>
-                <form onSubmit={save} className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6 mb-6">
-                    <label htmlFor="account-name" className="block text-xs font-semibold text-slate-400 uppercase mb-1">Name</label>
-                    <div className="flex gap-2">
-                        <input
-                            id="account-name"
-                            value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            readOnly={!canEdit}
-                            className="flex-1 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-md text-sm bg-white dark:bg-slate-900"
-                        />
-                        {canEdit && (
-                            <button type="submit" disabled={saving} className="px-3 py-2 text-sm font-semibold rounded-md bg-slate-900 text-white disabled:opacity-50">
-                                {saving ? 'Saving…' : 'Save'}
-                            </button>
-                        )}
+        <div className="min-h-full bg-page pb-10">
+            <div className="page-header">
+                <div className="min-w-0">
+                    <Link href={basePath} className="-ml-1 mb-2 inline-flex items-center gap-1.5 rounded px-1 text-[13px] text-muted hover:text-primary">
+                        <ArrowLeft size={14} aria-hidden="true" /> {t('Back to accounts')}
+                    </Link>
+                    <h1 className="page-title">{account.name}</h1>
+                    {(account.industry || account.website) && (
+                        <p className="page-subtitle">{[account.industry, account.website].filter(Boolean).join(', ')}</p>
+                    )}
+                </div>
+            </div>
+
+            <div className="page-body grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <section className="panel">
+                    <div className="panel-head">
+                        <h2 className="text-[16px] font-semibold text-primary">{t('People linked to this account')}</h2>
+                        <span className="text-[13px] text-muted tabular-nums">{(account.contacts || []).length}</span>
                     </div>
-                    {account.website && <p className="text-sm text-slate-500 mt-3">{account.website}</p>}
-                    {account.industry && <p className="text-sm text-slate-500 mt-1">{account.industry}</p>}
-                    {account.linkedin_url && (
-                        <a href={account.linkedin_url} className="text-sm text-blue-600 mt-1 inline-block" target="_blank" rel="noreferrer">
-                            {account.linkedin_url}
-                        </a>
-                    )}
-                    {canEdit && (
-                        <>
-                            <div className="mt-4 flex gap-3">
-                                <button type="button" onClick={enrich} disabled={enriching} className="text-sm font-medium text-slate-800 dark:text-slate-200 disabled:opacity-50">
-                                    {enriching ? 'Enriching…' : 'Enrich'}
-                                </button>
-                            </div>
-                            <button type="button" onClick={remove} className="mt-6 text-sm text-red-600">
-                                Delete account
-                            </button>
-                        </>
-                    )}
-                </form>
-                <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-                    <h2 className="text-sm font-semibold text-slate-800 dark:text-slate-200 mb-3">Contacts</h2>
                     {(account.contacts || []).length === 0 ? (
-                        <p className="text-sm text-slate-500">No clients linked yet</p>
+                        <p className="px-5 py-10 text-[14px] text-muted">{t('No clients are linked yet. Open a client and choose this account.')}</p>
                     ) : (
-                        <ul className="divide-y divide-slate-100 dark:divide-slate-700">
+                        <ul className="divide-y divide-border-subtle">
                             {account.contacts.map((c) => (
-                                <li key={c.id} className="py-2">
-                                    <Link href={`${clientBase}/${c.id}`} className="text-sm font-medium text-blue-600">
-                                        {c.name}
-                                    </Link>
-                                    {c.email && <span className="text-xs text-slate-500 ml-2">{c.email}</span>}
+                                <li key={c.id} className="flex items-baseline justify-between gap-4 px-5 py-3">
+                                    <Link href={`${clientBase}/${c.id}`} className="text-[14px] font-medium text-primary hover:text-accent hover:underline">{c.name}</Link>
+                                    {c.email && <span className="text-[13px] text-muted">{c.email}</span>}
                                 </li>
                             ))}
                         </ul>
                     )}
-                </div>
+                </section>
+
+                <section className="panel">
+                    <div className="panel-head"><h2 className="text-[16px] font-semibold text-primary">{t('Account details')}</h2></div>
+                    <form onSubmit={save} className="space-y-4 px-5 py-4">
+                        <div>
+                            <label htmlFor="account-name" className="mb-1 block text-[13px] text-muted">{t('Company name')}</label>
+                            <div className="flex gap-2">
+                                <input id="account-name" value={name} onChange={(e) => setName(e.target.value)} readOnly={!canEdit} className="input flex-1" />
+                                {canEdit && (
+                                    <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">{saving ? t('Saving') : t('Save')}</button>
+                                )}
+                            </div>
+                        </div>
+                        {account.linkedin_url && (
+                            <a href={account.linkedin_url} className="block break-all text-[14px] text-accent hover:underline" target="_blank" rel="noreferrer">{account.linkedin_url}</a>
+                        )}
+                        {canEdit && (
+                            <div className="flex items-center justify-between border-t border-border-subtle pt-4">
+                                <button type="button" onClick={enrich} disabled={enriching} className="btn btn-secondary disabled:opacity-50">
+                                    {enriching ? t('Filling') : t('Fill in details')}
+                                </button>
+                                <button type="button" onClick={remove} className="text-[14px] text-error hover:underline">{t('Delete account')}</button>
+                            </div>
+                        )}
+                    </form>
+                </section>
             </div>
         </div>
     );

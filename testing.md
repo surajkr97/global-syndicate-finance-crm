@@ -1,8 +1,8 @@
 # Manual testing guide
 
-Test the product in the order a company actually appears: **platform admin sees the company → company admin builds the org → manager assigns work → sales, purchase, and MD use it.**
+Test the product in the order a company actually appears: **company admin builds the org → manager assigns work → sales, purchase, and MD use it → inbound calls are logged.**
 
-Use the seeded accounts in [`passwords.md`](./passwords.md) for the role walkthrough. Create a throwaway company only for the “add company” steps.
+Use the seeded accounts below for the role walkthrough.
 
 | | |
 |---|---|
@@ -33,51 +33,27 @@ Seeded logins (password above):
 
 | Who | Email | Login | Lands on |
 |-----|-------|-------|----------|
-| Platform admin | `qa-platform-admin@manualtest.local` | `/platform/login` | `/platform/requests` |
 | Company admin | `qa-admin@manualtest.local` | `/login` | `/admin/dashboard` |
 | Manager | `qa-manager@manualtest.local` | `/login` | `/manager/dashboard` |
 | Sales | `qa-sales@manualtest.local` | `/login` | `/sales/dashboard` |
 | MD | `qa-md@manualtest.local` | `/login` | `/md/dashboard` |
 | Purchase | `qa-purchase@manualtest.local` | `/login` | `/purchase/dashboard` |
 
-Platform admin does not use `/login`. Company roles do not use `/platform/login`.
 
 ---
 
-## 1. Platform admin — companies
+## 1. Setup — the company
 
-**Login:** `/platform/login` as `qa-platform-admin@manualtest.local`.
+There is no public signup and no platform admin. The one company and its first admin are created once, on the server, with:
 
-There is no “Add company” button. A company is created by public signup and stays **pending** until a platform admin approves it. Every platform admin sees the same queue. The founder cannot sign in until then. **Companies** lists approved companies only (active, trial, suspended, rejected).
+```bash
+cd backend && python scripts/bootstrap_company.py --name "Global Syndicate Finance" --code GSF
+```
 
-### 1.1 Walk the operator console
+`--admin-email` defaults to `suraj@perioxia.com`. The script prints a generated password once, and refuses to run when a company already exists.
 
-- [ ] **Dashboard** `/platform/dashboard` — metrics load; pending/companies links work.
-- [ ] **Pending signups** `/platform/requests` — list or the empty state “No pending requests”. Do not approve or reject **Manual QA Co**.
-- [ ] **Companies** `/platform/companies` — search `Manual QA`; open it. Status, plan, and user count render.
-- [ ] Filter All / Active / Pending / Suspended / Rejected. Trial companies show under **All status**.
-- [ ] **Audit log** `/platform/logs` — events load.
-- [ ] **Plans** `/platform/plans` — plan list loads.
-- [ ] **Platform session** `/platform/session` — session info loads.
-- [ ] Logout returns to `/platform/login`. A company URL such as `/admin/dashboard` does not open the tenant app.
-
-### 1.2 Add a company (private window)
-
-Use a unique email you control, for example `qa-newco-<today>@example.com`. Password at least 8 characters.
-
-1. Private window: `/signup`.
-2. Fill **Full name**, **Work email**, **Password**, **Business name** (use a name you can search, e.g. `QA Newco <today>`). Phone is optional.
-3. Submit **Create account**. You are sent to `/login?registered=true`.
-4. You land on `/login?registered=true`. Signing in now is refused: company is pending approval.
-5. Back in the platform window: **Pending signups** shows the business name. It is not under **Companies** until you approve it.
-6. **Approve**. It leaves the queue and shows under **Companies** as Active. The founder can then sign in at `/login` and lands on `/admin/dashboard`.
-
-**Pending-queue check (only if a `pending` company already exists):** Approve one, confirm it leaves Pending signups and shows Active under Companies. Reject a different one with a reason. Skip if the queue is empty.
-
-- [ ] New company appears under Pending signups for every platform admin, and not under Companies.
-- [ ] Founder cannot log in until a platform admin approves it.
-- [ ] After approval, founder lands on `/admin/dashboard`.
-- [ ] Platform session still cannot open `/admin/users`.
+- [ ] `/signup` and `/platform/login` show the not-found page.
+- [ ] `/` sends a logged-out visitor to `/login`, and a logged-in user to their dashboard.
 
 ---
 
@@ -87,7 +63,7 @@ Use a unique email you control, for example `qa-newco-<today>@example.com`. Pass
 
 Use the seeded company for this section. Invites on a brand-new company need a working invite email; local SMTP often does not send one, and the UI only says “Invite sent successfully”.
 
-Platform admin cannot invite members. Only a company admin can.
+Only a company admin can invite members.
 
 ### 2.1 See the company
 
@@ -176,7 +152,7 @@ Open each. Empty data is fine. A spinner that never ends or an error toast is a 
 - [ ] **My Orders** `/sales/orders`: **Create Order**. This is what purchase will approve next.
 - [ ] Follow-ups, Conversations, Appointments, Accounts, Stock, Products, Performance, Forecast, Sales settings, AI Assistant: each opens. Products includes the item from §2.
 - [ ] Lead trash `/sales/leads/trash` opens.
-- [ ] `/admin/users` and `/platform/companies` do not open for this user.
+- [ ] `/admin/users` does not open for this user.
 
 ---
 
@@ -228,7 +204,7 @@ Do these after the story above. Skip a settings page when it needs credentials y
 
 | Page | Path | Check |
 |------|------|-------|
-| Landing | `/` | CTAs go to login and signup |
+| Home | `/` | Redirects to `/login` |
 | Login | `/login` | Wrong password fails; QA email hits the role home |
 | Forgot password | `/forgot-password` | Submits without a crash |
 | Privacy | `/privacy` | Loads |
@@ -247,7 +223,7 @@ Date:
 Tester:
 Build / commit:
 
-1 Platform (see company + add company):  PASS / FAIL —
+1 Setup (company + admin):               PASS / FAIL —
 2 Company admin (team + invites):        PASS / FAIL —
 3 Manager assigns task + lead:           PASS / FAIL —
 4 Sales pipeline + order:                PASS / FAIL —

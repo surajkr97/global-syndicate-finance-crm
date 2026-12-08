@@ -1,4 +1,4 @@
-"""Team chat WebSocket: wss://api.perioxia.com/api/chat/ws
+"""Team chat WebSocket: wss://api.example.com/api/chat/ws
 
 Handshake: exact Origin allowlist → accept → first frame must be
 {"type": "auth", "ticket": "..."} within AUTH_TIMEOUT. Tickets are single-use

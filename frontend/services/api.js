@@ -3,7 +3,7 @@ import { createRenewer, shouldRenew } from '../lib/authRefresh.cjs';
 
 // Always same-origin `/api` so Next.js rewrites (next.config.mjs → BACKEND_URL) handle the hop.
 // The browser never calls AWS directly → no CORS. Do not set NEXT_PUBLIC_API_URL to another host
-// unless you also configure CORS on the API for https://crm.perioxia.com.
+// unless you also configure CORS on the API for https://crm.example.com.
 const API_BASE_URL = '';
 const ACTIVE_TEAM_KEY = 'crm.activeTeamId';
 const api = axios.create({
@@ -54,7 +54,7 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       if (typeof window !== 'undefined') {
         // Do not force redirect if we are already on a public auth page
-        const publicPaths = ['/login', '/signup', '/accept-invite', '/forgot-password', '/reset-password', '/platform/login', '/settings/security', '/privacy'];
+        const publicPaths = ['/login', '/accept-invite', '/forgot-password', '/reset-password', '/settings/security', '/privacy'];
         const path = window.location.pathname;
         const isPublicPath = path === '/' || path === '/f' || path.startsWith('/f/') || path === '/w' || path.startsWith('/w/') || path === '/p' || path.startsWith('/p/') || publicPaths.some(p => path.startsWith(p));
 

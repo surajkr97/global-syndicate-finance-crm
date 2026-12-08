@@ -3,24 +3,29 @@ import {
     LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
     BarChart, Bar, Cell, PieChart, Pie
 } from 'recharts';
+import AxisFrame, { niceMax } from './AxisFrame';
+import { useChartColors, GRID_PROPS, AXIS_PROPS, SheetTooltip, formatINRShort } from './chartTheme';
 
 const ChartLoading = ({ height = 140 }) => (
     <div style={{ width: '100%', height: `${height}px` }} className="bg-surface-elevated/5 animate-pulse rounded" />
 );
 
 export function RetentionChart({ data }) {
+    const { series } = useChartColors();
     if (!data) return <ChartLoading height={140} />;
+    if (data.length === 0) {
+        return <div style={{ height: 140 }} className="flex items-center justify-center text-[13px] text-muted">No clients added yet.</div>;
+    }
+    const yMax = niceMax(Math.max(...data.map((d) => Number(d.count) || 0)));
 
     return (
-        <div style={{ width: '100%', height: '140px' }}>
-            <ResponsiveContainer width="100%" height={140} minWidth={120} initialDimension={{ width: 640, height: 140 }}>
-                <LineChart data={data}>
-                    <XAxis dataKey="date" hide />
-                    <Tooltip contentStyle={{ backgroundColor: 'var(--color-surface-elevated)', border: 'none', borderRadius: '4px', fontSize: '11px' }} />
-                    <Line type="step" dataKey="count" stroke="var(--color-success)" strokeWidth={2} dot={false} />
-                </LineChart>
-            </ResponsiveContainer>
-        </div>
+        <AxisFrame height={140} yMax={yMax} yTicks={2} yWidth={32} formatY={(v) => String(Math.round(v))} xLabels={data.map((d) => d.date)}>
+            <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
+                <YAxis hide domain={[0, yMax]} />
+                <Tooltip content={<SheetTooltip />} cursor={{ stroke: 'var(--color-border-strong)' }} />
+                <Line type="monotone" dataKey="count" name="Clients" stroke={series[0]} strokeWidth={2} dot={false} activeDot={{ r: 4, strokeWidth: 0 }} />
+            </LineChart>
+        </AxisFrame>
     );
 }
 
@@ -43,9 +48,7 @@ export function LiquidityChart({ data }) {
                             <Cell key={`cell-chart-${index}`} fill={entry.color} />
                         ))}
                     </Pie>
-                    <Tooltip
-                        contentStyle={{ backgroundColor: 'var(--color-surface-elevated)', border: '1px solid var(--color-border)', borderRadius: '4px', fontSize: '10px' }}
-                    />
+                    <Tooltip content={<SheetTooltip />} />
                 </PieChart>
             </ResponsiveContainer>
         </div>
@@ -53,62 +56,35 @@ export function LiquidityChart({ data }) {
 }
 
 export function RevenueTrendChart({ data, compareEnabled }) {
+    const { series, status } = useChartColors();
     if (!data) return <ChartLoading height={320} />;
 
     return (
         <div style={{ width: '100%', height: '320px' }}>
             <ResponsiveContainer width="100%" height={320} minWidth={120} initialDimension={{ width: 640, height: 320 }}>
                 <LineChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="0" vertical={false} stroke="var(--color-border)" opacity={0.4} />
-                    <XAxis
-                        dataKey="date"
-                        stroke="var(--color-text-muted)"
-                        fontSize={10}
-                        fontWeight={700}
-                        tickLine={false}
-                        axisLine={false}
-                        dy={10}
-                    />
-                    <YAxis
-                        stroke="var(--color-text-muted)"
-                        fontSize={10}
-                        fontWeight={700}
-                        tickLine={false}
-                        axisLine={false}
-                        tickFormatter={v => `₹${v / 1000}k`}
-                        dx={-4}
-                    />
-                    <Tooltip
-                        contentStyle={{
-                            backgroundColor: 'var(--color-surface)',
-                            border: '1px solid var(--color-border)',
-                            borderRadius: '4px',
-                            fontSize: '11px',
-                            fontWeight: '700',
-                            color: 'var(--color-text-primary)',
-                            padding: '8px',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
-                        }}
-                        itemStyle={{ color: 'var(--color-accent)' }}
-                        cursor={{ stroke: 'var(--color-accent)', strokeWidth: 1.5 }}
-                    />
+                    <CartesianGrid {...GRID_PROPS} />
+                    <XAxis dataKey="date" {...AXIS_PROPS} dy={8} />
+                    <YAxis {...AXIS_PROPS} tickFormatter={formatINRShort} dx={-4} />
+                    <Tooltip content={<SheetTooltip />} cursor={{ stroke: 'var(--color-border-strong)', strokeWidth: 1 }} />
                     <Line
                         type="monotone"
                         dataKey="value"
-                        stroke="var(--color-accent)"
-                        strokeWidth={3}
+                        name="Revenue"
+                        stroke={series[0]}
+                        strokeWidth={2}
                         dot={false}
-                        activeDot={{ r: 4, fill: 'var(--color-accent)', stroke: 'var(--color-surface)', strokeWidth: 2 }}
+                        activeDot={{ r: 3.5, strokeWidth: 0 }}
                     />
                     {compareEnabled && (
                         <Line
                             type="monotone"
                             dataKey="avg"
-                            stroke="var(--color-text-secondary)"
-                            strokeWidth={2}
+                            name="Average"
+                            stroke={status.none}
+                            strokeWidth={1.5}
                             strokeDasharray="4 4"
                             dot={false}
-                            opacity={0.5}
                         />
                     )}
                 </LineChart>
@@ -118,31 +94,25 @@ export function RevenueTrendChart({ data, compareEnabled }) {
 }
 
 export function ComponentBreakdownChart({ data }) {
+    const { series } = useChartColors();
     if (!data) return <ChartLoading height={240} />;
 
     return (
         <div style={{ width: '100%', height: '240px' }}>
             <ResponsiveContainer width="100%" height={240} minWidth={120} initialDimension={{ width: 640, height: 240 }}>
                 <BarChart data={data} layout="vertical" barSize={16}>
-                    <CartesianGrid strokeDasharray="0" horizontal={false} stroke="var(--color-border)" opacity={0.4} />
+                    <CartesianGrid {...GRID_PROPS} horizontal={false} vertical />
                     <XAxis type="number" hide />
                     <YAxis
                         dataKey="name"
                         type="category"
-                        stroke="var(--color-text-muted)"
-                        fontSize={10}
-                        fontWeight={700}
-                        tickLine={false}
-                        axisLine={false}
+                        {...AXIS_PROPS}
                         width={80}
                     />
-                    <Tooltip
-                        cursor={{ fill: 'var(--color-surface-elevated)', opacity: 0.4 }}
-                        contentStyle={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', fontSize: '11px', fontWeight: '700' }}
-                    />
-                    <Bar dataKey="value" radius={[0, 2, 2, 0]} minPointSize={0}>
+                    <Tooltip cursor={{ fill: 'var(--color-surface-elevated)' }} content={<SheetTooltip />} />
+                    <Bar dataKey="value" name="Amount" radius={[0, 4, 4, 0]} minPointSize={0}>
                         {data.map((entry, index) => (
-                            <Cell key={`cell-breakdown-${index}`} fill={entry.fill || 'var(--color-accent)'} />
+                            <Cell key={`cell-breakdown-${index}`} fill={series[0]} />
                         ))}
                     </Bar>
                 </BarChart>

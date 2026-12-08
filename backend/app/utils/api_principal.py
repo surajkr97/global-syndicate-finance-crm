@@ -20,20 +20,11 @@ def _company_usable(company: Optional[Company]) -> None:
     if company is None:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Company account is unavailable")
     company_status = str(company.status.value if hasattr(company.status, "value") else company.status).lower()
-    if company_status not in ("active", "trial"):
+    if company_status != "active":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"Company account is {company.status}",
         )
-    if company_status == "trial" and company.trial_ends_at is not None:
-        trial_ends_at = company.trial_ends_at
-        if trial_ends_at.tzinfo is None:
-            trial_ends_at = trial_ends_at.replace(tzinfo=timezone.utc)
-        if trial_ends_at < datetime.now(timezone.utc):
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Trial expired. Please upgrade to continue.",
-            )
 
 
 def get_api_principal(

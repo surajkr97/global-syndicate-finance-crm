@@ -40,16 +40,7 @@ def _status_value(company: Company) -> str:
 
 
 def _company_accepts_public_leads(company: Company) -> bool:
-    value = _status_value(company)
-    if value not in (CompanyStatus.ACTIVE.value, CompanyStatus.TRIAL.value):
-        return False
-    if value == CompanyStatus.TRIAL.value and company.trial_ends_at is not None:
-        end = company.trial_ends_at
-        if end.tzinfo is None:
-            end = end.replace(tzinfo=timezone.utc)
-        if end < datetime.now(timezone.utc):
-            return False
-    return True
+    return _status_value(company) == CompanyStatus.ACTIVE.value
 
 
 def _public_form(db: Session, slug: str) -> LeadForm:

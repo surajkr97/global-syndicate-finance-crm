@@ -2,11 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import api from '../../services/api';
-import { Package, Plus, Minus, Search, AlertTriangle, Trash2 } from 'lucide-react';
+import { Package, Plus, Minus, Trash2 } from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
+import SearchBox from '../ui/SearchBox';
+import { inr } from '../dashboard/format';
+import { LoadingBlock } from '../insights/PageHead';
 
 const STOCK_POLL_INTERVAL_MS = 30000;
 
 export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
+    const t = useT();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -55,7 +60,7 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
 
     const handleCreate = async () => {
         if (!newItem.name.trim()) {
-            alert('Item name is required');
+            alert('Type an item name.');
             return;
         }
         try {
@@ -77,16 +82,16 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
             fetchItems(false);
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Failed to create stock item');
+            alert(typeof detail === 'string' ? detail : 'The stock item could not be added.');
         }
     };
 
     const adjustQty = async (id, delta) => {
-        const raw = window.prompt(`Enter quantity to ${delta > 0 ? 'add' : 'remove'}:`, '1');
+        const raw = window.prompt(`How many to ${delta > 0 ? 'add' : 'remove'}?`, '1');
         if (raw === null) return;
         const abs = Number(raw);
         if (!Number.isFinite(abs) || abs <= 0) {
-            alert('Enter a valid positive number');
+            alert('Enter a number above zero.');
             return;
         }
         const qty = delta > 0 ? abs : -abs;
@@ -95,12 +100,12 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
             fetchItems(false);
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Failed to update quantity');
+            alert(typeof detail === 'string' ? detail : 'The quantity could not be changed.');
         }
     };
 
     const deleteItem = async (id, name) => {
-        const confirmed = window.confirm(`Are you sure you want to permanently delete "${name}"? This action cannot be undone.`);
+        const confirmed = window.confirm(`Delete "${name}" for good? This cannot be undone.`);
         if (!confirmed) return;
         try {
             // Some hosting layers block DELETE; backend provides POST alias for compatibility.
@@ -108,15 +113,15 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
             fetchItems(false);
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Failed to delete stock item');
+            alert(typeof detail === 'string' ? detail : 'The stock item could not be deleted.');
         }
     };
 
     if (loading) {
         return (
-            <div className="mx-auto max-w-[1440px] px-6 py-6 bg-page min-h-screen">
-                <div className="h-10 w-64 bg-surface border border-border rounded mb-6 animate-pulse" />
-                <div className="h-80 bg-surface border border-border rounded animate-pulse" />
+            <div className="min-h-screen bg-page">
+                <div className="page-header"><div><h1 className="page-title">{t('Stock')}</h1></div></div>
+                <LoadingBlock />
             </div>
         );
     }
@@ -126,78 +131,75 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Stock</h1>
-                    <p className="page-subtitle">Inventory for {roleLabel.toLowerCase()}</p>
+                    <p className="page-subtitle">{t('Items on hand, and what is running low')}</p>
                 </div>
             </div>
 
             <div className="page-body space-y-5">
             <div className="flex items-center gap-3">
-                <div className="relative flex-1">
-                    <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
-                    <input
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search by name, SKU, or category"
-                        className="input pl-9"
-                    />
-                </div>
-                <span className="text-[13px] text-muted tabular-nums whitespace-nowrap">
-                    {filtered.length} items
+                <SearchBox
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search by name, SKU, or category"
+                    className="max-w-md flex-1"
+                />
+                <span className="whitespace-nowrap text-[13px] text-muted tabular-nums">
+                    {filtered.length} {t('items')}
                 </span>
             </div>
 
             {canManage && (
                 <div className="panel p-5">
-                    <h2 className="text-[13px] font-semibold text-primary mb-4">Add item</h2>
+                    <h2 className="mb-4 text-[15px] font-semibold text-primary">{t('Add an item')}</h2>
                     <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-7 gap-4 items-end">
                         <div className="space-y-1.5 md:col-span-2">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Item Name</label>
+                            <label className="text-[13px] text-muted">{t('Item name')}</label>
                             <input
                                 aria-label="Name"
-                                className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary placeholder:text-muted/40 focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
+                                className="input"
                                 placeholder="Name"
                                 value={newItem.name} onChange={(e) => setNewItem({ ...newItem, name: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">SKU</label>
+                            <label className="text-[13px] text-muted">SKU</label>
                             <input
                                 aria-label="SKU"
-                                className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary placeholder:text-muted/40 focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
+                                className="input"
                                 placeholder="SKU"
                                 value={newItem.sku} onChange={(e) => setNewItem({ ...newItem, sku: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Category</label>
+                            <label className="text-[13px] text-muted">Category</label>
                             <input
                                 aria-label="Category"
-                                className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary placeholder:text-muted/40 focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
+                                className="input"
                                 placeholder="Category"
                                 value={newItem.category} onChange={(e) => setNewItem({ ...newItem, category: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Price</label>
+                            <label className="text-[13px] text-muted">Price</label>
                             <input
                                 aria-label="Price"
                                 type="number"
-                                className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
+                                className="input"
                                 placeholder="Price"
                                 value={newItem.unit_price} onChange={(e) => setNewItem({ ...newItem, unit_price: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Qty</label>
+                            <label className="text-[13px] text-muted">Qty</label>
                             <input
                                 aria-label="Qty"
                                 type="number"
-                                className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
+                                className="input"
                                 placeholder="Qty"
                                 value={newItem.quantity} onChange={(e) => setNewItem({ ...newItem, quantity: e.target.value })} />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Reorder</label>
+                            <label className="text-[13px] text-muted">Reorder</label>
                             <input
                                 aria-label="Reorder"
                                 type="number"
-                                className="w-full px-4 py-2.5 bg-surface-elevated border border-border/60 rounded-lg text-sm text-primary focus:ring-2 focus:ring-accent/20 focus:border-accent/40 transition-all font-medium"
+                                className="input"
                                 placeholder="Reorder"
                                 value={newItem.reorder_level}
                                 onChange={(e) => setNewItem({ ...newItem, reorder_level: e.target.value })}
@@ -213,84 +215,74 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                 </div>
             )}
 
-            <div className="bg-surface/40 backdrop-blur-sm rounded-xl border border-border/60 overflow-hidden shadow-sm">
+            <div className="panel">
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                    <table className="w-full text-left text-[14px]">
                         <thead>
-                            <tr className="border-b border-border bg-surface-elevated/40">
-                                <th className="py-2.5 px-4 text-[12px] font-medium text-muted">Item</th>
-                                <th className="py-2.5 px-4 text-[12px] font-medium text-muted">SKU</th>
-                                <th className="py-2.5 px-4 text-[12px] font-medium text-muted">Category</th>
-                                <th className="py-2.5 px-4 text-[12px] font-medium text-muted">Unit price</th>
-                                <th className="py-2.5 px-4 text-[12px] font-medium text-muted">Available</th>
-                                <th className="py-2.5 px-4 text-[12px] font-medium text-muted">Status</th>
-                                {canManage && <th className="py-2.5 px-4 text-[12px] font-medium text-muted text-right">Actions</th>}
+                            <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                <th className="px-4 h-10 font-normal">{t('Item')}</th>
+                                <th className="px-4 h-10 font-normal">{t('SKU')}</th>
+                                <th className="px-4 h-10 font-normal">{t('Category')}</th>
+                                <th className="px-4 h-10 font-normal text-right">{t('Unit price')}</th>
+                                <th className="px-4 h-10 font-normal text-right">{t('Available')}</th>
+                                <th className="px-4 h-10 font-normal">{t('Status')}</th>
+                                {canManage && <th className="px-4 h-10 font-normal text-right">{t('Actions')}</th>}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-border/30">
+                        <tbody className="divide-y divide-border-subtle">
                             {filtered.map((item) => (
-                                <tr key={item.id} className="group hover:bg-surface-elevated/40 transition-colors">
-                                    <td className="py-4 px-6">
+                                <tr key={item.id} className="group h-[52px] hover:bg-surface-elevated">
+                                    <td className="px-4">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent group-hover:bg-accent/20 transition-colors">
-                                                <Package size={16} />
-                                            </div>
-                                            <span className="text-sm font-bold text-primary">{item.name}</span>
+                                            <Package size={16} className="text-muted" aria-hidden="true" />
+                                            <span className="font-medium text-primary">{item.name}</span>
                                         </div>
                                     </td>
-                                    <td className="py-4 px-6">
-                                        <span className="text-xs font-mono text-muted/80 bg-surface-elevated/40 px-2 py-1 rounded border border-border/30">
-                                            {item.sku || 'NO-SKU'}
-                                        </span>
+                                    <td className="px-4">
+                                        <span className="text-secondary tabular-nums">{item.sku || '—'}</span>
                                     </td>
-                                    <td className="py-4 px-6">
-                                        <span className="text-xs font-medium text-secondary bg-surface-elevated/30 px-2.5 py-1 rounded-full border border-border/20">
-                                            {item.category || 'General'}
-                                        </span>
+                                    <td className="px-4">
+                                        <span className="text-secondary">{item.category || 'General'}</span>
                                     </td>
-                                    <td className="py-4 px-6">
-                                        <span className="text-sm font-bold text-primary tabular-nums">
-                                            ₹{Number(item.unit_price || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-                                        </span>
+                                    <td className="px-4 text-right">
+                                        <span className="font-medium text-primary tabular-nums">{inr(item.unit_price || 0)}</span>
                                     </td>
-                                    <td className="py-4 px-6">
-                                        <div className="flex flex-col">
-                                            <span className="text-sm font-black tabular-nums text-primary">{item.quantity}</span>
-                                            <span className="text-[10px] font-bold text-muted uppercase tracking-tighter opacity-60">{item.unit || 'pcs'}</span>
-                                        </div>
+                                    <td className="px-4 text-right">
+                                        <span className="font-medium tabular-nums text-primary">{item.quantity}</span>
+                                        <span className="ml-1 text-[13px] text-muted">{item.unit || 'pcs'}</span>
                                     </td>
-                                    <td className="py-4 px-6">
+                                    <td className="px-4">
                                         {item.is_low_stock ? (
                                             <span className="badge badge-warning">
-                                                <AlertTriangle size={10} /> Low
+                                                {t('Running low')}
                                             </span>
                                         ) : (
                                             <span className="badge badge-success">
-                                                In stock
+                                                {t('In stock')}
                                             </span>
                                         )}
                                     </td>
                                     {canManage && (
-                                        <td className="py-4 px-6 text-right">
+                                        <td className="px-4 text-right">
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => adjustQty(item.id, +1)}
-                                                    title="Add Stock"
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-border bg-surface-elevated hover:bg-success/10 hover:border-success/30 hover:text-success transition-all"
+                                                    title={t('Add stock')} aria-label={t('Add stock')}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-md border border-border-strong bg-surface text-secondary hover:text-success"
                                                 >
                                                     <Plus size={14} />
                                                 </button>
                                                 <button
                                                     onClick={() => adjustQty(item.id, -1)}
-                                                    title="Remove Stock"
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-border bg-surface-elevated hover:bg-warning/10 hover:border-warning/30 hover:text-warning transition-all"
+                                                    title={t('Remove stock')} aria-label={t('Remove stock')}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-md border border-border-strong bg-surface text-secondary hover:text-warning"
                                                 >
                                                     <Minus size={14} />
                                                 </button>
                                                 <button
                                                     onClick={() => deleteItem(item.id, item.name)}
-                                                    title="Delete Item"
-                                                    className="w-8 h-8 flex items-center justify-center rounded-lg border border-border bg-surface-elevated hover:bg-error/10 hover:border-error/30 hover:text-error transition-all"
+                                                    title={t('Delete item')} aria-label={t('Delete item')}
+                                                    className="w-8 h-8 flex items-center justify-center rounded-md border border-border-strong bg-surface text-secondary hover:text-error"
                                                 >
                                                     <Trash2 size={14} />
                                                 </button>
@@ -305,8 +297,8 @@ export default function StockPage({ canManage = false, roleLabel = 'Team' }) {
                 {filtered.length === 0 && (
                     <div className="py-16 text-center">
                         <Package size={28} className="mx-auto text-muted mb-3" />
-                        <h3 className="text-sm font-medium text-primary">No stock items</h3>
-                        <p className="text-[13px] text-muted mt-1">Nothing matches this search.</p>
+                        <h3 className="text-[15px] font-medium text-primary">{t('No stock items')}</h3>
+                        <p className="mt-1 text-[14px] text-muted">{items.length === 0 ? t('No stock added yet.') : t('Nothing matches this search.')}</p>
                     </div>
                 )}
             </div>

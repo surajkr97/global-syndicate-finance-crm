@@ -5,7 +5,7 @@ or the user's primary team). Leaving the team removes access.
 
 Authorization lives here, not in RLS: every conversation access goes through
 `_my_participation`, which requires the caller to be a participant in their own
-company. Anything else is a 404, including for admins, MDs and platform admins.
+company. Anything else is a 404, including for admins and MDs.
 """
 from __future__ import annotations
 
@@ -32,9 +32,6 @@ PAGE_MAX = 50
 CONVERSATION_PAGE_MAX = 100
 DIRECTORY_MAX = 50
 LINKS_MAX = 100
-# Namespace for pg_advisory_xact_lock(namespace, company_id): serialises the final
-# storage-quota check of concurrent uploads in one company.
-_UPLOAD_QUOTA_LOCK = 41041
 _TEAM_KEY_PREFIX = "team:"
 _TEAM_MEMBERS_CAP = 200
 
@@ -65,14 +62,8 @@ def account_is_usable(db: Session, user_id: int, token_version: int | None = Non
     if company is None:
         return None
     company_status = str(getattr(company.status, "value", company.status)).lower()
-    if company_status not in ("active", "trial"):
+    if company_status != "active":
         return None
-    if company_status == "trial" and company.trial_ends_at is not None:
-        ends = company.trial_ends_at
-        if ends.tzinfo is None:
-            ends = ends.replace(tzinfo=timezone.utc)
-        if ends < datetime.now(timezone.utc):
-            return None
     return user
 
 
@@ -685,11 +676,6 @@ def existing_message(db: Session, me: User, conversation_id: int, client_msg_id:
     return _messages_out(db, [existing], me)[0]
 
 
-def _lock_company_uploads(db: Session, company_id: int) -> None:
-    if db.get_bind().dialect.name == "postgresql":
-        db.execute(text("SELECT pg_advisory_xact_lock(:ns, :cid)"), {"ns": _UPLOAD_QUOTA_LOCK, "cid": int(company_id)})
-
-
 def append_message(
     db: Session,
     company_id: int,
@@ -775,12 +761,6 @@ def send_message(
     now = datetime.now(timezone.utc)
     moved_to = None
     try:
-        if upload is not None:
-            # Concurrent uploads in one company take turns here, so together they can't exceed the quota.
-            _lock_company_uploads(db, me.company_id)
-            from app.services.billing.limits import assert_can_upload
-
-            assert_can_upload(db, me.company_id, int(upload["size"]))
         msg = append_message(db, me.company_id, conv.id, me.id, ciphertext, key_id, client_msg_id, now)
         if upload is not None:
             attachment = ChatAttachment(

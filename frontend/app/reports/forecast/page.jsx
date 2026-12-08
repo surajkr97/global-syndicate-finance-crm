@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, TrendingUp } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { useT } from '@/contexts/LocaleContext';
+import { inr } from '../../../components/dashboard/format';
+import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
 import api from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -28,7 +31,7 @@ function currentUtcPeriod() {
 function formatMoney(value) {
   const n = Number(value);
   if (Number.isNaN(n)) return value ?? '—';
-  return `₹${n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return inr(n);
 }
 
 function formatPct(value) {
@@ -42,6 +45,7 @@ function parseError(err, fallback) {
 }
 
 export default function ForecastReportPage() {
+  const t = useT();
   const { user } = useAuth();
   const canEditQuota = ['admin', 'md', 'manager'].includes(user?.role);
 
@@ -68,7 +72,7 @@ export default function ForecastReportPage() {
       setDrafts(nextDrafts);
     } catch (err) {
       setRows([]);
-      setError(parseError(err, 'Unable to load forecast report.'));
+      setError(parseError(err, 'The forecast could not be loaded.'));
     } finally {
       setLoading(false);
     }
@@ -83,7 +87,7 @@ export default function ForecastReportPage() {
     const raw = drafts[row.user_id];
     const amount = String(raw ?? '').trim();
     if (!amount || Number.isNaN(Number(amount)) || Number(amount) < 0) {
-      setError('Quota must be a number ≥ 0.');
+      setError('The target must be a number, zero or more.');
       return;
     }
     setSavingUserId(row.user_id);
@@ -97,7 +101,7 @@ export default function ForecastReportPage() {
       });
       await loadReport();
     } catch (err) {
-      setError(parseError(err, 'Could not save quota.'));
+      setError(parseError(err, 'The target could not be saved.'));
     } finally {
       setSavingUserId(null);
     }
@@ -110,111 +114,103 @@ export default function ForecastReportPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-          <div className="p-2 bg-violet-50 dark:bg-violet-900/30 rounded-lg">
-            <TrendingUp size={20} className="text-violet-600 dark:text-violet-400" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-none">Forecast</h1>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5">Monthly quota vs closed-won and weighted pipeline (UTC)</p>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
+      <PageHead title={t('Forecast')} subtitle={t('Each person\'s monthly target against deals won and deals likely to close')} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+      <div className="page-body space-y-5">
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center justify-between">
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-            <button type="button" onClick={loadReport} className="text-xs font-bold text-red-600 underline">Retry</button>
+          <div className="flex items-center justify-between rounded-md border border-error/30 bg-error/10 px-4 py-3" role="alert">
+            <p className="text-[14px] text-error">{t(error)}</p>
+            <button type="button" onClick={loadReport} className="text-[14px] font-medium text-error underline">{t('Try again')}</button>
           </div>
         )}
 
-        <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
-          <div className="flex flex-wrap gap-4">
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-              Year
-              <select
-                value={period.year}
-                onChange={(e) => setPeriod((p) => ({ ...p, year: Number(e.target.value) }))}
-                className="mt-1 block w-28 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm"
-              >
-                {yearOptions.map((y) => (
-                  <option key={y} value={y}>{y}</option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-              Month
-              <select
-                value={period.month}
-                onChange={(e) => setPeriod((p) => ({ ...p, month: Number(e.target.value) }))}
-                className="mt-1 block w-40 px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm"
-              >
-                {MONTHS.map((m) => (
-                  <option key={m.value} value={m.value}>{m.label}</option>
-                ))}
-              </select>
-            </label>
-          </div>
-        </section>
+        <div className="flex flex-wrap items-end gap-4">
+          <label className="block text-[13px] text-muted">
+            {t('Year')}
+            <select
+              value={period.year}
+              onChange={(e) => setPeriod((p) => ({ ...p, year: Number(e.target.value) }))}
+              className="input mt-1 block w-28"
+            >
+              {yearOptions.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-[13px] text-muted">
+            {t('Month')}
+            <select
+              value={period.month}
+              onChange={(e) => setPeriod((p) => ({ ...p, month: Number(e.target.value) }))}
+              className="input mt-1 block w-40"
+            >
+              {MONTHS.map((m) => (
+                <option key={m.value} value={m.value}>{t(m.label)}</option>
+              ))}
+            </select>
+          </label>
+          <p className="pb-2 text-[13px] text-muted">{t('Months run on UTC dates.')}</p>
+        </div>
 
         {loading ? (
-          <div className="flex items-center justify-center h-48">
-            <Loader2 className="animate-spin text-violet-500" />
-          </div>
+          <LoadingBlock rows={4} />
         ) : rows.length === 0 ? (
-          <p className="text-sm text-slate-400 italic">No users in scope for this period.</p>
+          <div className="panel px-6 py-12 text-center">
+            <p className="text-[15px] font-medium text-primary">{t('No one to show for this month')}</p>
+            <p className="mt-1 text-[14px] text-muted">{t('People in your team appear here once they have a target.')}</p>
+          </div>
         ) : (
-          <section className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest border-b border-slate-100 dark:border-slate-700">
-                  <th className="py-3 px-4">User</th>
-                  <th className="py-3 px-4">Quota</th>
-                  <th className="py-3 px-4">Closed won</th>
-                  <th className="py-3 px-4">Weighted pipeline</th>
-                  <th className="py-3 px-4">Closed %</th>
-                  <th className="py-3 px-4">Pipeline %</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-                {rows.map((row) => (
-                  <tr key={row.user_id}>
-                    <td className="py-3 px-4">
-                      <p className="font-semibold text-slate-900 dark:text-white">{row.full_name}</p>
-                      <p className="text-xs text-slate-500">{row.email}</p>
-                    </td>
-                    <td className="py-3 px-4">
-                      {canEditQuota ? (
-                        <div className="flex items-center gap-2">
-                          <input
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            value={drafts[row.user_id] ?? ''}
-                            onChange={(e) => setDrafts((d) => ({ ...d, [row.user_id]: e.target.value }))}
-                            onBlur={() => saveQuota(row)}
-                            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                            disabled={savingUserId === row.user_id}
-                            className="w-28 px-2 py-1 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded text-sm tabular-nums"
-                            aria-label={`Quota for ${row.full_name}`}
-                          />
-                          {savingUserId === row.user_id && <Loader2 size={14} className="animate-spin text-violet-500" />}
-                        </div>
-                      ) : (
-                        <span className="tabular-nums font-medium">{formatMoney(row.quota)}</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 tabular-nums">{formatMoney(row.closed_won)}</td>
-                    <td className="py-3 px-4 tabular-nums">{formatMoney(row.open_weighted)}</td>
-                    <td className="py-3 px-4 tabular-nums">{formatPct(row.closed_pct)}</td>
-                    <td className="py-3 px-4 tabular-nums">{formatPct(row.pipeline_pct)}</td>
+          <section className="panel">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-[14px]">
+                <thead>
+                  <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                    <th className="h-10 pl-5 pr-3 font-normal">{t('Employee')}</th>
+                    <th className="px-3 text-right font-normal">{t('Monthly target')}</th>
+                    <th className="px-3 text-right font-normal">{t('Won so far')}</th>
+                    <th className="px-3 text-right font-normal">{t('Likely to close')}</th>
+                    <th className="px-3 text-right font-normal">{t('Target met')}</th>
+                    <th className="pl-3 pr-5 text-right font-normal">{t('Target met if likely deals close')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-border-subtle">
+                  {rows.map((row) => (
+                    <tr key={row.user_id} className="h-[52px]">
+                      <td className="pl-5 pr-3">
+                        <p className="font-medium text-primary">{row.full_name}</p>
+                        <p className="text-[13px] text-muted">{row.email}</p>
+                      </td>
+                      <td className="px-3 text-right">
+                        {canEditQuota ? (
+                          <div className="flex items-center justify-end gap-2">
+                            {savingUserId === row.user_id && <Loader2 size={14} className="animate-spin text-muted" aria-hidden="true" />}
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={drafts[row.user_id] ?? ''}
+                              onChange={(e) => setDrafts((d) => ({ ...d, [row.user_id]: e.target.value }))}
+                              onBlur={() => saveQuota(row)}
+                              onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                              disabled={savingUserId === row.user_id}
+                              className="input h-9 w-32 text-right tabular-nums"
+                              aria-label={`Quota for ${row.full_name}`}
+                            />
+                          </div>
+                        ) : (
+                          <span className="font-medium tabular-nums">{formatMoney(row.quota)}</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-3 text-right text-primary tabular-nums">{formatMoney(row.closed_won)}</td>
+                      <td className="whitespace-nowrap px-3 text-right text-secondary tabular-nums">{formatMoney(row.open_weighted)}</td>
+                      <td className="px-3 text-right text-primary tabular-nums">{formatPct(row.closed_pct)}</td>
+                      <td className="pl-3 pr-5 text-right text-secondary tabular-nums">{formatPct(row.pipeline_pct)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         )}
       </div>

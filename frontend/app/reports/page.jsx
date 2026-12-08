@@ -1,16 +1,17 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import {
-  BarChart3, Filter, LayoutDashboard, Loader2, Plus, Trash2,
-} from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import api from '@/services/api';
 import { useAuth } from '@/contexts/AuthContext';
+import { useT } from '@/contexts/LocaleContext';
+import StatementStrip from '../../components/dashboard/StatementStrip';
+import PageHead, { LoadingBlock } from '../../components/insights/PageHead';
+import { inr } from '../../components/dashboard/format';
 
 const REPORT_TYPES = [
-  { id: 'leads_invoices', label: 'Leads & invoices' },
-  { id: 'deals_pipeline', label: 'Deals pipeline' },
+  { id: 'leads_invoices', label: 'Leads and invoices' },
+  { id: 'deals_pipeline', label: 'Open deals' },
   { id: 'gst_invoices', label: 'GST invoices' },
 ];
 const SOURCES = ['All', 'Website', 'Referral', 'Cold Call', 'Partner', 'Organic Search', 'Other'];
@@ -30,7 +31,7 @@ const GST_GROUP_BY = [
 ];
 const INVOICE_STATUSES = ['All', 'Draft', 'Sent', 'Paid', 'Overdue', 'Cancelled'];
 const VIZ = [
-  { id: 'kpi', label: 'KPI' },
+  { id: 'kpi', label: 'Figures' },
   { id: 'chart', label: 'Chart' },
   { id: 'table', label: 'Table' },
 ];
@@ -98,161 +99,133 @@ function filtersFromSaved(f, type = 'leads_invoices') {
 }
 
 function KpiGrid({ kpis, reportType }) {
-  let cards = [];
+  const t = useT();
+  const m = (v) => inr(Math.round(v || 0));
+  let items = [];
   if (reportType === 'deals_pipeline') {
-    cards = [
-      { label: 'Open deals', value: String(kpis.openDeals || 0) },
-      { label: 'Open value', value: `₹${Math.round(kpis.openValue || 0).toLocaleString()}` },
-      { label: 'Weighted forecast', value: `₹${Math.round(kpis.weightedForecast || 0).toLocaleString()}` },
-      { label: 'Won value', value: `₹${Math.round(kpis.wonValue || 0).toLocaleString()}` },
+    items = [
+      { key: 'ov', label: t('Value of open deals'), value: m(kpis.openValue) },
+      { key: 'od', label: t('Open deals'), value: String(kpis.openDeals || 0) },
+      { key: 'wf', label: t('Likely to close'), value: m(kpis.weightedForecast) },
+      { key: 'wv', label: t('Won'), value: m(kpis.wonValue) },
     ];
   } else if (reportType === 'gst_invoices') {
-    cards = [
-      { label: 'Invoices', value: String(kpis.totalInvoices || 0) },
-      { label: 'Taxable', value: `₹${Math.round(kpis.totalTaxable || 0).toLocaleString()}` },
-      { label: 'CGST + SGST + IGST', value: `₹${Math.round((kpis.totalCgst || 0) + (kpis.totalSgst || 0) + (kpis.totalIgst || 0)).toLocaleString()}` },
-      { label: 'Total', value: `₹${Math.round(kpis.totalAmount || 0).toLocaleString()}` },
+    items = [
+      { key: 'tot', label: t('Total billed'), value: m(kpis.totalAmount) },
+      { key: 'inv', label: t('Invoices'), value: String(kpis.totalInvoices || 0) },
+      { key: 'tx', label: t('Before tax'), value: m(kpis.totalTaxable) },
+      { key: 'gst', label: t('GST'), hint: 'CGST + SGST + IGST', value: m((kpis.totalCgst || 0) + (kpis.totalSgst || 0) + (kpis.totalIgst || 0)) },
     ];
   } else {
     const totalLeads = kpis.totalLeads || 0;
     const winRate = totalLeads > 0 ? Math.round(((kpis.convertedLeads || 0) / totalLeads) * 100) : 0;
-    cards = [
-      { label: 'Revenue', value: `₹${Math.round(kpis.totalRevenue || 0).toLocaleString()}` },
-      { label: 'Leads', value: String(totalLeads) },
-      { label: 'Converted', value: `${kpis.convertedLeads || 0} (${winRate}%)` },
-      { label: 'Invoices', value: String(kpis.totalInvoices || 0) },
+    items = [
+      { key: 'rev', label: t('Revenue'), value: m(kpis.totalRevenue) },
+      { key: 'leads', label: t('Leads'), value: String(totalLeads) },
+      { key: 'won', label: t('Leads won'), hint: `${winRate}%`, value: String(kpis.convertedLeads || 0) },
+      { key: 'inv', label: t('Invoices'), value: String(kpis.totalInvoices || 0) },
     ];
   }
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {cards.map((c) => (
-        <div key={c.label} className="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/40 p-3">
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{c.label}</p>
-          <p className="text-lg font-black text-slate-900 dark:text-white mt-1">{c.value}</p>
-        </div>
-      ))}
-    </div>
-  );
+  return <StatementStrip items={items} className="!rounded-md" />;
 }
 
 function ChartBars({ chartData, reportType }) {
+  const t = useT();
   const countKey = reportType === 'deals_pipeline' ? 'deals' : reportType === 'gst_invoices' ? 'invoices' : 'leads';
   const max = Math.max(...(chartData || []).map((d) => d[countKey] || 0), 1);
   if (!chartData?.length) {
-    return <p className="text-xs text-slate-400 italic">No breakdown for this filter.</p>;
+    return <p className="text-[14px] text-muted">{t('Nothing to break down for these filters.')}</p>;
   }
   return (
-    <div className="space-y-2">
+    <ul className="space-y-2.5">
       {chartData.map((item) => {
         const pct = Math.round(((item[countKey] || 0) / max) * 100);
         return (
-          <div key={item.name} className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 w-28 truncate">{item.name}</span>
-            <div className="flex-1 h-2 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-violet-500" style={{ width: `${pct}%` }} />
+          <li key={item.name} className="flex items-center gap-3">
+            <span className="w-32 shrink-0 truncate text-[14px] text-primary">{item.name}</span>
+            <div className="h-1.5 flex-1 rounded-full bg-surface-elevated" aria-hidden="true">
+              <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-xs font-bold w-8 text-right">{item[countKey] || 0}</span>
-          </div>
+            <span className="w-10 text-right text-[14px] font-medium text-primary tabular-nums">{item[countKey] || 0}</span>
+          </li>
         );
       })}
-    </div>
+    </ul>
   );
 }
 
+const TH = 'h-10 px-3 font-normal first:pl-4 last:pr-4 whitespace-nowrap';
+const TD = 'px-3 first:pl-4 last:pr-4 whitespace-nowrap';
+
 function GridTable({ gridData, reportType }) {
+  const t = useT();
   if (!gridData?.length) {
-    return <p className="text-xs text-slate-400 italic">No rows in this range.</p>;
+    return <p className="text-[14px] text-muted">{t('No rows in this range.')}</p>;
   }
+  const shell = (head, rows) => (
+    <div className="overflow-x-auto rounded-md border border-border">
+      <table className="w-full text-left text-[14px]">
+        <thead><tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">{head}</tr></thead>
+        <tbody className="divide-y divide-border-subtle">{rows}</tbody>
+      </table>
+    </div>
+  );
   if (reportType === 'deals_pipeline') {
-    return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm whitespace-nowrap">
-          <thead>
-            <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
-              <th className="py-2 pr-3">Deal</th>
-              <th className="py-2 pr-3">Client</th>
-              <th className="py-2 pr-3">Stage</th>
-              <th className="py-2 pr-3">Prob.</th>
-              <th className="py-2 text-right">Amount</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-            {gridData.map((row, idx) => (
-              <tr key={`${row.title}-${idx}`}>
-                <td className="py-2 pr-3 font-semibold">{row.title}</td>
-                <td className="py-2 pr-3">{row.client}</td>
-                <td className="py-2 pr-3 text-xs">{row.stage}</td>
-                <td className="py-2 pr-3 text-xs">{row.probability}%</td>
-                <td className="py-2 text-right font-bold">₹{(row.amount || 0).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    return shell(
+      <>
+        <th className={TH}>{t('Deal')}</th><th className={TH}>{t('Client')}</th><th className={TH}>{t('Stage')}</th>
+        <th className={`${TH} text-right`}>{t('Chance')}</th><th className={`${TH} text-right`}>{t('Amount')}</th>
+      </>,
+      gridData.map((row, idx) => (
+        <tr key={`${row.title}-${idx}`} className="h-[52px]">
+          <td className={`${TD} font-medium text-primary`}>{row.title}</td>
+          <td className={`${TD} text-secondary`}>{row.client}</td>
+          <td className={`${TD} text-secondary`}>{row.stage}</td>
+          <td className={`${TD} text-right text-secondary tabular-nums`}>{row.probability}%</td>
+          <td className={`${TD} text-right font-medium text-primary tabular-nums`}>{inr(row.amount || 0)}</td>
+        </tr>
+      )),
     );
   }
   if (reportType === 'gst_invoices') {
-    return (
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm whitespace-nowrap">
-          <thead>
-            <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
-              <th className="py-2 pr-3">Invoice</th>
-              <th className="py-2 pr-3">Client</th>
-              <th className="py-2 pr-3">GSTIN</th>
-              <th className="py-2 pr-3">CGST</th>
-              <th className="py-2 pr-3">SGST</th>
-              <th className="py-2 pr-3">IGST</th>
-              <th className="py-2 text-right">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-            {gridData.map((row, idx) => (
-              <tr key={`${row.invoice}-${idx}`}>
-                <td className="py-2 pr-3 font-mono text-xs">{row.invoice}</td>
-                <td className="py-2 pr-3">{row.client}</td>
-                <td className="py-2 pr-3 text-xs">{row.buyer_gstin || '—'}</td>
-                <td className="py-2 pr-3 text-xs">₹{(row.cgst || 0).toLocaleString()}</td>
-                <td className="py-2 pr-3 text-xs">₹{(row.sgst || 0).toLocaleString()}</td>
-                <td className="py-2 pr-3 text-xs">₹{(row.igst || 0).toLocaleString()}</td>
-                <td className="py-2 text-right font-bold">₹{(row.total || 0).toLocaleString()}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    return shell(
+      <>
+        <th className={TH}>{t('Invoice')}</th><th className={TH}>{t('Client')}</th><th className={TH}>GSTIN</th>
+        <th className={`${TH} text-right`}>CGST</th><th className={`${TH} text-right`}>SGST</th><th className={`${TH} text-right`}>IGST</th>
+        <th className={`${TH} text-right`}>{t('Total')}</th>
+      </>,
+      gridData.map((row, idx) => (
+        <tr key={`${row.invoice}-${idx}`} className="h-[52px]">
+          <td className={`${TD} text-secondary tabular-nums`}>{row.invoice}</td>
+          <td className={`${TD} font-medium text-primary`}>{row.client}</td>
+          <td className={`${TD} text-secondary tabular-nums`}>{row.buyer_gstin || '—'}</td>
+          <td className={`${TD} text-right text-secondary tabular-nums`}>{inr(row.cgst || 0)}</td>
+          <td className={`${TD} text-right text-secondary tabular-nums`}>{inr(row.sgst || 0)}</td>
+          <td className={`${TD} text-right text-secondary tabular-nums`}>{inr(row.igst || 0)}</td>
+          <td className={`${TD} text-right font-medium text-primary tabular-nums`}>{inr(row.total || 0)}</td>
+        </tr>
+      )),
     );
   }
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm whitespace-nowrap">
-        <thead>
-          <tr className="text-slate-500 text-[10px] font-black uppercase tracking-widest">
-            <th className="py-2 pr-3">Invoice</th>
-            <th className="py-2 pr-3">Client</th>
-            <th className="py-2 pr-3">Date</th>
-            <th className="py-2 pr-3">Status</th>
-            <th className="py-2 text-right">Amount</th>
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
-          {gridData.map((row, idx) => (
-            <tr key={`${row.id}-${idx}`}>
-              <td className="py-2 pr-3 font-mono text-xs">{row.id}</td>
-              <td className="py-2 pr-3">{row.client}</td>
-              <td className="py-2 pr-3 text-xs text-slate-500">{row.date}</td>
-              <td className="py-2 pr-3 text-xs">{row.status}</td>
-              <td className="py-2 text-right font-bold">₹{(row.amount || 0).toLocaleString()}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+  return shell(
+    <>
+      <th className={TH}>{t('Invoice')}</th><th className={TH}>{t('Client')}</th><th className={TH}>{t('Date')}</th>
+      <th className={TH}>{t('Status')}</th><th className={`${TH} text-right`}>{t('Amount')}</th>
+    </>,
+    gridData.map((row, idx) => (
+      <tr key={`${row.id}-${idx}`} className="h-[52px]">
+        <td className={`${TD} text-secondary tabular-nums`}>{row.id}</td>
+        <td className={`${TD} font-medium text-primary`}>{row.client}</td>
+        <td className={`${TD} text-secondary tabular-nums`}>{row.date}</td>
+        <td className={`${TD} text-secondary`}>{t(row.status)}</td>
+        <td className={`${TD} text-right font-medium text-primary tabular-nums`}>{inr(row.amount || 0)}</td>
+      </tr>
+    )),
   );
 }
 
 function WidgetBody({ viz, data, reportType }) {
-  if (!data) return <p className="text-xs text-slate-400">No data.</p>;
+  if (!data) return <p className="text-[14px] text-muted">No data.</p>;
   const rt = reportType || 'leads_invoices';
   if (viz === 'table') return <GridTable gridData={data.gridData} reportType={rt} />;
   if (viz === 'chart') return <ChartBars chartData={data.chartData} reportType={rt} />;
@@ -260,6 +233,7 @@ function WidgetBody({ viz, data, reportType }) {
 }
 
 export default function SavedReportsPage() {
+  const t = useT();
   const { user } = useAuth();
   const canEdit = user?.role === 'admin' || user?.role === 'md';
 
@@ -308,7 +282,7 @@ export default function SavedReportsPage() {
       setWidgetTypes(types);
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Unable to load reports.');
+      setError(typeof detail === 'string' ? detail : 'The reports could not be loaded.');
     } finally {
       setLoading(false);
     }
@@ -320,7 +294,7 @@ export default function SavedReportsPage() {
 
   const runPreview = async () => {
     if (!selectedId) {
-      setError(canEdit ? 'Save the report, then run it.' : 'Select a saved report to run.');
+      setError(canEdit ? 'Save the report first, then run it.' : 'Choose a saved report to run.');
       return;
     }
     setRunning(true);
@@ -330,7 +304,7 @@ export default function SavedReportsPage() {
       setRunData(res.data);
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Run failed.');
+      setError(typeof detail === 'string' ? detail : 'The report could not be run.');
     } finally {
       setRunning(false);
     }
@@ -352,7 +326,7 @@ export default function SavedReportsPage() {
       await loadLists();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Save failed.');
+      setError(typeof detail === 'string' ? detail : 'The report could not be saved.');
     } finally {
       setSaving(false);
     }
@@ -385,7 +359,7 @@ export default function SavedReportsPage() {
       setSchedule((prev) => ({ ...prev, ...res.data, frequency: res.data.frequency || 'weekly' }));
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Could not save schedule.');
+      setError(typeof detail === 'string' ? detail : 'The schedule could not be saved.');
     } finally {
       setScheduleSaving(false);
     }
@@ -403,7 +377,7 @@ export default function SavedReportsPage() {
       await loadLists();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Delete failed.');
+      setError(typeof detail === 'string' ? detail : 'The report could not be deleted.');
     }
   };
 
@@ -419,7 +393,7 @@ export default function SavedReportsPage() {
       a.click();
       URL.revokeObjectURL(url);
     } catch {
-      setError('CSV download failed.');
+      setError('The CSV could not be downloaded.');
     }
   };
 
@@ -434,7 +408,7 @@ export default function SavedReportsPage() {
       await loadLists();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Could not add widget.');
+      setError(typeof detail === 'string' ? detail : 'The report could not be pinned.');
     }
   };
 
@@ -447,7 +421,7 @@ export default function SavedReportsPage() {
       await loadLists();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Could not reorder.');
+      setError(typeof detail === 'string' ? detail : 'The order could not be changed.');
     }
   };
 
@@ -458,141 +432,116 @@ export default function SavedReportsPage() {
       await loadLists();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Could not remove widget.');
+      setError(typeof detail === 'string' ? detail : 'The widget could not be removed.');
     }
   };
 
   const setFilter = (key, value) => setFilters((prev) => ({ ...prev, [key]: value }));
 
-  return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pb-20">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-10 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-3">
-          <div className="p-2 bg-violet-50 dark:bg-violet-900/30 rounded-lg">
-            <BarChart3 size={20} className="text-violet-600 dark:text-violet-400" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight leading-none">Saved reports</h1>
-            <p className="text-[11px] text-slate-500 font-medium mt-0.5">Name a filter set, re-run it, export CSV, pin it on the dashboard</p>
-          </div>
-        </div>
-      </div>
+  const groupOptions = reportType === 'deals_pipeline' ? PIPELINE_GROUP_BY : reportType === 'gst_invoices' ? GST_GROUP_BY : LEAD_GROUP_BY;
+  const lbl = 'block text-[13px] text-muted';
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+  return (
+    <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
+      <PageHead title={t('Saved reports')} subtitle={t('Name a set of filters, run it again any time, download it, or pin it to the dashboard')} />
+
+      <div className="page-body space-y-6">
         {error && (
-          <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4 flex items-center justify-between">
-            <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
-            <button type="button" onClick={loadLists} className="text-xs font-bold text-red-600 underline">Retry</button>
+          <div className="flex items-center justify-between rounded-md border border-error/30 bg-error/10 px-4 py-3" role="alert">
+            <p className="text-[14px] text-error">{t(error)}</p>
+            <button type="button" onClick={loadLists} className="text-[14px] font-medium text-error underline">{t('Try again')}</button>
           </div>
         )}
 
         {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <Loader2 className="animate-spin text-violet-500" />
-          </div>
+          <LoadingBlock rows={4} />
         ) : (
           <>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <section className="lg:col-span-2 bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
-                <div className="flex items-center gap-2 mb-4 pb-3 border-b border-slate-100 dark:border-slate-700 text-sm font-bold">
-                  <Filter size={14} className="text-slate-400" />
-                  Filters
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest col-span-2 md:col-span-3">
-                    Report type
-                    <select value={reportType} onChange={(e) => changeReportType(e.target.value)}
-                      className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
-                      {REPORT_TYPES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-                    </select>
-                  </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    Start
-                    <input type="date" value={filters.start_date} onChange={(e) => setFilter('start_date', e.target.value)}
-                      className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm" />
-                  </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    End
-                    <input type="date" value={filters.end_date} onChange={(e) => setFilter('end_date', e.target.value)}
-                      className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm" />
-                  </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    Group by
-                    <select value={filters.group_by} onChange={(e) => setFilter('group_by', e.target.value)}
-                      className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
-                      {(reportType === 'deals_pipeline' ? PIPELINE_GROUP_BY : reportType === 'gst_invoices' ? GST_GROUP_BY : LEAD_GROUP_BY)
-                        .map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
-                    </select>
-                  </label>
-                  {reportType === 'leads_invoices' && (
-                    <>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                        Source
-                        <select value={filters.source} onChange={(e) => setFilter('source', e.target.value)}
-                          className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
-                          {SOURCES.map((s) => <option key={s} value={s}>{s === 'All' ? 'All sources' : s}</option>)}
-                        </select>
-                      </label>
-                      <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                        Product
-                        <select value={filters.service_type} onChange={(e) => setFilter('service_type', e.target.value)}
-                          className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
-                          {PRODUCTS.map((s) => <option key={s} value={s}>{s === 'All' ? 'All products' : s}</option>)}
-                        </select>
-                      </label>
-                    </>
-                  )}
-                  {reportType === 'gst_invoices' && (
-                    <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                      Status
-                      <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)}
-                        className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
-                        {INVOICE_STATUSES.map((s) => <option key={s} value={s}>{s === 'All' ? 'All statuses' : s}</option>)}
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+              <section className="panel lg:col-span-2">
+                <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Filters')}</h2></div>
+                <div className="p-5">
+                  <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                    <label className={`${lbl} col-span-2 md:col-span-3`}>
+                      {t('Report type')}
+                      <select value={reportType} onChange={(e) => changeReportType(e.target.value)} className="input mt-1">
+                        {REPORT_TYPES.map((rt) => <option key={rt.id} value={rt.id}>{t(rt.label)}</option>)}
                       </select>
                     </label>
-                  )}
-                </div>
-                <div className="flex flex-wrap gap-2 mt-4">
-                  <button type="button" onClick={runPreview} disabled={running}
-                    className="px-3 py-2 rounded-lg bg-violet-600 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-50">
-                    {running ? 'Running…' : 'Run selected'}
-                  </button>
-                  <button type="button" onClick={downloadCsv} disabled={!selectedId}
-                    className="px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-600 text-xs font-bold uppercase tracking-wider disabled:opacity-40">
-                    Download CSV
-                  </button>
-                </div>
-                {canEdit && (
-                  <form onSubmit={saveReport} className="flex flex-wrap gap-2 mt-3">
-                    <label className="sr-only" htmlFor="report-name">Report name</label>
-                    <input id="report-name" required value={saveName} onChange={(e) => setSaveName(e.target.value)}
-                      placeholder="Name this report"
-                      className="flex-1 min-w-[160px] px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm" />
-                    <button type="submit" disabled={saving}
-                      className="px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold uppercase tracking-wider disabled:opacity-50">
-                      {saving ? 'Saving…' : 'Save'}
+                    <label className={lbl}>
+                      {t('Start date')}
+                      <input type="date" value={filters.start_date} onChange={(e) => setFilter('start_date', e.target.value)} className="input mt-1" />
+                    </label>
+                    <label className={lbl}>
+                      {t('End date')}
+                      <input type="date" value={filters.end_date} onChange={(e) => setFilter('end_date', e.target.value)} className="input mt-1" />
+                    </label>
+                    <label className={lbl}>
+                      {t('Group by')}
+                      <select value={filters.group_by} onChange={(e) => setFilter('group_by', e.target.value)} className="input mt-1">
+                        {groupOptions.map((g) => <option key={g.id} value={g.id}>{t(g.label)}</option>)}
+                      </select>
+                    </label>
+                    {reportType === 'leads_invoices' && (
+                      <>
+                        <label className={lbl}>
+                          {t('Source')}
+                          <select value={filters.source} onChange={(e) => setFilter('source', e.target.value)} className="input mt-1">
+                            {SOURCES.map((src) => <option key={src} value={src}>{src === 'All' ? t('All sources') : src}</option>)}
+                          </select>
+                        </label>
+                        <label className={lbl}>
+                          {t('Product')}
+                          <select value={filters.service_type} onChange={(e) => setFilter('service_type', e.target.value)} className="input mt-1">
+                            {PRODUCTS.map((src) => <option key={src} value={src}>{src === 'All' ? t('All products') : src}</option>)}
+                          </select>
+                        </label>
+                      </>
+                    )}
+                    {reportType === 'gst_invoices' && (
+                      <label className={lbl}>
+                        {t('Status')}
+                        <select value={filters.status} onChange={(e) => setFilter('status', e.target.value)} className="input mt-1">
+                          {INVOICE_STATUSES.map((src) => <option key={src} value={src}>{src === 'All' ? t('All statuses') : t(src)}</option>)}
+                        </select>
+                      </label>
+                    )}
+                  </div>
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-border-subtle pt-4">
+                    <button type="button" onClick={runPreview} disabled={running} className="btn btn-primary disabled:opacity-60">
+                      {running ? t('Running') : t('Run report')}
                     </button>
-                  </form>
-                )}
+                    <button type="button" onClick={downloadCsv} disabled={!selectedId} className="btn btn-secondary disabled:opacity-40">
+                      {t('Download CSV')}
+                    </button>
+                    {canEdit && (
+                      <form onSubmit={saveReport} className="ml-auto flex flex-wrap items-center gap-2">
+                        <label className="sr-only" htmlFor="report-name">{t('Report name')}</label>
+                        <input id="report-name" required value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder={t('Name this report')} className="input w-56" />
+                        <button type="submit" disabled={saving} className="btn btn-secondary disabled:opacity-60">
+                          {saving ? t('Saving') : t('Save report')}
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                </div>
               </section>
 
-              <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700">
-                <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest mb-3">Library</h2>
+              <section className="panel">
+                <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Your reports')}</h2></div>
                 {reports.length === 0 ? (
-                  <p className="text-xs text-slate-400 italic">No saved reports yet.</p>
+                  <p className="px-5 py-8 text-[14px] text-muted">{t('No saved reports yet. Set filters and save one.')}</p>
                 ) : (
-                  <ul className="space-y-2">
+                  <ul className="divide-y divide-border-subtle">
                     {reports.map((r) => (
-                      <li key={r.id} className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 ${selectedId === r.id ? 'border-violet-500 bg-violet-50 dark:bg-violet-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
-                        <button type="button" onClick={() => selectReport(r)} className="text-left text-sm font-semibold truncate">
-                          {r.name}
-                          <span className="block text-[10px] font-normal text-slate-400 uppercase tracking-wide">
-                            {REPORT_TYPES.find((t) => t.id === r.report_type)?.label || r.report_type}
-                          </span>
+                      <li key={r.id} className={`flex items-center justify-between gap-2 px-5 py-3 ${selectedId === r.id ? 'bg-accent-subtle' : ''}`}>
+                        <button type="button" onClick={() => selectReport(r)} aria-pressed={selectedId === r.id} className="min-w-0 flex-1 text-left">
+                          <span className="block truncate text-[14px] font-medium text-primary">{r.name}</span>
+                          <span className="block text-[13px] text-muted">{t(REPORT_TYPES.find((rt) => rt.id === r.report_type)?.label || r.report_type)}</span>
                         </button>
                         {canEdit && (
-                          <button type="button" onClick={() => deleteReport(r.id)} aria-label={`Delete ${r.name}`} className="text-slate-400 hover:text-red-600">
-                            <Trash2 size={14} />
+                          <button type="button" onClick={() => deleteReport(r.id)} aria-label={`${t('Delete')} ${r.name}`} className="rounded p-1.5 text-muted hover:bg-surface-elevated hover:text-error">
+                            <Trash2 size={15} />
                           </button>
                         )}
                       </li>
@@ -603,119 +552,102 @@ export default function SavedReportsPage() {
             </div>
 
             {runData && (
-              <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
-                <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">Result</h2>
-                <KpiGrid kpis={runData.kpis || {}} reportType={reportType} />
-                <ChartBars chartData={runData.chartData} reportType={reportType} />
-                <GridTable gridData={runData.gridData} reportType={reportType} />
+              <section className="panel">
+                <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Result')}</h2></div>
+                <div className="space-y-5 p-5">
+                  <KpiGrid kpis={runData.kpis || {}} reportType={reportType} />
+                  <ChartBars chartData={runData.chartData} reportType={reportType} />
+                  <GridTable gridData={runData.gridData} reportType={reportType} />
+                </div>
               </section>
             )}
 
             <section>
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <LayoutDashboard size={14} className="text-slate-400" />
-                  <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">
-                    {dashboard?.name || 'Company dashboard'}
-                  </h2>
-                </div>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-[16px] font-semibold text-primary">{dashboard?.name || t('Company dashboard')}</h2>
                 {canEdit && (
                   <div className="flex items-center gap-2">
-                    <label className="sr-only" htmlFor="viz">Visualization</label>
-                    <select id="viz" value={viz} onChange={(e) => setViz(e.target.value)}
-                      className="px-2 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-xs">
-                      {VIZ.map((v) => <option key={v.id} value={v.id}>{v.label}</option>)}
+                    <label className="sr-only" htmlFor="viz">{t('Show as')}</label>
+                    <select id="viz" value={viz} onChange={(e) => setViz(e.target.value)} className="input h-9 w-auto">
+                      {VIZ.map((v) => <option key={v.id} value={v.id}>{t(v.label)}</option>)}
                     </select>
-                    <button type="button" onClick={pinWidget} disabled={!selectedId}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold uppercase tracking-wider disabled:opacity-40">
-                      <Plus size={12} /> Pin selected
+                    <button type="button" onClick={pinWidget} disabled={!selectedId} className="btn btn-secondary disabled:opacity-40">
+                      {t('Pin to dashboard')}
                     </button>
                   </div>
                 )}
               </div>
               {!(dashboard?.widgets || []).length ? (
-                <p className="text-sm text-slate-400 italic">No widgets yet. Save a report and pin it.</p>
+                <div className="panel px-6 py-10 text-center">
+                  <p className="text-[15px] font-medium text-primary">{t('Nothing pinned yet')}</p>
+                  <p className="mt-1 text-[14px] text-muted">{t('Save a report, choose it, and pin it here.')}</p>
+                </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                   {dashboard.widgets.map((w) => (
-                    <motion.div key={w.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-                      className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+                    <div key={w.id} className="panel space-y-4 p-5">
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <p className="text-sm font-bold text-slate-900 dark:text-white">{w.title || w.report?.name || 'Widget'}</p>
-                          <p className="text-[10px] uppercase tracking-widest text-slate-400">{w.visualization}</p>
-                        </div>
+                        <p className="text-[15px] font-semibold text-primary">{w.title || w.report?.name || t('Report')}</p>
                         {canEdit && (
-                          <div className="flex gap-1">
-                            <button type="button" onClick={() => moveWidget(w, -1)} className="text-[10px] font-bold px-2 py-1 border rounded">Up</button>
-                            <button type="button" onClick={() => moveWidget(w, 1)} className="text-[10px] font-bold px-2 py-1 border rounded">Down</button>
-                            <button type="button" onClick={() => removeWidget(w.id)} aria-label="Remove widget" className="text-slate-400 hover:text-red-600 px-1">
-                              <Trash2 size={14} />
+                          <div className="flex items-center gap-1">
+                            <button type="button" onClick={() => moveWidget(w, -1)} className="btn btn-ghost h-8 px-2.5">{t('Move up')}</button>
+                            <button type="button" onClick={() => moveWidget(w, 1)} className="btn btn-ghost h-8 px-2.5">{t('Move down')}</button>
+                            <button type="button" onClick={() => removeWidget(w.id)} aria-label={t('Remove from dashboard')} className="rounded p-1.5 text-muted hover:bg-surface-elevated hover:text-error">
+                              <Trash2 size={15} />
                             </button>
                           </div>
                         )}
                       </div>
                       <WidgetBody viz={w.visualization} data={widgetRuns[w.id]} reportType={widgetTypes[w.id]} />
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               )}
             </section>
 
             {canEdit && (
-              <section className="bg-white dark:bg-slate-800 p-5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
-                <h2 className="text-xs font-black text-slate-500 uppercase tracking-widest">Scheduled email</h2>
-                <p className="text-xs text-slate-500">
-                  Email the CSV export to all admin and MD users. Point a daily cron at POST /api/settings/report-schedule/run.
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={Boolean(schedule.enabled)}
-                      onChange={(e) => setSchedule((prev) => ({ ...prev, enabled: e.target.checked }))}
-                    />
-                    Enable schedule
-                  </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    Frequency
-                    <select
-                      value={schedule.frequency || 'weekly'}
-                      onChange={(e) => setSchedule((prev) => ({ ...prev, frequency: e.target.value }))}
-                      className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm"
-                    >
-                      <option value="daily">Daily</option>
-                      <option value="weekly">Weekly</option>
-                    </select>
-                  </label>
-                  <label className="block text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                    Saved report
-                    <select
-                      value={schedule.saved_report_id || ''}
-                      onChange={(e) => setSchedule((prev) => ({
-                        ...prev,
-                        saved_report_id: e.target.value ? Number(e.target.value) : null,
-                      }))}
-                      className="mt-1 w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm"
-                    >
-                      <option value="">Select report…</option>
-                      {reports.map((r) => (
-                        <option key={r.id} value={r.id}>{r.name}</option>
-                      ))}
-                    </select>
-                  </label>
+              <section className="panel">
+                <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Email a report on a schedule')}</h2></div>
+                <div className="space-y-4 p-5">
+                  <p className="text-[14px] text-secondary">
+                    {t('The CSV is emailed to every admin and MD user. A daily job must call POST /api/settings/report-schedule/run for this to send.')}
+                  </p>
+                  <div className="grid grid-cols-1 items-end gap-4 md:grid-cols-3">
+                    <label className="flex items-center gap-2 pb-2 text-[14px] text-primary">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(schedule.enabled)}
+                        onChange={(e) => setSchedule((prev) => ({ ...prev, enabled: e.target.checked }))}
+                        className="h-4 w-4 rounded border-border-strong accent-[var(--color-accent)]"
+                      />
+                      {t('Send on a schedule')}
+                    </label>
+                    <label className={lbl}>
+                      {t('How often')}
+                      <select value={schedule.frequency || 'weekly'} onChange={(e) => setSchedule((prev) => ({ ...prev, frequency: e.target.value }))} className="input mt-1">
+                        <option value="daily">{t('Every day')}</option>
+                        <option value="weekly">{t('Every week')}</option>
+                      </select>
+                    </label>
+                    <label className={lbl}>
+                      {t('Report to send')}
+                      <select
+                        value={schedule.saved_report_id || ''}
+                        onChange={(e) => setSchedule((prev) => ({ ...prev, saved_report_id: e.target.value ? Number(e.target.value) : null }))}
+                        className="input mt-1"
+                      >
+                        <option value="">{t('Choose a report')}</option>
+                        {reports.map((r) => (<option key={r.id} value={r.id}>{r.name}</option>))}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <button type="button" onClick={saveSchedule} disabled={scheduleSaving} className="btn btn-primary disabled:opacity-60">
+                      {scheduleSaving ? t('Saving') : t('Save schedule')}
+                    </button>
+                    {schedule.last_sent_at && <p className="text-[13px] text-muted">{t('Last sent')}: {schedule.last_sent_at}</p>}
+                  </div>
                 </div>
-                {schedule.last_sent_at && (
-                  <p className="text-xs text-slate-400">Last sent: {schedule.last_sent_at}</p>
-                )}
-                <button
-                  type="button"
-                  onClick={saveSchedule}
-                  disabled={scheduleSaving}
-                  className="px-3 py-2 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold uppercase tracking-wider disabled:opacity-50"
-                >
-                  {scheduleSaving ? 'Saving…' : 'Save schedule'}
-                </button>
               </section>
             )}
           </>

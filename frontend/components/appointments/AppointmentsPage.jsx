@@ -54,7 +54,7 @@ function formatStartsAt(value) {
   if (!value) return '—';
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
-  return d.toLocaleString();
+  return d.toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
 function parseLeadId(raw) {
@@ -265,7 +265,7 @@ export default function AppointmentsPage() {
         <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
           <div>
             <h1 className="text-xl font-bold text-primary tracking-tight">{t('Appointments')}</h1>
-            <p className="text-[12px] text-muted font-medium mt-0.5 opacity-80 uppercase tracking-wider">
+            <p className="text-[12px] text-muted font-medium mt-0.5 opacity-80 ">
               {t('Meetings on your desk')}
             </p>
           </div>
@@ -295,9 +295,9 @@ export default function AppointmentsPage() {
 
         {formOpen && (
           <form onSubmit={onCreate} className="bg-surface rounded border border-border p-4 space-y-3 max-w-xl">
-            <p className="text-[11px] font-black text-muted uppercase tracking-widest">{t('New Appointment')}</p>
+            <p className="text-[11px] font-black text-muted ">{t('New Appointment')}</p>
             <label className="block">
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{t('Subject')}</span>
+              <span className="text-[11px] font-bold text-muted ">{t('Subject')}</span>
               <input
                 type="text"
                 required
@@ -308,7 +308,7 @@ export default function AppointmentsPage() {
               />
             </label>
             <label className="block">
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{t('Starts at')}</span>
+              <span className="text-[11px] font-bold text-muted ">{t('Starts at')}</span>
               <input
                 type="datetime-local"
                 required
@@ -319,7 +319,7 @@ export default function AppointmentsPage() {
             </label>
             <div className="block" ref={leadBoxRef}>
               <label className="block">
-                <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{t('Lead')}</span>
+                <span className="text-[11px] font-bold text-muted ">{t('Lead')}</span>
                 <input
                   type="text"
                   value={leadQuery}
@@ -356,7 +356,7 @@ export default function AppointmentsPage() {
               )}
             </div>
             <label className="block">
-              <span className="text-[11px] font-bold text-muted uppercase tracking-wider">{t('Location')}</span>
+              <span className="text-[11px] font-bold text-muted ">{t('Location')}</span>
               <input
                 type="text"
                 maxLength={255}
@@ -396,7 +396,7 @@ export default function AppointmentsPage() {
               type="button"
               aria-pressed={bucket === chip.id}
               onClick={() => setBucket(chip.id)}
-              className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black uppercase tracking-tight transition-all ${
+              className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${
                 bucket === chip.id
                   ? 'bg-surface text-primary shadow-sm'
                   : 'text-muted hover:text-secondary'
@@ -415,7 +415,7 @@ export default function AppointmentsPage() {
 
         {!loading && error && (
           <div className="flex flex-col items-center gap-3 py-12">
-            <p className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</p>
+            <p className="text-[13px] text-error font-bold ">{error}</p>
             <button type="button" onClick={() => load()} className="btn btn-primary">
               {t('Retry')}
             </button>
@@ -429,11 +429,11 @@ export default function AppointmentsPage() {
         {!loading && !error && items.length > 0 && (
           <div className="bg-surface rounded border border-border overflow-hidden shadow-sm">
             <div className="hidden lg:flex items-center gap-4 px-5 py-2.5 bg-surface-elevated/50 border-b border-border">
-              <div className="w-[28%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Subject')}</div>
-              <div className="w-[14%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Status')}</div>
-              <div className="w-[20%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Starts at')}</div>
-              <div className="w-[18%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Lead')}</div>
-              <div className="flex-1 text-[10px] font-black text-muted uppercase tracking-widest">{t('Actions')}</div>
+              <div className="w-[28%] text-[11px] font-black text-muted ">{t('Subject')}</div>
+              <div className="w-[14%] text-[11px] font-black text-muted ">{t('Status')}</div>
+              <div className="w-[20%] text-[11px] font-black text-muted ">{t('Starts at')}</div>
+              <div className="w-[18%] text-[11px] font-black text-muted ">{t('Lead')}</div>
+              <div className="flex-1 text-[11px] font-black text-muted ">{t('Actions')}</div>
             </div>
             <ul className="divide-y divide-border/50">
               {items.map((row) => {

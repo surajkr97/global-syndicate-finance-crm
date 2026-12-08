@@ -114,7 +114,7 @@ export default function TaskModal({ isOpen, onClose, onRefresh, currentLeadId = 
                     )}
 
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Task Title *</label>
+                        <label className="text-[11px] font-bold text-slate-500 ">Task Title *</label>
                         <input
                             required
                             type="text"
@@ -128,7 +128,7 @@ export default function TaskModal({ isOpen, onClose, onRefresh, currentLeadId = 
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Due Date</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Due Date</label>
                             <div className="relative">
                                 <input
                                     type="date"
@@ -141,7 +141,7 @@ export default function TaskModal({ isOpen, onClose, onRefresh, currentLeadId = 
                             </div>
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Priority</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Priority</label>
                             <select
                                 name="priority"
                                 value={formData.priority}
@@ -157,7 +157,7 @@ export default function TaskModal({ isOpen, onClose, onRefresh, currentLeadId = 
 
                     {!String(user?.role || '').toLowerCase().includes('sales') && (
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Assign To (Optional)</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Assign To (Optional)</label>
                             <div className="relative">
                                 <select
                                     name="assigned_to"
@@ -172,12 +172,12 @@ export default function TaskModal({ isOpen, onClose, onRefresh, currentLeadId = 
                                 </select>
                                 <UserIcon size={14} className="absolute left-3 top-3 text-slate-400" />
                             </div>
-                            <p className="text-[10px] text-slate-400 italic">Leave empty to assign to yourself.</p>
+                            <p className="text-[11px] text-slate-400 italic">Leave empty to assign to yourself.</p>
                         </div>
                     )}
 
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Description</label>
+                        <label className="text-[11px] font-bold text-slate-500 ">Description</label>
                         <textarea
                             name="description"
                             value={formData.description}

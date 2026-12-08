@@ -89,26 +89,6 @@ def test_request_otp_known_email_returns_same_generic_response(client, db):
     assert response.json()["message"] == "If this email is registered, an OTP has been sent."
 
 
-def test_signup_internal_error_is_sanitized(client, monkeypatch):
-    def _boom(*_args, **_kwargs):
-        raise RuntimeError("SECRET_DB_FAILURE")
-
-    monkeypatch.setattr(auth_router, "notify_platform_admins", _boom)
-    response = client.post(
-        "/api/auth/signup",
-        json={
-            "email": "sanitize-signup@example.com",
-            "password": "password123",
-            "full_name": "Sanitize Signup",
-            "company_name": "Sanitize Co",
-            "phone": "1234567890",
-        },
-    )
-    assert response.status_code == 500
-    assert response.json()["detail"] == "Registration failed. Please try again."
-    assert "secret" not in response.json()["detail"].lower()
-
-
 def test_login_internal_error_is_sanitized(client, db, monkeypatch):
     create_active_user(
         db,

@@ -105,9 +105,6 @@ def upload_document(
     if len(file_bytes) > MAX_DOCUMENT_BYTES:
         raise HTTPException(status_code=413, detail="File too large. Maximum size is 10 MB.")
 
-    from app.services.billing.limits import assert_can_upload
-    assert_can_upload(db, current_user.company_id, len(file_bytes))
-
     # Save physical file
     stored_filename = f"{uuid.uuid4()}{file_ext}"
     file_path = os.path.join(UPLOAD_DIR, stored_filename)

@@ -68,19 +68,20 @@ export default function WebhooksSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Outbound webhooks</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Outbound webhooks</h1>
           <p className="text-sm text-slate-500 mt-1">
             POST signed JSON for lead.created, deal.stage_changed, and invoice.paid.
           </p>
         </div>
-      </div>
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
-        {error && <p className="text-sm text-red-600">{typeof error === 'string' ? error : 'Request failed'}</p>}
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <p className="text-sm text-error">{typeof error === 'string' ? error : 'Request failed'}</p>}
         {newSecret && (
-          <div className="p-6 rounded-xl border border-amber-300 bg-amber-50" role="status">
+          <div className="p-6 rounded-xl border border-warning/30 bg-warning/10" role="status">
             <h2 className="text-sm font-semibold">Copy this signing secret now</h2>
             <code className="mt-3 block break-all text-xs bg-white p-3 rounded border">{newSecret}</code>
             <button
@@ -95,7 +96,7 @@ export default function WebhooksSettingsPage() {
             </button>
           </div>
         )}
-        <form onSubmit={handleCreate} className="p-6 rounded-xl border bg-white dark:bg-slate-800 space-y-3">
+        <form onSubmit={handleCreate} className="panel p-5 space-y-3">
           <label className="block text-xs font-medium" htmlFor="webhook-url">HTTPS endpoint</label>
           <input
             id="webhook-url"
@@ -103,10 +104,10 @@ export default function WebhooksSettingsPage() {
             required
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            placeholder="https://example.com/hooks/perioxia"
+            placeholder="https://example.com/hooks/crm"
             className="w-full rounded-md border px-3 py-2 text-sm"
           />
-          <button type="submit" disabled={creating} className="px-3 py-2 text-sm font-semibold rounded-md bg-slate-900 text-white disabled:opacity-50">
+          <button type="submit" disabled={creating} className="btn btn-primary disabled:opacity-50">
             {creating ? 'Saving…' : 'Add endpoint'}
           </button>
         </form>
@@ -130,7 +131,7 @@ export default function WebhooksSettingsPage() {
                     await outboundWebhooks.remove(row.id);
                     await load();
                   }}
-                  className="text-slate-400 hover:text-red-600"
+                  className="text-slate-400 hover:text-error"
                 >
                   <Trash2 size={16} />
                 </button>

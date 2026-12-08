@@ -13,29 +13,20 @@ from app.models.core.team import Team
 from app.utils.security import decode_access_token
 
 
-def is_platform_admin(user: User) -> bool:
-    """Platform Admin has role=admin and company_id=NULL. Bypasses company scoping."""
-    return user.role == "admin" and user.company_id is None
-
-
 def apply_company_scope(query, model_class: type, current_user: User, company_id_attr: str = "company_id"):
     """
-    Apply company scoping to a query. Platform Admin (role=admin, company_id=NULL) bypasses.
+    Apply company scoping to a query.
     Returns the filtered query.
     """
-    if is_platform_admin(current_user):
-        return query
     col = getattr(model_class, company_id_attr)
     return query.filter(col == current_user.company_id)
 
 
 def ensure_company_access(entity: Any, current_user: User, company_id_attr: str = "company_id") -> None:
     """
-    Raise 404 if entity exists but belongs to another company. Platform Admin bypasses.
+    Raise 404 if entity exists but belongs to another company.
     """
     if entity is None:
-        return
-    if is_platform_admin(current_user):
         return
     if getattr(entity, company_id_attr) != current_user.company_id:
         raise HTTPException(status_code=404, detail="Not found")
@@ -80,20 +71,11 @@ def _load_current_user(db: Session, email: str, claimed_version: Any) -> User:
         company = db.query(Company).filter(Company.id == user.company_id).first()
         # Use str().lower() on the value to be extremely safe against any string-backed enum variation
         company_status = str(company.status.value if hasattr(company.status, 'value') else company.status).lower()
-        if company and company_status not in ("active", "trial"):
+        if company and company_status != "active":
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Company account is {company.status}"
             )
-        if company and company_status == "trial" and company.trial_ends_at is not None:
-            trial_ends_at = company.trial_ends_at
-            if trial_ends_at.tzinfo is None:
-                trial_ends_at = trial_ends_at.replace(tzinfo=timezone.utc)
-            if trial_ends_at < datetime.now(timezone.utc):
-                raise HTTPException(
-                    status_code=status.HTTP_403_FORBIDDEN,
-                    detail="Trial expired. Please upgrade to continue."
-                )
     return user
 
 
@@ -132,7 +114,7 @@ async def get_current_user(
 async def require_company_user(
     current_user: User = Depends(get_current_user)
 ) -> User:
-    """Reject users without a company (the platform admin) on routes that create or edit company-owned rows."""
+    """Reject users without a company on routes that create or edit company-owned rows."""
     if current_user.company_id is None:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -178,9 +160,9 @@ def get_active_team_id(
     - current_user.team_id (legacy primary team)
     - most recent membership (if any)
 
-    Returns None for platform admin or users with no team context.
+    Returns None for users with no team context.
     """
-    if is_platform_admin(current_user) or current_user.company_id is None:
+    if current_user.company_id is None:
         return None
 
     header_val = request.headers.get("x-team-id") or request.headers.get("X-Team-Id")

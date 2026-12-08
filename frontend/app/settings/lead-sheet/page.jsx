@@ -89,19 +89,17 @@ export default function LeadSheetPage() {
 
   return (
     <div className="min-h-full bg-page pb-10">
-      <div className="bg-surface border-b border-border px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs font-semibold text-muted hover:text-primary">
-            {t('Settings')}
-          </Link>
-          <h1 className="text-xl font-bold text-primary mt-2">{t('Google Sheet leads')}</h1>
-          <p className="text-sm text-muted mt-1">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">{t('Settings')}</Link>
+          <h1 className="page-title">{t('Google Sheet leads')}</h1>
+          <p className="page-subtitle">
             {t('New rows with a new email or phone are added. Matching leads stay as they are.')}
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-6">
+      <div className="page-body max-w-4xl space-y-6">
         {!allowed && (
           <p className="text-sm text-muted">{t('Only a company admin or director can connect a sheet.')}</p>
         )}
@@ -122,7 +120,7 @@ export default function LeadSheetPage() {
         )}
 
         {allowed && !loading && !error && (
-          <form onSubmit={save} className="p-5 rounded-xl border border-border bg-surface space-y-3">
+          <form onSubmit={save} className="panel p-5 space-y-3">
             {formError && <p className="text-[13px] text-error font-medium">{formError}</p>}
             <label className="block text-xs text-muted">
               {t('Google Sheets link')}

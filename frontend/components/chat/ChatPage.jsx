@@ -218,7 +218,7 @@ export default function ChatPage() {
                         return (
                             <div key={section}>
                                 {showHeading && (
-                                    <p className="px-4 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted">
+                                    <p className="px-4 pb-1 pt-3 text-[11px] font-semibold text-muted">
                                         {section === 'team' ? t('Teams') : t('Direct messages')}
                                     </p>
                                 )}
@@ -266,7 +266,7 @@ export default function ChatPage() {
                                                                 {preview}
                                                             </span>
                                                             {c.unread > 0 && (
-                                                                <span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold leading-none text-inverse">
+                                                                <span className="shrink-0 rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold leading-none text-inverse">
                                                                     {c.unread > 99 ? '99+' : c.unread}
                                                                 </span>
                                                             )}

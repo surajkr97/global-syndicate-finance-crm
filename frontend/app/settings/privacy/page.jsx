@@ -87,45 +87,46 @@ export default function PrivacySettingsPage() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Privacy (GDPR / DPDP)</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Privacy (GDPR / DPDP)</h1>
           <p className="text-sm text-slate-500 mt-1">
             Export or erase lead and client personal data. Tax invoices are not deleted.
           </p>
         </div>
-      </div>
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
-        <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6">
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
+        <div className="panel p-5">
           <h2 className="text-sm font-semibold mb-2">Your account</h2>
           <button type="button" onClick={onExportMe}
-            className="px-3 py-1.5 border border-slate-300 rounded-md text-sm font-medium">
+            className="btn btn-secondary">
             Download my data
           </button>
         </div>
         {allowed && (
-          <form onSubmit={onSave} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6 space-y-4">
+          <form onSubmit={onSave} className="panel p-5 space-y-4">
             {loading ? <p className="text-sm text-slate-500">Loading…</p> : (
               <>
-                {error && <p className="text-sm text-red-600">{error}</p>}
-                {message && <p className="text-sm text-emerald-700">{message}</p>}
+                {error && <p className="text-sm text-error">{error}</p>}
+                {message && <p className="text-sm text-success">{message}</p>}
                 <label className="block text-sm font-medium">
                   Lead trash retention (days, 0 = off)
                   <input type="number" min={0} max={3650} value={days}
                     onChange={(e) => setDays(e.target.value)}
-                    className="mt-1 w-40 border border-slate-200 dark:border-slate-600 rounded-md px-3 py-2 text-sm bg-transparent" />
+                    className="input mt-1 w-40" />
                 </label>
                 <p className="text-xs text-slate-500">
                   Apply erases PII on leads already in trash older than this many days.
                 </p>
                 <div className="flex gap-2">
                   <button type="submit" disabled={saving}
-                    className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-md disabled:opacity-50">
+                    className="btn btn-primary disabled:opacity-50">
                     Save
                   </button>
                   <button type="button" onClick={onApply} disabled={saving}
-                    className="px-4 py-2 border border-slate-300 text-sm font-semibold rounded-md disabled:opacity-50">
+                    className="btn btn-secondary disabled:opacity-50">
                     Apply now
                   </button>
                 </div>

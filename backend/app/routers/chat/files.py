@@ -162,9 +162,6 @@ async def chat_upload_file(conversation_id: int, request: Request, response: Res
         await anyio.to_thread.run_sync(files.ensure_dirs)
         if not await anyio.to_thread.run_sync(files.upload_headroom_ok):
             raise _http(status.HTTP_507_INSUFFICIENT_STORAGE, "Storage is full, try again later")
-        from app.services.billing.limits import assert_can_upload
-
-        await _db(assert_can_upload, db, me.company_id, declared)
         await _db(db.rollback)
 
         temp_path = os.path.join(files.tmp_dir(), slot)

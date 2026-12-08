@@ -45,7 +45,7 @@ test("public privacy page exists with the required disclosures", () => {
     "must carry a Last updated date"
   );
   assert.ok(
-    lower.includes("@") && lower.includes("perioxia"),
+    PRIVACY.includes("brand.contactEmail") && require("./brand.cjs").contactEmail.includes("@"),
     "must give a contact address"
   );
 });
@@ -73,20 +73,4 @@ test("/privacy is whitelisted in all four public-path gates", () => {
       `${g.join("/")} does not whitelist /privacy`
     );
   }
-});
-
-test("store listing metadata respects platform length limits", () => {
-  const meta = (...p) =>
-    read("..", "flutter_app", "store", "metadata", ...p).trim();
-  assert.ok(meta("android", "en-US", "title.txt").length <= 30, "Android title > 30");
-  assert.ok(
-    meta("android", "en-US", "short_description.txt").length <= 80,
-    "Android short description > 80"
-  );
-  assert.ok(meta("ios", "en-US", "name.txt").length <= 30, "iOS name > 30");
-  assert.ok(meta("ios", "en-US", "subtitle.txt").length <= 30, "iOS subtitle > 30");
-  assert.ok(
-    meta("privacy_url.txt").endsWith("/privacy"),
-    "privacy_url.txt must end in /privacy"
-  );
 });

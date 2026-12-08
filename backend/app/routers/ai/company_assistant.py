@@ -15,7 +15,7 @@ import httpx
 
 from app.database import get_db
 from app.config import settings
-from app.utils.dependencies import get_current_user, apply_company_scope, is_platform_admin
+from app.utils.dependencies import get_current_user, apply_company_scope
 from app.models.core.user import User
 from app.models.core.enums import TaskPriority
 from app.models.core.team import Team
@@ -270,7 +270,7 @@ def _audit(db: Session, user: User, action: str, entity_type: str, entity_id: st
 
 
 def _ensure_company_user(user: User):
-    if is_platform_admin(user) or user.company_id is None:
+    if user.company_id is None:
         raise HTTPException(status_code=403, detail="Company context required")
 
 
@@ -346,7 +346,7 @@ def _build_system_prompt(role: str, allowed_actions: set[str], max_actions: int)
         ledger_schema_block = "\n".join(ledger_schemas)
 
     return f"""
-You are the CRM Company Assistant for role '{role}'.
+You are the {settings.APP_NAME} Company Assistant for role '{role}'.
 Return ONLY valid JSON with this exact shape:
 {{
   "reasoning": "2-5 short sentences: what you understood, which data/actions you chose and why (shown as 'thinking' in the UI)",

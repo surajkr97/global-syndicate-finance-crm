@@ -3,14 +3,15 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import api from '../../../services/api';
-import { 
-    ChevronRight, User, Mail, Users, TrendingUp, AlertCircle, 
-    Shuffle, X, Check, Activity, Layout, ShieldAlert, 
-    Clock, CheckCircle2 
-} from 'lucide-react';
+import { ChevronRight, X } from 'lucide-react';
 import PerformanceView from '../../../components/shared/PerformanceView';
+import { useT } from '../../../contexts/LocaleContext';
+import Tabs from '../../../components/ui/Tabs';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
 
 export default function TeamListPage() {
+    const t = useT();
     const [activeTab, setActiveTab] = useState('overview'); // 'overview' or 'roster'
     const [team, setTeam] = useState([]);
     const [monitoringData, setMonitoringData] = useState(null);
@@ -51,32 +52,32 @@ export default function TeamListPage() {
             const apiData = monitoringRes.data;
             const monitoringSnapshot = {
                 header: {
-                    title: 'Team Performance Overview',
-                    subtitle: `${apiData.team_summary?.online || 0} members active now`
+                    title: 'Team overview',
+                    subtitle: `${apiData.team_summary?.online || 0} people working now`
                 },
                 leadsMetrics: [
-                    { label: 'Team Members', value: apiData.team_summary?.total_members || 0, icon: 'Users', color: 'blue' },
-                    { label: 'Active Tasks', value: apiData.team_members?.reduce((sum, m) => sum + (m.pending_tasks || 0), 0) || 0, icon: 'CheckCircle2', color: 'emerald' },
-                    { label: 'Risk Alerts', value: apiData.team_members?.filter(m => m.overdue_tasks > 3).length || 0, icon: 'ShieldAlert', color: 'blue' }
+                    { label: 'People in the team', value: apiData.team_summary?.total_members || 0, icon: 'Users', color: 'blue' },
+                    { label: 'Open tasks', value: apiData.team_members?.reduce((sum, m) => sum + (m.pending_tasks || 0), 0) || 0, icon: 'CheckCircle2', color: 'emerald' },
+                    { label: 'People with many overdue tasks', value: apiData.team_members?.filter(m => m.overdue_tasks > 3).length || 0, icon: 'ShieldAlert', color: 'blue' }
                 ],
                 taskStatus: {
-                    title: 'Current Mission Status',
+                    title: 'Tasks',
                     completed: apiData.team_members?.reduce((sum, m) => sum + (m.completed_tasks || 0), 0) || 0,
                     inProgress: apiData.team_members?.reduce((sum, m) => sum + (m.pending_tasks || 0), 0) || 0,
                     overdue: apiData.team_members?.reduce((sum, m) => sum + (m.overdue_tasks || 0), 0) || 0
                 },
                 activity: {
-                    title: 'Personnel Dynamics',
+                    title: 'Who is doing what',
                     section1: {
-                        title: 'Live Status',
+                        title: 'Status now',
                         items: apiData.team_members?.filter(m => m.status !== 'offline').map(m => ({ label: m.name, value: m.status })) || []
                     },
                     section2: {
-                        title: 'Operational Support Needed',
+                        title: 'Who needs help with overdue tasks',
                         items: apiData.team_members?.filter(m => m.overdue_tasks > 0).map(m => ({ label: m.name, value: `${m.overdue_tasks} overdue` })) || []
                     }
                 },
-                footer: { text: 'AI-generated operational intelligence' }
+                footer: { text: '' }
             };
             setMonitoringData(monitoringSnapshot);
 
@@ -103,234 +104,124 @@ export default function TeamListPage() {
                 target_team_id: parseInt(targetTeam),
                 reason: transferReason
             });
-            alert("Transfer request submitted for Admin approval.");
+            alert(t('Transfer request sent to the admin for approval.'));
             setIsTransferModalOpen(false);
             setTargetTeam('');
             setTransferReason('');
         } catch (err) {
             console.error("Transfer request failed", err);
-            alert(err.response?.data?.detail || "Failed to submit transfer request");
+            alert(err.response?.data?.detail || t('The transfer request could not be sent.'));
         } finally {
             setIsSubmitting(false);
         }
     };
 
+    const head = (
+        <PageHead title={t('Team')} subtitle={t('People and workload')} />
+    );
+
     if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-screen bg-page">
-                <div className="text-sm text-muted animate-pulse">Loading team…</div>
-            </div>
-        );
+        return <div className="min-h-[calc(100vh-56px)] bg-page">{head}<LoadingBlock /></div>;
     }
 
+    const topPerformer = team.length > 0 ? team.reduce((prev, current) => (prev.order_count > current.order_count) ? prev : current).full_name : '—';
+
     return (
-        <div className="min-h-screen bg-page overflow-x-hidden">
-            {/* Context Header */}
-            <div className="bg-surface border-b border-border px-6 py-6">
-                <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <div>
-                        <h1 className="page-title">Team</h1>
-                        <p className="page-subtitle">People and workload</p>
-                    </div>
+        <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
+            {head}
 
-                    {/* Tab Switcher */}
-                    <div className="flex bg-surface-elevated p-1 rounded-xl border border-border self-start">
-                        <button
-                            onClick={() => setActiveTab('overview')}
-                            className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                                activeTab === 'overview' 
-                                ? 'bg-surface text-accent shadow-sm' 
-                                : 'text-muted hover:text-primary'
-                            }`}
-                        >
-                            <Activity size={14} />
-                            Overview
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('roster')}
-                            className={`flex items-center gap-2 px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                                activeTab === 'roster' 
-                                ? 'bg-surface text-accent shadow-sm' 
-                                : 'text-muted hover:text-primary'
-                            }`}
-                        >
-                            <Layout size={14} />
-                            Roster
-                        </button>
-                    </div>
+            <div className="page-body">
+                <div className="mb-5 border-b border-border">
+                    <Tabs
+                        label={t('Team view')}
+                        value={activeTab}
+                        onChange={setActiveTab}
+                        tabs={[{ id: 'overview', label: t('Overview') }, { id: 'roster', label: t('People') }]}
+                    />
                 </div>
-            </div>
 
-            <div className="max-w-7xl mx-auto px-6 py-8">
                 {activeTab === 'overview' ? (
-                    <div className="animate-in fade-in slide-in-from-bottom-2 duration-500">
-                        {monitoringData ? (
-                            <PerformanceView data={monitoringData} />
-                        ) : (
-                            <div className="text-center py-12 text-muted">No monitoring data available.</div>
-                        )}
-                    </div>
+                    monitoringData ? (
+                        <PerformanceView data={monitoringData} embedded />
+                    ) : (
+                        <div className="panel px-6 py-12 text-center text-[14px] text-muted">{t('Team figures could not be loaded.')}</div>
+                    )
                 ) : (
-                    <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8">
-                        {/* Stats Summary from Roster perspective */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
-                                <div className="flex items-center gap-3 text-blue-500 mb-2">
-                                    <Users size={18} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Active Agents</span>
-                                </div>
-                                <p className="text-2xl font-bold text-primary">{team.length}</p>
-                            </div>
-                            <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
-                                <div className="flex items-center gap-3 text-emerald-500 mb-2">
-                                    <TrendingUp size={18} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Top Performer</span>
-                                </div>
-                                <p className="text-2xl font-bold text-primary">
-                                    {team.length > 0 ? team.reduce((prev, current) => (prev.order_count > current.order_count) ? prev : current).full_name : 'N/A'}
-                                </p>
-                            </div>
-                            <div className="bg-surface p-6 rounded-xl border border-border shadow-sm">
-                                <div className="flex items-center gap-3 text-amber-500 mb-2">
-                                    <AlertCircle size={18} />
-                                    <span className="text-xs font-bold uppercase tracking-wider">Total Pipeline</span>
-                                </div>
-                                <p className="text-2xl font-bold text-primary">
-                                    {team.reduce((sum, m) => sum + m.lead_count, 0)} Leads
-                                </p>
-                            </div>
-                        </div>
+                    <div className="space-y-5">
+                        <StatementStrip
+                            items={[
+                                { key: 'n', label: t('People in the team'), value: team.length },
+                                { key: 'top', label: t('Most orders'), value: topPerformer },
+                                { key: 'leads', label: t('Leads in the team'), value: team.reduce((sum, m) => sum + m.lead_count, 0) },
+                            ]}
+                        />
 
-                        {/* Team Roster */}
-                        <div className="bg-surface border border-border rounded-xl shadow-sm overflow-hidden">
-                            <div className="px-6 py-4 border-b border-border bg-surface-elevated/50">
-                                <h3 className="text-xs font-bold text-muted uppercase tracking-widest leading-none">Management Core</h3>
+                        <section className="panel">
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-[14px]">
+                                    <thead>
+                                        <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                            <th className="h-10 pl-5 pr-3 font-normal">{t('Name')}</th>
+                                            <th className="px-3 text-right font-normal">{t('Leads')}</th>
+                                            <th className="px-3 text-right font-normal">{t('Orders')}</th>
+                                            <th className="px-3 font-normal">{t('Status')}</th>
+                                            <th className="px-3 font-normal"><span className="sr-only">{t('Actions')}</span></th>
+                                            <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border-subtle">
+                                        {team.length === 0 ? (
+                                            <tr><td colSpan={6} className="px-5 py-12 text-center text-[14px] text-muted">{t('No one is in your team yet.')}</td></tr>
+                                        ) : team.map((member) => (
+                                            <tr key={member.id} className="group h-[52px] hover:bg-surface-elevated">
+                                                <td className="pl-5 pr-3">
+                                                    <Link href={`/manager/team/${member.id}`} className="font-medium text-primary hover:text-accent hover:underline">{member.full_name}</Link>
+                                                    <div className="text-[13px] text-muted">{member.email}</div>
+                                                </td>
+                                                <td className="px-3 text-right text-secondary tabular-nums">{member.lead_count}</td>
+                                                <td className="px-3 text-right text-secondary tabular-nums">{member.order_count}</td>
+                                                <td className="px-3"><span className={`badge ${member.status === 'active' ? 'badge-success' : 'badge-neutral'}`}>{member.status === 'active' ? t('Working') : t('Not working')}</span></td>
+                                                <td className="px-3 text-right">
+                                                    <button type="button" onClick={(e) => handleTransferClick(e, member)} className="btn btn-secondary h-8">{t('Move to another team')}</button>
+                                                </td>
+                                                <td className="pr-5 text-right"><ChevronRight size={16} className="inline-block text-muted group-hover:text-accent" aria-hidden="true" /></td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
                             </div>
-                            
-                            <div className="divide-y divide-border/50">
-                                {team.length === 0 ? (
-                                    <div className="p-12 text-center text-muted">No agents assigned to this cluster.</div>
-                                ) : (
-                                    team.map(member => (
-                                        <Link key={member.id} href={`/manager/team/${member.id}`}
-                                            className="flex items-center gap-6 px-6 py-4 hover:bg-surface-elevated/20 transition-all group">
-                                            <div className="w-10 h-10 rounded-full bg-accent/10 flex items-center justify-center text-accent font-bold">
-                                                {member.full_name?.charAt(0)}
-                                            </div>
-                                            
-                                            <div className="flex-1 min-w-0">
-                                                <h4 className="text-sm font-bold text-primary group-hover:text-accent transition-colors">{member.full_name}</h4>
-                                                <div className="flex items-center gap-4 mt-1">
-                                                    <span className="flex items-center gap-1.5 text-[11px] text-muted font-medium uppercase tracking-wide">
-                                                        <Mail size={10} /> {member.email}
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <div className="hidden sm:flex items-center gap-12 text-right px-8">
-                                                <div>
-                                                    <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Leads</p>
-                                                    <p className="text-sm font-bold text-primary">{member.lead_count}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Orders</p>
-                                                    <p className="text-sm font-bold text-primary">{member.order_count}</p>
-                                                </div>
-                                                <div>
-                                                    <p className="text-[10px] font-bold text-muted uppercase tracking-wider mb-0.5">Status</p>
-                                                    <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${member.status === 'active' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-slate-50 text-slate-500 border border-slate-200'}`}>
-                                                        {member.status}
-                                                    </span>
-                                                </div>
-                                                <button
-                                                    onClick={(e) => handleTransferClick(e, member)}
-                                                    className="px-2 py-1 bg-surface-elevated text-muted hover:text-accent border border-border rounded flex items-center gap-1.5 transition-all text-[10px] font-bold uppercase"
-                                                >
-                                                    <Shuffle size={12} />
-                                                    Transfer
-                                                </button>
-                                            </div>
-
-                                            <div className="text-border group-hover:text-accent transition-all group-hover:translate-x-1">
-                                                <ChevronRight size={18} />
-                                            </div>
-                                        </Link>
-                                    ))
-                                )}
-                            </div>
-                        </div>
+                        </section>
                     </div>
                 )}
             </div>
 
-            {/* Transfer Modal */}
             {isTransferModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
-                    <div className="bg-surface border border-border w-full max-w-md rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-                        <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-surface-elevated/30">
-                            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
-                                <Shuffle size={16} className="text-accent" />
-                                Operational Transfer Request
-                            </h3>
-                            <button onClick={() => setIsTransferModalOpen(false)} className="text-muted hover:text-primary transition-colors">
-                                <X size={18} />
-                            </button>
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" role="dialog" aria-modal="true" aria-label={t('Move to another team')}>
+                    <div className="w-full max-w-md rounded-lg border border-border bg-surface shadow-2xl">
+                        <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+                            <h2 className="text-[17px] font-semibold text-primary">{t('Move to another team')}</h2>
+                            <button type="button" aria-label={t('Close')} onClick={() => setIsTransferModalOpen(false)} className="rounded-md p-1 text-muted hover:text-primary"><X size={18} /></button>
                         </div>
-                        
-                        <div className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Asset</label>
-                                <div className="p-3 bg-surface-elevated/50 rounded-lg border border-border flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-full bg-accent/10 flex items-center justify-center text-accent text-xs font-bold">
-                                        {selectedMember?.full_name?.charAt(0)}
-                                    </div>
-                                    <span className="text-sm font-medium text-primary">{selectedMember?.full_name}</span>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Target Cluster</label>
-                                <select 
-                                    value={targetTeam}
-                                    onChange={(e) => setTargetTeam(e.target.value)}
-                                    className="w-full bg-surface-elevated border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all"
-                                >
-                                    <option value="">Select target cluster...</option>
-                                    {allTeams
-                                        .filter(t => t.id !== selectedMember?.team_id)
-                                        .map(t => (
-                                            <option key={t.id} value={t.id}>{t.name}</option>
-                                        ))
-                                    }
+                        <div className="space-y-4 px-6 py-5">
+                            <p className="text-[14px] font-medium text-primary">{selectedMember?.full_name}</p>
+                            <label className="block">
+                                <span className="mb-1 block text-[13px] text-muted">{t('Move to team')}</span>
+                                <select value={targetTeam} onChange={(e) => setTargetTeam(e.target.value)} className="input">
+                                    <option value="">{t('Choose a team')}</option>
+                                    {allTeams.filter((tm) => tm.id !== selectedMember?.team_id).map((tm) => (
+                                        <option key={tm.id} value={tm.id}>{tm.name}</option>
+                                    ))}
                                 </select>
-                            </div>
-
-                            <div>
-                                <label className="block text-[10px] font-bold text-muted uppercase tracking-wider mb-1.5">Strategic Justification</label>
-                                <textarea 
-                                    value={transferReason}
-                                    onChange={(e) => setTransferReason(e.target.value)}
-                                    placeholder="Explain the necessity of this transfer..."
-                                    rows={3}
-                                    className="w-full bg-surface-elevated border border-border rounded-lg px-4 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-accent/20 focus:border-accent transition-all resize-none"
-                                />
-                            </div>
+                            </label>
+                            <label className="block">
+                                <span className="mb-1 block text-[13px] text-muted">{t('Reason')}</span>
+                                <textarea value={transferReason} onChange={(e) => setTransferReason(e.target.value)} placeholder={t('Why should this person move?')} rows={3} className="input" />
+                            </label>
                         </div>
-
-                        <div className="px-6 py-4 bg-surface-elevated/30 border-t border-border flex gap-3">
-                            <button 
-                                onClick={() => setIsTransferModalOpen(false)}
-                                className="flex-1 px-4 py-2 text-sm font-bold text-muted hover:text-primary transition-colors"
-                            >
-                                Abort
-                            </button>
-                            <button 
-                                onClick={handleTransferSubmit}
-                                disabled={!targetTeam || isSubmitting}
-                                className="flex-1 px-4 py-2 bg-accent text-white rounded-lg text-sm font-bold hover:bg-accent-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                            >
-                                {isSubmitting ? 'Transmitting...' : 'Submit Request'}
-                                {!isSubmitting && <Check size={16} />}
+                        <div className="flex justify-end gap-2 border-t border-border-subtle px-6 py-4">
+                            <button type="button" onClick={() => setIsTransferModalOpen(false)} className="btn btn-secondary">{t('Cancel')}</button>
+                            <button type="button" onClick={handleTransferSubmit} disabled={!targetTeam || isSubmitting} className="btn btn-primary disabled:opacity-50">
+                                {isSubmitting ? t('Sending') : t('Send request')}
                             </button>
                         </div>
                     </div>

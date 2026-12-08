@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import api, { getActiveTeamId, setActiveTeamId } from '../services/api';
 
 export default function TeamSwitcher({ className = '' }) {
@@ -37,14 +38,14 @@ export default function TeamSwitcher({ className = '' }) {
   if (loading) return null;
   if (teams.length === 0) {
     return (
-      <span className={`text-[11px] text-muted font-medium ${className}`} title="Ask an admin to add you to a team">
+      <span className={`text-[13px] text-muted ${className}`} title="Ask an admin to add you to a team">
         No team
       </span>
     );
   }
 
   return (
-    <div className={className}>
+    <div className={`relative ${className}`}>
       <select
         value={value}
         onChange={(e) => {
@@ -55,7 +56,8 @@ export default function TeamSwitcher({ className = '' }) {
           window.location.reload();
         }}
 
-        className="h-9 px-3 rounded-md border border-border bg-surface text-sm text-primary font-semibold"
+        className="input !h-10 !w-auto appearance-none !pr-9 !text-[14px] !font-medium max-w-[12rem] truncate cursor-pointer"
+        aria-label="Active team"
       >
         <option value="" disabled>
           Select team
@@ -66,6 +68,7 @@ export default function TeamSwitcher({ className = '' }) {
           </option>
         ))}
       </select>
+      <ChevronDown size={14} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
     </div>
   );
 }

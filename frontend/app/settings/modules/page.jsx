@@ -151,27 +151,24 @@ export default function CustomModulesSettingsPage() {
   const selected = modules.find((m) => m.id === selectedId);
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-blue-600">Settings</Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
-            <Layers size={18} />
-            Custom modules
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Custom modules</h1>
+          <p className="page-subtitle">
             Company-defined objects with their own fields and records. Not extra fields on leads.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-6">
-        {error && <div className="text-sm text-red-600">{error}</div>}
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <div className="text-sm text-error">{error}</div>}
         {loading ? (
           <div className="text-sm text-slate-500">Loading…</div>
         ) : (
           <>
-            <form onSubmit={createMod} className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+            <form onSubmit={createMod} className="panel p-5 space-y-3">
               <div className="text-sm font-semibold text-slate-900 dark:text-white">New module</div>
               <div className="flex flex-wrap gap-2">
                 <input
@@ -179,26 +176,26 @@ export default function CustomModulesSettingsPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Sites"
-                  className="text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                  className="input w-auto"
                 />
                 <input
                   aria-label="Module slug"
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="sites"
-                  className="text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                  className="input w-auto"
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white disabled:opacity-50"
+                  className="btn btn-primary disabled:opacity-50"
                 >
                   <Plus size={12} /> Create
                 </button>
               </div>
             </form>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <div className="panel p-5">
               <div className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Modules</div>
               {modules.length === 0 ? (
                 <p className="text-xs text-slate-500">No modules yet.</p>
@@ -219,7 +216,7 @@ export default function CustomModulesSettingsPage() {
                         <button type="button" disabled={busy} onClick={() => toggleActive(mod)} className="text-xs text-slate-500">
                           {mod.is_active ? 'Deactivate' : 'Activate'}
                         </button>
-                        <button type="button" disabled={busy} onClick={() => removeMod(mod)} className="text-xs text-red-600" aria-label={`Delete ${mod.name}`}>
+                        <button type="button" disabled={busy} onClick={() => removeMod(mod)} className="text-xs text-error" aria-label={`Delete ${mod.name}`}>
                           <Trash2 size={12} />
                         </button>
                       </div>
@@ -230,7 +227,7 @@ export default function CustomModulesSettingsPage() {
             </div>
 
             {selected && (
-              <form onSubmit={addField} className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+              <form onSubmit={addField} className="panel p-5 space-y-3">
                 <div className="text-sm font-semibold text-slate-900 dark:text-white">Fields on {selected.name}</div>
                 {fields.length === 0 ? (
                   <p className="text-xs text-slate-500">No fields yet. Records still need a title.</p>
@@ -242,18 +239,18 @@ export default function CustomModulesSettingsPage() {
                   </ul>
                 )}
                 <div className="flex flex-wrap gap-2">
-                  <input aria-label="Field name" value={fieldName} onChange={(e) => setFieldName(e.target.value)} placeholder="Kind" className="text-sm rounded-md border border-slate-300 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-900" />
-                  <input aria-label="Field key" value={fieldKey} onChange={(e) => setFieldKey(e.target.value)} placeholder="kind" className="text-sm rounded-md border border-slate-300 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-900" />
-                  <select aria-label="Field type" value={fieldType} onChange={(e) => setFieldType(e.target.value)} className="text-sm rounded-md border border-slate-300 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-900">
+                  <input aria-label="Field name" value={fieldName} onChange={(e) => setFieldName(e.target.value)} placeholder="Kind" className="input w-auto" />
+                  <input aria-label="Field key" value={fieldKey} onChange={(e) => setFieldKey(e.target.value)} placeholder="kind" className="input w-auto" />
+                  <select aria-label="Field type" value={fieldType} onChange={(e) => setFieldType(e.target.value)} className="input w-auto">
                     <option value="text">text</option>
                     <option value="number">number</option>
                     <option value="date">date</option>
                     <option value="picklist">picklist</option>
                   </select>
                   {fieldType === 'picklist' && (
-                    <input aria-label="Picklist options" value={options} onChange={(e) => setOptions(e.target.value)} placeholder="Roof, Bath" className="text-sm rounded-md border border-slate-300 dark:border-slate-600 px-2 py-1.5 bg-white dark:bg-slate-900" />
+                    <input aria-label="Picklist options" value={options} onChange={(e) => setOptions(e.target.value)} placeholder="Roof, Bath" className="input w-auto" />
                   )}
-                  <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white disabled:opacity-50">Add field</button>
+                  <button type="submit" disabled={busy} className="btn btn-primary disabled:opacity-50">Add field</button>
                 </div>
               </form>
             )}

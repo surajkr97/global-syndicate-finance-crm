@@ -1,90 +1,69 @@
 'use client';
 
 import Link from 'next/link';
+import brand from '../lib/brand.cjs';
+import Guilloche from './brand/Guilloche';
+
+const SLIP_ROWS = [
+    { date: '01 Dec', particulars: 'Opening balance', amount: '', balance: '4,82,500' },
+    { date: '03 Dec', particulars: 'Processing fee, Mehta Logistics', amount: '15,000', balance: '4,97,500' },
+    { date: '04 Dec', particulars: 'Insurance premium, R. Nair', amount: '32,400', balance: '5,29,900' },
+];
 
 /**
- * Split auth chrome: teal blotter + desk mock on the left, form on the right.
- * Signature: stacked quote → paid invoice — the product metaphor, not generic SaaS glow.
+ * Split auth chrome: navy ink panel with the guilloche rosette, form on paper.
+ * The statement slip is decoration only, so it is hidden from assistive tech.
  */
-export default function AuthShell({ children, eyebrow = 'CRM for service businesses' }) {
+export default function AuthShell({ children }) {
     return (
         <div className="auth-shell">
-            <aside className="auth-panel" aria-hidden="false">
+            <aside className="auth-panel">
+                <Guilloche className="auth-panel-rosette" variant="rosette" />
                 <div className="auth-panel-inner">
                     <Link href="/" className="auth-panel-brand">
-                        <span className="brand-mark brand-mark--on-ink">P</span>
-                        <span className="auth-panel-brand-name">Perioxia</span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={brand.crestOnDarkSrc} alt={brand.name} width={640} height={473} className="auth-panel-crest" />
+                        <span className="auth-panel-brand-compact">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={brand.logoSrc} alt="" width={36} height={36} className="h-9 w-9" />
+                            <span className="auth-panel-brand-name">{brand.name}</span>
+                        </span>
                     </Link>
 
                     <div className="auth-panel-copy">
-                        <p className="auth-panel-eyebrow">{eyebrow}</p>
                         <h1 className="auth-panel-headline">
-                            Leads to paid invoices,
-                            <br />
-                            on one desk.
+                            Every client, every follow-up, every rupee in one place.
                         </h1>
                         <p className="auth-panel-sub">
-                            Capture the job, send the quote, collect with GST — without hopping tools.
+                            Your team handles loans, investments and insurance here. Sign in to see today&apos;s calls, follow-ups and collections.
                         </p>
                     </div>
 
-                    <div className="auth-desk" aria-hidden="true">
-                        <div className="auth-desk-stage">
-                            <div className="auth-paper auth-paper--quote">
-                                <div className="auth-paper-top">
-                                    <span>QUO-1092</span>
-                                    <span className="auth-paper-chip auth-paper-chip--muted">Sent</span>
-                                </div>
-                                <p className="auth-paper-client">Sharma Interiors</p>
-                                <div className="auth-paper-line">
-                                    <span>GEO Pro — monthly</span>
-                                    <span>₹8,500</span>
-                                </div>
-                                <div className="auth-paper-line auth-paper-line--faint">
-                                    <span>Valid 5 days</span>
-                                    <span>GST 18%</span>
-                                </div>
-                            </div>
-
-                            <div className="auth-paper auth-paper--invoice">
-                                <div className="auth-paper-top">
-                                    <span>INV-2841</span>
-                                    <span className="auth-paper-chip auth-paper-chip--paid">Paid</span>
-                                </div>
-                                <p className="auth-paper-client">Kitchen remodel · GST invoice</p>
-                                <div className="auth-paper-line">
-                                    <span>Remodel deposit</span>
-                                    <span className="amt">₹48,000</span>
-                                </div>
-                                <div className="auth-paper-line">
-                                    <span>Site survey</span>
-                                    <span className="amt">₹2,500</span>
-                                </div>
-                                <div className="auth-paper-total">
-                                    <span>Total collected</span>
-                                    <span>₹50,500</span>
-                                </div>
-                                <div className="auth-paper-meta">
-                                    <span>CGST + SGST</span>
-                                    <span>UPI · Axis ****4678</span>
-                                </div>
-                            </div>
+                    <div className="auth-slip" aria-hidden="true">
+                        <div className="auth-slip-head">
+                            <span>Collections this week</span>
+                            <span>Amount in ₹</span>
                         </div>
-
-                        <ol className="auth-flow">
-                            <li>
-                                <span className="auth-flow-dot" />
-                                Lead
-                            </li>
-                            <li>
-                                <span className="auth-flow-dot" />
-                                Quote
-                            </li>
-                            <li className="is-done">
-                                <span className="auth-flow-dot" />
-                                Paid
-                            </li>
-                        </ol>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Particulars</th>
+                                    <th className="num">Amount</th>
+                                    <th className="num">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {SLIP_ROWS.map((r) => (
+                                    <tr key={r.date}>
+                                        <td>{r.date}</td>
+                                        <td>{r.particulars}</td>
+                                        <td className="num">{r.amount}</td>
+                                        <td className="num">{r.balance}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </aside>

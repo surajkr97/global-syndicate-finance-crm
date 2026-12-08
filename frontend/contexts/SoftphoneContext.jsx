@@ -85,7 +85,7 @@ export function SoftphoneProvider({ children }) {
       const code = err?.code || err?.twilioError?.code;
       const raw = err?.message || 'Call error';
       const msg = code === 31005
-        ? 'Call failed (31005): Twilio rejected the call. Confirm TwiML App Voice URL is https://crm.perioxia.com/api/telephony/twilio/voice, Dial caller ID is your Twilio number (not a personal mobile), and on trial accounts the destination number is verified in Twilio.'
+        ? 'Call failed (31005): Twilio rejected the call. Confirm TwiML App Voice URL is https://<your-crm-domain>/api/telephony/twilio/voice, Dial caller ID is your Twilio number (not a personal mobile), and on trial accounts the destination number is verified in Twilio.'
         : raw;
       setError(msg);
       resetCallUi();
@@ -141,7 +141,7 @@ export function SoftphoneProvider({ children }) {
       }
       if (statusCode === 502) {
         setError(
-          'Twilio secrets cannot be read on this server. An admin must re-save the Auth Token and API Key Secret under Settings → Telephony (on crm.perioxia.com, not local).',
+          'Twilio secrets cannot be read on this server. An admin must re-save the Auth Token and API Key Secret under Settings → Telephony (on the live server, not local).',
         );
         return;
       }

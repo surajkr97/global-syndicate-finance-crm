@@ -146,14 +146,14 @@ export default function FinancialLedgerGrid({
                             {visibleColumns.map(col => (
                                 <th
                                     key={col.key}
-                                    className="px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider border-r border-slate-200 dark:border-slate-600 last:border-r-0 whitespace-nowrap"
+                                    className="px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 border-r border-slate-200 dark:border-slate-600 last:border-r-0 whitespace-nowrap"
                                     style={{ minWidth: col.width || '80px' }}
                                 >
                                     {col.label}
                                 </th>
                             ))}
                             {canEdit && (
-                                <th className="px-2 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider w-16 text-center">
+                                <th className="px-2 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 w-16 text-center">
                                     Actions
                                 </th>
                             )}
@@ -263,7 +263,7 @@ export default function FinancialLedgerGrid({
                                             <button
                                                 type="button"
                                                 onClick={() => handleDelete(row.id)}
-                                                className="p-1 text-slate-400 hover:text-red-600 rounded"
+                                                className="p-1 text-slate-400 hover:text-error rounded"
                                                 title="Delete"
                                             >
                                                 <Trash2 size={14} />

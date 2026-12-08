@@ -10,6 +10,9 @@ import LanguageToggle from './LanguageToggle';
 import { financeService } from '../services/financeService';
 import api from '../services/api';
 import { useLiveRefresh } from '../lib/useLiveRefresh';
+import brand from '../lib/brand.cjs';
+import BrandMark from './BrandMark';
+import Guilloche from './brand/Guilloche';
 import {
     LayoutDashboard,
     Users,
@@ -46,6 +49,7 @@ import {
     MessagesSquare,
     Building2,
     Layers,
+    PhoneCall,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -81,6 +85,7 @@ const ICON_MAP = {
     MessagesSquare,
     Building2,
     Layers,
+    PhoneCall,
 };
 
 const ROLE_NAVIGATION = {
@@ -90,6 +95,7 @@ const ROLE_NAVIGATION = {
         { name: 'Tasks', href: '/sales/tasks', icon: 'CheckSquare' },
         { name: 'Follow-ups', href: '/sales/follow-ups', icon: 'Calendar' },
         { name: 'Conversations', href: '/sales/conversations', icon: 'MessageCircle' },
+        { name: 'Calls', href: '/sales/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/sales/appointments', icon: 'Calendar' },
         { name: 'AI Assistant', href: '/sales/assistant', icon: 'Sparkles' },
         { category: 'Pipeline' },
@@ -125,6 +131,7 @@ const ROLE_NAVIGATION = {
         { name: 'Team', href: '/manager/team', icon: 'UsersRound' },
         { name: 'Tasks', href: '/manager/tasks', icon: 'CheckSquare' },
         { name: 'Conversations', href: '/manager/conversations', icon: 'MessageCircle' },
+        { name: 'Calls', href: '/manager/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/manager/appointments', icon: 'Calendar' },
         { name: 'AI Assistant', href: '/manager/assistant', icon: 'Sparkles' },
         { category: 'Pipeline' },
@@ -158,6 +165,7 @@ const ROLE_NAVIGATION = {
         { name: 'User Management', href: '/admin/users', icon: 'UsersRound' },
         { name: 'Team Management', href: '/admin/teams', icon: 'GitBranch' },
         { name: 'Approvals', href: '/admin/approvals', icon: 'UserCheck' },
+        { name: 'Calls', href: '/admin/calls', icon: 'PhoneCall' },
         { name: 'Audit Logs', href: '/admin/audit', icon: 'FileText' },
         { name: 'Products', href: '/admin/products', icon: 'ShoppingBag' },
         { name: 'Saved reports', href: '/reports', icon: 'BarChart3' },
@@ -189,6 +197,7 @@ const ROLE_NAVIGATION = {
         { name: 'Employee Lookup', href: '/md/employee-lookup', icon: 'UserSearch' },
         { name: 'Appointments', href: '/md/appointments', icon: 'Calendar' },
         { name: 'Conversations', href: '/md/conversations', icon: 'MessageCircle' },
+        { name: 'Calls', href: '/md/calls', icon: 'PhoneCall' },
         { name: 'AI Assistant', href: '/md/assistant', icon: 'Sparkles' },
         { category: 'Pipeline' },
         { name: 'Leads', href: '/md/leads', icon: 'Target' },
@@ -400,43 +409,52 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             {/* Mobile overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-primary/20 z-20 lg:hidden"
+                    className="fixed inset-0 bg-ink/40 z-40 lg:hidden"
                     onClick={() => setIsOpen(false)}
                 />
             )}
 
             {/* Sidebar */}
             <div
-                className={`fixed top-0 left-0 z-30 h-full bg-surface border-r border-border transition-[width] duration-200 ${isOpen ? 'w-60' : 'w-16'}`}
+                className={`sidebar-ink fixed top-0 left-0 z-50 h-full bg-ink text-white transition-[width,transform] duration-200 ${isOpen ? 'w-60 translate-x-0' : 'w-16 -translate-x-full lg:translate-x-0'}`}
             >
                 <div className="flex flex-col h-full">
-                    <div className={`flex items-center h-14 shrink-0 border-b border-border ${isOpen ? 'px-3 justify-between' : 'px-2 justify-center'}`}>
+                    <div className={`relative flex items-center h-16 shrink-0 overflow-hidden border-b border-white/10 ${isOpen ? 'pl-4 pr-2 justify-between' : 'justify-center'}`}>
                         {isOpen && (
-                            <Link
-                                href="/"
-                                className="flex items-center gap-2.5 min-w-0 text-primary hover:opacity-80 transition-opacity"
-                            >
-                                <span className="brand-mark shrink-0">P</span>
-                                <span className="font-display text-[15px] font-semibold tracking-tight truncate">Perioxia</span>
-                            </Link>
+                            <Guilloche
+                                className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 text-brass-400 opacity-[0.14]"
+                                variant="rosette"
+                            />
                         )}
-                        <button
-                            onClick={() => setIsOpen(!isOpen)}
-                            className="p-1.5 rounded-md hover:bg-surface-elevated text-muted hover:text-primary transition-colors"
-                            aria-label={isOpen ? t('Collapse sidebar') : t('Expand sidebar')}
+                        <Link
+                            href="/"
+                            className="relative flex items-center gap-2.5 min-w-0 text-white hover:text-white rounded-md"
+                            aria-label={brand.name}
                         >
-                            {isOpen ? <PanelLeftClose size={16} /> : <Menu size={16} />}
-                        </button>
+                            <BrandMark />
+                            {isOpen && (
+                                <span className="font-display text-[14px] font-semibold leading-tight truncate max-w-[8.5rem]" style={{ fontStretch: '90%' }} title={brand.name}>{brand.name}</span>
+                            )}
+                        </Link>
+                        {isOpen && (
+                            <button
+                                onClick={() => setIsOpen(!isOpen)}
+                                className="relative p-1.5 rounded-md text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                                aria-label={t('Collapse sidebar')}
+                            >
+                                <PanelLeftClose size={16} />
+                            </button>
+                        )}
                     </div>
 
-                    <nav className="flex-1 px-2 py-3 space-y-0.5 overflow-y-auto">
+                    <nav className="sidebar-scroll flex-1 px-2.5 py-2 space-y-0.5 overflow-y-auto">
                         {ledgerError && (
-                            <div className="mb-3 px-3 py-2 rounded-lg bg-red-500/10 border border-red-500/20">
-                                <p className="text-xs text-red-600 dark:text-red-400 mb-2">{ledgerError}</p>
+                            <div className="mb-3 px-3 py-2 rounded-md bg-white/5 border border-white/15">
+                                <p className="text-xs text-white/80 mb-2">{ledgerError}</p>
                                 <button
                                     type="button"
                                     onClick={fetchLedgers}
-                                    className="text-xs font-medium text-red-600 dark:text-red-400 hover:underline"
+                                    className="text-xs font-medium text-brass-400 hover:underline"
                                 >
                                     Retry
                                 </button>
@@ -448,7 +466,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                                 return isOpen && (
                                     <div
                                         key={`cat-${idx}`}
-                                        className="pt-3.5 pb-1 px-2.5 text-[11px] font-medium text-muted"
+                                        className="pt-5 pb-1.5 px-3 text-[12px] font-medium text-white/50"
                                     >
                                         {t(item.category)}
                                     </div>
@@ -484,7 +502,16 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                     </nav>
 
                     {/* Footer */}
-                    <div className="p-2 border-t border-border shrink-0">
+                    <div className="p-2.5 border-t border-white/10 shrink-0 space-y-0.5">
+                        {!isOpen && (
+                            <button
+                                onClick={() => setIsOpen(true)}
+                                className="w-full flex items-center justify-center h-9 rounded-md text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                                aria-label={t('Expand sidebar')}
+                            >
+                                <Menu size={16} />
+                            </button>
+                        )}
                         <LanguageToggle isOpen={isOpen} />
                     </div>
                 </div>
@@ -518,19 +545,17 @@ function NavItem({ item, isActive, Icon, isOpen, pathname, t = (s) => s, badge =
             <div className="mb-0.5">
                 <button
                     onClick={handleClick}
-                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-colors group ${isActive && !expanded
-                        ? 'bg-accent-subtle text-accent'
-                        : 'text-secondary hover:bg-surface-elevated hover:text-primary'
-                        }`}
+                    aria-expanded={expanded}
+                    className={`nav-item group ${isActive && !expanded ? 'is-active' : ''} ${!isOpen ? 'justify-center px-0' : ''}`}
                 >
                     <Icon
                         size={16}
                         strokeWidth={1.75}
-                        className={`${isActive ? 'text-accent' : 'text-muted group-hover:text-primary'}`}
+                        className="nav-icon"
                     />
                     {isOpen && (
                         <>
-                            <span className={`text-[13px] flex-1 text-left ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                            <span className={`text-[14px] flex-1 text-left ${isActive ? 'font-semibold' : 'font-medium'}`}>
                                 {label}
                             </span>
                             {/* Chevron */}
@@ -546,16 +571,16 @@ function NavItem({ item, isActive, Icon, isOpen, pathname, t = (s) => s, badge =
 
                 {/* Submenu (Refinement) */}
                 {isOpen && expanded && (
-                    <div className="mt-0.5 ml-4 pl-2.5 border-l border-border space-y-0.5">
+                    <div className="mt-0.5 ml-[2.25rem] space-y-0.5">
                         {item.children.map(child => {
                             const isChildActive = pathname === child.href;
                             return (
                                 <Link
                                     key={child.name}
                                     href={child.href}
-                                    className={`block text-[13px] py-1.5 px-2 rounded-md transition-colors ${isChildActive
-                                        ? 'text-accent font-medium bg-accent-subtle'
-                                        : 'text-muted hover:text-primary hover:bg-surface-elevated'
+                                    className={`block text-[13.5px] py-1.5 px-2.5 rounded-md transition-colors ${isChildActive
+                                        ? 'text-white font-medium bg-white/[0.08]'
+                                        : 'text-white/60 hover:text-white hover:bg-white/[0.05]'
                                         }`}
                                 >
                                     {child.name}
@@ -572,23 +597,21 @@ function NavItem({ item, isActive, Icon, isOpen, pathname, t = (s) => s, badge =
         <Link
             href={item.href}
             title={!isOpen ? label : undefined}
-            className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-colors group ${isActive
-                ? 'bg-accent-subtle text-accent'
-                : 'text-secondary hover:bg-surface-elevated hover:text-primary'
-                } ${!isOpen ? 'justify-center px-0' : ''}`}
+            aria-current={isActive ? 'page' : undefined}
+            className={`nav-item group ${isActive ? 'is-active' : ''} ${!isOpen ? 'justify-center px-0' : ''}`}
         >
             <Icon
                 size={16}
                 strokeWidth={1.75}
-                className={`${isActive ? 'text-accent' : 'text-muted group-hover:text-primary'}`}
+                className="nav-icon"
             />
             {isOpen && (
-                <span className={`text-[13px] flex-1 ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                <span className={`text-[14px] flex-1 ${isActive ? 'font-semibold' : 'font-medium'}`}>
                     {label}
                 </span>
             )}
             {isOpen && badge != null && (
-                <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-accent-subtle text-accent tabular-nums">
+                <span className="nav-count">
                     {badge}
                 </span>
             )}

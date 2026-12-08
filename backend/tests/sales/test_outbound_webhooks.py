@@ -64,9 +64,9 @@ def test_lead_created_posts_signed_payload(client, db, monkeypatch):
     assert resp.status_code == 201, resp.text
     assert len(calls) == 1
     assert calls[0]["url"] == "https://hooks.example.com/crm"
-    assert calls[0]["headers"]["X-Perioxia-Event"] == "lead.created"
+    assert calls[0]["headers"]["X-CRM-Event"] == "lead.created"
     digest = hmac.new(secret.encode(), calls[0]["content"], hashlib.sha256).hexdigest()
-    assert calls[0]["headers"]["X-Perioxia-Signature"] == f"sha256={digest}"
+    assert calls[0]["headers"]["X-CRM-Signature"] == f"sha256={digest}"
 
 
 def test_wrong_event_is_not_delivered(client, db, monkeypatch):
@@ -119,7 +119,7 @@ def test_deal_stage_and_invoice_paid(client, db, monkeypatch):
     events = []
 
     def capture(url, headers, content, timeout):
-        events.append(headers["X-Perioxia-Event"])
+        events.append(headers["X-CRM-Event"])
 
         class R:
             status_code = 200

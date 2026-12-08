@@ -7,7 +7,7 @@ import calendar
 
 from app.database import get_db
 from app.services.sales.recycle import hide_deleted_lead_rows
-from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, is_platform_admin, get_active_team_id
+from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.client import Client
@@ -35,8 +35,6 @@ def _role_str(user: User) -> str:
 
 
 def require_md(current_user: User = Depends(get_current_user)) -> User:
-    if is_platform_admin(current_user):
-        return current_user
     if _role_str(current_user) not in MD_ROLES:
         raise HTTPException(status_code=403, detail="MD access required")
     return current_user
@@ -123,11 +121,11 @@ def get_md_dashboard(
     stalled_leads = lead_q.filter(Lead.status.in_(WORKING_LEAD_STATUSES), Lead.created_at < d14_ago).count()
     ai_brief = []
     if overdue_inv_count > 0:
-        ai_brief.append({"id": 1, "title": "Revenue Risk", "summary": f"{overdue_inv_count} invoice(s) are overdue. Review immediately.", "link": "/md/invoices"})
+        ai_brief.append({"id": 1, "title": "Revenue Risk", "summary": "1 invoice is overdue" if overdue_inv_count == 1 else f"{overdue_inv_count} invoices are overdue", "link": "/md/invoices"})
     if stalled_leads > 0:
-        ai_brief.append({"id": 2, "title": "Pipeline Stagnation", "summary": f"{stalled_leads} lead(s) have been stalled for 14+ days.", "link": "/md/leads"})
+        ai_brief.append({"id": 2, "title": "Pipeline Stagnation", "summary": "1 lead has not moved in over 14 days" if stalled_leads == 1 else f"{stalled_leads} leads have not moved in over 14 days", "link": "/md/leads"})
     if not ai_brief:
-        ai_brief.append({"id": 1, "title": "All Clear", "summary": "No critical alerts. Pipeline and finances are healthy.", "link": "/md/dashboard"})
+        ai_brief.append({"id": 1, "title": "All Clear", "summary": "Nothing needs your attention right now", "link": "/md/dashboard"})
     
     return {
         "kpis": [
@@ -902,9 +900,6 @@ def get_monthly_performance(
     """
     Monthly performance leaderboard (1st to end of month).
     """
-    if is_platform_admin(current_user):
-        raise HTTPException(status_code=403, detail="Company context required")
-
     start, end = _month_range_utc(year, month)
 
     # Sales users in the company

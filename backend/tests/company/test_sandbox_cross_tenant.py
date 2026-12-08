@@ -2,7 +2,6 @@
 
 import pytest
 
-from app.services.billing.seed import seed_plans
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company
@@ -11,7 +10,6 @@ from tests.helpers.factories import create_company
 @pytest.fixture(autouse=True)
 def _reset_and_seed(db):
     auth_limiter._buckets.clear()
-    seed_plans(db)
     yield
 
 

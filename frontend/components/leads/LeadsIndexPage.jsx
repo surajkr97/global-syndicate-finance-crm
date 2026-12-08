@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from 'react';
 import { useSearchParams, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { formatDistanceToNow, parseISO, differenceInDays } from 'date-fns';
-import { motion, AnimatePresence } from 'framer-motion';
 import api from '../../services/api';
 import { normalizeLeadStatus } from '../../lib/leadStatus';
 import { leadsHomePath, unassignedLeadsPath } from '../../lib/leadsPaths';
@@ -16,17 +15,28 @@ import { useNotification } from '../../contexts/NotificationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
 import Skeleton, { TableRowSkeleton } from '../shared/Skeleton';
+import Tabs from '../ui/Tabs';
+import Menu from '../ui/Menu';
+import SearchBox from '../ui/SearchBox';
 import {
-  Plus, ChevronRight, Filter, Briefcase, Upload, Undo2
+  Plus, ChevronRight, Upload
 } from 'lucide-react';
 
 const ASSIGNMENT_TABS = [
   { id: 'claimed', label: 'Claimed' },
   { id: 'open', label: 'Open' },
-  { id: 'all', label: 'All Leads' },
+  { id: 'all', label: 'All leads' },
 ];
 
 const PAGE_SIZE = 50;
+
+const TONE_DOT = {
+  bad: 'bg-error',
+  good: 'bg-success',
+  info: 'bg-accent',
+  warn: 'bg-warning',
+  quiet: 'bg-border-strong',
+};
 
 const STATUS_STYLES = {
   'Active': 'badge-info',
@@ -193,8 +203,6 @@ export default function Leads() {
     }
   };
 
-  const filteredLeads = leads;
-
   const safeParseISO = (s) => {
     if (!s || typeof s !== 'string') return null;
     try {
@@ -206,22 +214,22 @@ export default function Leads() {
   };
 
   const getEngagementSignal = (lead) => {
-    if (!now) return { text: '', color: '' };
+    if (!now) return { text: '', tone: 'quiet' };
     const nextTaskDate = safeParseISO(lead.next_task);
     if (nextTaskDate) {
       const daysDiff = differenceInDays(nextTaskDate, now);
-      if (daysDiff < 0) return { text: 'Follow-up overdue', color: 'text-red-600 font-semibold' };
-      if (daysDiff === 0) return { text: 'Follow-up today', color: 'text-emerald-600 font-semibold' };
+      if (daysDiff < 0) return { text: 'Follow-up overdue', tone: 'bad' };
+      if (daysDiff === 0) return { text: 'Follow-up today', tone: 'good' };
     }
     const lastResp = safeParseISO(lead.last_response_at);
-    if (lastResp) return { text: `Responded ${formatDistanceToNow(lastResp, { addSuffix: true })}`, color: 'text-blue-600 font-medium' };
+    if (lastResp) return { text: `Responded ${formatDistanceToNow(lastResp, { addSuffix: true })}`, tone: 'info' };
     const lastContact = safeParseISO(lead.last_contacted_at);
     if (lastContact) {
       const daysSinceContact = differenceInDays(now, lastContact);
-      if (daysSinceContact > 2) return { text: 'Awaiting response', color: 'text-amber-600 font-medium' };
-      return { text: `Contacted ${daysSinceContact === 0 ? 'today' : daysSinceContact + ' days ago'}`, color: 'text-slate-500' };
+      if (daysSinceContact > 2) return { text: 'Awaiting response', tone: 'warn' };
+      return { text: `Contacted ${daysSinceContact === 0 ? 'today' : daysSinceContact + ' days ago'}`, tone: 'quiet' };
     }
-    return { text: '', color: '' };
+    return { text: '', tone: 'quiet' };
   };
 
   if (loading && leads.length === 0) {
@@ -255,202 +263,158 @@ export default function Leads() {
     );
   }
 
+  const showOwner = user?.role !== 'sales';
+  const gridCols = showOwner
+    ? 'lg:grid-cols-[minmax(0,2.2fr)_110px_minmax(0,1.6fr)_minmax(0,1fr)_20px]'
+    : 'lg:grid-cols-[minmax(0,2.2fr)_110px_minmax(0,1.6fr)_20px]';
+
+  const moreItems = [
+    { label: t('Unassigned Pool'), href: unassignedLeadsPath(pathname) },
+    { label: t('Trash'), href: `${basePath}/trash` },
+    ...(canUndo ? [{ label: t('Undo last import'), onClick: undo, disabled: undoing }] : []),
+    ...(formMeta ? [
+      { label: copied ? t('Copied') : t('Copy website form link'), onClick: copyFormLink },
+      { label: copiedWidget ? t('Copied') : t('Copy chat widget code'), onClick: copyWidgetSnippet },
+    ] : []),
+  ];
+
   return (
     <div className="min-h-[calc(100vh-56px)] bg-page flex flex-col">
       <div className="page-header">
         <div>
           <h1 className="page-title">{t('Leads')}</h1>
-          <p className="page-subtitle">{t('Track and assign conversations')}</p>
+          <p className="page-subtitle">{t('People who have shown interest but are not clients yet')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
-            {formMeta && (
-              <div className="hidden md:flex items-center gap-2">
-                {canEditForm && Array.isArray(formMeta.teams) && formMeta.teams.length > 0 && (
-                  <select
-                    value={formMeta.default_team_id ?? ''}
-                    onChange={onDefaultTeamChange}
-                    className="h-8 text-[13px] border border-border rounded-md px-2 bg-surface text-primary"
-                    aria-label="Website form default team"
-                  >
-                    <option value="">No team</option>
-                    {formMeta.teams.map((t) => (
-                      <option key={t.id} value={t.id}>{t.name}</option>
-                    ))}
-                  </select>
-                )}
-                <button
-                  type="button"
-                  onClick={copyFormLink}
-                  className="btn btn-secondary h-8"
+          <Menu
+            label={t('More')}
+            items={moreItems}
+            footer={formMeta && canEditForm && Array.isArray(formMeta.teams) && formMeta.teams.length > 0 ? (
+              <label className="block text-[13px] text-muted">
+                {t('Team for website form leads')}
+                <select
+                  value={formMeta.default_team_id ?? ''}
+                  onChange={onDefaultTeamChange}
+                  className="mt-1 h-9 w-full text-[13px] border border-border-strong rounded-md px-2 bg-surface text-primary"
+                  aria-label="Website form default team"
                 >
-                  {copied ? t('Copied') : t('Website form')}
-                </button>
-                <button
-                  type="button"
-                  onClick={copyWidgetSnippet}
-                  className="btn btn-secondary h-8"
-                >
-                  {copiedWidget ? t('Copied') : t('Chat widget')}
-                </button>
-              </div>
-            )}
-            <Link
-              href={unassignedLeadsPath(pathname)}
-              className="h-8 px-3 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary hover:bg-surface-elevated inline-flex items-center"
-            >
-              {t('Unassigned Pool')}
-            </Link>
-            <Link
-              href={`${basePath}/trash`}
-              className="btn btn-secondary h-8"
-            >
-              {t('Trash')}
-            </Link>
-            {canUndo && (
-              <button
-                type="button"
-                onClick={undo}
-                disabled={undoing}
-                className="btn btn-secondary h-8 disabled:opacity-50"
-              >
-                <Undo2 size={14} /> {t('Undo last import')}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsImportOpen(true)}
-              className="btn btn-secondary h-8"
-            >
-              <Upload size={14} /> {t('Import CSV')}
-            </button>
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="btn btn-primary h-8"
-            >
-              <Plus size={14} strokeWidth={2.25} /> {t('Add Lead')}
-            </button>
-        </div>
-      </div>
-
-      <div className="bg-surface border-b border-border sticky top-0 z-10">
-        <div className="max-w-[72rem] mx-auto px-6 py-2 flex items-center gap-1.5 overflow-x-auto">
-            <Filter size={13} strokeWidth={2} className="text-muted mr-1 shrink-0" />
-            {ASSIGNMENT_TABS.map(tab => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setPage(0);
-                }}
-                className={`px-2.5 py-1 text-[13px] font-medium rounded-md transition-colors whitespace-nowrap ${activeTab === tab.id
-                  ? 'bg-primary text-surface'
-                  : 'text-muted hover:bg-surface-elevated hover:text-primary'
-                  }`}
-              >
-                {t(tab.label)}
-              </button>
-            ))}
-            <input
-              type="search"
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              placeholder={t('Search leads...')}
-              aria-label={t('Search leads...')}
-              className="ml-auto h-8 w-56 shrink-0 text-[13px] border border-border rounded-md px-2 bg-surface text-primary"
-            />
+                  <option value="">{t('No team')}</option>
+                  {formMeta.teams.map((team) => (
+                    <option key={team.id} value={team.id}>{team.name}</option>
+                  ))}
+                </select>
+              </label>
+            ) : null}
+          />
+          <button
+            type="button"
+            onClick={() => setIsImportOpen(true)}
+            className="btn btn-secondary"
+          >
+            <Upload size={14} aria-hidden="true" /> {t('Import')}
+          </button>
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="btn btn-primary"
+          >
+            <Plus size={14} strokeWidth={2.25} aria-hidden="true" /> {t('Add lead')}
+          </button>
         </div>
       </div>
 
       <div className="page-body flex-1 w-full">
-        <div className="panel">
-          <div className="hidden lg:flex items-center gap-4 px-4 py-2 border-b border-border">
-            <div className="w-[30%] text-[12px] font-medium text-muted">{t('Lead')}</div>
-            <div className="w-[20%] text-[12px] font-medium text-muted text-center">{t('Status')}</div>
-            <div className="flex-1 text-[12px] font-medium text-muted">{t('Next step')}</div>
-            <div className="w-8"></div>
-          </div>
-          <div className="divide-y divide-border/50">
-            <AnimatePresence mode="popLayout">
-              {filteredLeads.length === 0 ? (
-                <motion.div 
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="p-12 text-center text-muted text-[13px] font-medium italic"
-                >
-                  {t('No leads found in this view.')}
-                </motion.div>
-              ) : (
-                filteredLeads.map((lead) => {
-                  const signal = getEngagementSignal(lead);
-                  const isMuted = ['Converted', 'Lost', 'Lost Client'].includes(lead.status);
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border">
+          <Tabs
+            className="flex-1 min-w-[15rem]"
+            label={t('Lead list')}
+            value={activeTab}
+            onChange={(id) => { setActiveTab(id); setPage(0); }}
+            tabs={ASSIGNMENT_TABS.map((tab) => ({ ...tab, label: t(tab.label) }))}
+          />
+          <SearchBox
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder={t('Search leads')}
+            className="w-full sm:w-64 mb-1.5"
+          />
+        </div>
 
-                  return (
-                    <motion.div
-                      key={lead.id}
-                      layout
-                      initial={{ opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      exit={{ opacity: 0, x: 10 }}
-                      transition={{ duration: 0.2 }}
-                    >
-                      <Link href={`${basePath}/${lead.id}`} className={`flex items-center gap-4 px-4 py-2.5 hover:bg-surface-elevated transition-colors group ${isMuted ? 'opacity-50' : ''}`}>
-                        <div className="w-[30%] min-w-[180px]">
-                          <div className="flex items-center gap-2">
-                            <p className={`text-[13px] font-medium truncate ${isMuted ? 'text-muted' : 'text-primary'}`}>{lead.name}</p>
-                            {!lead.assigned_to_id && (
-                              <span className="badge badge-warning shrink-0">Open</span>
-                            )}
-                          </div>
-                          {lead.company && (
-                            <p className="text-[12px] text-muted truncate flex items-center gap-1 mt-0.5">
-                              <Briefcase size={11} strokeWidth={2} /> {lead.company}
-                            </p>
-                          )}
-                          {user?.role !== 'sales' && lead.assigned_to_name && (
-                            <p className="text-[12px] text-muted truncate mt-0.5">
-                              {t('Owner')}: {lead.assigned_to_name}
-                            </p>
-                          )}
-                        </div>
-                        <div className="w-[20%] flex justify-center">
-                          <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
-                            {t(lead.status === 'Converted' ? 'Client' : lead.status)}
-                          </span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          {signal.text && (
-                            <span className={`text-[12px] font-bold ${isMuted ? 'text-muted' : signal.color.replace('font-semibold', '').replace('font-medium', '')} truncate block`}>
-                              {signal.text}
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-muted group-hover:text-accent transition-all translate-x-0 group-hover:translate-x-1">
-                          <ChevronRight size={14} strokeWidth={2.5} />
-                        </div>
-                      </Link>
-                    </motion.div>
-                  )
-                })
-              )}
-            </AnimatePresence>
+        <div className="panel mt-4">
+          <div className={`hidden lg:grid ${gridCols} items-center gap-4 px-5 h-10 border-b border-border bg-surface-elevated text-[13px] text-muted`}>
+            <div>{t('Lead')}</div>
+            <div>{t('Status')}</div>
+            <div>{t('Next step')}</div>
+            {showOwner && <div>{t('Owner')}</div>}
+            <div />
+          </div>
+          <div className="divide-y divide-border-subtle">
+            {leads.length === 0 ? (
+              <div className="py-16 text-center text-muted text-[14px]">
+                {search ? t('No leads match your search. Try a name, company or phone number.') : t('No leads in this view yet. Add a lead or import a file to get started.')}
+              </div>
+            ) : (
+              leads.map((lead) => {
+                const signal = getEngagementSignal(lead);
+                const isMuted = ['Converted', 'Lost', 'Lost Client'].includes(lead.status);
+
+                return (
+                  <Link
+                    key={lead.id}
+                    href={`${basePath}/${lead.id}`}
+                    className={`group grid grid-cols-[minmax(0,1fr)_auto] ${gridCols} items-center gap-x-4 gap-y-1 px-5 py-2.5 min-h-[56px] hover:bg-surface-elevated focus-visible:bg-surface-elevated focus-visible:outline-none ${isMuted ? 'opacity-60' : ''}`}
+                  >
+                    <div className="min-w-0 col-start-1">
+                      <div className="flex items-center gap-2">
+                        <p className="text-[14px] font-medium text-primary truncate">{lead.name}</p>
+                        {!lead.assigned_to_id && (
+                          <span className="badge badge-warning shrink-0">{t('Open')}</span>
+                        )}
+                      </div>
+                      {lead.company && (
+                        <p className="text-[13px] text-muted truncate">{lead.company}</p>
+                      )}
+                    </div>
+                    <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto">
+                      <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
+                        {t(lead.status === 'Converted' ? 'Client' : lead.status)}
+                      </span>
+                    </div>
+                    <div className="col-span-2 lg:col-auto min-w-0">
+                      {signal.text && (
+                        <span className="flex items-center gap-2 text-[13px] text-secondary min-w-0">
+                          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full shrink-0 ${TONE_DOT[signal.tone]}`} />
+                          <span className="truncate">{signal.text}</span>
+                        </span>
+                      )}
+                    </div>
+                    {showOwner && (
+                      <div className="hidden lg:block text-[13px] text-secondary truncate">
+                        {lead.assigned_to_name || <span className="text-muted">{t('Unassigned')}</span>}
+                      </div>
+                    )}
+                    <ChevronRight size={16} aria-hidden="true" className="hidden lg:block text-muted group-hover:text-accent" />
+                  </Link>
+                );
+              })
+            )}
           </div>
         </div>
-      </div>
 
-      <div className="max-w-[72rem] mx-auto px-6 mt-3 flex items-center justify-between pb-6 w-full">
-        <span className="text-[12px] text-muted tabular-nums">
-          {total > PAGE_SIZE ? `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, total)} / ` : ''}{total} {t('Leads')}
-        </span>
-        {total > PAGE_SIZE && (
-          <div className="flex items-center gap-2">
-            <button type="button" className="btn btn-secondary h-8 disabled:opacity-50" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
-              {t('Previous')}
-            </button>
-            <button type="button" className="btn btn-secondary h-8 disabled:opacity-50" disabled={(page + 1) * PAGE_SIZE >= total} onClick={() => setPage((p) => p + 1)}>
-              {t('Next')}
-            </button>
-          </div>
-        )}
+        <div className="mt-3 flex items-center justify-between">
+          <span className="text-[13px] text-muted tabular-nums">
+            {total > PAGE_SIZE ? `${page * PAGE_SIZE + 1}–${Math.min((page + 1) * PAGE_SIZE, total)} / ` : ''}{total} {t('Leads')}
+          </span>
+          {total > PAGE_SIZE && (
+            <div className="flex items-center gap-2">
+              <button type="button" className="btn btn-secondary disabled:opacity-50" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+                {t('Previous')}
+              </button>
+              <button type="button" className="btn btn-secondary disabled:opacity-50" disabled={(page + 1) * PAGE_SIZE >= total} onClick={() => setPage((p) => p + 1)}>
+                {t('Next')}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       <LeadModal

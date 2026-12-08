@@ -1,19 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import api from '@/services/api';
-import {
-    Users,
-    UserX,
-    UsersRound,
-    Clock,
-    AlertCircle,
-    ChevronRight
-} from 'lucide-react';
+import MissedCallsTile from '@/components/calls/MissedCallsTile';
+import Link from 'next/link';
+import { CheckCircle, ChevronRight } from 'lucide-react';
+import { useT } from '@/contexts/LocaleContext';
+import StatementStrip from '@/components/dashboard/StatementStrip';
+import DashPanel from '@/components/dashboard/DashPanel';
 
 export default function AdminDashboard() {
-    const router = useRouter();
+    const t = useT();
     const [loading, setLoading] = useState(true);
     const [data, setData] = useState(null);
     const [error, setError] = useState(null);
@@ -54,12 +51,13 @@ export default function AdminDashboard() {
 
     if (error) {
         return (
-            <div className="mx-auto max-w-[1360px] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
-                <div className="mt-8 flex flex-col items-center gap-3">
-                    <div className="text-sm font-bold text-red-600 uppercase tracking-widest">{error}</div>
+            <div className="flex h-[calc(100vh-56px)] items-center justify-center bg-page">
+                <div className="flex flex-col items-center gap-3">
+                    <div className="text-[13px] text-error">{error}</div>
                     <button
+                        type="button"
                         onClick={() => window.location.reload()}
-                        className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black uppercase tracking-tight"
+                        className="btn btn-primary"
                     >
                         Retry
                     </button>
@@ -68,108 +66,111 @@ export default function AdminDashboard() {
         );
     }
 
+    const stripItems = data.stats.map((stat) => ({
+        key: stat.id,
+        label: t(STAT_LABELS[stat.label] || stat.label),
+        value: stat.value,
+        href: stat.route,
+    }));
+
     return (
-        <div className="mx-auto max-w-[1360px] space-y-4 pb-8 px-4 sm:px-6 text-primary">
-
-            <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-primary">Admin</h1>
-                <p className="text-sm text-muted mt-0.5">Users, teams, and approvals</p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-                {data.stats.map((stat) => (
-                    <div
-                        key={stat.id}
-                        onClick={() => router.push(stat.route)}
-                        className="bg-surface rounded-lg border border-border p-3 cursor-pointer hover:border-border-strong transition-colors"
-                    >
-                        <div className="text-[12px] font-medium text-muted mb-1">{stat.label}</div>
-                        <div className="font-mono text-[22px] font-semibold text-primary tabular-nums">{stat.value}</div>
-                    </div>
-                ))}
-            </div>
-
-            {/* Action Required + Recent Activity */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-
-                {/* Action Required */}
-                <div className="bg-surface rounded-lg border border-border">
-                    <div className="flex items-center gap-2 px-4 py-3 border-b border-border">
-                        <AlertCircle size={16} className="text-warning" />
-                        <h3 className="text-sm font-semibold text-primary">Action Required</h3>
-                    </div>
-                    <div className="divide-y divide-border">
-                        {data.actionRequired.length === 0 ? (
-                            <div className="px-4 py-10 text-center">
-                                <p className="text-sm text-muted">Nothing waiting right now</p>
-                            </div>
-                        ) : data.actionRequired.map((item) => (
-                            <div
-                                key={item.id}
-                                onClick={() => router.push(item.link)}
-                                className="group flex items-center justify-between px-4 py-2.5 hover:bg-surface-elevated cursor-pointer transition-colors"
-                            >
-                                <div className="flex items-center gap-2">
-                                    <div className={`w-1.5 h-1.5 rounded-full ${item.type === 'invite' ? 'bg-info' : item.type === 'reassign' ? 'bg-warning' : 'bg-error'}`}></div>
-                                    <span className="text-sm text-secondary">{item.title}</span>
-                                </div>
-                                <ChevronRight size={14} className="text-muted group-hover:text-primary transition-colors" />
-                            </div>
-                        ))}
-                    </div>
+        <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
+            <div className="page-header">
+                <div>
+                    <h1 className="page-title">Admin</h1>
+                    <p className="page-subtitle">{t('Staff, teams and things waiting for you')}</p>
                 </div>
+            </div>
 
-                {/* Recent Activity */}
-                <div className="bg-surface rounded-lg border border-border">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <div className="flex items-center gap-2">
-                            <Clock size={16} className="text-muted" />
-                            <h3 className="text-sm font-semibold text-primary">Recent Activity</h3>
-                        </div>
-                        <button
-                            onClick={() => router.push('/admin/audit')}
-                            className="text-xs font-medium text-muted hover:text-primary"
-                        >
-                            View All
-                        </button>
-                    </div>
-                    <div className="divide-y divide-border max-h-[280px] overflow-y-auto">
+            <div className="page-body space-y-5">
+                <StatementStrip title={t('Summary')} items={stripItems}>
+                    <MissedCallsTile role="admin" />
+                </StatementStrip>
+
+                <div className="grid grid-cols-12 items-start gap-5">
+                    <DashPanel className="col-span-12 lg:col-span-5" title={t('Waiting for you')}>
+                        {data.actionRequired.length === 0 ? (
+                            <div className="px-6 py-10 text-center">
+                                <CheckCircle className="mx-auto mb-3 text-success" size={22} strokeWidth={1.75} />
+                                <h3 className="text-[15px] font-medium text-primary">{t('Nothing waiting right now')}</h3>
+                                <p className="mx-auto mt-1 max-w-xs text-[14px] text-muted">
+                                    {t('New invites and transfer requests will show up here.')}
+                                </p>
+                                <Link href="/admin/users" className="btn btn-secondary mt-4">{t('Invite a user')}</Link>
+                            </div>
+                        ) : (
+                            <ul className="divide-y divide-border-subtle">
+                                {data.actionRequired.map((item) => (
+                                    <li key={item.id}>
+                                        <Link
+                                            href={item.link}
+                                            className="group flex min-h-[52px] items-center gap-3 px-5 transition-colors hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                                        >
+                                            <span className={`h-2 w-2 shrink-0 rounded-full ${item.type === 'invite' ? 'bg-accent' : item.type === 'reassign' ? 'bg-brass' : 'bg-error'}`} aria-hidden="true" />
+                                            <span className="min-w-0 flex-1 truncate text-[14px] text-primary">{item.title}</span>
+                                            <ChevronRight size={14} className="shrink-0 text-border-strong group-hover:text-accent" aria-hidden="true" />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </DashPanel>
+
+                    <DashPanel
+                        className="col-span-12 lg:col-span-7"
+                        title={t('Recent activity')}
+                        actionHref="/admin/audit"
+                        actionLabel={t('Full history')}
+                    >
                         {data.recentActivity.length === 0 ? (
-                            <div className="px-4 py-10 text-center">
-                                <p className="text-sm text-muted">No recent activity</p>
-                            </div>
-                        ) : data.recentActivity.map((item) => (
-                            <div key={item.id} className="px-4 py-2">
-                                <div className="flex items-start justify-between gap-2">
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs text-secondary truncate">
-                                            <span className="font-medium text-primary">{item.action}</span>: {item.entity}
-                                        </p>
-                                        <p className="text-[10px] text-muted mt-0.5">{item.time}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                            <p className="px-5 py-10 text-[14px] text-muted">{t('No activity yet. Changes made by your team will be listed here.')}</p>
+                        ) : (
+                            <ul className="max-h-[420px] divide-y divide-border-subtle overflow-y-auto">
+                                {data.recentActivity.map((item) => (
+                                    <li key={item.id} className="flex min-h-[48px] items-center justify-between gap-4 px-5">
+                                        <span className="min-w-0 truncate text-[14px] text-primary">{describeActivity(item)}</span>
+                                        <span className="shrink-0 text-[13px] tabular-nums text-muted">{item.time}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </DashPanel>
                 </div>
             </div>
         </div>
     );
 }
 
+const STAT_LABELS = {
+    'Total Staff': 'Staff',
+    'Pending Invites': 'Invites waiting',
+    'Active Teams': 'Teams',
+    'Transfer Requests': 'Transfer requests',
+};
+
+// "status_changed" on "lead" -> "Lead status changed"
+function describeActivity({ action, entity }) {
+    const what = String(action || '').replace(/_/g, ' ').trim();
+    const who = String(entity || '').replace(/_/g, ' ').trim();
+    const text = [who, what].filter(Boolean).join(' ');
+    return text ? text.charAt(0).toUpperCase() + text.slice(1) : '';
+}
+
 function DashboardSkeleton() {
     return (
-        <div className="mx-auto max-w-[1360px] space-y-4 animate-pulse">
-            <div className="space-y-1">
-                <div className="h-6 w-28 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>
+        <div className="min-h-screen bg-page">
+            <div className="page-header">
+                <div className="space-y-2">
+                    <div className="h-7 w-28 rounded bg-surface-elevated" />
+                    <div className="h-4 w-48 rounded bg-surface-elevated" />
+                </div>
             </div>
-            <div className="grid grid-cols-4 gap-3">
-                {[...Array(4)].map((_, i) => <div key={i} className="h-20 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>)}
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-                <div className="h-64 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
-                <div className="h-64 bg-slate-200 dark:bg-slate-800 rounded-lg"></div>
+            <div className="page-body animate-pulse space-y-5">
+                <div className="h-[120px] rounded-[10px] border border-border bg-surface" />
+                <div className="grid grid-cols-12 gap-5">
+                    <div className="col-span-12 h-64 rounded-[10px] border border-border bg-surface lg:col-span-5" />
+                    <div className="col-span-12 h-64 rounded-[10px] border border-border bg-surface lg:col-span-7" />
+                </div>
             </div>
         </div>
     );

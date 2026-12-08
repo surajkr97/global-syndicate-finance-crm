@@ -1,590 +1,111 @@
 'use client';
 
 import Link from 'next/link';
-import { Bell, Calendar, Shield, KeyRound, MessageCircle, MapPin, Mail, Webhook, Target, Brain, BookMarked, Layers, Store, FileText, Tags, ShieldCheck, Table2, Phone } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
 import NotificationPreferencesPanel from '../../components/shared/NotificationPreferencesPanel';
 
+const SECTIONS = [
+  {
+    title: "Your account",
+    rows: [
+      { href: "/settings/security", title: "Two-factor sign-in", text: "Protect your sign-in with a code from an authenticator app." },
+      { href: "/settings/email", title: "Email", text: "Connect Gmail or Outlook to send and log mail on records." },
+      { href: "/settings/calendar", title: "Calendar", text: "Add CRM meetings to Google Calendar or Outlook." },
+      { href: "/settings/privacy", title: "Privacy", text: "Download your data. Admins can export or erase client and lead details." },
+      { href: "/settings/leave", title: "Leave", text: "Apply for leave and track your requests." },
+    ],
+  },
+  {
+    title: "Sales setup",
+    rows: [
+      { href: "/settings/quote-plans", title: "Quote plans", text: "Plans, default prices and scope points used in quotations." },
+      { href: "/settings/email-templates", title: "Email templates", text: "Saved subject and body text for emails." },
+      { href: "/settings/lead-sheet", title: "Google Sheet leads", text: "Pull new rows from a shared Google Sheet. People already in the CRM are skipped." },
+      { href: "/settings/territories", title: "Lead routing", text: "Send leads to teams by service type or source.", admin: true },
+      { href: "/settings/scoring", title: "Lead and deal scoring", text: "Point rules that rank leads and deals by how likely they are to close.", admin: true },
+      { href: "/settings/predictions", title: "Win and churn forecasts", text: "Chance of winning a deal and risk of losing a client, learned from your history.", admin: true },
+      { href: "/settings/approvals", title: "Deal and discount approvals", text: "Limits above which a deal or discount needs approval.", admin: true },
+      { href: "/settings/price-books", title: "Price books", text: "Price lists. The default list prices products on quotes and invoices.", admin: true },
+    ],
+  },
+  {
+    title: "Calls and messages",
+    rows: [
+      { href: "/settings/telephony", title: "Telephony", text: "Set up inbound call menu and Exotel click-to-call.", admin: true },
+      { href: "/settings/whatsapp", title: "WhatsApp", text: "Gupshup connection and approved message templates.", admin: true },
+      { href: "/campaigns", title: "Email campaigns", text: "Send one message to a list of leads or clients.", admin: true },
+      { href: "/mass-email", title: "Mass email", text: "Send a one-time email to up to 25 people at once, 100 a day.", admin: true },
+      { href: "/cases", title: "Cases", text: "Customer requests, including the support form on your website.", admin: true },
+    ],
+  },
+  {
+    title: "Accounting and tax",
+    rows: [
+      { href: "/settings/accounting", title: "Tally and QuickBooks", text: "Send invoices to your accounting software.", admin: true },
+      { href: "/settings/einvoice", title: "GST e-invoice", text: "Government portal login used to get an invoice reference number.", admin: true },
+    ],
+  },
+  {
+    title: "Company and integrations",
+    rows: [
+      { href: "/settings/api-keys", title: "API keys", text: "Keys that let other software read or write CRM data.", admin: true },
+      { href: "/settings/webhooks", title: "Webhooks", text: "Send a signed message to another system when a lead, deal or invoice changes.", admin: true },
+      { href: "/settings/sso", title: "Single sign-on", text: "Let staff sign in with the company identity provider (SAML).", admin: true },
+      { href: "/settings/modules", title: "Custom modules", text: "Record types your company defines, with their own fields.", admin: true },
+      { href: "/settings/marketplace", title: "Apps", text: "Built-in apps. Install one to pin its feature to your menu.", admin: true },
+    ],
+  },
+];
+
 export default function SettingsHomePage() {
   const { user } = useAuth();
   const t = useT();
+  const canManage = user?.role === 'admin' || user?.role === 'md';
 
   return (
-    <div className="min-h-full bg-page pb-10">
-      <div className="bg-surface border-b border-border px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-primary">Settings</h1>
-          <p className="text-sm text-muted mt-1">
-            Personal preferences for {user?.full_name || user?.email || 'your account'}
+    <div className="min-h-full bg-page">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">{t('Settings')}</h1>
+          <p className="page-subtitle">
+            {t('Preferences and setup for')} {user?.full_name || user?.email || t('your account')}
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
-        <div className="p-6 rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Shield size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Two-Factor Authentication</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Secure your account with an authenticator app.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/security"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Shield size={12} />
-              Manage Security
-            </Link>
-          </div>
-        </div>
+      <div className="page-body space-y-8">
+        {SECTIONS.map((section) => {
+          const rows = section.rows.filter((r) => !r.admin || canManage);
+          if (!rows.length) return null;
+          return (
+            <section key={section.title} className="grid gap-3 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+              <h2 className="text-[15px] font-semibold text-primary lg:pt-3.5">{t(section.title)}</h2>
+              <ul className="panel divide-y divide-border-subtle">
+                {rows.map((row) => (
+                  <li key={row.href}>
+                    <Link
+                      href={row.href}
+                      className="group flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-surface-elevated"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-sm font-medium text-primary">{t(row.title)}</span>
+                        <span className="block text-[13px] text-muted">{t(row.text)}</span>
+                      </span>
+                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-muted group-hover:text-primary" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
 
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Mail size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Email</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Connect Gmail or Outlook to send and log mail on records.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/email"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Mail size={12} />
-              Manage mailbox
-            </Link>
-          </div>
-        </div>
-
-        <div className="p-6 rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-surface-elevated">
-                <FileText size={14} className="text-muted" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-primary">{t('Email templates')}</div>
-                <div className="text-xs text-muted">
-                  {t('Reusable subject and body for email campaigns.')}
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/email-templates"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-border text-secondary hover:bg-surface-elevated"
-            >
-              <FileText size={12} />
-              {t('Email templates')}
-            </Link>
-          </div>
-        </div>
-
-        <div className="p-6 rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-surface-elevated">
-                <Table2 size={14} className="text-muted" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-primary">{t('Google Sheet leads')}</div>
-                <div className="text-xs text-muted">
-                  {t('Pull new rows from a shared Google Sheet. Existing email or phone matches are skipped.')}
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/lead-sheet"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-border text-secondary hover:bg-surface-elevated"
-            >
-              <Table2 size={12} />
-              {t('Google Sheet leads')}
-            </Link>
-          </div>
-        </div>
-
-        <div className="p-6 rounded-xl border border-border bg-surface">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-surface-elevated">
-                <FileText size={14} className="text-muted" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-primary">Quote plans</div>
-                <div className="text-xs text-muted">
-                  Plans, default prices, and scope bullets for sales quotations.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/quote-plans"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-border text-secondary hover:bg-surface-elevated"
-            >
-              <FileText size={12} />
-              Manage plans
-            </Link>
-          </div>
-        </div>
-
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Calendar size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Calendar</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Push CRM meetings to Google Calendar or Outlook.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/calendar"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Calendar size={12} />
-              Manage calendar
-            </Link>
-          </div>
-        </div>
-
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Shield size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Privacy</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Download your data. Admins can export or erase lead and client PII.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/privacy"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Shield size={12} />
-              Privacy
-            </Link>
-          </div>
-        </div>
-
-        {(user?.role === 'admin' || user?.role === 'md') && (
-        <>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <KeyRound size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">API keys</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Issue read or write keys for /api/v1/ integrations.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/api-keys"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <KeyRound size={12} />
-              Manage keys
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Webhook size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Outbound webhooks</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Signed HTTPS callbacks for lead, deal, and invoice events.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/webhooks"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Webhook size={12} />
-              Manage endpoints
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Shield size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">SAML SSO</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Company IdP login for existing users.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/sso"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Shield size={12} />
-              Manage SAML
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <MessageCircle size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">WhatsApp</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Gupshup connection and approved message templates.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/whatsapp"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <MessageCircle size={12} />
-              Manage templates
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Phone size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Telephony</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Browser softphone (Twilio) and optional Exotel click-to-call.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/telephony"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Phone size={12} />
-              Manage telephony
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <MapPin size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Territories</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Route leads to teams by service type or source.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/territories"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <MapPin size={12} />
-              Manage territories
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Target size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Lead &amp; deal scoring</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Point rules that rank leads and deals by how hot they are.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/scoring"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Target size={12} />
-              Manage scoring
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Brain size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Predictive AI</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Win-probability and churn risk learned from your own history.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/predictions"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Brain size={12} />
-              Manage predictions
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <BookMarked size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Tally / QuickBooks</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Push invoices to accounting. Stub provider until live Tally/QBO keys exist.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/accounting"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <BookMarked size={12} />
-              Manage accounting
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Tags size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Price books</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Dealer / retail lists; default book prices product lines on quotes and invoices.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/price-books"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Tags size={12} />
-              Manage price books
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <ShieldCheck size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Deal & discount approvals</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Thresholds for large deals and discounted quote lines before close or accept.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/approvals"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <ShieldCheck size={12} />
-              Manage approvals
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <FileText size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">GST e-invoice (IRN)</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  NIC/IRP credentials for live IRN. Stub when unset.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/einvoice"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <FileText size={12} />
-              Manage e-invoice
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Layers size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Custom modules</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Company-defined objects with their own fields and records.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/modules"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Layers size={12} />
-              Manage modules
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Store size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Marketplace</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  First-party apps. Install to bookmark a feature; this is not a third-party store.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/marketplace"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Store size={12} />
-              Browse apps
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Mail size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Email campaigns</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Send one message to leads or clients through the existing CRM mailbox/SMTP path. Not a marketing platform.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/campaigns"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Mail size={12} />
-              Open campaigns
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Mail size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Mass email</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  One-shot blast, 25 recipients per send and 100 per UTC day. Not a campaign.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/mass-email"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Mail size={12} />
-              Open mass email
-            </Link>
-          </div>
-        </div>
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Mail size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Cases</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Thin customer requests plus a web-to-case form. Not a helpdesk product.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/cases"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              Open cases
-            </Link>
-          </div>
-        </div>
-        </>
-        )}
-
-        <NotificationPreferencesPanel />
-
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
-                <Calendar size={14} className="text-slate-500" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-white">Leave Management</div>
-                <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Submit and track leave requests.
-                </div>
-              </div>
-            </div>
-            <Link
-              href="/settings/leave"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
-            >
-              <Bell size={12} />
-              Open Leave
-            </Link>
-          </div>
-        </div>
+        <section className="grid gap-3 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8">
+          <h2 className="text-[15px] font-semibold text-primary lg:pt-3.5">{t('Notifications')}</h2>
+          <NotificationPreferencesPanel />
+        </section>
       </div>
     </div>
   );

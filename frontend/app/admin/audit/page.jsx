@@ -28,12 +28,12 @@ export default function AdminAuditPage() {
             const response = await api.get(`/admin/audit-log?${params.toString()}`);
             const logsData = (response.data.logs || []).map(log => ({
                 id: log.id,
-                timestamp: log.timestamp ? new Date(log.timestamp).toLocaleString() : '–',
-                admin: log.admin_name || 'System',
+                timestamp: log.timestamp ? new Date(log.timestamp).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '–',
+                admin: log.admin || 'System',
                 action: log.action?.replace(/_/g, ' ') || 'Unknown',
-                entity: log.entity_name || log.entity_type || '–',
-                before: log.before_value ? (typeof log.before_value === 'string' ? log.before_value : JSON.stringify(log.before_value).slice(0, 50)) : null,
-                after: log.after_value ? (typeof log.after_value === 'string' ? log.after_value : JSON.stringify(log.after_value).slice(0, 50)) : null
+                entity: (log.entity || '').replace(/:\s*$/, '').replace(/_/g, ' ') || '–',
+                before: log.before ? (typeof log.before === 'string' ? log.before : JSON.stringify(log.before).slice(0, 50)) : null,
+                after: log.after ? (typeof log.after === 'string' ? log.after : JSON.stringify(log.after).slice(0, 50)) : null
             }));
             setLogs(logsData);
         } catch (err) {
@@ -60,12 +60,12 @@ export default function AdminAuditPage() {
     if (loading) return <AuditSkeleton />;
 
     return (
-        <div className="mx-auto max-w-[1360px] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
+        <div className="max-w-[90rem] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
 
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Audit Logs</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Track admin actions and changes</p>
+                <h1 className="page-title">Audit log</h1>
+                <p className="page-subtitle">Who changed what, and when</p>
             </div>
 
             {/* Filters */}
@@ -86,7 +86,7 @@ export default function AdminAuditPage() {
                 <select
                     value={actionFilter}
                     onChange={(e) => setActionFilter(e.target.value)}
-                    className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    className="input w-auto"
                 >
                     {actionTypes.map(action => (
                         <option key={action} value={action}>{action === 'All' ? 'All Actions' : action}</option>
@@ -94,7 +94,7 @@ export default function AdminAuditPage() {
                 </select>
 
                 {/* Date Range (placeholder) */}
-                <button className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                <button className="input w-auto">
                     <Calendar size={14} />
                     <span>Last 30 days</span>
                 </button>
@@ -106,17 +106,17 @@ export default function AdminAuditPage() {
                     <table className="w-full text-left text-sm whitespace-nowrap">
                         <thead>
                             <tr className="border-b border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50">
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Timestamp</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Admin</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Action</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Entity</th>
-                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide text-xs">Change</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Timestamp</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Admin</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Action</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Entity</th>
+                                <th className="px-4 py-2.5 font-semibold text-slate-600 dark:text-slate-400 text-xs">Change</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-700/50">
                             {filteredLogs.map((log) => (
                                 <tr key={log.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
-                                    <td className="px-4 py-2.5 font-mono text-xs text-slate-500 dark:text-slate-400">{log.timestamp}</td>
+                                    <td className="px-4 py-2.5 whitespace-nowrap text-xs tabular-nums text-slate-500 dark:text-slate-400">{log.timestamp}</td>
                                     <td className="px-4 py-2.5">
                                         <div className="flex items-center gap-2">
                                             <Shield size={14} className="text-slate-500" />
@@ -158,7 +158,7 @@ export default function AdminAuditPage() {
 
 function AuditSkeleton() {
     return (
-        <div className="mx-auto max-w-[1360px] space-y-4 animate-pulse">
+        <div className="max-w-[90rem] space-y-4 animate-pulse">
             <div className="space-y-1">
                 <div className="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded"></div>
                 <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>

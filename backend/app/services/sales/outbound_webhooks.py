@@ -76,9 +76,9 @@ def _attempt(endpoint: WebhookEndpoint, payload: dict) -> tuple[bool, str | None
     body = canonical_json(payload)
     headers = {
         "Content-Type": "application/json",
-        "X-Perioxia-Event": payload["event"],
-        "X-Perioxia-Delivery": payload["id"],
-        "X-Perioxia-Signature": sign_body(secret, body),
+        "X-CRM-Event": payload["event"],
+        "X-CRM-Delivery": payload["id"],
+        "X-CRM-Signature": sign_body(secret, body),
     }
     try:
         resp = post_signed(endpoint.url, headers, body, POST_TIMEOUT)

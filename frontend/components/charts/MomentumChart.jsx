@@ -1,38 +1,50 @@
 'use client';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { LineChart, Line, YAxis, Tooltip } from 'recharts';
+import AxisFrame, { niceMax } from './AxisFrame';
+import { useChartColors, LINE_WIDTH, SheetTooltip, formatINRShort, formatINR } from './chartTheme';
 
-export default function MomentumChart({ data }) {
+// One series: revenue per day. Deals won per day are shown in the tooltip.
+export default function MomentumChart({ data, height = 240 }) {
+    const { series } = useChartColors();
     if (!data || !Array.isArray(data) || data.length === 0) {
         return (
-            <div
-                style={{ width: '100%', height: '220px' }}
-                className="flex items-center justify-center text-[10px] text-muted uppercase font-bold bg-surface-elevated/5 rounded"
-            >
-                No Data Available
+            <div style={{ height }} className="flex items-center justify-center px-6 text-center text-[13px] text-muted">
+                No sales in this period yet. Closed deals will appear here.
             </div>
         );
     }
 
+    const countKey = data.some((d) => d?.sales !== undefined) ? 'sales' : 'count';
+    const yMax = niceMax(Math.max(...data.map((d) => Number(d.revenue) || 0)));
+
     return (
-        <div className="w-full overflow-x-auto">
-            {/* Fixed viewBox size avoids ResponsiveContainer measuring 0×0 in flex/Playwright; parent scrolls on small screens. */}
-            <LineChart width={720} height={220} data={data} margin={{ top: 5, right: 20, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="2 2" vertical={false} stroke="var(--color-border)" opacity={0.3} />
-                <XAxis dataKey="date" stroke="var(--color-text-muted)" fontSize={10} tickLine={false} axisLine={false} dy={10} />
-                <YAxis stroke="var(--color-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
+        <AxisFrame height={height} yMax={yMax} formatY={formatINRShort} xLabels={data.map((d) => d.date)}>
+            <LineChart data={data} margin={{ top: 8, right: 8, left: 8, bottom: 8 }}>
+                <YAxis hide domain={[0, yMax]} />
                 <Tooltip
-                    contentStyle={{ backgroundColor: 'var(--color-surface-elevated)', border: '1px solid var(--color-border)', borderRadius: '4px', fontSize: '11px' }}
-                    cursor={{ stroke: 'var(--color-accent)', strokeWidth: 1 }}
+                    content={
+                        <SheetTooltip
+                            formatters={{ revenue: formatINR }}
+                            extra={(point) => (
+                                <div className="mt-1 flex items-center gap-2 text-secondary">
+                                    <span>Deals won</span>
+                                    <span className="ml-auto pl-3 font-medium text-primary">{point[countKey] ?? 0}</span>
+                                </div>
+                            )}
+                        />
+                    }
+                    cursor={{ stroke: 'var(--color-border-strong)', strokeWidth: 1 }}
                 />
-                <Line type="monotone" dataKey="revenue" stroke="var(--color-accent)" strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} />
                 <Line
                     type="monotone"
-                    dataKey={data.some((d) => d?.sales !== undefined) ? 'sales' : 'count'}
-                    stroke="var(--color-success)"
-                    strokeWidth={2.5}
+                    dataKey="revenue"
+                    name="Revenue"
+                    stroke={series[0]}
+                    strokeWidth={LINE_WIDTH}
                     dot={false}
+                    activeDot={{ r: 4, strokeWidth: 0, fill: series[0] }}
                 />
             </LineChart>
-        </div>
+        </AxisFrame>
     );
 }

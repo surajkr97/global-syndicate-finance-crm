@@ -3,8 +3,12 @@
 import { useState, useEffect } from 'react';
 import api from '../../../services/api';
 import PerformanceView from '../../../components/shared/PerformanceView';
+import { inr } from '../../../components/dashboard/format';
+import { useT } from '../../../contexts/LocaleContext';
+import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
 
 export default function PerformancePage() {
+    const t = useT();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -17,38 +21,38 @@ export default function PerformancePage() {
 
                 const performanceSnapshot = {
                     header: {
-                        title: 'My Performance',
-                        subtitle: 'Real-time sales execution metrics'
+                        title: 'My performance',
+                        subtitle: 'How your work is going'
                     },
                     leadsMetrics: [
-                        { label: 'Total Leads', value: apiData.metrics.total_leads, icon: 'Users', color: 'blue' },
-                        { label: 'Conversion Rate', value: `${apiData.metrics.conversion_rate}%`, icon: 'Target', color: 'emerald' },
-                        { label: 'Revenue Sourced', value: `₹${apiData.metrics.my_revenue.toLocaleString()}`, icon: 'TrendingUp', color: 'blue' }
+                        { label: 'All leads', value: apiData.metrics.total_leads, icon: 'Users', color: 'blue' },
+                        { label: 'Share of leads won', value: `${apiData.metrics.conversion_rate}%`, icon: 'Target', color: 'emerald' },
+                        { label: 'Revenue brought in', value: inr(apiData.metrics.my_revenue), icon: 'TrendingUp', color: 'blue' }
                     ],
                     taskStatus: {
-                        title: 'Task Execution',
+                        title: 'Tasks',
                         completed: apiData.task_metrics.completed,
                         inProgress: apiData.task_metrics.in_progress,
                         overdue: apiData.task_metrics.overdue
                     },
                     activity: {
-                        title: 'Recent Activity',
+                        title: 'Recent activity',
                         section1: {
-                            title: 'This Week',
+                            title: 'This week',
                             items: [
-                                { label: 'New Leads', value: apiData.activity.new_leads_this_week },
-                                { label: 'Tasks Done', value: apiData.activity.tasks_done_this_week },
-                                { label: 'Orders Made', value: apiData.metrics.my_orders }
+                                { label: 'New leads', value: apiData.activity.new_leads_this_week },
+                                { label: 'Tasks done', value: apiData.activity.tasks_done_this_week },
+                                { label: 'Orders made', value: apiData.metrics.my_orders }
                             ]
                         },
                         section2: {
-                            title: 'Pipeline Health',
+                            title: 'Leads going cold',
                             items: [
-                                { label: 'Stalled Leads (14d+)', value: apiData.metrics.stalled_leads }
+                                { label: 'No contact for 14 days or more', value: apiData.metrics.stalled_leads }
                             ]
                         }
                     },
-                    footer: { text: `Snapshot as of ${new Date().toLocaleDateString()}` }
+                    footer: { text: `As of ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}` }
                 };
 
                 setData(performanceSnapshot);
@@ -61,7 +65,7 @@ export default function PerformancePage() {
         fetchPerformance();
     }, []);
 
-    if (loading) return <div className="p-8 animate-pulse text-slate-400">Loading performance signals...</div>;
+    if (loading) return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={t('My performance')} subtitle={t('How your work is going')} /><LoadingBlock rows={3} /></div>;
 
     return <PerformanceView data={data} />;
 }

@@ -42,7 +42,7 @@ def populate():
         
         md = User(
             email="md@titan.com",
-            full_name="Mayank MD",
+            full_name="Vivek MD",
             hashed_password=password_hash,
             role=UserRole.MD,
             status=UserStatus.ACTIVE,

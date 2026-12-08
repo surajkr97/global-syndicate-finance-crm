@@ -12,7 +12,6 @@ import pytest
 from app.models.core.team import Team
 from app.models.core.team_membership import TeamMembership
 from app.models.sales.lead import Lead
-from app.services.billing.seed import seed_plans
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company, schedule_next_activity
@@ -22,18 +21,6 @@ from tests.helpers.factories import create_company, schedule_next_activity
 def _reset_auth_rate_limit():
     auth_limiter._buckets.clear()
     yield
-
-
-def _platform_login(client, email, password="pw"):
-    client.headers.pop("X-Team-Id", None)
-    resp = client.post(
-        "/api/platform/auth/login",
-        data={"username": email, "password": password},
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
-    assert resp.status_code == 200, resp.text
-    client.headers["Authorization"] = f"Bearer {resp.json()['access_token']}"
-    return resp
 
 
 def _as(client, email, team_id=None):
@@ -50,7 +37,6 @@ def _ok(resp, path):
 
 @pytest.fixture
 def org(db):
-    seed_plans(db)
     company = create_company(db, name="Manual QA Co", company_code="QAW")
     team = Team(company_id=company.id, name="QA Alpha")
     db.add(team)
@@ -71,118 +57,15 @@ def org(db):
             db.commit()
         return row
 
-    platform = create_active_user(
-        db, email="qa-platform@qacrm.com", role="admin", company_id=None, full_name="Platform"
-    )
     return SimpleNamespace(
         company=company,
         team=team,
-        platform=platform,
         admin=user("qa-admin@qacrm.com", "admin"),
         manager=user("qa-manager@qacrm.com", "manager", on_team=True),
         sales=user("qa-sales@qacrm.com", "sales", on_team=True),
         purchase=user("qa-purchase@qacrm.com", "purchase"),
         md=user("qa-md@qacrm.com", "md"),
     )
-
-
-def test_qa_platform_console_and_signup_approval(client, db):
-    """testing.md §1 — operator console, pending signup, approve, reject."""
-    seed_plans(db)
-    platform = create_active_user(
-        db, email="qa-platform@qacrm.com", role="admin", company_id=None, full_name="Platform"
-    )
-    trial = create_company(db, name="Trial Co", company_code="TRL", status="trial")
-    _platform_login(client, platform.email)
-
-    dash = _ok(client.get("/api/platform/metrics/dashboard"), "dashboard")
-    assert "business_metrics" in dash.json()
-    _ok(client.get("/api/platform/companies/pending"), "pending")
-    companies = _ok(client.get("/api/platform/companies"), "companies").json()["companies"]
-    assert any(row["name"] == "Trial Co" and row["status"] == "trial" for row in companies)
-    assert all(row["status"] != "pending" for row in companies)
-    for status_name in ("active", "pending", "suspended", "rejected"):
-        _ok(client.get("/api/platform/companies", params={"status": status_name}), status_name)
-    detail = _ok(client.get(f"/api/platform/companies/{trial.id}"), "company detail").json()
-    assert detail["status"] == "trial"
-    assert detail["statistics"]["users"] >= 0
-    _ok(client.get("/api/platform/logs"), "logs")
-    plans = _ok(client.get("/api/platform/plans"), "plans").json()["plans"]
-    assert {p["name"] for p in plans} >= {"Starter", "Growth", "Enterprise"}
-    me = _ok(client.get("/api/platform/auth/me"), "session").json()
-    assert me["email"] == platform.email or me.get("user", {}).get("email") == platform.email
-
-    company_admin = create_active_user(
-        db, email="qa-admin@qacrm.com", role="admin", company_id=trial.id, full_name="Admin"
-    )
-    _as(client, company_admin.email)
-    assert client.post(
-        "/api/platform/auth/login",
-        data={"username": company_admin.email, "password": "pw"},
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    ).status_code == 403
-
-    signup = client.post("/api/auth/signup", json={
-        "email": "founder@newco-qa.com",
-        "password": "s3cret-pw",
-        "full_name": "Founder",
-        "company_name": "QA Newco",
-        "phone": "9990001111",
-    })
-    assert signup.status_code in (200, 201), signup.text
-    blocked = client.post(
-        "/api/auth/login",
-        data={"username": "founder@newco-qa.com", "password": "s3cret-pw"},
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
-    assert blocked.status_code == 403
-    assert "pending" in blocked.json()["detail"].lower()
-
-    reject_signup = client.post("/api/auth/signup", json={
-        "email": "founder@reject-qa.com",
-        "password": "s3cret-pw",
-        "full_name": "Reject Me",
-        "company_name": "QA Reject",
-        "phone": "9990002222",
-    })
-    assert reject_signup.status_code in (200, 201), reject_signup.text
-
-    _platform_login(client, platform.email)
-    pending = client.get("/api/platform/companies/pending").json()["companies"]
-    names = {row["name"]: row["id"] for row in pending}
-    assert "QA Newco" in names
-    assert "QA Reject" in names
-    listed = client.get("/api/platform/companies").json()["companies"]
-    assert all(row["name"] not in ("QA Newco", "QA Reject") for row in listed)
-
-    approved = client.post(f"/api/platform/companies/{names['QA Newco']}/approve")
-    assert approved.status_code == 200, approved.text
-    pending_after = client.get("/api/platform/companies/pending").json()["companies"]
-    assert all(row["name"] != "QA Newco" for row in pending_after)
-    active = client.get("/api/platform/companies", params={"status": "active"}).json()["companies"]
-    assert any(row["name"] == "QA Newco" and row["status"] == "active" for row in active)
-
-    rejected = client.post(
-        f"/api/platform/companies/{names['QA Reject']}/reject",
-        params={"reason": "QA reject"},
-    )
-    assert rejected.status_code == 200, rejected.text
-    logs = client.get("/api/platform/logs").json()["logs"]
-    actions = {row["action"] for row in logs}
-    assert "company_approved" in actions
-
-    client.headers.clear()
-    founder = client.post(
-        "/api/auth/login",
-        data={"username": "founder@newco-qa.com", "password": "s3cret-pw"},
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-    )
-    assert founder.status_code == 200, founder.text
-    client.headers["Authorization"] = f"Bearer {founder.json()['access_token']}"
-    _ok(client.get("/api/admin/dashboard/stats"), "founder dashboard")
-
-    _platform_login(client, platform.email)
-    assert client.get("/api/admin/users").status_code in (401, 403)
 
 
 def test_qa_company_admin_team_invite_and_product(client, org):
@@ -435,7 +318,6 @@ def test_qa_sales_purchase_and_md_see_the_same_work(client, org):
     assert orders["total"] >= 2
 
     assert client.get("/api/admin/users").status_code == 403
-    assert client.get("/api/platform/companies").status_code in (401, 403)
 
     _as(client, org.purchase.email)
     for path in (

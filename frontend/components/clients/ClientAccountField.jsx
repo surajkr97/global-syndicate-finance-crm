@@ -55,7 +55,7 @@ export default function ClientAccountField({ clientId, accountId, accountName, c
     if (!canEdit) {
         return (
             <div>
-                <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Account</span>
+                <span className="block text-[11px] font-semibold text-slate-400 mb-1">Account</span>
                 <p className="text-sm text-slate-700 dark:text-slate-300">{accountName || '—'}</p>
             </div>
         );
@@ -63,7 +63,7 @@ export default function ClientAccountField({ clientId, accountId, accountName, c
 
     return (
         <div>
-            <span className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Account</span>
+            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Account</span>
             <div className="flex gap-2 mb-2">
                 <label className="sr-only" htmlFor="client-account">Account</label>
                 <select

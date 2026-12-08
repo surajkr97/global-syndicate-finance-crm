@@ -18,14 +18,14 @@ def test_null_provider_verifies_good_signature(monkeypatch):
     secret = "whsec_test"
     monkeypatch.setattr(settings, "RAZORPAY_WEBHOOK_SECRET", secret, raising=False)
     raw = json.dumps({
-        "event": "subscription.charged",
-        "payload": {"subscription": {"entity": {"id": "sub_test123"}}},
+        "event": "payment_link.paid",
+        "payload": {"payment_link": {"entity": {"notes": {"crm_invoice_id": "7"}}}},
         "id": "evt_abc",
     }).encode()
     result = NullProvider().verify_and_parse({"X-Razorpay-Signature": _sign(raw, secret)}, raw)
     assert result.event_id == "evt_abc"
-    assert result.kind == "activated"
-    assert result.provider_subscription_id == "sub_test123"
+    assert result.kind == "invoice_paid"
+    assert result.crm_invoice_id == "7"
 
 
 def test_null_provider_rejects_bad_signature(monkeypatch):

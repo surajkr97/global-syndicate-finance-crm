@@ -3,7 +3,7 @@ from typing import List, Optional, Dict, Any
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
-from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, is_platform_admin
+from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access
 from app.models.core.user import User
 from app.models.finance.ledger import LedgerEntry
 from app.models.ops.stock_item import StockItem
@@ -17,7 +17,7 @@ router = APIRouter(
 
 # =================================================================
 # LEDGER PERMISSION CONFIGURATION (STRICT – API is source of truth)
-# Role: sales_executive → "sales", company_admin → admin with company_id, platform_admin → admin with company_id NULL
+# Role: sales_executive → "sales", company_admin → admin with company_id
 # =================================================================
 
 ALL_LEDGERS = {
@@ -74,7 +74,7 @@ ROLE_PERMISSIONS = {
         "pdc_received": "edit",
         "account_transfer_sales": "edit",
     },
-    "admin": {},  # platform_admin: no access. company_admin handled below.
+    "admin": {},  # company admin handled below.
 }
 
 # Company admin (admin with company_id set) gets full edit on all ledgers
@@ -116,9 +116,7 @@ class LedgerEntryResponse(BaseModel):
 # =================================================================
 
 def get_user_ledger_permissions(user: User) -> Dict[str, str]:
-    """Returns ledger_slug -> 'view' | 'edit'. Platform admin gets no ledgers."""
-    if is_platform_admin(user):
-        return {}
+    """Returns ledger_slug -> 'view' | 'edit'."""
     if user.role == "admin" and user.company_id is not None:
         return COMPANY_ADMIN_LEDGERS.copy()
     return ROLE_PERMISSIONS.get(user.role, {}).copy()
@@ -242,7 +240,7 @@ def get_ledger_columns(ledger_slug: str) -> List[Dict[str, Any]]:
 def get_authorized_ledgers(current_user: User = Depends(get_current_user)):
     """
     Returns the list of ledgers the current user is authorized to view.
-    Sidebar must be built only from this response. Platform admin gets [].
+    Sidebar must be built only from this response.
     """
     permissions = get_user_ledger_permissions(current_user)
 

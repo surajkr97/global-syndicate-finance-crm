@@ -1,4 +1,5 @@
 import './globals.css';
+import brand from '../lib/brand.cjs';
 import { AuthProvider } from '../contexts/AuthContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { LocaleProvider } from '../contexts/LocaleContext';
@@ -7,14 +8,22 @@ import { ChatProvider } from '../contexts/ChatContext';
 import { CallProvider } from '../contexts/CallContext';
 import { SoftphoneProvider } from '../contexts/SoftphoneContext';
 import CallOverlay from '../components/chat/CallOverlay';
-import SoftphoneBar from '../components/telephony/SoftphoneBar';
+import LiveCallBanner from '../components/telephony/LiveCallBanner';
 import Layout from '../components/Layout';
 import RouteGuard from '../components/RouteGuard';
 import ErrorBoundary from '../components/ErrorBoundary';
 
 export const metadata = {
-    title: 'Perioxia CRM — Leads, quotes, GST invoices, and payment',
-    description: 'CRM for local service businesses. Capture leads from your website and WhatsApp, send quotes, invoice with GST, and collect payment on a 14-day trial.',
+    title: brand.productName,
+    description: `${brand.productName}: leads, quotes, GST invoices, and payments for loans, investments, and insurance.`,
+    icons: {
+        icon: [
+            { url: '/images/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+            { url: '/images/brand/favicon-48.png', sizes: '48x48', type: 'image/png' },
+            { url: '/images/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+        ],
+        apple: '/images/brand/apple-touch-icon.png',
+    },
 };
 
 export default function RootLayout({ children }) {
@@ -40,7 +49,7 @@ export default function RootLayout({ children }) {
                                                 </RouteGuard>
                                             </ErrorBoundary>
                                             <CallOverlay />
-                                            <SoftphoneBar />
+                                            <LiveCallBanner />
                                         </SoftphoneProvider>
                                     </CallProvider>
                                 </ChatProvider>

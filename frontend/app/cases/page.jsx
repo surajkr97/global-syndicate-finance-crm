@@ -105,20 +105,18 @@ export default function CasesPage() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Bug size={18} />
-            Cases
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Cases</h1>
+          <p className="page-subtitle">
             Thin customer requests on a client — not a helpdesk product.
           </p>
         </div>
-      </div>
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
-        {error && <div className="text-sm text-red-600">{error}</div>}
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <div className="text-sm text-error">{error}</div>}
         {form && (
           <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm">
             <div className="font-medium text-slate-900 dark:text-white">Web-to-case</div>
@@ -130,21 +128,21 @@ export default function CasesPage() {
                 type="button"
                 onClick={toggleForm}
                 disabled={busy}
-                className="mt-2 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                className="btn btn-secondary disabled:opacity-50"
               >
                 {form.is_active ? 'Disable form' : 'Enable form'}
               </button>
             )}
           </div>
         )}
-        <form onSubmit={create} className="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+        <form onSubmit={create} className="panel p-5 space-y-3">
           <div className="text-sm font-semibold">New case</div>
           <input
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             required
             placeholder="Subject"
-            className="w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+            className="input w-full"
           />
           <textarea
             value={body}
@@ -152,9 +150,9 @@ export default function CasesPage() {
             required
             rows={3}
             placeholder="Details"
-            className="w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+            className="input w-full"
           />
-          <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white disabled:opacity-50">
+          <button type="submit" disabled={busy} className="btn btn-primary disabled:opacity-50">
             Open case
           </button>
         </form>

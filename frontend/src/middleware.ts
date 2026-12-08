@@ -7,7 +7,6 @@ export function middleware(request) {
   // Define route categories
   const isAuthEntry =
     pathname === '/login' ||
-    pathname === '/signup' ||
     pathname.startsWith('/forgot-password') ||
     pathname.startsWith('/reset-password') ||
     pathname.startsWith('/accept-invite');
@@ -25,7 +24,7 @@ export function middleware(request) {
     pathname === '/book' ||
     pathname.startsWith('/book/');
 
-  // Bounce signed-in users off login/signup only — not off /settings/security.
+  // Bounce signed-in users off login only — not off /settings/security.
   if (token && isAuthEntry) {
     return NextResponse.redirect(new URL('/', request.url));
   }

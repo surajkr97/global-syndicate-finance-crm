@@ -9,7 +9,6 @@ import { leadsHomePath } from '../../lib/leadsPaths';
 import { announceLeadsChanged, useLiveRefresh } from '../../lib/useLiveRefresh';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
-import KPICard from '../shared/KPICard';
 
 function apiDetail(err, fallback) {
   const detail = err?.response?.data?.detail;
@@ -149,30 +148,28 @@ export default function UnassignedPoolPage() {
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-page">
-      <div className="bg-surface border-b border-border px-6 py-4">
-        <div className="max-w-[1400px] mx-auto">
-          <h1 className="text-xl font-bold text-primary tracking-tight">{t('Unassigned Pool')}</h1>
-          <p className="text-[12px] text-muted font-medium mt-0.5 opacity-80 uppercase tracking-wider">
-            {t('Leads with no owner')}
-          </p>
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">{t('Unassigned Pool')}</h1>
+          <p className="page-subtitle">{t('Leads with no owner')}</p>
         </div>
+        <dl className="rounded-lg border border-border bg-surface px-5 py-2 min-w-[96px]">
+          <dd className="text-[22px] leading-tight font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{loading ? '—' : total}</dd>
+          <dt className="text-[13px] text-muted">{t('Total')}</dt>
+        </dl>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 py-6 space-y-4">
-        <div className="max-w-xs">
-          <KPICard label={t('Total')} value={loading ? '—' : total} />
-        </div>
-
+      <div className="page-body space-y-4">
         {notice && (
-          <p className={`text-[13px] font-medium ${noticeKind === 'error' ? 'text-error' : 'text-success'}`}>
+          <p role="status" className={`text-[14px] ${noticeKind === 'error' ? 'text-error' : 'text-success'}`}>
             {notice}
           </p>
         )}
 
         {canAssign && membersError && (
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-[13px] text-error font-medium">{membersError}</p>
-            <button type="button" onClick={() => loadMembers()} className="btn btn-primary text-[12px] px-3 py-1.5" disabled={membersLoading}>
+            <p className="text-[14px] text-error">{membersError}</p>
+            <button type="button" onClick={() => loadMembers()} className="btn btn-secondary" disabled={membersLoading}>
               {membersLoading ? <Loader2 size={14} className="animate-spin" /> : t('Retry')}
             </button>
           </div>
@@ -180,51 +177,51 @@ export default function UnassignedPoolPage() {
 
         {loading && (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-accent" aria-label={t('Loading')} />
+            <Loader2 className="h-6 w-6 animate-spin text-accent" aria-label={t('Loading')} />
           </div>
         )}
 
         {!loading && error && (
           <div className="flex flex-col items-center gap-3 py-12">
-            <p className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</p>
-            <button type="button" onClick={() => load()} className="btn btn-primary">
+            <p className="text-[14px] text-error">{error}</p>
+            <button type="button" onClick={() => load()} className="btn btn-secondary">
               {t('Retry')}
             </button>
           </div>
         )}
 
         {!loading && !error && items.length === 0 && (
-          <p className="py-12 text-center text-muted text-[13px] font-medium">{t('Pool is clear')}</p>
+          <p className="py-16 text-center text-muted text-[14px]">{t('Pool is clear. New leads without an owner will show up here.')}</p>
         )}
 
         {!loading && !error && items.length > 0 && (
-          <div className="bg-surface rounded border border-border overflow-hidden shadow-sm">
-            <div className="hidden lg:flex items-center gap-4 px-5 py-2.5 bg-surface-elevated/50 border-b border-border">
-              <div className="w-[24%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Name')}</div>
-              <div className="w-[16%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Phone')}</div>
-              <div className="w-[16%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Source')}</div>
-              <div className="w-[14%] text-[10px] font-black text-muted uppercase tracking-widest">{t('Created')}</div>
-              <div className="flex-1 text-[10px] font-black text-muted uppercase tracking-widest">{t('Actions')}</div>
+          <div className="panel">
+            <div className="hidden lg:flex items-center gap-4 px-5 h-10 bg-surface-elevated border-b border-border text-[13px] text-muted">
+              <div className="w-[24%]">{t('Name')}</div>
+              <div className="w-[16%]">{t('Phone')}</div>
+              <div className="w-[16%]">{t('Source')}</div>
+              <div className="w-[14%]">{t('Created')}</div>
+              <div className="flex-1">{t('Actions')}</div>
             </div>
-            <ul className="divide-y divide-border/50">
+            <ul className="divide-y divide-border-subtle">
               {items.map((lead) => {
                 const team = teamLabel(lead);
                 return (
-                  <li key={lead.id} className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 px-5 py-3">
+                  <li key={lead.id} className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 px-5 py-2.5 min-h-[56px]">
                     <div className="w-full lg:w-[24%] min-w-0">
-                      <Link href={`${leadsHome}/${lead.id}`} className="text-[13px] font-bold text-primary hover:text-accent truncate block">
+                      <Link href={`${leadsHome}/${lead.id}`} className="text-[14px] font-medium text-primary hover:text-accent truncate block">
                         {lead.name}
                       </Link>
-                      {team && <p className="text-[11px] text-muted truncate">{team}</p>}
+                      {team && <p className="text-[13px] text-muted truncate">{team}</p>}
                     </div>
-                    <div className="w-full lg:w-[16%] text-[12px] text-secondary">{lead.phone || '—'}</div>
-                    <div className="w-full lg:w-[16%] text-[12px] text-secondary">{lead.source || '—'}</div>
-                    <div className="w-full lg:w-[14%] text-[12px] text-muted">{lead.created_at || '—'}</div>
+                    <div className="w-full lg:w-[16%] text-[14px] text-secondary tabular-nums">{lead.phone || '—'}</div>
+                    <div className="w-full lg:w-[16%] text-[14px] text-secondary">{lead.source || '—'}</div>
+                    <div className="w-full lg:w-[14%] text-[14px] text-muted tabular-nums">{lead.created_at || '—'}</div>
                     <div className="flex-1 flex items-center gap-2">
                       {canClaim && (
                         <button
                           type="button"
-                          className="btn btn-primary text-[12px] px-3 py-1.5"
+                          className="btn btn-primary"
                           disabled={busyId === lead.id}
                           onClick={() => onClaim(lead.id)}
                         >
@@ -237,7 +234,7 @@ export default function UnassignedPoolPage() {
                             aria-label={t('Assign')}
                             value={assignees[lead.id] || ''}
                             onChange={(e) => setAssignees((prev) => ({ ...prev, [lead.id]: e.target.value }))}
-                            className="h-8 text-[12px] border border-border rounded-md px-2 bg-surface text-primary"
+                            className="h-9 text-[14px] border border-border-strong rounded-md px-2 bg-surface text-primary max-w-[180px]"
                             disabled={membersLoading}
                           >
                             <option value="">{membersLoading ? t('Loading') : t('Select')}</option>
@@ -249,7 +246,7 @@ export default function UnassignedPoolPage() {
                           </select>
                           <button
                             type="button"
-                            className="btn btn-primary text-[12px] px-3 py-1.5"
+                            className="btn btn-primary"
                             disabled={busyId === lead.id || membersLoading || !assignees[lead.id]}
                             onClick={() => onAssign(lead.id)}
                           >
@@ -267,14 +264,14 @@ export default function UnassignedPoolPage() {
 
         {!loading && !error && total > PAGE_SIZE && (
           <div className="flex items-center justify-between">
-            <span className="text-[12px] text-muted tabular-nums">
+            <span className="text-[13px] text-muted tabular-nums">
               {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, total)} / {total}
             </span>
             <div className="flex items-center gap-2">
-              <button type="button" className="btn btn-secondary h-8 disabled:opacity-50" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
+              <button type="button" className="btn btn-secondary disabled:opacity-50" disabled={page === 0} onClick={() => setPage((p) => p - 1)}>
                 {t('Previous')}
               </button>
-              <button type="button" className="btn btn-secondary h-8 disabled:opacity-50" disabled={(page + 1) * PAGE_SIZE >= total} onClick={() => setPage((p) => p + 1)}>
+              <button type="button" className="btn btn-secondary disabled:opacity-50" disabled={(page + 1) * PAGE_SIZE >= total} onClick={() => setPage((p) => p + 1)}>
                 {t('Next')}
               </button>
             </div>

@@ -6,9 +6,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
 import AuthShell from '../../components/AuthShell';
+import brand from '../../lib/brand.cjs';
 
 const OAUTH_ERRORS = {
-    no_account: 'No account exists for that email. Ask your admin for an invite, or sign up.',
+    no_account: 'No account exists for that email. Ask your admin for an invite.',
     disabled: 'This account is disabled.',
     company: 'Your company account is not active.',
     provider: 'That sign-in provider is not available.',
@@ -33,15 +34,10 @@ function LoginInner() {
     const { login, requestOTP, loginOTP, verify2FA, fetchUser } = useAuth();
     const router = useRouter();
     const searchParams = useSearchParams();
-    const justRegistered = searchParams.get('registered') === 'true';
     const justEnrolled = searchParams.get('enrolled') === 'true';
 
     const handleRedirect = (userObj) => {
         const role = userObj?.role || 'sales';
-        if (role === 'admin' && !userObj.company_id) {
-            router.push('/platform/requests');
-            return;
-        }
         const routes = {
             sales: '/sales/dashboard',
             manager: '/manager/dashboard',
@@ -193,13 +189,6 @@ function LoginInner() {
     return (
         <AuthShell>
             <div className="auth-card">
-                <Link href="/" className="auth-card-brand hover:opacity-80 transition-opacity lg:hidden">
-                    <span className="brand-mark">P</span>
-                    <span className="font-display text-[15px] font-semibold tracking-tight text-primary">
-                        Perioxia
-                    </span>
-                </Link>
-
                 <h2 className="auth-card-title">
                     {stage === '2fa' ? 'Two-factor verification' : 'Welcome back'}
                 </h2>
@@ -274,12 +263,6 @@ function LoginInner() {
                             <div className="bg-accent-subtle border border-accent/20 text-accent px-3.5 py-2.5 rounded-lg text-sm mb-5 animate-fade-in">
                                 Two-factor authentication is on. Sign in again and enter the code from your
                                 authenticator app.
-                            </div>
-                        )}
-                        {justRegistered && (
-                            <div className="bg-accent-subtle border border-accent/20 text-accent px-3.5 py-2.5 rounded-lg text-sm mb-5 animate-fade-in">
-                                Registration complete. Your company is pending admin approval — you can sign
-                                in once approved.
                             </div>
                         )}
 
@@ -458,20 +441,10 @@ function LoginInner() {
                                 </button>
                             </div>
                         </div>
-
-                        <div className="mt-6 text-center text-sm">
-                            <span className="text-secondary">Don&apos;t have an account? </span>
-                            <Link
-                                href="/signup"
-                                className="font-semibold text-accent hover:text-accent-hover transition-colors"
-                            >
-                                Create an account
-                            </Link>
-                        </div>
                     </>
                 )}
             </div>
-            <p className="auth-footer-note">&copy; 2026 Perioxia CRM</p>
+            <p className="auth-footer-note">&copy; 2026 {brand.productName}</p>
         </AuthShell>
     );
 }

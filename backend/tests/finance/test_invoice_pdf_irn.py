@@ -10,7 +10,7 @@ def _setup(client, db, code="PDF1", buyer_gstin="29AAAAA0000A1Z5"):
         db, email=f"admin@{code.lower()}.com", role="admin", company_id=company.id
     )
     db.add(CompanySettings(
-        company_id=company.id, company_name="Perioxia Demo", gst_number="27AABCU9603R1ZM", tax_rate=18.0,
+        company_id=company.id, company_name="Demo Co", gst_number="27AABCU9603R1ZM", tax_rate=18.0,
     ))
     customer = create_client(db, company_id=company.id, name="Buyer Co", email=f"b@{code.lower()}.com")
     customer.gstin = buyer_gstin

@@ -1,5 +1,5 @@
 {
-  "name": "perioxia-crm-frontend",
+  "name": "gsf-crm-frontend",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -7,7 +7,6 @@
     "build": "next build",
     "start": "next start",
     "test:paths": "node --test lib/objectPaths.test.cjs",
-    "test:landing": "node --test lib/landingHonesty.test.cjs",
     "test:brand": "node --test lib/brandDrift.test.cjs",
     "test:store": "node --test lib/storePrivacy.test.cjs",
     "test:i18n": "node --test lib/i18n/i18n.test.cjs",
@@ -27,7 +26,7 @@
     "next": "15.5.29",
     "react": "18.2.0",
     "react-dom": "18.2.0",
-    "recharts": "2.12.7"
+    "recharts": "2.15.4"
   },
   "devDependencies": {
     "@playwright/test": "^1.55.0",

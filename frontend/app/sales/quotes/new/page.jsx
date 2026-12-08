@@ -6,8 +6,10 @@ import { ArrowLeft, Loader2 } from 'lucide-react';
 import QuotationWizard from '../../../../components/quotes/QuotationWizard';
 import { useNotification } from '../../../../contexts/NotificationContext';
 import api from '../../../../services/api';
+import { useT } from '../../../../contexts/LocaleContext';
 
 function NewQuoteInner() {
+  const t = useT();
   const router = useRouter();
   const searchParams = useSearchParams();
   const { showToast } = useNotification();
@@ -16,25 +18,22 @@ function NewQuoteInner() {
 
   return (
     <div className="min-h-full bg-page pb-10">
-      <div className="bg-surface border-b border-border px-6 py-5">
-        <div className="max-w-3xl mx-auto flex items-center gap-3">
+      <div className="page-header">
+        <div>
           <button
             type="button"
             onClick={() => router.push('/sales/quotes')}
-            className="p-2 -ml-2 rounded-full text-muted hover:bg-surface-elevated"
-            aria-label="Back to quotations"
+            className="-ml-1 mb-2 inline-flex items-center gap-1.5 rounded px-1 text-[13px] text-muted hover:text-primary"
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={14} aria-hidden="true" /> {t('Back to quotations')}
           </button>
-          <div>
-            <h1 className="text-xl font-bold text-primary">New quotation</h1>
-            <p className="text-sm text-muted mt-1">Pick a plan, set the price, and generate a client PDF.</p>
-          </div>
+          <h1 className="page-title">{t('New quotation')}</h1>
+          <p className="page-subtitle">{t('Pick a plan, set the price, and download a PDF for the client.')}</p>
         </div>
       </div>
 
-      <div className="max-w-3xl mx-auto px-6 py-6">
-        <div className="rounded-xl border border-border bg-surface p-5">
+      <div className="page-body">
+        <div className="panel max-w-4xl p-6">
           <QuotationWizard
             initialClientId={clientId}
             initialDealId={dealId}

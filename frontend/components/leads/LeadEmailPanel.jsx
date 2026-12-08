@@ -65,20 +65,20 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
   const canSend = Boolean(toAddress || toEmail.trim());
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-4">Email</h2>
+    <div className="panel px-5 py-4">
+      <h2 className="text-[16px] font-semibold text-primary mb-3">Email</h2>
       {mailbox && !mailbox.connected && (
-        <p className="text-xs text-slate-500 mb-3">
+        <p className="text-[13px] text-muted mb-3">
           Sending via company SMTP.{' '}
           <Link href="/settings/email" className="underline">Connect Gmail or Outlook</Link>
           {' '}to send from your mailbox and log replies.
         </p>
       )}
       {mailbox?.connected && (
-        <p className="text-xs text-slate-500 mb-3">Sending from {mailbox.email}</p>
+        <p className="text-[13px] text-muted mb-3">Sending from {mailbox.email}</p>
       )}
       <form onSubmit={handleSend} className="space-y-2 mb-4">
-        <p className="text-xs text-slate-500">
+        <p className="text-[13px] text-muted">
           To: {toAddress || 'enter an address'}
         </p>
         {!toAddress && (
@@ -90,7 +90,7 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
               value={toEmail}
               onChange={(e) => setToEmail(e.target.value)}
               placeholder="to@example.com"
-              className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
+              className="input"
             />
           </label>
         )}
@@ -103,7 +103,7 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="Subject"
-            className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
+            className="input"
           />
         </label>
         <label className="block">
@@ -114,14 +114,14 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
             value={body}
             onChange={(e) => setBody(e.target.value)}
             placeholder="Message"
-            className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
+            className="input"
           />
         </label>
-        {error && <p className="text-xs text-red-600">{error}</p>}
+        {error && <p className="text-[13px] text-error">{error}</p>}
         <button
           type="submit"
           disabled={sending || !canSend}
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white text-xs rounded-lg disabled:opacity-50"
+          className="btn btn-primary disabled:opacity-50"
         >
           <Mail size={12} />
           {sending ? 'Sending…' : 'Send email'}

@@ -167,21 +167,19 @@ export default function ScoringSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-            ← Settings
-          </Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-2">Lead &amp; deal scoring</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Lead &amp; deal scoring</h1>
           <p className="text-sm text-slate-500 mt-1">
             Add point rules; each matching rule adds (or subtracts) its points. Scores refresh on
             create/update and when rules change.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-6">
+      <div className="page-body max-w-4xl space-y-6">
         <div className="flex items-center justify-between gap-3">
           <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
             {['lead', 'deal'].map((t) => (
@@ -203,18 +201,18 @@ export default function ScoringSettingsPage() {
             type="button"
             onClick={recompute}
             disabled={recomputing}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-slate-300 dark:border-slate-600 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
+            className="btn btn-secondary disabled:opacity-50"
           >
             <RefreshCw size={12} className={recomputing ? 'animate-spin' : ''} />
             {recomputing ? 'Recomputing…' : 'Recompute now'}
           </button>
         </div>
 
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+        {error && <p className="text-sm text-error">{error}</p>}
 
         <form
           onSubmit={createRule}
-          className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3"
+          className="panel p-5 space-y-3"
         >
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Add rule</h2>
           <div className="flex flex-wrap items-end gap-2">
@@ -255,7 +253,7 @@ export default function ScoringSettingsPage() {
             <button
               type="submit"
               disabled={creating}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold rounded-lg disabled:opacity-50"
+              className="btn btn-primary disabled:opacity-50"
             >
               <Plus size={12} />
               {creating ? 'Adding…' : 'Add rule'}
@@ -263,7 +261,7 @@ export default function ScoringSettingsPage() {
           </div>
         </form>
 
-        <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+        <div className="panel p-5">
           <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
             <Target size={14} />
             {entityType === 'lead' ? 'Lead' : 'Deal'} rules ({rules.length})
@@ -280,7 +278,7 @@ export default function ScoringSettingsPage() {
                   className="flex items-center justify-between gap-2 text-xs bg-slate-50 dark:bg-slate-900/50 rounded px-2 py-1.5"
                 >
                   <span className="text-slate-700 dark:text-slate-200">
-                    <span className="font-mono text-slate-500">{fieldLabel(rule.field)}</span>
+                    <span className="text-slate-500">{fieldLabel(rule.field)}</span>
                     {' '}
                     {OP_LABELS[rule.operator] || rule.operator}
                     {!NO_VALUE.has(rule.operator) && rule.value != null && ` ${rule.value}`}
@@ -293,7 +291,7 @@ export default function ScoringSettingsPage() {
                   <button
                     type="button"
                     onClick={() => removeRule(rule.id)}
-                    className="p-1 text-slate-400 hover:text-red-600"
+                    className="p-1 text-slate-400 hover:text-error"
                     aria-label="Delete rule"
                   >
                     <Trash2 size={12} />

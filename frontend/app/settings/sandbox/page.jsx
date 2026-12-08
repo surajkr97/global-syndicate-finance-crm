@@ -133,7 +133,7 @@ export default function SandboxSettingsPage() {
       )}
 
       {inSandbox && (
-        <div className="rounded-md border border-amber-300 bg-amber-50 text-amber-950 px-4 py-3 text-sm">
+        <div className="rounded-md border border-warning/30 bg-warning/10 text-amber-950 px-4 py-3 text-sm">
           You are currently inside a sandbox
           {status.parent_name ? ` (parent: ${status.parent_name})` : ''}.
         </div>
@@ -173,7 +173,7 @@ export default function SandboxSettingsPage() {
           type="button"
           disabled={busy}
           onClick={createSandbox}
-          className="inline-flex items-center gap-2 rounded-md bg-accent text-white px-4 py-2 text-sm font-medium disabled:opacity-50"
+          className="btn btn-primary disabled:opacity-50"
         >
           <Plus className="h-4 w-4" />
           Create sandbox
@@ -193,7 +193,7 @@ export default function SandboxSettingsPage() {
             type="button"
             disabled={busy}
             onClick={destroySandbox}
-            className="inline-flex items-center gap-2 rounded-md border border-red-300 text-red-700 px-4 py-2 text-sm font-medium hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-md border border-red-300 text-error px-4 py-2 text-sm font-medium hover:bg-red-50 disabled:opacity-50"
           >
             <Trash2 className="h-4 w-4" />
             Destroy sandbox

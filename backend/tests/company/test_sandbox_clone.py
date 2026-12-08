@@ -1,5 +1,4 @@
 from app.models.sales.lead import Lead
-from app.services.billing.seed import seed_plans
 from app.services.company.sandbox import create_sandbox
 from app.services.sales.pipeline_seed import ensure_default_pipeline
 from tests.helpers.auth import create_active_user
@@ -7,7 +6,6 @@ from tests.helpers.factories import create_client, create_company
 
 
 def test_create_clones_leads_and_clients(db):
-    seed_plans(db)
     parent = create_company(db, name="Acme", company_code="CL1")
     create_client(db, company_id=parent.id, name="Patel", email="p@x.com")
     db.add(Lead(company_id=parent.id, name="Ravi", email="r@x.com", status="Active"))
@@ -26,7 +24,6 @@ def test_create_clones_leads_and_clients(db):
 
 
 def test_clone_skips_deleted_leads(db):
-    seed_plans(db)
     parent = create_company(db, name="Acme", company_code="CL2")
     from datetime import datetime, timezone
     db.add(Lead(company_id=parent.id, name="Gone", status="Active", deleted_at=datetime.now(timezone.utc)))
@@ -37,7 +34,6 @@ def test_clone_skips_deleted_leads(db):
 
 
 def test_clone_remaps_deal_pipeline(db):
-    seed_plans(db)
     parent = create_company(db, name="Acme", company_code="CL3")
     admin = create_active_user(db, email="a@cl3.com", role="admin", company_id=parent.id)
     pipe = ensure_default_pipeline(db, parent.id)

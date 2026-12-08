@@ -19,7 +19,7 @@ REJECTED_PG = [
     "postgresql://suraj@127.0.0.1:5432/crm_dev",
     NEON_LIKE,
     "postgresql://owner:secret@ep-example-123456.ap-southeast-1.aws.neon.tech/crm_chat_test?sslmode=require",
-    "postgresql://app:secret@api.perioxia.com:5432/crm_chat_test",
+    "postgresql://app:secret@api.example.com:5432/crm_chat_test",
     "postgresql://u:p@localhost.evil.example:5432/crm_chat_test",
     "postgresql://u:p%40localhost@db.example.com:5432/crm_chat_test",
     "sqlite:///./crm_chat_test",

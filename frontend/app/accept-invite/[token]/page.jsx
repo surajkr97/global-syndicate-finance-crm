@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../services/api';
+import { PublicPage, Sheet } from '../../../components/public/PublicParts';
 
 export default function AcceptInvitePage() {
     const router = useRouter();
@@ -58,78 +59,48 @@ export default function AcceptInvitePage() {
         acceptInvite();
     }, [token, router]);
 
+    const wrap = (children) => (
+        <PublicPage width="max-w-md" label="Invitation">
+            <Sheet className="p-6 sm:p-8">{children}</Sheet>
+        </PublicPage>
+    );
+
     if (loading) {
-        return (
-            <div className="min-h-screen bg-page flex items-center justify-center">
-                <div className="bg-surface rounded-2xl shadow-xl border border-border p-8 sm:p-10 text-center max-w-md w-full">
-                    <div className="w-12 h-12 border-4 border-accent border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                    <h2 className="text-xl font-bold text-primary mb-2">Setting Up Your Account</h2>
-                    <p className="text-sm text-secondary">Please wait while we create your account...</p>
-                </div>
+        return wrap(
+            <div role="status">
+                <h1 className="text-xl font-semibold text-primary">Setting up your account</h1>
+                <p className="mt-2 text-sm text-secondary">This takes a few seconds.</p>
             </div>
         );
     }
 
     if (accepted) {
-        return (
-            <div className="min-h-screen bg-page flex items-center justify-center py-12 px-4 animate-fade-in-up">
-                <div className="max-w-md w-full">
-                    <div className="bg-surface rounded-2xl shadow-xl border border-border p-8 sm:p-10 text-center">
-                        <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
-                        <h2 className="text-xl font-bold text-primary mb-2">Account Created!</h2>
-                        <p className="text-sm text-secondary">Your account has been set up. Redirecting to your dashboard...</p>
-                    </div>
-                </div>
+        return wrap(
+            <div role="status">
+                <h1 className="text-xl font-semibold text-primary">Your account is ready</h1>
+                <p className="mt-2 text-sm text-secondary">Taking you to your dashboard.</p>
             </div>
         );
     }
 
     if (alreadyAccepted) {
-        return (
-            <div className="min-h-screen bg-page flex items-center justify-center py-12 px-4 animate-fade-in-up">
-                <div className="max-w-md w-full">
-                    <div className="bg-surface rounded-2xl shadow-xl border border-border p-8 sm:p-10 text-center">
-                        <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
-                        <h2 className="text-xl font-bold text-primary mb-2">Invitation accepted</h2>
-                        <p className="text-sm text-secondary mb-6">
-                            Your account is ready. Log in with your email and the password you received with your invitation.
-                        </p>
-                        <Link href="/login" className="btn-primary inline-flex justify-center w-full">
-                            Go to login
-                        </Link>
-                    </div>
-                </div>
-            </div>
+        return wrap(
+            <>
+                <h1 className="text-xl font-semibold text-primary">Invitation already used</h1>
+                <p className="mt-2 text-sm text-secondary">
+                    Your account exists. Sign in with your email and the password you received with the invitation.
+                </p>
+                <Link href="/login" className="btn btn-primary w-full mt-6">Go to sign in</Link>
+            </>
         );
     }
 
-    return (
-        <div className="min-h-screen bg-page flex items-center justify-center py-12 px-4 animate-fade-in-up">
-            <div className="max-w-md w-full">
-                <div className="bg-surface rounded-2xl shadow-xl border border-border p-8 sm:p-10 text-center">
-                    {error && (
-                        <div className="bg-error/10 border border-error/20 text-error px-4 py-3 rounded-lg text-sm flex items-center gap-2 mb-5">
-                            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {error}
-                        </div>
-                    )}
-                    <div className="mt-4">
-                        <Link href="/login" className="font-semibold text-accent hover:text-accent-hover hover:underline transition-colors">
-                            Go to Login
-                        </Link>
-                    </div>
-                </div>
-            </div>
-        </div>
+    return wrap(
+        <>
+            <h1 className="text-xl font-semibold text-primary">We could not open this invitation</h1>
+            {error && <p role="alert" className="mt-2 text-sm text-error">{error}</p>}
+            <p className="mt-2 text-sm text-secondary">Ask your administrator to send a new invitation, or sign in if you already have an account.</p>
+            <Link href="/login" className="btn btn-secondary w-full mt-6">Go to sign in</Link>
+        </>
     );
 }

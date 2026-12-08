@@ -45,6 +45,7 @@ class CompanySettings(Base):
     exotel_api_token_encrypted = Column(Text, nullable=True)
     exotel_subdomain = Column(String(255), nullable=True)
     exotel_caller_id = Column(String(20), nullable=True)
+    exotel_ivr_token = Column(String(64), nullable=True, unique=True, index=True)
     twilio_account_sid = Column(String(64), nullable=True)
     twilio_auth_token_encrypted = Column(Text, nullable=True)
     twilio_api_key_sid = Column(String(64), nullable=True)

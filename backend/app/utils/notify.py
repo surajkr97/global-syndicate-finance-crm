@@ -138,37 +138,3 @@ def notify_role_users(
             dedupe_match_message=dedupe_match_message,
             skip_if_unread_duplicate=skip_if_unread_duplicate,
         )
-
-
-def notify_platform_admins(
-    db: Session,
-    title: str,
-    message: str | None = None,
-    type: str = "info",
-    link: str | None = None,
-    category: str = "general",
-    dedupe_window_seconds: int | None = None,
-    dedupe_match_message: bool = True,
-    skip_if_unread_duplicate: bool = False,
-) -> None:
-    """Send a notification to all active platform admins."""
-    from app.models.core.user import User
-
-    admins = db.query(User).filter(
-        User.role == "admin",
-        User.company_id == None,
-        User.is_active == True,
-    ).all()
-    for admin in admins:
-        send_notification(
-            db,
-            admin.id,
-            title,
-            message,
-            type,
-            link,
-            category=category,
-            dedupe_window_seconds=dedupe_window_seconds,
-            dedupe_match_message=dedupe_match_message,
-            skip_if_unread_duplicate=skip_if_unread_duplicate,
-        )

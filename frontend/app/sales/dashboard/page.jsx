@@ -13,22 +13,26 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { format, parseISO } from 'date-fns';
 import api from '../../../services/api';
-import {
-  Plus,
-  Users,
-  CheckCircle,
-  Percent,
-  AlertCircle,
-  ArrowRight,
-  ShieldAlert,
-  Clock,
-  User
-} from 'lucide-react';
-import KPICard from '../../../components/shared/KPICard';
+import { Plus, CheckCircle, ChevronRight } from 'lucide-react';
+import { useT } from '../../../contexts/LocaleContext';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import DashPanel from '../../../components/dashboard/DashPanel';
+import { inr } from '../../../components/dashboard/format';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
 
+function formatDue(value) {
+    if (!value) return '';
+    try {
+        return format(parseISO(value), 'd MMM, h:mm a');
+    } catch {
+        return value;
+    }
+}
+
 export default function Dashboard() {
+  const t = useT();
   const [metrics, setMetrics] = useState({
     totalLeads: 0,
     closedLeads: 0,
@@ -94,12 +98,30 @@ export default function Dashboard() {
     );
   }
 
+    const overdueCount = priorityTasks.filter((task) => task.statusReason === 'OVERDUE').length;
+    const dueTodayCount = priorityTasks.length - overdueCount;
+    const taskSummary = priorityTasks.length === 0
+        ? undefined
+        : [
+            overdueCount > 0 ? `${overdueCount} ${t('overdue')}` : null,
+            dueTodayCount > 0 ? `${dueTodayCount} ${t('due today')}` : null,
+        ].filter(Boolean).join(', ');
+
+    const figures = [
+        { key: 'revenue', label: t('Revenue invoiced'), value: inr(metrics.totalRevenue), href: '/sales/invoices' },
+        { key: 'paid', label: t('Paid'), value: inr(metrics.paidRevenue) },
+        { key: 'outstanding', label: t('Still to collect'), value: inr(metrics.outstandingRevenue) },
+        { key: 'leads', label: t('Total leads'), value: metrics.totalLeads, href: '/sales/leads' },
+        { key: 'closed', label: t('Closed'), value: metrics.closedLeads, href: '/sales/deals' },
+        { key: 'win', label: t('Win rate'), value: `${metrics.conversionRate}%`, hint: t('Closed out of all leads') },
+    ];
+
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Sales</h1>
-                    <p className="page-subtitle">What needs attention today</p>
+                    <p className="page-subtitle">{t('What needs attention today')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link href="/sales/leads" className="btn btn-secondary">
@@ -115,117 +137,56 @@ export default function Dashboard() {
             <div className="page-body space-y-5">
                 <OnboardingChecklist />
 
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                    <KPICard
-                        label="Total leads"
-                        subValue="Active pipeline"
-                        value={metrics.totalLeads}
-                        icon={Users}
-                    />
-                    <KPICard
-                        label="Closed"
-                        subValue="Converted"
-                        value={metrics.closedLeads}
-                        icon={CheckCircle}
-                    />
-                    <KPICard
-                        label="Win rate"
-                        subValue="Closed / total"
-                        value={`${metrics.conversionRate}%`}
-                        icon={Percent}
-                    />
-                    <KPICard
-                        label="Revenue"
-                        subValue="Invoiced"
-                        value={`₹${(metrics.totalRevenue / 1000).toFixed(1)}k`}
-                    />
-                </div>
-
-                {metrics.totalRevenue > 0 && (
-                    <div className="panel p-4">
-                        <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-[13px] font-medium text-secondary">Revenue</h3>
-                            <span className="font-mono text-[13px] font-medium text-primary tabular-nums">₹{metrics.totalRevenue.toLocaleString()}</span>
-                        </div>
-                        <div className="flex h-1.5 rounded-full overflow-hidden bg-surface-elevated">
-                            <div
-                                className="bg-success rounded-l-full"
-                                style={{ width: `${(metrics.paidRevenue / metrics.totalRevenue) * 100}%` }}
-                            />
-                            <div
-                                className="bg-warning rounded-r-full"
-                                style={{ width: `${(metrics.outstandingRevenue / metrics.totalRevenue) * 100}%` }}
-                            />
-                        </div>
-                        <div className="flex items-center gap-4 mt-2.5">
-                            <div className="flex items-center gap-1.5">
-                                <div className="w-1.5 h-1.5 rounded-full bg-success" />
-                                <span className="text-[12px] text-secondary">Paid ₹{metrics.paidRevenue.toLocaleString()}</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <div className="w-1.5 h-1.5 rounded-full bg-warning" />
-                                <span className="text-[12px] text-secondary">Outstanding ₹{metrics.outstandingRevenue.toLocaleString()}</span>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                <div className="panel">
-                    <div className="panel-head">
-                        <div className="flex items-center gap-2">
-                            <ShieldAlert className="text-error" size={15} strokeWidth={2} />
-                            <h2 className="text-[13px] font-semibold text-primary">Needs attention</h2>
-                        </div>
-                        <span className="text-[12px] text-muted tabular-nums">
-                            {priorityTasks.length}
-                        </span>
-                    </div>
-
-                    <div className="divide-y divide-border">
+                <div className="grid grid-cols-12 items-start gap-5">
+                    <DashPanel
+                        className="col-span-12 lg:col-span-7 xl:col-span-8"
+                        title={t("Today's follow-ups")}
+                        subtitle={taskSummary}
+                    >
                         {priorityTasks.length === 0 ? (
-                            <div className="p-10 text-center">
-                                <CheckCircle className="text-success mx-auto mb-2" size={20} />
-                                <h3 className="text-primary font-medium text-sm">You're caught up</h3>
-                                <p className="text-muted text-[13px] mt-1">No overdue or due-today tasks.</p>
+                            <div className="px-6 py-14 text-center">
+                                <CheckCircle className="mx-auto mb-3 text-success" size={22} strokeWidth={1.75} />
+                                <h3 className="text-[15px] font-medium text-primary">You're caught up</h3>
+                                <p className="mx-auto mt-1 max-w-sm text-[14px] text-muted">
+                                    {t('Nothing is overdue or due today. Open your leads to plan the next calls.')}
+                                </p>
+                                <Link href="/sales/leads" className="btn btn-secondary mt-4">View leads</Link>
                             </div>
                         ) : (
-                            priorityTasks.map((task) => (
-                                <Link
-                                    key={task.id}
-                                    href="/sales/tasks"
-                                    className="group flex items-center justify-between px-4 py-3 hover:bg-surface-elevated transition-colors"
-                                >
-                                    <div className="flex-1 min-w-0 pr-6">
-                                        <span className={`inline-block mb-1 badge ${task.statusReason === 'OVERDUE' ? 'badge-error' : 'badge-warning'}`}>
-                                            {task.statusReason === 'OVERDUE' ? 'Overdue' : task.statusReason}
-                                        </span>
-                                        <h3 className="text-[13px] font-medium text-primary truncate">
-                                            {task.title}
-                                        </h3>
-                                    </div>
-                                    <div className="flex items-center gap-4 shrink-0">
-                                        <div className="text-right">
-                                            <p className="text-[11px] text-muted mb-0.5">Due</p>
-                                            <div className="flex items-center justify-end gap-1.5 text-[13px] text-secondary tabular-nums">
-                                                <Clock size={12} className="text-muted" />
-                                                {task.dueDate}
-                                            </div>
-                                        </div>
-                                        <ArrowRight size={14} className="text-muted group-hover:text-accent" />
-                                    </div>
-                                </Link>
-                            ))
+                            <ul className="divide-y divide-border-subtle">
+                                {priorityTasks.map((task) => (
+                                    <li key={task.id}>
+                                        <Link
+                                            href="/sales/tasks"
+                                            className="group flex min-h-[60px] items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                                        >
+                                            <span className={`badge w-[84px] shrink-0 justify-center ${task.statusReason === 'OVERDUE' ? 'badge-error' : 'badge-warning'}`}>
+                                                {task.statusReason === 'OVERDUE' ? 'Overdue' : 'Due today'}
+                                            </span>
+                                            <h3 className="min-w-0 flex-1 truncate text-[15px] font-medium text-primary">
+                                                {task.title}
+                                            </h3>
+                                            <span className="shrink-0 text-[13px] tabular-nums text-muted">
+                                                {formatDue(task.dueDate)}
+                                            </span>
+                                            <ChevronRight size={14} className="shrink-0 text-border-strong group-hover:text-accent" aria-hidden="true" />
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
                         )}
-                    </div>
+                        <div className="border-t border-border-subtle px-5 py-3">
+                            <Link href="/sales/tasks" className="text-[13px] font-medium text-accent hover:text-accent-hover">
+                                {t('See all tasks')}
+                            </Link>
+                        </div>
+                    </DashPanel>
 
-                    <div className="border-t border-border px-4 py-2.5">
-                        <Link href="/sales/tasks" className="text-[13px] font-medium text-muted hover:text-accent inline-flex items-center gap-1.5">
-                            All tasks <ArrowRight size={12} />
-                        </Link>
+                    <div className="col-span-12 lg:col-span-5 xl:col-span-4">
+                        <StatementStrip title={t('Summary')} items={figures} columns="single" />
                     </div>
                 </div>
             </div>
         </div>
     );
 }
-

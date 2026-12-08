@@ -95,30 +95,28 @@ export default function QuotePlansSettingsPage() {
 
   return (
     <div className="min-h-full bg-page pb-10">
-      <div className="bg-surface border-b border-border px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/settings" className="text-xs font-semibold text-muted hover:text-primary">
-            ← Settings
-          </Link>
-          <h1 className="text-xl font-bold text-primary mt-2">Quote plans</h1>
-          <p className="text-sm text-muted mt-1">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Quote plans</h1>
+          <p className="page-subtitle">
             Saved plans (name, default price, scope) that sales can pick when creating a quotation.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
+      <div className="page-body max-w-4xl space-y-6">
         {error && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>
+          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-error">{error}</div>
         )}
 
         {allowed && (
-          <form onSubmit={create} className="rounded-xl border border-border bg-surface p-5 space-y-3">
+          <form onSubmit={create} className="panel p-5 space-y-3">
             <div className="flex items-center gap-2 mb-1">
               <Package size={16} className="text-muted" />
               <h2 className="text-sm font-semibold text-primary">Add plan</h2>
             </div>
-            {formError && <p className="text-sm text-red-600">{formError}</p>}
+            {formError && <p className="text-sm text-error">{formError}</p>}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <label className="block md:col-span-2">
                 <span className="block text-xs text-muted mb-1">Name</span>
@@ -126,7 +124,7 @@ export default function QuotePlansSettingsPage() {
                   required
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-page"
+                  className="input w-full"
                 />
               </label>
               <label className="block md:col-span-2">
@@ -134,7 +132,7 @@ export default function QuotePlansSettingsPage() {
                 <input
                   value={form.tagline}
                   onChange={(e) => setForm((f) => ({ ...f, tagline: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-page"
+                  className="input w-full"
                 />
               </label>
               <label className="block">
@@ -146,7 +144,7 @@ export default function QuotePlansSettingsPage() {
                   required
                   value={form.default_fee}
                   onChange={(e) => setForm((f) => ({ ...f, default_fee: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-page"
+                  className="input w-full"
                 />
               </label>
               <label className="block">
@@ -154,7 +152,7 @@ export default function QuotePlansSettingsPage() {
                 <select
                   value={form.billing_interval}
                   onChange={(e) => setForm((f) => ({ ...f, billing_interval: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-page"
+                  className="input w-full"
                 >
                   <option value="monthly">Monthly</option>
                   <option value="one_time">One time</option>
@@ -174,14 +172,14 @@ export default function QuotePlansSettingsPage() {
                   rows={5}
                   value={form.scope_text}
                   onChange={(e) => setForm((f) => ({ ...f, scope_text: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-page font-mono"
+                  className="input w-full font-mono"
                 />
               </label>
             </div>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-white text-sm font-semibold disabled:opacity-50"
+              className="btn btn-primary disabled:opacity-50"
             >
               {busy && <Loader2 size={14} className="animate-spin" />}
               Save plan
@@ -215,7 +213,7 @@ export default function QuotePlansSettingsPage() {
                     type="button"
                     disabled={busy}
                     onClick={() => remove(p.id)}
-                    className="text-xs font-semibold text-red-600 hover:underline self-start"
+                    className="text-xs font-semibold text-error hover:underline self-start"
                   >
                     Delete
                   </button>

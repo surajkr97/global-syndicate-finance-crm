@@ -124,29 +124,29 @@ function CalendarSettingsInner() {
     : '';
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
           <p className="text-xs text-slate-400 mb-1">
-            <Link href="/settings" className="hover:underline">Settings</Link>
+            <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
             {' / Calendar'}
           </p>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Calendar</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <h1 className="page-title">Calendar</h1>
+          <p className="page-subtitle">
             Push CRM meetings to Google Calendar or Outlook. CRM stays the source of truth.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-8 space-y-4">
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        {notice && <p className="text-sm text-emerald-700 dark:text-emerald-400">{notice}</p>}
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <p className="text-sm text-error">{error}</p>}
+        {notice && <p className="text-sm text-success">{notice}</p>}
 
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
           <>
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-4">
+            <div className="panel p-5 space-y-4">
               {status?.connected ? (
                 <>
                   <p className="text-sm text-slate-800 dark:text-slate-100">
@@ -154,14 +154,14 @@ function CalendarSettingsInner() {
                     {status.provider ? ` (${status.provider})` : ''}
                   </p>
                   {status.status === 'error' && (
-                    <p className="text-xs text-red-600">Calendar reported an error. Reconnect and try again.</p>
+                    <p className="text-xs text-error">Calendar reported an error. Reconnect and try again.</p>
                   )}
                   <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={pullEvents}
                       disabled={pulling || status.status !== 'active'}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-900 text-white disabled:opacity-50"
+                      className="btn btn-primary disabled:opacity-50"
                     >
                       Pull events from calendar
                     </button>
@@ -169,7 +169,7 @@ function CalendarSettingsInner() {
                       type="button"
                       onClick={disconnect}
                       disabled={busy}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                      className="btn btn-secondary disabled:opacity-50"
                     >
                       <Unplug size={12} />
                       Disconnect
@@ -186,7 +186,7 @@ function CalendarSettingsInner() {
                       type="button"
                       onClick={() => connect('google')}
                       disabled={!status?.providers?.google}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-900 text-white disabled:opacity-50"
+                      className="btn btn-primary disabled:opacity-50"
                     >
                       <Calendar size={12} />
                       Connect Google Calendar
@@ -195,7 +195,7 @@ function CalendarSettingsInner() {
                       type="button"
                       onClick={() => connect('microsoft')}
                       disabled={!status?.providers?.microsoft}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                      className="btn btn-secondary disabled:opacity-50"
                     >
                       Connect Outlook calendar
                     </button>
@@ -209,7 +209,7 @@ function CalendarSettingsInner() {
               )}
             </div>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-4">
+            <div className="panel p-5 space-y-4">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Booking page</h2>
               {booking?.is_live && publicUrl && (
                 <p className="text-xs text-slate-500">
@@ -225,7 +225,7 @@ function CalendarSettingsInner() {
                       value={slug}
                       onChange={(e) => setSlug(e.target.value)}
                       placeholder="site-visits"
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5"
+                      className="input mt-1 w-full"
                     />
                   </label>
                   <label className="block text-xs text-slate-500">
@@ -233,7 +233,7 @@ function CalendarSettingsInner() {
                     <select
                       value={hostId}
                       onChange={(e) => setHostId(e.target.value)}
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-transparent px-2 py-1.5"
+                      className="input mt-1 w-full"
                     >
                       <option value="">Select a host</option>
                       {hosts.map((h) => (
@@ -244,7 +244,7 @@ function CalendarSettingsInner() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold bg-slate-900 text-white disabled:opacity-50"
+                    className="btn btn-primary disabled:opacity-50"
                   >
                     Save booking link
                   </button>
