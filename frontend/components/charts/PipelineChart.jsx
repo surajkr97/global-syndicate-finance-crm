@@ -9,6 +9,7 @@ export default function PipelineChart({
     xDataKey = 'stage',
     barDataKey = 'count',
     height = 160,
+    barName = 'Leads',
 }) {
     const { series } = useChartColors();
     if (!data || !Array.isArray(data) || data.length === 0) {
@@ -33,7 +34,7 @@ export default function PipelineChart({
             <BarChart data={data} barSize={barSize} barCategoryGap={2} margin={{ top: 8, right: 0, left: 0, bottom: 8 }}>
                 <YAxis hide domain={[0, yMax]} />
                 <Tooltip content={<SheetTooltip />} cursor={{ fill: 'var(--color-surface-elevated)' }} />
-                <Bar dataKey={barDataKey} name="Leads" fill={series[0]} radius={[4, 4, 0, 0]} />
+                <Bar dataKey={barDataKey} name={barName} fill={series[0]} radius={[4, 4, 0, 0]} />
             </BarChart>
         </AxisFrame>
     );

@@ -14,8 +14,11 @@ import ScoreBadge from '../ScoreBadge';
 import PredictionBadge from '../PredictionBadge';
 import QuotationWizard from '../quotes/QuotationWizard';
 import Link from 'next/link';
+import { useT } from '../../contexts/LocaleContext';
+import { inr } from '../dashboard/format';
 
 export default function DealDetailPage() {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const { id } = useParams();
@@ -132,7 +135,7 @@ export default function DealDetailPage() {
     try {
       const res = await api.post(`/quotes/${quoteId}/${action}`);
       if (action === 'accept' && res.data.sales_order_id) {
-        showToast('Quote accepted — sales order created', 'success');
+        showToast('Quote accepted, sales order created', 'success');
         await refreshQuotes();
         return;
       }
@@ -204,18 +207,19 @@ export default function DealDetailPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
-        <Loader2 size={24} className="animate-spin text-muted" />
+      <div className="min-h-full bg-page px-6 py-10" role="status">
+        <div className="panel max-w-xl animate-pulse px-5 py-8 text-[14px] text-muted">{t('Loading deal')}</div>
       </div>
     );
   }
 
   if (notFound) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-muted font-bold ">Deal not found</div>
-          <button onClick={() => router.push(backHref)} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Back to Deals</button>
+      <div className="min-h-full bg-page px-6 py-10">
+        <div className="panel max-w-xl px-6 py-8">
+          <h2 className="text-[17px] font-semibold text-primary">{t('Deal not found')}</h2>
+          <p className="mt-1 text-[14px] text-muted">{t('This deal does not exist, or you cannot see it.')}</p>
+          <button onClick={() => router.push(backHref)} className="btn btn-primary mt-5">{t('Back to deals')}</button>
         </div>
       </div>
     );
@@ -223,308 +227,215 @@ export default function DealDetailPage() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-error font-bold ">{error}</div>
-          <button onClick={fetchDeal} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Retry</button>
+      <div className="min-h-full bg-page px-6 py-10">
+        <div className="panel max-w-xl px-6 py-8">
+          <h2 className="text-[17px] font-semibold text-primary">{t('Deal could not be loaded')}</h2>
+          <p className="mt-1 text-[14px] text-muted">{error}</p>
+          <button onClick={fetchDeal} className="btn btn-secondary mt-5">{t('Try again')}</button>
         </div>
       </div>
     );
   }
 
+  const stageName = deal.stage_name || deal.stage?.name || `Stage ${deal.stage_id ?? ''}`;
+  const dateOf = (v) => (v ? new Date(v).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
+  const quoteBadge = (status) => (status === 'accepted' ? 'badge-success' : status === 'rejected' ? 'badge-error' : status === 'draft' ? 'badge-neutral' : 'badge-info');
+  const fieldLabel = 'mb-1 block text-[13px] text-muted';
+
   return (
-    <div className="bg-slate-50 dark:bg-slate-900 min-h-full font-sans text-slate-900 dark:text-slate-100 pb-12">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 sticky top-0 z-20 px-6 py-4 shadow-sm">
-        <div className="max-w-4xl mx-auto flex items-center gap-4">
-          <button
-            onClick={() => router.push(backHref)}
-            className="p-2 -ml-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-          >
-            <ArrowLeft size={18} />
-          </button>
-          <div>
-            <div className="flex items-center gap-3">
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white leading-tight">{deal.title}</h1>
-              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-100 dark:border-blue-800/50">
-                {deal.stage_name || deal.stage?.name || `Stage ${deal.stage_id ?? ''}`}
-              </span>
-              <ScoreBadge entity="deals" id={id} />
-              <PredictionBadge id={id} />
-              {deal.approval_status === 'pending' && (
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                  Pending approval
-                </span>
-              )}
-              {deal.approval_status === 'rejected' && (
-                <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-red-100 text-red-800 border border-red-200">
-                  Approval rejected
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-3 mt-1 text-xs text-slate-500 dark:text-slate-400">
-              <span>Amount: {deal.amount}</span>
-              <span>•</span>
-              <span>Effective probability: {deal.effective_probability != null ? `${deal.effective_probability}%` : '—'}</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-6 py-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-4">
-          <h2 className="text-xs font-bold text-slate-500 ">Deal Overview</h2>
-          <div className="space-y-1 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-500">Created</span>
-              <span className="text-slate-700 dark:text-slate-300">{deal.created_at ? new Date(deal.created_at).toLocaleDateString() : '—'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Closed at</span>
-              <span className="text-slate-700 dark:text-slate-300">{deal.closed_at ? new Date(deal.closed_at).toLocaleDateString() : '—'}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-500">Weighted value</span>
-              <span className="text-slate-700 dark:text-slate-300">{deal.weighted_value ?? '—'}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-4">
-          <h2 className="text-xs font-bold text-slate-500 ">Edit Deal</h2>
-
-          <label className="block">
-            <span className="block text-[11px] text-slate-400 mb-1">Amount</span>
-            <input
-              type="number"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </label>
-
-          <label className="block">
-            <span className="block text-[11px] text-slate-400 mb-1">Probability (%)</span>
-            <input
-              type="number"
-              min="0"
-              max="100"
-              value={probability}
-              onChange={(e) => setProbability(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </label>
-
-          <label className="block">
-            <span className="block text-[11px] text-slate-400 mb-1">Expected close</span>
-            <input
-              type="date"
-              value={expectedClose}
-              onChange={(e) => setExpectedClose(e.target.value)}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </label>
-
-          <button
-            onClick={handleSave}
-            disabled={saving}
-            className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
-          >
-            {saving && <Loader2 size={14} className="animate-spin" />}
-            Save changes
-          </button>
-        </div>
-      </div>
-
-      {deal.approval_status === 'pending' && canApprove && (
-        <div className="max-w-4xl mx-auto px-6 pb-4">
+    <div className="min-h-full bg-page pb-12">
+      <header className="border-b border-border bg-surface">
+        <div className="max-w-[90rem] px-6 pb-5 pt-4">
           <button
             type="button"
-            onClick={approveDeal}
-            disabled={quoteBusy}
-            className="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
+            onClick={() => router.push(backHref)}
+            className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded px-1 text-[13px] text-muted hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            Approve deal amount
+            <ArrowLeft size={14} aria-hidden="true" /> {t('Back to deals')}
           </button>
+          <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>{deal.title}</h1>
+                <span className="badge badge-info">{stageName}</span>
+                <ScoreBadge entity="deals" id={id} />
+                <PredictionBadge id={id} />
+                {deal.approval_status === 'pending' && <span className="badge badge-warning">{t('Waiting for approval')}</span>}
+                {deal.approval_status === 'rejected' && <span className="badge badge-error">{t('Approval refused')}</span>}
+              </div>
+              <p className="mt-2 text-[14px] text-secondary">
+                <span className="font-semibold text-primary tabular-nums">{inr(deal.amount)}</span>
+                <span className="text-muted">{'  '}{t('deal value')}, </span>
+                <span className="tabular-nums">{deal.effective_probability != null ? `${deal.effective_probability}%` : '—'}</span>
+                <span className="text-muted"> {t('chance of closing')}</span>
+              </p>
+            </div>
+            {deal.approval_status === 'pending' && canApprove && (
+              <button type="button" onClick={approveDeal} disabled={quoteBusy} className="btn btn-primary disabled:opacity-50">
+                {t('Approve deal amount')}
+              </button>
+            )}
+          </div>
         </div>
-      )}
+      </header>
 
-      {deal.missing_next_activity && (
-        <div className="max-w-4xl mx-auto px-6 pb-6">
-          <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-xl p-5 space-y-3">
-            <h2 className="text-xs font-bold text-amber-800 dark:text-amber-200 ">
-              Schedule next step
-            </h2>
-            <p className="text-sm text-amber-900/80 dark:text-amber-100/80">
-              This open deal has no upcoming task or meeting. Add one before moving stages.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <label className="block sm:col-span-2">
-                <span className="block text-[11px] text-amber-800/70 dark:text-amber-200/70 mb-1">Task title</span>
-                <input
-                  type="text"
-                  value={nextTaskTitle}
-                  onChange={(e) => setNextTaskTitle(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-amber-200 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </label>
-              <label className="block">
-                <span className="block text-[11px] text-amber-800/70 dark:text-amber-200/70 mb-1">Due date</span>
-                <input
-                  type="date"
-                  value={nextTaskDue}
-                  onChange={(e) => setNextTaskDue(e.target.value)}
-                  className="w-full px-3 py-2 text-sm rounded-lg border border-amber-200 dark:border-amber-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                />
-              </label>
-              <div className="flex items-end">
-                <button
-                  type="button"
-                  onClick={scheduleNextTask}
-                  disabled={nextTaskBusy}
-                  className="w-full px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                  {nextTaskBusy && <Loader2 size={14} className="animate-spin" />}
-                  Add next task
+      <div className="grid max-w-[90rem] grid-cols-1 items-start gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="min-w-0 space-y-6">
+          {deal.missing_next_activity && (
+            <section className="panel border-warning/40 bg-brass-subtle">
+              <div className="space-y-3 px-5 py-4">
+                <h2 className="text-[16px] font-semibold text-primary">{t('Plan the next step')}</h2>
+                <p className="text-[14px] text-secondary">{t('This open deal has no upcoming task or meeting. Add one before moving stages.')}</p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_180px_auto]">
+                  <label className="block">
+                    <span className={fieldLabel}>{t('Task title')}</span>
+                    <input type="text" value={nextTaskTitle} onChange={(e) => setNextTaskTitle(e.target.value)} className="input" />
+                  </label>
+                  <label className="block">
+                    <span className={fieldLabel}>{t('Due date')}</span>
+                    <input type="date" value={nextTaskDue} onChange={(e) => setNextTaskDue(e.target.value)} className="input" />
+                  </label>
+                  <div className="flex items-end">
+                    <button type="button" onClick={scheduleNextTask} disabled={nextTaskBusy} className="btn btn-primary w-full disabled:opacity-50">
+                      {nextTaskBusy && <Loader2 size={14} className="animate-spin" />}
+                      {t('Add next task')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
+
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="text-[16px] font-semibold text-primary">{t('Quotes')}</h2>
+              <div className="flex items-center gap-2">
+                <Link href={`/sales/quotes?deal_id=${id}`} className="text-[14px] text-accent hover:underline">{t('View all')}</Link>
+                <button type="button" onClick={openQuoteEditor} disabled={quoteBusy || !deal.client_id} className="btn btn-primary h-8 disabled:opacity-50">
+                  {t('New quotation')}
                 </button>
               </div>
             </div>
-          </div>
-        </div>
-      )}
 
-      <div className="max-w-4xl mx-auto px-6">
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xs font-bold text-slate-500 ">Quotes</h2>
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/sales/quotes?deal_id=${id}`}
-                className="px-3 py-1.5 border border-slate-300 text-[11px] font-bold rounded-lg text-slate-600"
-              >
-                View all
-              </Link>
-              <button
-                type="button"
-                onClick={openQuoteEditor}
-                disabled={quoteBusy || !deal.client_id}
-                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-lg disabled:opacity-50"
-              >
-                New quotation
+            {!deal.client_id && (
+              <p className="border-b border-border-subtle px-5 py-3 text-[14px] text-warning">{t('Attach a client on this deal before creating a quotation.')}</p>
+            )}
+
+            {quoteEditorOpen && deal.client_id && (
+              <div className="border-b border-border-subtle bg-surface-elevated p-5">
+                <QuotationWizard
+                  initialClientId={deal.client_id}
+                  initialDealId={id}
+                  lockClient
+                  lockDeal
+                  onCancel={() => setQuoteEditorOpen(false)}
+                  onCreated={async (quote) => {
+                    showToast('Quotation created', 'success');
+                    setQuoteEditorOpen(false);
+                    await refreshQuotes();
+                    try {
+                      await downloadQuotePdf(quote);
+                    } catch {
+                      /* ignore */
+                    }
+                  }}
+                />
+              </div>
+            )}
+
+            {quotes.length === 0 ? (
+              <p className="px-5 py-8 text-[14px] text-muted">{t('No quotes yet. Create a quotation for this deal.')}</p>
+            ) : (
+              <ul className="divide-y divide-border-subtle">
+                {quotes.map((q) => (
+                  <li key={q.id} className="px-5 py-4 text-[14px]">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <div className="flex items-center gap-2.5">
+                        <span className="font-medium text-primary tabular-nums">{q.quote_number}</span>
+                        <span className={`badge ${quoteBadge(q.status)}`}>{t(q.status)}</span>
+                        {q.approval_status === 'pending' && <span className="badge badge-warning">{t('Discount waiting for approval')}</span>}
+                      </div>
+                      <span className="text-[18px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{inr(q.total)}</span>
+                    </div>
+                    {(q.plan_name || q.title) && <p className="mt-1 text-secondary">{q.plan_name || q.title}</p>}
+                    <p className="mt-1 text-[13px] text-muted tabular-nums">
+                      {t('Subtotal')} {inr(q.subtotal)}, {t('Tax')} {inr(q.tax ?? 0)}
+                      {q.sales_order_id && !q.invoice_id ? `, ${t('Sales order')} #${q.sales_order_id}` : ''}
+                      {q.invoice_id ? `, ${t('Invoice')} #${q.invoice_id}` : ''}
+                    </p>
+                    {q.payment_url && <p className="mt-1 break-all text-[13px] text-accent">{q.payment_url}</p>}
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <button type="button" disabled={quoteBusy} onClick={() => downloadQuotePdf(q)} className="btn btn-secondary h-8 disabled:opacity-50">{t('Download PDF')}</button>
+                      <ShareLinkControls kind="quote" id={q.id} shareActive={q.share_active} onChange={fetchDeal} />
+                      {q.status === 'accepted' && q.sales_order_id && !q.invoice_id && (
+                        <button type="button" disabled={quoteBusy} onClick={() => convertQuoteToInvoice(q.id, q.sales_order_id)} className="btn btn-primary h-8 disabled:opacity-50">{t('Create invoice')}</button>
+                      )}
+                      {q.status === 'draft' && q.approval_status === 'pending' && canApprove && (
+                        <button type="button" disabled={quoteBusy} onClick={() => approveQuote(q.id)} className="btn btn-primary h-8 disabled:opacity-50">{t('Approve quote')}</button>
+                      )}
+                      {q.status === 'draft' && q.approval_status !== 'pending' && (
+                        <>
+                          <button type="button" disabled={quoteBusy} onClick={() => quoteAction(q.id, 'accept')} className="btn btn-primary h-8 disabled:opacity-50">{t('Accept')}</button>
+                          <button type="button" disabled={quoteBusy} onClick={() => quoteAction(q.id, 'reject')} className="btn btn-secondary h-8 disabled:opacity-50">{t('Reject')}</button>
+                        </>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <LeadEmailPanel dealId={id} hideHistory onChanged={fetchDeal} />
+          <MeetingCallPanel parentType="deal" parentId={id} hideHistory onChanged={fetchDeal} />
+        </div>
+
+        <div className="min-w-0 space-y-6">
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="text-[16px] font-semibold text-primary">{t('Deal details')}</h2>
+            </div>
+            <dl className="px-5 py-1 text-[14px]">
+              {[
+                [t('Created'), dateOf(deal.created_at)],
+                [t('Closed on'), dateOf(deal.closed_at)],
+                [t('Value if it closes'), deal.amount != null ? inr(deal.amount) : '—'],
+                [t('Weighted value'), deal.weighted_value != null ? inr(deal.weighted_value) : '—'],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-3 border-b border-border-subtle py-2.5 last:border-b-0">
+                  <dt className="text-muted">{label}</dt>
+                  <dd className="text-primary tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+
+          <section className="panel">
+            <div className="panel-head">
+              <h2 className="text-[16px] font-semibold text-primary">{t('Update deal')}</h2>
+            </div>
+            <div className="space-y-4 px-5 py-4">
+              <label className="block">
+                <span className={fieldLabel}>{t('Amount')}</span>
+                <input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} className="input tabular-nums" />
+              </label>
+              <label className="block">
+                <span className={fieldLabel}>{t('Chance of closing (%)')}</span>
+                <input type="number" min="0" max="100" value={probability} onChange={(e) => setProbability(e.target.value)} className="input tabular-nums" />
+              </label>
+              <label className="block">
+                <span className={fieldLabel}>{t('Expected close date')}</span>
+                <input type="date" value={expectedClose} onChange={(e) => setExpectedClose(e.target.value)} className="input" />
+              </label>
+              <button onClick={handleSave} disabled={saving} className="btn btn-primary w-full disabled:opacity-50">
+                {saving && <Loader2 size={14} className="animate-spin" />}
+                {t('Save changes')}
               </button>
             </div>
-          </div>
+          </section>
 
-          {!deal.client_id && (
-            <p className="text-sm text-amber-700">Attach a client on this deal before creating a quotation.</p>
-          )}
-
-          {quoteEditorOpen && deal.client_id && (
-            <div className="border border-slate-200 dark:border-slate-600 rounded-lg p-4 bg-slate-50 dark:bg-slate-900/40">
-              <QuotationWizard
-                initialClientId={deal.client_id}
-                initialDealId={id}
-                lockClient
-                lockDeal
-                onCancel={() => setQuoteEditorOpen(false)}
-                onCreated={async (quote) => {
-                  showToast('Quotation created', 'success');
-                  setQuoteEditorOpen(false);
-                  await refreshQuotes();
-                  try {
-                    await downloadQuotePdf(quote);
-                  } catch {
-                    /* ignore */
-                  }
-                }}
-              />
-            </div>
-          )}
-
-          {quotes.length === 0 ? (
-            <p className="text-sm text-slate-500">No quotes yet. Create a plan-based quotation from this deal.</p>
-          ) : (
-            <ul className="space-y-3">
-              {quotes.map((q) => (
-                <li key={q.id} className="border border-slate-200 dark:border-slate-600 rounded-lg p-3 text-sm">
-                  <div className="flex justify-between gap-2">
-                    <span className="font-semibold">{q.quote_number}</span>
-                    <span className="text-[11px] font-bold ">{q.status}</span>
-                  </div>
-                  {(q.plan_name || q.title) && (
-                    <div className="text-slate-600 mt-1">{q.plan_name || q.title}</div>
-                  )}
-                  {q.approval_status === 'pending' && (
-                    <div className="text-[11px] font-bold text-amber-700 mt-1">Discount pending approval</div>
-                  )}
-                  <div className="text-slate-500 mt-1">
-                    Subtotal {q.subtotal ?? '—'} · Tax {q.tax ?? 0} · Total {q.total}
-                  </div>
-                  {q.sales_order_id && !q.invoice_id && (
-                    <div className="text-slate-500 mt-1">Sales order #{q.sales_order_id}</div>
-                  )}
-                  {q.invoice_id && <div className="text-slate-500">Invoice #{q.invoice_id}</div>}
-                  {q.payment_url && (
-                    <div className="mt-1 break-all text-xs text-blue-600">{q.payment_url}</div>
-                  )}
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    <button
-                      type="button"
-                      disabled={quoteBusy}
-                      onClick={() => downloadQuotePdf(q)}
-                      className="px-2 py-1 border border-slate-300 text-[11px] font-bold rounded"
-                    >
-                      PDF
-                    </button>
-                    <ShareLinkControls
-                      kind="quote"
-                      id={q.id}
-                      shareActive={q.share_active}
-                      onChange={fetchDeal}
-                    />
-                  </div>
-                  {q.status === 'accepted' && q.sales_order_id && !q.invoice_id && (
-                    <div className="flex gap-2 mt-2">
-                      <button
-                        type="button"
-                        disabled={quoteBusy}
-                        onClick={() => convertQuoteToInvoice(q.id, q.sales_order_id)}
-                        className="px-2 py-1 bg-blue-600 text-white text-[11px] font-bold rounded"
-                      >
-                        Create invoice
-                      </button>
-                    </div>
-                  )}
-                  {q.status === 'draft' && q.approval_status === 'pending' && canApprove && (
-                    <div className="flex gap-2 mt-2">
-                      <button
-                        type="button"
-                        disabled={quoteBusy}
-                        onClick={() => approveQuote(q.id)}
-                        className="px-2 py-1 bg-emerald-600 text-white text-[11px] font-bold rounded"
-                      >
-                        Approve quote
-                      </button>
-                    </div>
-                  )}
-                  {q.status === 'draft' && q.approval_status !== 'pending' && (
-                    <div className="flex gap-2 mt-2">
-                      <button type="button" disabled={quoteBusy} onClick={() => quoteAction(q.id, 'accept')}
-                        className="px-2 py-1 bg-emerald-600 text-white text-[11px] font-bold rounded">Accept</button>
-                      <button type="button" disabled={quoteBusy} onClick={() => quoteAction(q.id, 'reject')}
-                        className="px-2 py-1 border border-slate-300 text-[11px] font-bold rounded">Reject</button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ActivityFeed entityType="deal" entityId={id} reloadKey={activityTick} />
         </div>
-      </div>
-
-      <div className="max-w-4xl mx-auto px-6 pb-6 space-y-6">
-        <ActivityFeed entityType="deal" entityId={id} reloadKey={activityTick} />
-        <LeadEmailPanel dealId={id} hideHistory onChanged={fetchDeal} />
-        <MeetingCallPanel parentType="deal" parentId={id} hideHistory onChanged={fetchDeal} />
       </div>
     </div>
   );

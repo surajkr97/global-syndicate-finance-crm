@@ -75,28 +75,25 @@ export default function PurchaseSalesPage() {
     };
 
     return (
-        <div className="mx-auto max-w-[1440px] px-6 space-y-6 pb-12 bg-page min-h-screen">
+        <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
 
             {/* Header: Procurement Review Cockpit */}
-            <div className="flex items-center justify-between py-4 border-b border-border">
+            <div className="page-header">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-primary">Sales Review Matrix</h1>
-                    <p className="text-[13px] text-muted font-bold mt-0.5 opacity-80">Transaction Approval & Fiscal Validation</p>
+                    <h1 className="page-title">Sales to review</h1>
+                    <p className="page-subtitle">Check each sale and approve or reject it</p>
                 </div>
                 <div className="flex items-center gap-2.5">
                     {statusCounts['Pending Review'] > 0 && (
                         <div className="flex items-center gap-2 px-3 py-1.5 bg-warning/10 border border-warning/20 rounded-md">
                             <Clock size={14} className="text-warning" strokeWidth={2.5} />
-                            <span className="text-[12px] font-black text-warning tracking-tight">{statusCounts['Pending Review']} Awaiting Verification</span>
+                            <span className="text-[12px] font-semibold text-warning">{statusCounts['Pending Review']} waiting for your review</span>
                         </div>
                     )}
-                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
-                        <Calendar size={14} className="text-muted" strokeWidth={2.5} />
-                        <span>Filter Period</span>
-                    </button>
                 </div>
             </div>
 
+<div className="page-body space-y-5">
             {/* Section A: Filter & Control Strip */}
             <div className="flex flex-wrap items-center justify-between gap-4 bg-surface p-2 rounded-md border border-border">
                 <div className="flex bg-surface-elevated p-1 rounded-md border border-border">
@@ -104,7 +101,7 @@ export default function PurchaseSalesPage() {
                         <button
                             key={status}
                             onClick={() => setStatusFilter(status)}
-                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${statusFilter === status
+                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-semibold transition-all ${statusFilter === status
                                 ? 'bg-surface text-primary shadow-sm'
                                 : 'text-muted hover:text-secondary'
                                 }`}
@@ -122,7 +119,7 @@ export default function PurchaseSalesPage() {
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="SEARCH TRANSACTIONS..."
+                            placeholder="Search by client or sale number"
                             className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
                         />
                     </div>
@@ -130,18 +127,18 @@ export default function PurchaseSalesPage() {
             </div>
 
             {/* Section B: Sales Ledger (Table) */}
-            <div className="bg-surface rounded-md border border-border shadow-sm overflow-hidden">
+            <div className="bg-surface rounded-md border border-border overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left">
                         <thead>
                             <tr className="border-b border-border bg-surface-elevated/20">
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Sale ID</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Client Identity</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Value (₹)</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Variance</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Status</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Origin Date</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted whitespace-nowrap">Audit State</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Sale</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Client</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Amount</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Discount</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Status</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Date</th>
+                                <th className="py-3 px-5 text-[11px] font-semibold text-muted whitespace-nowrap">Review</th>
                                 <th className="py-3 px-5"></th>
                             </tr>
                         </thead>
@@ -152,9 +149,9 @@ export default function PurchaseSalesPage() {
                                     onClick={() => router.push(`/purchase/sales/${sale.id}`)}
                                     className={`group hover:bg-surface-elevated/30 cursor-pointer transition-all ${idx % 2 !== 0 ? 'bg-surface-elevated/5' : ''}`}
                                 >
-                                    <td className="py-3.5 px-5 font-mono text-[12px] font-bold text-primary whitespace-nowrap">{sale.saleId}</td>
+                                    <td className="py-3.5 px-5 text-[12px] font-bold text-primary whitespace-nowrap">{sale.saleId}</td>
                                     <td className="py-3.5 px-5 text-[13px] font-bold text-secondary whitespace-nowrap">{sale.client}</td>
-                                    <td className="py-3.5 px-5 text-[14px] font-black text-primary tabular-nums whitespace-nowrap">{sale.amount}</td>
+                                    <td className="py-3.5 px-5 text-[14px] font-semibold text-primary tabular-nums whitespace-nowrap">{sale.amount}</td>
                                     <td className="py-3.5 px-5 whitespace-nowrap">
                                         <span className={`text-[11px] font-bold ${parseFloat(sale.discount?.replace('%', '') || 0) > 10 ? 'text-error' : 'text-muted'
                                             }`}>
@@ -164,7 +161,7 @@ export default function PurchaseSalesPage() {
                                     <td className="py-3.5 px-5 whitespace-nowrap">
                                         <StatusBadge status={sale.status} />
                                     </td>
-                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight font-mono whitespace-nowrap">{sale.createdDate}</td>
+                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted whitespace-nowrap">{sale.createdDate}</td>
                                     <td className="py-3.5 px-5 whitespace-nowrap">
                                         <ReviewerBadge status={sale.reviewerStatus} />
                                     </td>
@@ -182,10 +179,11 @@ export default function PurchaseSalesPage() {
                         <div className="w-12 h-12 rounded-full bg-surface-elevated border border-border flex items-center justify-center mb-4">
                             <ShoppingCart size={20} className="text-muted/30" />
                         </div>
-                        <p className="text-[13px] font-bold text-muted ">No matching sales records</p>
+                        <p className="text-[13px] font-bold text-muted ">No sales match</p>
                     </div>
                 )}
             </div>
+        </div>
         </div>
     );
 }
@@ -202,7 +200,7 @@ function StatusBadge({ status }) {
     const { colors, icon: Icon } = maps[status] || { colors: 'bg-surface-elevated text-muted border-border', icon: Filter };
 
     return (
-        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[11px] font-black ${colors}`}>
+        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[11px] font-semibold ${colors}`}>
             <Icon size={12} strokeWidth={2.5} />
             {status === 'Pending Review' ? 'Pending' : status}
         </span>
@@ -218,7 +216,7 @@ function ReviewerBadge({ status }) {
     return (
         <div className="flex items-center gap-1.5">
             <div className={`w-1 h-1 rounded-full bg-current ${maps[status] || 'text-muted'}`}></div>
-            <span className={`text-[11px] font-bold tracking-tight ${maps[status] || 'text-muted'}`}>
+            <span className={`text-[11px] font-bold ${maps[status] || 'text-muted'}`}>
                 {status}
             </span>
         </div>

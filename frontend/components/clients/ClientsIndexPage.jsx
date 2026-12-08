@@ -1,15 +1,19 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { clientsHomePath } from '../../lib/leadsPaths';
 import Link from 'next/link';
-import { ChevronRight, Briefcase, Loader2, Upload, Undo2 } from 'lucide-react';
+import { ChevronRight, Upload, Undo2 } from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
+import { LoadingBlock } from '../insights/PageHead';
 import api from '../../services/api';
 import CsvImportModal, { useImportUndo } from '../shared/CsvImportModal';
 
 export default function ClientsPage() {
+    const t = useT();
     const pathname = usePathname();
+    const router = useRouter();
     const isManager = pathname?.startsWith('/manager');
     const basePath = clientsHomePath(pathname);
 
@@ -26,7 +30,7 @@ export default function ClientsPage() {
             setClients(Array.isArray(raw) ? raw : []);
         } catch (err) {
             console.error('Failed to fetch clients:', err);
-            setError('Failed to load clients');
+            setError('Clients could not be loaded.');
         } finally {
             setLoading(false);
         }
@@ -40,16 +44,9 @@ export default function ClientsPage() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="flex items-center justify-center min-h-[60vh]">
-                <p className="text-red-500">{error}</p>
+            <div className="min-h-full bg-page">
+                <div className="page-header"><div><h1 className="page-title">{t('Clients')}</h1></div></div>
+                <LoadingBlock />
             </div>
         );
     }
@@ -58,99 +55,72 @@ export default function ClientsPage() {
         <div className="bg-page min-h-full">
             <div className="page-header">
                 <div>
-                    <h1 className="page-title">Clients</h1>
+                    <h1 className="page-title">{t('Clients')}</h1>
                     <p className="page-subtitle">
-                        {isManager ? 'Team accounts' : 'Converted leads and ongoing work'}
+                        {isManager ? t('Clients of your team') : t('Leads you have won, and the work for them')}
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
                     {canUndo && (
-                        <button
-                            type="button"
-                            onClick={undo}
-                            disabled={undoing}
-                            className="btn btn-secondary disabled:opacity-50"
-                        >
-                            <Undo2 size={14} /> Undo last import
+                        <button type="button" onClick={undo} disabled={undoing} className="btn btn-secondary disabled:opacity-50">
+                            <Undo2 size={14} aria-hidden="true" /> {t('Undo last import')}
                         </button>
                     )}
-                    <button
-                        type="button"
-                        onClick={() => setImportOpen(true)}
-                        className="btn btn-primary"
-                    >
-                        <Upload size={14} /> Import CSV
+                    <button type="button" onClick={() => setImportOpen(true)} className="btn btn-primary">
+                        <Upload size={14} aria-hidden="true" /> {t('Import CSV')}
                     </button>
                 </div>
             </div>
 
             <div className="page-body">
-                {clients.length === 0 ? (
-                    <div className="panel p-12 text-center">
-                        <p className="text-[13px] text-muted">No clients yet</p>
-                    </div>
-                ) : (
-                    <div className="panel divide-y divide-border">
-                        {clients.map((client) => (
-                            <Link
-                                key={client.id}
-                                href={`${basePath}/${client.id}`}
-                                className="group block hover:bg-surface-elevated transition-colors"
-                            >
-                                <div className="px-4 py-3.5 flex items-center justify-between">
-                                    <div className="flex-1 min-w-0 pr-8">
-                                        <div className="flex items-center gap-2.5 mb-1">
-                                            <span className="text-[14px] font-medium text-primary truncate">
-                                                {client.name}
-                                            </span>
-                                            <span className="badge badge-success">Active</span>
-                                        </div>
-
-                                        <div className="flex items-center text-[13px] text-muted gap-2">
-                                            {(client.account_name || client.company) && (
-                                                <>
-                                                    <span className="flex items-center gap-1.5 truncate text-secondary">
-                                                        <Briefcase size={12} />
-                                                        {client.account_name || client.company}
-                                                    </span>
-                                                    <span className="text-border-strong">&bull;</span>
-                                                </>
-                                            )}
-                                            <span className="truncate">{client.email}</span>
-                                            {client.assigned_to_name && (
-                                                <>
-                                                    <span className="text-border-strong">&bull;</span>
-                                                    <span className="flex items-center gap-1 text-secondary truncate">
-                                                        {client.assigned_to_name}
-                                                    </span>
-                                                </>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center gap-6">
-                                        {client.created_at && (
-                                            <div className="hidden md:block text-right">
-                                                <div className="text-[12px] text-muted">
-                                                    Since {client.created_at}
-                                                </div>
-                                            </div>
-                                        )}
-                                        <div className="text-muted group-hover:text-accent transition-colors pl-2">
-                                            <ChevronRight size={18} />
-                                        </div>
-                                    </div>
-                                </div>
-                            </Link>
-                        ))}
+                {error && (
+                    <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-md border border-error/30 bg-error/10 px-4 py-3 text-[14px] text-error">
+                        <span>{t(error)}</span>
+                        <button type="button" onClick={fetchClients} className="font-medium underline">{t('Try again')}</button>
                     </div>
                 )}
 
-                <div className="mt-6 text-center">
-                    <p className="text-[13px] text-muted">
-                        {clients.length} client{clients.length !== 1 ? 's' : ''}
-                    </p>
-                </div>
+                {clients.length === 0 ? (
+                    <div className="panel px-6 py-14 text-center">
+                        <p className="text-[15px] font-medium text-primary">No clients yet</p>
+                        <p className="mt-1 text-[14px] text-muted">{t('A lead becomes a client when you convert it.')}</p>
+                    </div>
+                ) : (
+                    <section className="panel">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-[14px]">
+                                <thead>
+                                    <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                        <th className="h-10 pl-5 pr-3 font-normal">{t('Client')}</th>
+                                        <th className="px-3 font-normal">{t('Company')}</th>
+                                        <th className="px-3 font-normal">{t('Email')}</th>
+                                        <th className="px-3 font-normal">{t('Owner')}</th>
+                                        <th className="px-3 font-normal">{t('Client since')}</th>
+                                        <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border-subtle">
+                                    {clients.map((client) => (
+                                        <tr key={client.id} onClick={() => router.push(`${basePath}/${client.id}`)} className="group h-[52px] cursor-pointer hover:bg-surface-elevated">
+                                            <td className="pl-5 pr-3 font-medium text-primary">
+                                                <Link href={`${basePath}/${client.id}`} onClick={(e) => e.stopPropagation()} className="hover:text-accent hover:underline">{client.name}</Link>
+                                            </td>
+                                            <td className="px-3 text-secondary">{client.account_name || client.company || '—'}</td>
+                                            <td className="px-3 text-secondary">{client.email || '—'}</td>
+                                            <td className="px-3 text-secondary">{client.assigned_to_name || '—'}</td>
+                                            <td className="whitespace-nowrap px-3 text-secondary tabular-nums">{client.created_at || '—'}</td>
+                                            <td className="pr-5 text-right"><ChevronRight size={16} className="inline-block text-muted group-hover:text-accent" aria-hidden="true" /></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                )}
+
+                <p className="mt-4 text-[13px] text-muted">
+                    {clients.length} client{clients.length !== 1 ? 's' : ''}
+                </p>
             </div>
             <CsvImportModal
                 entity="clients"

@@ -4,23 +4,10 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, usePathname } from 'next/navigation';
 import api from '../../services/api';
-import {
-    ArrowLeft,
-    MoreHorizontal,
-    Plus,
-    CheckSquare,
-    FileText,
-    Clock,
-    Mail,
-    Phone,
-    MapPin,
-    Building,
-    Calendar,
-    User,
-    ChevronDown,
-    ChevronRight,
-    Receipt
-} from 'lucide-react';
+import { ArrowLeft, Building2, Phone, User, Mail } from 'lucide-react';
+import Menu from '../ui/Menu';
+import { useT } from '../../contexts/LocaleContext';
+import { inr } from '../dashboard/format';
 import TaskModal from '../leads/TaskModal';
 import NoteModal from '../leads/NoteModal';
 import CreateOrderModal from '../shared/CreateOrderModal';
@@ -36,10 +23,10 @@ import { useAuth } from '../../contexts/AuthContext';
 import ChurnBadge from '../ChurnBadge';
 
 export default function ClientDetailPage() {
+    const t = useT();
     const params = useParams();
     const router = useRouter();
     const pathname = usePathname();
-    const [isDetailsOpen, setIsDetailsOpen] = useState(false);
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
     const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
@@ -132,380 +119,252 @@ export default function ClientDetailPage() {
 
     if (loading) {
         return (
-            <div className="min-h-full bg-slate-50 dark:bg-slate-900 flex items-center justify-center">
-                <div className="text-slate-500">Loading client details...</div>
+            <div className="min-h-full bg-page px-6 py-10" role="status">
+                <div className="panel max-w-xl animate-pulse px-5 py-8 text-[14px] text-muted">{t('Loading client')}</div>
             </div>
         );
     }
 
     if (!client) {
         return (
-            <div className="min-h-full bg-slate-50 dark:bg-slate-900 flex flex-col items-center justify-center p-8">
-                <h2 className="text-xl font-bold text-slate-800 dark:text-white mb-2">Client Not Found</h2>
-                <p className="text-slate-500 mb-6">The client you are looking for does not exist.</p>
-                <Link
-                    href={basePath}
-                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                >
-                    Return to Clients
-                </Link>
+            <div className="min-h-full bg-page px-6 py-10">
+                <div className="panel max-w-xl px-6 py-8">
+                    <h2 className="text-[17px] font-semibold text-primary">{t('Client not found')}</h2>
+                    <p className="mt-1 text-[14px] text-muted">{t('This client does not exist, or you cannot see it.')}</p>
+                    <Link href={basePath} className="btn btn-primary mt-5">{t('Back to clients')}</Link>
+                </div>
             </div>
         );
     }
 
-    // --- RENDER HELPERS ---
-    const getTasks = () => client.tasks || [];
-    const getNotes = () => client.notes || [];
+    const tasks = client.tasks || [];
+    const notes = client.notes || [];
+    const invoices = client.invoices || [];
+    const sumOf = (pred) => invoices.filter(pred).reduce((s, i) => s + (Number(i.total) || 0), 0);
+    const billed = sumOf((i) => i.status !== 'Draft' && i.status !== 'Rejected');
+    const paid = sumOf((i) => i.status === 'Paid');
+    const waiting = billed - paid;
+    const statusBadge = (status) => (status === 'Paid' ? 'badge-success' : status === 'Rejected' ? 'badge-error' : status === 'Draft' ? 'badge-neutral' : 'badge-warning');
+
+    const moreItems = canPrivacy ? [
+        { label: t('Export data'), onClick: handleExportClient },
+        { label: t('Erase personal data'), onClick: handleEraseClient, danger: true },
+    ] : [];
+
+    const facts = [
+        [t('Phone'), client.phone],
+        [t('Email'), client.email ? <a href={`mailto:${client.email}`} className="break-all text-accent hover:underline">{client.email}</a> : null],
+        [t('Address'), client.address],
+        [t('Company'), client.company],
+        [t('Account manager'), client.owner],
+        [t('Client since'), client.since],
+        [t('Client number'), client.internal_id],
+    ].filter(([, v]) => v);
+
     return (
-        <div className="min-h-full bg-slate-50 dark:bg-slate-900 font-sans text-slate-900 dark:text-slate-100">
-
-            {/* --- HEADER --- */}
-            <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-5 sticky top-0 z-10 transition-all">
-                <div className="max-w-6xl mx-auto flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                        <Link
-                            href={basePath}
-                            className="p-2 -ml-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 rounded-full hover:bg-slate-100 dark:hover:bg-slate-700/50 transition-colors"
-                        >
-                            <ArrowLeft size={20} />
-                        </Link>
-                        <div>
-                            <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
-                                {client.name}
-                                <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 ">
-                                    Client
-                                </span>
+        <div className="min-h-full bg-page pb-12">
+            <header className="border-b border-border bg-surface">
+                <div className="max-w-[90rem] px-6 pb-5 pt-4">
+                    <Link href={basePath} className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded px-1 text-[13px] text-muted hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+                        <ArrowLeft size={14} aria-hidden="true" /> {t('Back to clients')}
+                    </Link>
+                    <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>{client.name}</h1>
+                                <span className="badge badge-success">{t('Client')}</span>
                                 <ChurnBadge id={params.id} />
-                            </h1>
-                            <p className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2 mt-0.5">
-                                <Building size={12} /> {client.company}
-                            </p>
+                            </div>
+                            <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-secondary">
+                                {client.company && <span className="inline-flex items-center gap-1.5"><Building2 size={14} className="text-muted" aria-hidden="true" /> {client.company}</span>}
+                                {client.phone && <span className="inline-flex items-center gap-1.5 tabular-nums"><Phone size={14} className="text-muted" aria-hidden="true" /> {client.phone}</span>}
+                                {client.email && <span className="inline-flex items-center gap-1.5"><Mail size={14} className="text-muted" aria-hidden="true" /> {client.email}</span>}
+                                <span className="inline-flex items-center gap-1.5"><User size={14} className="text-muted" aria-hidden="true" /> {client.owner}</span>
+                            </div>
                         </div>
-                    </div>
 
-                    <div className="flex items-center gap-3">
-                        {canPrivacy && (
-                            <>
-                                <button type="button" onClick={handleExportClient}
-                                    className="hidden sm:inline-flex items-center px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg">
-                                    Export data
-                                </button>
-                                <button type="button" onClick={handleEraseClient}
-                                    className="hidden sm:inline-flex items-center px-3 py-1.5 border border-red-200 text-red-700 text-sm font-medium rounded-lg">
-                                    Erase PII
-                                </button>
-                            </>
-                        )}
-                        {/* PERMISSION CHECK: Add Note */}
-                        {client.permissions?.canAddNote && (
-                            <button onClick={handleAddNote} className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors shadow-sm">
-                                <Plus size={14} /> Add Note
-                            </button>
-                        )}
-                        {/* PERMISSION CHECK: Create Order (Initiate Order) */}
-                        {client.permissions?.canCreateTask && (
-                            <button onClick={() => setIsOrderModalOpen(true)} className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
-                                <Receipt size={14} /> Create Order
-                            </button>
-                        )}
-                        {pathname?.startsWith('/sales') && (
-                            <Link
-                                href={`/sales/quotes/new?client_id=${client.id}`}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium rounded-lg hover:bg-slate-50 dark:hover:bg-slate-600 transition-colors shadow-sm"
-                            >
-                                <FileText size={14} /> Quotation
-                            </Link>
-                        )}
-                        {/* PERMISSION CHECK: Create Task */}
-                        {client.permissions?.canCreateTask && (
-                            <button onClick={handleCreateTask} className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors shadow-sm">
-                                <CheckSquare size={14} /> Create Task
-                            </button>
-                        )}
-                        {/* PERMISSION CHECK: Edit (More) */}
-                        {client.permissions?.canEdit && (
-                            <button className="p-2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-300 transition-colors">
-                                <MoreHorizontal size={20} />
-                            </button>
-                        )}
+                        <div className="flex flex-wrap items-center gap-2">
+                            {client.permissions?.canCreateTask && (
+                                <button onClick={() => setIsOrderModalOpen(true)} className="btn btn-primary">{t('Create Order')}</button>
+                            )}
+                            {pathname?.startsWith('/sales') && (
+                                <Link href={`/sales/quotes/new?client_id=${client.id}`} className="btn btn-secondary">{t('Quotation')}</Link>
+                            )}
+                            {client.permissions?.canCreateTask && (
+                                <button onClick={handleCreateTask} className="btn btn-secondary">{t('Add task')}</button>
+                            )}
+                            {client.permissions?.canAddNote && (
+                                <button onClick={handleAddNote} className="btn btn-secondary">{t('Add note')}</button>
+                            )}
+                            {moreItems.length > 0 && <Menu label={t('More')} items={moreItems} />}
+                        </div>
                     </div>
                 </div>
-            </div>
+            </header>
 
-            <div className="max-w-6xl mx-auto px-6 py-8">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-
-                    {/* --- LEFT COLUMN (Context & Reference - 4 Columns) --- */}
-                    <div className="lg:col-span-4 space-y-6">
-
-                        {/* Section 1: Client Overview */}
-                        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
-                            <div className="flex items-center gap-4 mb-6">
-                                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center text-blue-600 dark:text-blue-400 font-bold text-lg">
-                                    {client.name.charAt(0)}
-                                </div>
-                                <div>
-                                    <p className="font-semibold text-slate-900 dark:text-white">{client.name}</p>
-                                    <p className="text-xs text-slate-500 dark:text-slate-400">{client.title}</p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-                                    <Mail size={14} className="text-slate-400 flex-shrink-0" />
-                                    <span className="truncate">{client.email}</span>
-                                </div>
-                                <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-                                    <Phone size={14} className="text-slate-400 flex-shrink-0" />
-                                    <span>{client.phone}</span>
-                                </div>
-                                <div className="flex items-center gap-3 text-sm text-slate-600 dark:text-slate-300">
-                                    <MapPin size={14} className="text-slate-400 flex-shrink-0" />
-                                    <span className="truncate">{client.address}</span>
-                                </div>
-                            </div>
-
-                            <div className="mt-6 pt-5 border-t border-slate-100 dark:border-slate-700/50">
-                                <div className="flex justify-between items-center text-xs">
-                                    <span className="text-slate-500">Status</span>
-                                    <span className="font-medium text-emerald-600 dark:text-emerald-400">{client.status}</span>
-                                </div>
-                                <div className="flex justify-between items-center text-xs mt-2">
-                                    <span className="text-slate-500">Since</span>
-                                    <span className="font-medium text-slate-700 dark:text-slate-300">{client.since}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* Section 5: Client Details (Read-Only) */}
-                        <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="grid max-w-[90rem] grid-cols-1 items-start gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="min-w-0 space-y-6">
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Orders and invoices')}</h2>
                             <button
-                                onClick={() => setIsDetailsOpen(!isDetailsOpen)}
-                                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
+                                type="button"
+                                onClick={() => router.push(isMD ? `${invoicesHomePath(pathname)}?search=${encodeURIComponent(String(client.id || params.id))}` : `/sales/orders?clientId=${encodeURIComponent(params.id)}&clientName=${encodeURIComponent(client.name)}`)}
+                                className="text-[14px] text-accent hover:underline"
                             >
-                                <span className="text-sm font-semibold text-slate-800 dark:text-slate-200">Additional Details</span>
-                                <ChevronDown size={16} className={`text-slate-400 transition-transform duration-200 ${isDetailsOpen ? 'rotate-180' : ''}`} />
+                                {t('View all')}
                             </button>
+                        </div>
+                        {invoices.length > 0 ? (
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-[14px]">
+                                    <thead>
+                                        <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                            <th className="h-10 pl-5 pr-3 font-normal">{t('Invoice')}</th>
+                                            <th className="px-3 font-normal">{t('Issued on')}</th>
+                                            <th className="px-3 font-normal">{t('Status')}</th>
+                                            <th className="pl-3 pr-5 text-right font-normal">{t('Amount')}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border-subtle">
+                                        {invoices.map((inv) => (
+                                            <tr key={inv.id} onClick={() => router.push(`${invoicesHomePath(pathname)}/${inv.id}`)} className="h-[52px] cursor-pointer hover:bg-surface-elevated">
+                                                <td className="whitespace-nowrap pl-5 pr-3 font-medium text-primary tabular-nums">
+                                                    <Link href={`${invoicesHomePath(pathname)}/${inv.id}`} onClick={(e) => e.stopPropagation()} className="hover:text-accent hover:underline">{inv.invoice_number}</Link>
+                                                </td>
+                                                <td className="whitespace-nowrap px-3 text-secondary tabular-nums">{inv.issued_date || t('Draft')}</td>
+                                                <td className="px-3"><span className={`badge ${statusBadge(inv.status)}`}>{t(inv.status)}</span></td>
+                                                <td className="whitespace-nowrap pl-3 pr-5 text-right font-medium text-primary tabular-nums">{inr(inv.total)}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ) : (
+                            <p className="px-5 py-8 text-[14px] text-muted">{t('No invoices for this client yet.')}</p>
+                        )}
+                    </section>
 
-                            {isDetailsOpen && (
-                                <div className="px-5 pb-5 pt-0 space-y-4 animate-in slide-in-from-top-2 duration-200">
-                                    <div className="grid grid-cols-1 gap-4 pt-2">
-                                        <ClientGstinField
-                                            clientId={client.id}
-                                            gstin={client.gstin}
-                                            canEdit={!!client.permissions?.canEdit}
-                                            onSaved={() => fetchClientData()}
-                                        />
-                                        <ClientAccountField
-                                            clientId={client.id}
-                                            accountId={client.account_id}
-                                            accountName={client.account_name}
-                                            canEdit={!!client.permissions?.canEdit}
-                                            onSaved={() => fetchClientData()}
-                                        />
-                                        <div>
-                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Industry</span>
-                                            <p className="text-sm text-slate-700 dark:text-slate-300">{client.industry}</p>
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Tasks')}</h2>
+                            <span className="text-[13px] text-muted tabular-nums">{tasks.filter(x => x.status === 'Open').length} {t('open')}</span>
+                        </div>
+                        {tasks.length > 0 ? (
+                            <ul className="divide-y divide-border-subtle">
+                                {tasks.map((task) => (
+                                    <li key={task.id} className="flex items-center justify-between gap-4 px-5 py-3">
+                                        <p className={`text-[14px] ${task.status === 'Completed' ? 'text-muted line-through' : 'text-primary'}`}>{task.title}</p>
+                                        <div className="flex shrink-0 items-center gap-3 text-[13px] text-muted">
+                                            {task.priority === 'High' && <span className="badge badge-error">{t('High priority')}</span>}
+                                            <span className="tabular-nums">{task.due}</span>
                                         </div>
-                                        <div>
-                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Source</span>
-                                            <p className="text-sm text-slate-700 dark:text-slate-300">{client.source}</p>
-                                        </div>
-                                        <div>
-                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Internal Ref</span>
-                                            <p className="text-sm text-slate-700 dark:text-slate-300 font-mono text-xs">{client.internal_id}</p>
-                                        </div>
-                                        <div>
-                                            <span className="block text-[11px] font-semibold text-slate-400 mb-1">Account Owner</span>
-                                            <p className="text-sm text-slate-700 dark:text-slate-300">{client.owner}</p>
-                                        </div>
-                                    </div>
-                                </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="px-5 py-8 text-[14px] text-muted">{t('No tasks for this client.')}</p>
+                        )}
+                    </section>
+
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Notes')}</h2>
+                            {client.permissions?.canAddNote && (
+                                <button onClick={handleAddNote} className="text-[14px] text-accent hover:underline">{t('Add note')}</button>
                             )}
                         </div>
+                        {notes.length > 0 ? (
+                            <ul className="divide-y divide-border-subtle">
+                                {notes.map((note) => (
+                                    <li key={note.id} className="px-5 py-4">
+                                        <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-primary">{note.content}</p>
+                                        <p className="mt-1 text-[13px] text-muted">{note.author}, {note.date}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        ) : (
+                            <p className="px-5 py-8 text-[14px] text-muted">{t('No notes yet.')}</p>
+                        )}
+                    </section>
 
-                    </div>
+                    <MeetingCallPanel parentType="client" parentId={params.id} hideHistory onChanged={fetchClientData} />
+                    <LeadEmailPanel clientId={params.id} contactEmail={client.email} hideHistory onChanged={fetchClientData} />
+                    <ClientCasesPanel clientId={params.id} />
+                </div>
 
-                    {/* --- RIGHT COLUMN (Activity & Management - 8 Columns) --- */}
-                    <div className="lg:col-span-8 space-y-8">
-
-                        {/* Section 3: Tasks */}
-                        <div>
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                                    <CheckSquare size={18} className="text-blue-500" />
-                                    Tasks
-                                </h2>
-                                <span className="text-xs font-medium text-slate-400">{getTasks().filter(t => t.status === 'Open').length} Open</span>
-                            </div>
-
-                            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden divide-y divide-slate-100 dark:divide-slate-700/50 mb-8">
-                                {getTasks().length > 0 ? (
-                                    getTasks().map((task) => (
-                                        <div key={task.id} className="group flex items-center justify-between px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors">
-                                            <div className="flex items-center gap-3">
-                                                <div className={`mt-0.5 w-4 h-4 rounded border-2 flex items-center justify-center ${task.status === 'Completed' ? 'bg-blue-600 border-blue-600' : 'border-slate-300 dark:border-slate-500'}`}>
-                                                    {task.status === 'Completed' && <CheckSquare size={10} className="text-white" />}
-                                                </div>
-                                                <div>
-                                                    <p className={`text-sm font-medium ${task.status === 'Completed' ? 'text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200'}`}>
-                                                        {task.title}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-6">
-                                                {task.priority === 'High' && (
-                                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-red-50 text-red-700 border border-red-100 dark:bg-red-900/20 dark:text-red-400">High Priority</span>
-                                                )}
-                                                <div className="flex items-center gap-1.5 text-xs text-slate-500 w-24 justify-end">
-                                                    <Calendar size={12} className="opacity-70" />
-                                                    <span>{task.due}</span>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="px-5 py-8 text-center text-sm text-slate-500">
-                                        No tasks found for this client.
-                                    </div>
-                                )}
-                                {getTasks().length > 0 && (
-                                    <div className="px-5 py-2 bg-slate-50 dark:bg-slate-800/50 text-center">
-                                        <button className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 hover:underline">
-                                            View all tasks
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div className="flex items-center justify-between mb-4">
-                                <h2 className="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                                    <Receipt size={18} className="text-emerald-500" />
-                                    Orders & Invoices
-                                </h2>
-                                <div className="flex items-center gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={() => router.push(isMD ? `${invoicesHomePath(pathname)}?search=${encodeURIComponent(String(client.id || params.id))}` : `/sales/orders?clientId=${encodeURIComponent(params.id)}&clientName=${encodeURIComponent(client.name)}`)}
-                                        className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
-                                    >
-                                        View all
-                                    </button>
-                                    <span className="text-xs font-medium text-slate-400">{client.invoices?.length || 0} Total</span>
-                                </div>
-                            </div>
-
-                            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden divide-y divide-slate-100 dark:divide-slate-700/50">
-                                {client.invoices && client.invoices.length > 0 ? (
-                                    client.invoices.map((inv) => (
-                                        <div 
-                                            key={inv.id} 
-                                            onClick={() => router.push(`${invoicesHomePath(pathname)}/${inv.id}`)}
-                                            className="group flex items-center justify-between px-5 py-3 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors cursor-pointer"
-                                        >
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-                                                    <Receipt size={16} />
-                                                </div>
-                                                <div>
-                                                    <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">
-                                                        {inv.invoice_number}
-                                                    </p>
-                                                    <p className="text-[11px] text-slate-500 dark:text-slate-400 font-bold">
-                                                        Issue: {inv.issued_date || 'Draft'}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                            <div className="flex items-center gap-8">
-                                                <div className="text-right">
-                                                    <p className="text-sm font-bold text-slate-900 dark:text-white">
-                                                        ${inv.total?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                                    </p>
-                                                    <p className={`text-[11px] font-black tracking-tighter ${
-                                                        inv.status === 'Paid' ? 'text-emerald-500' : 
-                                                        inv.status === 'Draft' ? 'text-slate-400' :
-                                                        inv.status === 'Rejected' ? 'text-red-500' : 'text-amber-500'
-                                                    }`}>
-                                                        {inv.status}
-                                                    </p>
-                                                </div>
-                                                <ChevronRight size={14} className="text-slate-300 group-hover:text-emerald-500 transition-colors" />
-                                            </div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <div className="px-5 py-8 text-center text-sm text-slate-500">
-                                        No transaction history found.
-                                    </div>
-                                )}
-                            </div>
+                <div className="min-w-0 space-y-6">
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Money')}</h2>
                         </div>
-
-                        {/* Section: Documents */}
-                        <DocumentsList 
-                            entityType="client" 
-                            entityId={params.id} 
-                            canDelete={true} 
-                            canUpload={true} 
-                        />
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-
-                            {/* Section 4: Client Notes */}
-                            <div>
-                                <div className="flex items-center justify-between mb-4">
-                                    <h2 className="text-base font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                                        <FileText size={18} className="text-amber-500" />
-                                        Notes
-                                    </h2>
-                                    {client.permissions?.canAddNote && (
-                                        <button onClick={handleAddNote} className="text-xs text-blue-600 hover:underline font-medium">Add Note</button>
-                                    )}
-                                </div>
-
-                                <div className="space-y-4">
-                                    {getNotes().length > 0 ? (
-                                        getNotes().map((note) => (
-                                            <div key={note.id} className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 p-4">
-                                                <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                                                    "{note.content}"
-                                                </p>
-                                                <div className="mt-3 flex items-center justify-between text-xs text-slate-400">
-                                                    <span className="font-medium text-slate-500 dark:text-slate-500">{note.author}</span>
-                                                    <span>{note.date}</span>
-                                                </div>
-                                            </div>
-                                        ))
-                                    ) : (
-                                        <div className="text-sm text-slate-400 italic">No notes available.</div>
-                                    )}
-                                </div>
+                        <dl className="px-5 py-1 text-[14px]">
+                            <div className="flex items-baseline justify-between border-b border-border-subtle py-3">
+                                <dt className="text-primary">{t('Billed so far')}</dt>
+                                <dd className="text-[22px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{inr(billed)}</dd>
                             </div>
+                            <div className="flex items-baseline justify-between border-b border-border-subtle py-2.5">
+                                <dt className="text-secondary">{t('Paid')}</dt>
+                                <dd className="font-medium text-primary tabular-nums">{inr(paid)}</dd>
+                            </div>
+                            <div className="flex items-baseline justify-between py-2.5">
+                                <dt className="text-secondary">{t('Waiting for payment')}</dt>
+                                <dd className={`font-medium tabular-nums ${waiting > 0 ? 'text-warning' : 'text-primary'}`}>{inr(waiting)}</dd>
+                            </div>
+                        </dl>
+                    </section>
 
-                            <ActivityFeed entityType="client" entityId={params.id} reloadKey={client.id} />
-
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Client details')}</h2>
                         </div>
+                        <dl className="px-5 py-1">
+                            {facts.map(([label, value]) => (
+                                <div key={label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 border-b border-border-subtle py-2.5 text-[14px] last:border-b-0">
+                                    <dt className="text-muted">{label}</dt>
+                                    <dd className="break-words text-primary">{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                        <div className="space-y-4 border-t border-border-subtle px-5 py-4">
+                            <ClientGstinField
+                                clientId={client.id}
+                                gstin={client.gstin}
+                                canEdit={!!client.permissions?.canEdit}
+                                onSaved={() => fetchClientData()}
+                            />
+                            <ClientAccountField
+                                clientId={client.id}
+                                accountId={client.account_id}
+                                accountName={client.account_name}
+                                canEdit={!!client.permissions?.canEdit}
+                                onSaved={() => fetchClientData()}
+                            />
+                        </div>
+                    </section>
 
-                        <MeetingCallPanel parentType="client" parentId={params.id} hideHistory onChanged={fetchClientData} />
-                        <LeadEmailPanel clientId={params.id} contactEmail={client.email} hideHistory onChanged={fetchClientData} />
-                        <ClientCasesPanel clientId={params.id} />
+                    <DocumentsList
+                        entityType="client"
+                        entityId={params.id}
+                        canDelete={true}
+                        canUpload={true}
+                    />
 
-                    </div>
-
+                    <ActivityFeed entityType="client" entityId={params.id} reloadKey={client.id} />
                 </div>
             </div>
 
-            <TaskModal 
-                isOpen={isTaskModalOpen} 
-                onClose={() => setIsTaskModalOpen(false)} 
-                onRefresh={fetchClientData} 
-                currentClientId={params.id} 
+            <TaskModal
+                isOpen={isTaskModalOpen}
+                onClose={() => setIsTaskModalOpen(false)}
+                onRefresh={fetchClientData}
+                currentClientId={params.id}
             />
-            <NoteModal 
-                isOpen={isNoteModalOpen} 
-                onClose={() => setIsNoteModalOpen(false)} 
-                onRefresh={fetchClientData} 
-                endpoint={`/clients/${params.id}/notes`} 
+            <NoteModal
+                isOpen={isNoteModalOpen}
+                onClose={() => setIsNoteModalOpen(false)}
+                onRefresh={fetchClientData}
+                endpoint={`/clients/${params.id}/notes`}
             />
             <CreateOrderModal
                 isOpen={isOrderModalOpen}
@@ -514,7 +373,6 @@ export default function ClientDetailPage() {
                 clientId={params.id}
                 clientName={client.name}
             />
-
         </div>
     );
 }

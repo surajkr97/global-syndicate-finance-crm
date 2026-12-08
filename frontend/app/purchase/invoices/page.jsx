@@ -3,22 +3,17 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '../../../services/api';
-import {
-    Receipt,
-    ChevronRight,
-    CheckCircle,
-    Clock,
-    AlertTriangle,
-    FileText,
-    Search,
-    Calendar,
-    Plus,
-    X,
-    Trash2
-} from 'lucide-react';
+import { ChevronRight, FilePlus } from 'lucide-react';
 import CreateOrderModal from '../../../components/shared/CreateOrderModal';
+import { useT } from '../../../contexts/LocaleContext';
+import Tabs from '../../../components/ui/Tabs';
+import SearchBox from '../../../components/ui/SearchBox';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import { inr } from '../../../components/dashboard/format';
+import PageHead, { PageMessage, LoadingBlock } from '../../../components/insights/PageHead';
 
 export default function PurchaseInvoicesPage() {
+    const t = useT();
     const router = useRouter();
     const [loading, setLoading] = useState(true);
     const [invoices, setInvoices] = useState([]);
@@ -48,7 +43,7 @@ export default function PurchaseInvoicesPage() {
             setInvoices(mappedInvoices);
         } catch (err) {
             console.error("Failed to fetch purchase invoices", err);
-            setError(err?.response?.data?.detail || err?.message || 'Failed to load invoices.');
+            setError(err?.response?.data?.detail || err?.message || 'Invoices could not be loaded.');
             setInvoices([]);
         } finally {
             setLoading(false);
@@ -57,28 +52,15 @@ export default function PurchaseInvoicesPage() {
 
     useEffect(() => { fetchInvoices(); }, []);
 
-    if (loading) return <InvoicesSkeleton />;
+    const title = t('Purchase invoices');
+    const subtitle = t('Invoices waiting for your approval, and what has been paid');
+
+    if (loading) return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} subtitle={subtitle} /><LoadingBlock /></div>;
 
     if (error) {
-        return (
-            <div className="mx-auto max-w-[1440px] px-6 py-12 bg-page min-h-screen flex items-center justify-center">
-                <div className="bg-surface rounded-md border border-border p-8 text-center max-w-md">
-                    <AlertTriangle size={32} className="text-error mx-auto mb-4" />
-                    <p className="text-[13px] font-bold text-primary mb-4">{error}</p>
-                    <button
-                        type="button"
-                        onClick={fetchInvoices}
-                        className="inline-flex items-center gap-2 px-4 py-2 bg-surface-elevated border border-border rounded-md text-[12px] font-bold tracking-tight hover:bg-surface text-secondary transition-all"
-                    >
-                        <Search size={14} />
-                        Retry
-                    </button>
-                </div>
-            </div>
-        );
+        return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} /><PageMessage title={t('Invoices could not be loaded')} body={error} action={t('Try again')} onAction={fetchInvoices} /></div>;
     }
 
-    // Filter invoices
     const filteredInvoices = invoices.filter(inv => {
         const matchesFilter = filter === 'All' || inv.status === filter;
         const matchesSearch = (inv.client || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -94,216 +76,96 @@ export default function PurchaseInvoicesPage() {
         Paid: invoices.filter(i => i.status === 'Paid').length,
         Overdue: invoices.filter(i => i.status === 'Overdue').length
     };
+    const badge = { Paid: 'badge-success', Pending: 'badge-warning', Sent: 'badge-info', Overdue: 'badge-error', Draft: 'badge-neutral' };
 
     return (
-        <div className="mx-auto max-w-[1440px] px-6 space-y-6 pb-12 bg-page min-h-screen">
+        <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
+            <PageHead title={title} subtitle={subtitle}>
+                <button onClick={() => setShowCreateModal(true)} className="btn btn-primary">
+                    <FilePlus size={15} aria-hidden="true" />
+                    {t('New entry')}
+                </button>
+            </PageHead>
 
-            {/* Header: Fiscal Control Plane */}
-            <div className="flex items-center justify-between py-4 border-b border-border">
+            <div className="page-body space-y-5">
+                <StatementStrip
+                    title={t('Summary')}
+                    items={[
+                        { key: 'all', label: t('All invoices'), value: invoices.length },
+                        { key: 'paid', label: t('Paid'), value: statusCounts.Paid },
+                        { key: 'wait', label: t('Waiting for payment'), value: statusCounts.Pending + statusCounts.Sent },
+                        { key: 'over', label: t('Overdue'), value: statusCounts.Overdue, tone: statusCounts.Overdue > 0 ? 'error' : undefined },
+                    ]}
+                />
+
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-primary">Purchase Invoices</h1>
-                    <p className="text-[13px] text-muted font-bold mt-0.5 opacity-80">Forensic Settlement Ledger</p>
-                </div>
-                <div className="flex items-center gap-2.5">
-                    {statusCounts.Overdue > 0 && (
-                        <div className="flex items-center gap-2 px-3 py-1.5 bg-error/10 border border-error/20 rounded-md">
-                            <AlertTriangle size={14} className="text-error" strokeWidth={2.5} />
-                            <span className="text-[12px] font-black text-error tracking-tight">{statusCounts.Overdue} Critical Lag</span>
-                        </div>
-                    )}
-                    <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-black tracking-tight transition-all shadow-sm shadow-accent/10"
-                    >
-                        <FileText size={14} strokeWidth={2.5} />
-                        New Entry
-                    </button>
-                </div>
-            </div>
-
-            {/* Section A: KPI Matrix (Condensed) */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <KPIMini label="Total Volume" value={invoices.length} sub="Active Items" />
-                <KPIMini label="Settled" value={statusCounts.Paid} sub="Verification Complete" color="text-success" />
-                <KPIMini label="Pending" value={statusCounts.Pending + statusCounts.Sent} sub="In-Transit" color="text-warning" />
-                <KPIMini label="Overdue" value={statusCounts.Overdue} sub="Action Required" color="text-error" />
-            </div>
-
-            {/* Section B: Filter & Control Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-4 bg-surface p-2 rounded-md border border-border">
-                <div className="flex bg-surface-elevated p-1 rounded-md border border-border">
-                    {['All', 'Draft', 'Sent', 'Pending', 'Paid', 'Overdue'].map((status) => (
-                        <button
-                            key={status}
-                            onClick={() => setFilter(status)}
-                            className={`px-3 py-1.5 rounded-[4px] text-[11px] font-black tracking-tight transition-all ${filter === status
-                                ? 'bg-surface text-primary shadow-sm'
-                                : 'text-muted hover:text-secondary'
-                                }`}
-                        >
-                            {status}
-                        </button>
-                    ))}
-                </div>
-
-                <div className="flex items-center gap-3">
-                    <div className="relative">
-                        <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted" strokeWidth={2.5} />
-                        <input
-                            type="text"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="SEARCH FORENSICS..."
-                            className="pl-9 pr-4 py-1.5 bg-surface-elevated border border-border rounded-md text-[11px] font-bold placeholder:text-muted/50 focus:outline-none focus:ring-1 focus:ring-accent min-w-[240px]"
+                    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border">
+                        <Tabs
+                            className="min-w-[15rem] flex-1"
+                            label={t('Invoice status')}
+                            value={filter}
+                            onChange={setFilter}
+                            tabs={['All', 'Draft', 'Sent', 'Pending', 'Paid', 'Overdue'].map((status) => ({ id: status, label: t(status), count: statusCounts[status] }))}
                         />
+                        <SearchBox value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('Search by client or invoice number')} className="mb-1.5 w-full sm:w-72" />
                     </div>
-                </div>
-            </div>
 
-            {/* Section C: Forensic Ledger (Table) */}
-            <div className="bg-surface rounded-md border border-border shadow-sm overflow-hidden">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead>
-                            <tr className="border-b border-border bg-surface-elevated/20">
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Identifier</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Counterparty</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Sales Rep</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Fiscal Value</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Lifecycle</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Maturity Date</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Issued</th>
-                                <th className="py-3 px-5 text-[11px] font-black text-muted ">Settlement</th>
-                                <th className="py-3 px-5"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/50">
-                            {filteredInvoices.map((invoice, idx) => (
-                                <tr
-                                    key={invoice.db_id}
-                                    onClick={() => router.push(`/purchase/invoices/${encodeURIComponent(invoice.db_id)}`)}
-                                    className={`group hover:bg-surface-elevated/30 cursor-pointer transition-all ${idx % 2 !== 0 ? 'bg-surface-elevated/5' : ''}`}
-                                >
-                                    <td className="py-3.5 px-5 font-mono text-[12px] font-bold text-primary">{invoice.id}</td>
-                                    <td className="py-3.5 px-5 text-[13px] font-bold text-secondary">{invoice.client}</td>
-                                    <td className="py-3.5 px-5">
-                                        <div className="flex items-center gap-2">
-                                            <span className="w-5 h-5 rounded flex items-center justify-center bg-surface border border-border text-[11px] font-black text-muted">
-                                                {invoice.sales_rep_name ? invoice.sales_rep_name.charAt(0) : 'S'}
-                                            </span>
-                                            <span className="text-[12px] font-bold text-muted">
-                                                {invoice.sales_rep_name || 'System'}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="py-3.5 px-5 text-[14px] font-black text-primary tabular-nums">
-                                        ₹{Number(invoice.amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-                                    </td>
-                                    <td className="py-3.5 px-5">
-                                        <InvoiceStatusBadge status={invoice.status} />
-                                    </td>
-                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight">{invoice.dueDate || '—'}</td>
-                                    <td className="py-3.5 px-5 text-[12px] font-bold text-muted tracking-tight">{invoice.originDate || '—'}</td>
-                                    <td className="py-3.5 px-5">
-                                        <PaymentStatusBadge status={invoice.status === 'Paid' ? 'Settled' : invoice.status === 'Draft' ? null : 'Awaiting'} />
-                                    </td>
-                                    <td className="py-3.5 px-5 text-right w-10">
-                                        <ChevronRight size={14} className="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                {filteredInvoices.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-24 bg-surface-elevated/5">
-                        <div className="w-12 h-12 rounded-full bg-surface-elevated border border-border flex items-center justify-center mb-4">
-                            <Search size={20} className="text-muted/30" />
+                    <div className="panel mt-4">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-[14px]">
+                                <thead>
+                                    <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                        <th className="h-10 pl-5 pr-3 font-normal">{t('Invoice')}</th>
+                                        <th className="px-3 font-normal">{t('Client')}</th>
+                                        <th className="px-3 font-normal">{t('Sales rep')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Amount')}</th>
+                                        <th className="px-3 font-normal">{t('Status')}</th>
+                                        <th className="px-3 font-normal">{t('Due date')}</th>
+                                        <th className="px-3 font-normal">{t('Issued on')}</th>
+                                        <th className="px-3 font-normal">{t('Payment')}</th>
+                                        <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border-subtle">
+                                    {filteredInvoices.map((invoice) => (
+                                        <tr
+                                            key={invoice.db_id}
+                                            onClick={() => router.push(`/purchase/invoices/${encodeURIComponent(invoice.db_id)}`)}
+                                            className="group h-[52px] cursor-pointer hover:bg-surface-elevated"
+                                        >
+                                            <td className="whitespace-nowrap pl-5 pr-3 font-medium text-primary tabular-nums">{invoice.id}</td>
+                                            <td className="px-3 text-primary">{invoice.client}</td>
+                                            <td className="whitespace-nowrap px-3 text-secondary">{invoice.sales_rep_name || t('System')}</td>
+                                            <td className="whitespace-nowrap px-3 text-right font-medium text-primary tabular-nums">{inr(invoice.amount || 0)}</td>
+                                            <td className="px-3"><span className={`badge ${badge[invoice.status] || 'badge-neutral'}`}>{t(invoice.status)}</span></td>
+                                            <td className="whitespace-nowrap px-3 text-secondary tabular-nums">{invoice.dueDate || '—'}</td>
+                                            <td className="whitespace-nowrap px-3 text-secondary tabular-nums">{invoice.originDate || '—'}</td>
+                                            <td className="whitespace-nowrap px-3 text-secondary">
+                                                {invoice.status === 'Paid' ? <span className="text-success">{t('Paid')}</span> : invoice.status === 'Draft' ? '—' : t('Waiting')}
+                                            </td>
+                                            <td className="pr-5 text-right"><ChevronRight size={16} className="inline-block text-muted group-hover:text-accent" aria-hidden="true" /></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
                         </div>
-                        <p className="text-[13px] font-bold text-muted ">No matching records found</p>
+
+                        {filteredInvoices.length === 0 && (
+                            <div className="px-5 py-14 text-center">
+                                <p className="text-[15px] font-medium text-primary">{invoices.length === 0 ? t('No invoices yet') : t('No invoices match')}</p>
+                                <p className="mt-1 text-[14px] text-muted">{invoices.length === 0 ? t('Invoices from sales appear here for approval.') : t('Try another status or a different search.')}</p>
+                            </div>
+                        )}
                     </div>
-                )}
+                </div>
             </div>
 
-            {/* Create Invoice Modal */}
             <CreateOrderModal
                 isOpen={showCreateModal}
                 onClose={() => setShowCreateModal(false)}
                 onCreated={() => { setShowCreateModal(false); fetchInvoices(); }}
                 endpoint="/purchase/invoices"
             />
-        </div>
-    );
-}
-
-// --- SUBCOMPONENTS ---
-
-function KPIMini({ label, value, sub, color = "text-primary" }) {
-    return (
-        <div className="bg-surface rounded-md border border-border p-4 shadow-sm hover:bg-surface-elevated transition-colors group">
-            <span className="text-[11px] font-black text-muted group-hover:text-secondary">{label}</span>
-            <div className="mt-1 flex items-baseline gap-2">
-                <span className={`text-[24px] font-black tracking-tighter tabular-nums leading-none ${color}`}>{value}</span>
-                <span className="text-[11px] font-bold text-muted tracking-tight opacity-70">{sub}</span>
-            </div>
-        </div>
-    );
-}
-
-function InvoiceStatusBadge({ status }) {
-    const maps = {
-        Paid: { colors: 'bg-success/10 text-success border-success/20', icon: CheckCircle },
-        Pending: { colors: 'bg-warning/10 text-warning border-warning/20', icon: Clock },
-        Sent: { colors: 'bg-info/10 text-info border-info/20', icon: Clock },
-        Overdue: { colors: 'bg-error/10 text-error border-error/20', icon: AlertTriangle },
-        Draft: { colors: 'bg-surface-elevated text-muted border-border', icon: FileText }
-    };
-
-    const { colors, icon: Icon } = maps[status] || maps.Draft;
-
-    return (
-        <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] border text-[11px] font-black ${colors}`}>
-            <Icon size={12} strokeWidth={2.5} />
-            {status}
-        </span>
-    );
-}
-
-function PaymentStatusBadge({ status }) {
-    if (status === 'Settled') {
-        return (
-            <div className="flex items-center gap-1.5">
-                <div className="w-1 h-1 rounded-full bg-success"></div>
-                <span className="text-[11px] font-black text-success ">Settled</span>
-            </div>
-        );
-    }
-    if (status === 'Awaiting') {
-        return (
-            <div className="flex items-center gap-1.5 text-muted/60">
-                <div className="w-1 h-1 rounded-full bg-current"></div>
-                <span className="text-[11px] font-black ">Awaiting</span>
-            </div>
-        );
-    }
-    return <span className="text-[11px] text-muted opacity-30">—</span>;
-}
-
-function InvoicesSkeleton() {
-    return (
-        <div className="mx-auto max-w-[1440px] px-6 py-4 space-y-6 animate-pulse bg-page min-h-screen">
-            <div className="flex justify-between py-4 border-b border-border">
-                <div className="space-y-2">
-                    <div className="h-6 w-48 bg-surface border border-border rounded"></div>
-                    <div className="h-4 w-64 bg-surface border border-border rounded"></div>
-                </div>
-            </div>
-            <div className="grid grid-cols-4 gap-4">
-                {[...Array(4)].map((_, i) => <div key={i} className="h-20 bg-surface border border-border rounded-md"></div>)}
-            </div>
-            <div className="h-12 bg-surface border border-border rounded-md"></div>
-            <div className="h-[400px] bg-surface border border-border rounded-md"></div>
         </div>
     );
 }

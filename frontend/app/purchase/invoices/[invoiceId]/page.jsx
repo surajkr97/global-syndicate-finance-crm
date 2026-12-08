@@ -149,7 +149,7 @@ export default function InvoiceDetailPage() {
             {/* Back Link */}
             <Link
                 href="/purchase/invoices"
-                className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-500 hover:text-emerald-600 transition-colors"
+                className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-500 hover:text-success transition-colors"
             >
                 <ArrowLeft size={16} />
                 Back to Invoices
@@ -159,7 +159,7 @@ export default function InvoiceDetailPage() {
             <div className="flex items-start justify-between">
                 <div>
                     <div className="flex items-center gap-3 mb-2">
-                        <h1 className="text-[22px] font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">{invoice.id}</h1>
+                        <h1 className="text-[22px] font-semibold text-slate-900 dark:text-white leading-tight">{invoice.id}</h1>
                         <StatusBadge status={invoice.status} />
                     </div>
                     <p className="text-[14px] text-slate-500 dark:text-slate-400 font-medium">{invoice.client.name}</p>
@@ -193,7 +193,7 @@ export default function InvoiceDetailPage() {
                                     {invoice.items.map((item, i) => (
                                         <tr key={i}>
                                             <td className="py-2.5 text-slate-800 dark:text-slate-200 whitespace-nowrap">{item.description}</td>
-                                            <td className="py-2.5 text-slate-500 font-mono whitespace-nowrap">{item.hsn || '—'}</td>
+                                            <td className="py-2.5 text-slate-500 whitespace-nowrap">{item.hsn || '—'}</td>
                                             <td className="py-2.5 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{item.qty}</td>
                                             <td className="py-2.5 text-right text-slate-600 dark:text-slate-400 whitespace-nowrap">{item.unitPrice}</td>
                                             <td className="py-2.5 text-right font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">{item.total}</td>
@@ -223,8 +223,8 @@ export default function InvoiceDetailPage() {
                             <div className="space-y-4">
                                 {invoice.paymentTimeline.map((step, i) => (
                                     <div key={i} className="flex items-start gap-4 relative">
-                                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${step.status === 'complete' ? 'bg-emerald-500' :
-                                            step.status === 'pending' ? 'bg-amber-500' :
+                                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${step.status === 'complete' ? 'bg-success' :
+                                            step.status === 'pending' ? 'bg-warning' :
                                                 'bg-slate-300 dark:bg-slate-600'
                                             }`}>
                                             {step.status === 'complete' && <CheckCircle size={14} className="text-white" />}
@@ -242,11 +242,11 @@ export default function InvoiceDetailPage() {
 
                     {/* Audit Log */}
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Audit Log</h3>
+                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">History</h3>
                         <div className="space-y-3">
                             {invoice.auditLog.map((log, i) => (
                                 <div key={i} className="flex items-start gap-3 text-[12px]">
-                                    <span className="text-slate-400 font-mono w-32 shrink-0">{log.timestamp}</span>
+                                    <span className="text-slate-400 w-32 shrink-0">{log.timestamp}</span>
                                     <span className="text-slate-700 dark:text-slate-300">{log.action}</span>
                                     <span className="text-slate-500 ml-auto">{log.user}</span>
                                 </div>
@@ -277,7 +277,7 @@ export default function InvoiceDetailPage() {
                                     <button
                                         onClick={handleSend}
                                         disabled={actionLoading}
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-accent hover:bg-accent text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                                     >
                                         <Send size={18} />
                                         Send Invoice
@@ -287,7 +287,7 @@ export default function InvoiceDetailPage() {
                                     <button
                                         onClick={() => setShowPaymentModal(true)}
                                         disabled={actionLoading}
-                                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                                        className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-success hover:bg-success text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                                     >
                                         <CreditCard size={18} />
                                         Mark as Paid
@@ -303,10 +303,10 @@ export default function InvoiceDetailPage() {
                             <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Linked Sale</h3>
                             <div className="space-y-3">
                                 <div className="flex items-center gap-2">
-                                    <Receipt size={16} className="text-emerald-500" />
+                                    <Receipt size={16} className="text-success" />
                                     <Link
                                         href={`/purchase/sales/3`}
-                                        className="text-[13px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline"
+                                        className="text-[13px] text-success  hover:underline"
                                     >
                                         {invoice.linkedSale.saleId}
                                     </Link>
@@ -362,13 +362,13 @@ export default function InvoiceDetailPage() {
                             {invoice.sellerGstin && (
                                 <div className="flex justify-between gap-3">
                                     <span className="text-slate-500 shrink-0">Seller GSTIN</span>
-                                    <span className="text-slate-800 dark:text-slate-200 font-mono text-right break-all">{invoice.sellerGstin}</span>
+                                    <span className="text-slate-800 dark:text-slate-200 text-right break-all">{invoice.sellerGstin}</span>
                                 </div>
                             )}
                             {invoice.buyerGstin && (
                                 <div className="flex justify-between gap-3">
                                     <span className="text-slate-500 shrink-0">Buyer GSTIN</span>
-                                    <span className="text-slate-800 dark:text-slate-200 font-mono text-right break-all">{invoice.buyerGstin}</span>
+                                    <span className="text-slate-800 dark:text-slate-200 text-right break-all">{invoice.buyerGstin}</span>
                                 </div>
                             )}
                             {invoice.placeOfSupply && (
@@ -385,7 +385,7 @@ export default function InvoiceDetailPage() {
             {/* Payment Modal */}
             {showPaymentModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={() => setShowPaymentModal(false)} />
+                    <div className="absolute inset-0 bg-slate-900/60" onClick={() => setShowPaymentModal(false)} />
                     <div className="relative bg-white dark:bg-slate-800 rounded-xl shadow-2xl w-full max-w-md border border-slate-200 dark:border-slate-700 p-6">
                         <div className="flex items-center justify-between mb-5">
                             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Record Payment</h3>
@@ -400,7 +400,7 @@ export default function InvoiceDetailPage() {
                                     type="date"
                                     value={paymentData.payment_date}
                                     onChange={(e) => setPaymentData({ ...paymentData, payment_date: e.target.value })}
-                                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
+                                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-success/20 focus:border-success outline-none"
                                 />
                             </div>
                             <div>
@@ -408,7 +408,7 @@ export default function InvoiceDetailPage() {
                                 <select
                                     value={paymentData.payment_method}
                                     onChange={(e) => setPaymentData({ ...paymentData, payment_method: e.target.value })}
-                                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
+                                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-success/20 focus:border-success outline-none"
                                 >
                                     <option value="bank_transfer">Bank Transfer</option>
                                     <option value="upi">UPI</option>
@@ -423,7 +423,7 @@ export default function InvoiceDetailPage() {
                                     value={paymentData.reference}
                                     onChange={(e) => setPaymentData({ ...paymentData, reference: e.target.value })}
                                     placeholder="e.g. UTR123456789"
-                                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 outline-none"
+                                    className="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-success/20 focus:border-success outline-none"
                                 />
                             </div>
                             <div className="bg-slate-50 dark:bg-slate-900 rounded-lg p-3 border border-slate-100 dark:border-slate-700">
@@ -435,7 +435,7 @@ export default function InvoiceDetailPage() {
                             <button
                                 onClick={handleMarkPaid}
                                 disabled={actionLoading}
-                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-bold transition-colors disabled:opacity-50"
+                                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-success hover:bg-success text-white rounded-lg font-bold transition-colors disabled:opacity-50"
                             >
                                 <CreditCard size={18} />
                                 {actionLoading ? 'Processing...' : 'Confirm Payment'}
@@ -453,13 +453,13 @@ function StatusBadge({ status }) {
     let Icon = FileText;
 
     if (status === 'Paid') {
-        colors = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
+        colors = 'bg-success text-success  ';
         Icon = CheckCircle;
     } else if (status === 'Pending' || status === 'Sent') {
-        colors = 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
+        colors = 'bg-warning text-warning  ';
         Icon = Clock;
     } else if (status === 'Overdue') {
-        colors = 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+        colors = 'bg-error text-error  ';
         Icon = AlertTriangle;
     }
 
