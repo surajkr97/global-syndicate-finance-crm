@@ -25,7 +25,6 @@ test("no Perioxia text in brand-bearing files", () => {
     "app/login/page.jsx",
     "app/forgot-password/page.jsx",
     "app/layout.js",
-    "app/icon.svg",
     "components/AuthShell.jsx",
     "components/Sidebar.jsx",
     "components/BrandMark.jsx",

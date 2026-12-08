@@ -16,6 +16,14 @@ import ErrorBoundary from '../components/ErrorBoundary';
 export const metadata = {
     title: brand.productName,
     description: `${brand.productName}: leads, quotes, GST invoices, and payments for loans, investments, and insurance.`,
+    icons: {
+        icon: [
+            { url: '/images/brand/favicon-32.png', sizes: '32x32', type: 'image/png' },
+            { url: '/images/brand/favicon-48.png', sizes: '48x48', type: 'image/png' },
+            { url: '/images/brand/icon-192.png', sizes: '192x192', type: 'image/png' },
+        ],
+        apple: '/images/brand/apple-touch-icon.png',
+    },
 };
 
 export default function RootLayout({ children }) {
