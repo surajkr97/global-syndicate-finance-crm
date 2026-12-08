@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { dealsHomePath } from '../../lib/leadsPaths';
@@ -54,6 +54,8 @@ export default function DealsBoard() {
   const [savedFilters, setSavedFilters] = useState([]);
   const [savingFilter, setSavingFilter] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [moreRight, setMoreRight] = useState(false);
+  const boardRef = useRef(null);
 
   const basePath = dealsHomePath(usePathname());
   const { showToast } = useNotification();
@@ -227,6 +229,17 @@ export default function DealsBoard() {
     }
   };
 
+  const updateEdge = useCallback(() => {
+    const el = boardRef.current;
+    setMoreRight(Boolean(el) && el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+
+  useEffect(() => {
+    updateEdge();
+    window.addEventListener('resize', updateEdge);
+    return () => window.removeEventListener('resize', updateEdge);
+  }, [updateEdge, board]);
+
   const totalDeals = (board?.stages || []).reduce((sum, s) => sum + (s.deals?.length || 0), 0);
   const selected = pipelines.find((p) => p.id === pipelineId);
 
@@ -241,9 +254,9 @@ export default function DealsBoard() {
             </div>
           </div>
         </div>
-        <div className="max-w-[1400px] mx-auto px-6 py-8 flex gap-4 overflow-x-auto">
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className="w-72 shrink-0 space-y-3">
+        <div className="max-w-[1400px] mx-auto px-6 py-8 grid grid-flow-col auto-cols-[minmax(11.5rem,1fr)] gap-3 overflow-x-auto">
+          {[...Array(5)].map((_, i) => (
+            <div key={i} className="space-y-3">
               <Skeleton className="h-8 w-full" />
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-24 w-full" />
@@ -258,14 +271,14 @@ export default function DealsBoard() {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
         <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-error font-bold ">{error}</div>
-          <button onClick={() => (pipelineId != null ? fetchBoard(pipelineId, view) : fetchPipelines())} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Retry</button>
+          <p className="text-[14px] text-error">{t(error)}</p>
+          <button type="button" onClick={() => (pipelineId != null ? fetchBoard(pipelineId, view) : fetchPipelines())} className="btn btn-secondary">{t('Try again')}</button>
         </div>
       </div>
     );
   }
 
-  const selectClass = 'h-9 text-[14px] bg-surface border border-border-strong rounded-md px-2.5 text-primary focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
+  const selectClass = 'h-9 text-[14px] bg-surface border border-border-strong rounded-md pl-3 text-primary focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
 
   return (
     <div className="min-h-[calc(100vh-56px)] bg-page flex flex-col">
@@ -280,11 +293,11 @@ export default function DealsBoard() {
           <dl className="hidden sm:flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
             <div className="px-5 py-2">
               <dt className="text-[13px] text-muted">{t('Open forecast')}</dt>
-              <dd className="text-[20px] leading-tight font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{formatMoney(board?.open_forecast)}</dd>
+              <dd className="text-[19px] leading-tight text-primary tabular-nums">{formatMoney(board?.open_forecast)}</dd>
             </div>
             <div className="px-5 py-2">
               <dt className="text-[13px] text-muted">{t('Won')}</dt>
-              <dd className="text-[20px] leading-tight font-semibold text-success tabular-nums" style={{ fontStretch: '90%' }}>{formatMoney(board?.won_value)}</dd>
+              <dd className="text-[19px] leading-tight text-success tabular-nums">{formatMoney(board?.won_value)}</dd>
             </div>
           </dl>
           <div className="flex items-center gap-2">
@@ -372,18 +385,17 @@ export default function DealsBoard() {
                 : t('No deals in this pipeline yet.')}
           </p>
         )}
-        <div className="flex gap-4 overflow-x-auto pb-4 items-start">
+        <div className="relative">
+        <div ref={boardRef} onScroll={updateEdge} className="grid grid-flow-col auto-cols-[minmax(11.5rem,1fr)] gap-3 overflow-x-auto overscroll-x-contain pb-4 items-start">
           {(board?.stages || []).map((stage) => (
-            <section key={stage.stage_id} aria-label={stage.name} className="w-[284px] shrink-0 flex flex-col rounded-[10px] bg-surface-elevated">
-              <div className="px-4 pt-3.5 pb-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <h2 className="text-[15px] font-semibold text-primary truncate">
-                    {stage.name}
-                    <span className="ml-2 text-[13px] font-normal text-muted tabular-nums">{stage.deals?.length || 0}</span>
-                  </h2>
-                  <span className="text-[15px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{formatMoney(stage.stage_total)}</span>
-                </div>
-                <p className="mt-0.5 text-[13px] text-muted text-right tabular-nums">{t('Weighted')} {formatMoney(stage.weighted_value)}</p>
+            <section key={stage.stage_id} aria-label={stage.name} className="min-w-0 flex flex-col rounded-[10px] bg-surface-elevated">
+              <div className="px-3.5 pt-3 pb-3">
+                <h2 className="flex items-baseline gap-2 text-[14px] font-medium text-secondary">
+                  <span className="truncate">{stage.name}</span>
+                  <span className="text-[13px] font-normal text-muted tabular-nums">{stage.deals?.length || 0}</span>
+                </h2>
+                <p className="mt-1 text-[18px] leading-tight text-primary tabular-nums">{formatMoney(stage.stage_total)}</p>
+                <p className="text-[13px] text-muted tabular-nums">{t('Weighted')} {formatMoney(stage.weighted_value)}</p>
                 {stage.required_fields?.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {stage.required_fields.map((field) => (
@@ -411,15 +423,15 @@ export default function DealsBoard() {
                   </label>
                 )}
               </div>
-              <div className="px-2 pb-2 space-y-2 min-h-[72px]">
+              <div className="px-1.5 pb-1.5 space-y-1.5 min-h-[72px]">
                 {(stage.deals || []).length === 0 ? (
                   <p className="text-[13px] text-muted text-center py-5">{t('No deals in this stage')}</p>
                 ) : (
                   stage.deals.map((deal) => (
-                    <div key={deal.id} className="bg-surface border border-border rounded-lg p-3 hover:border-border-strong">
+                    <div key={deal.id} className="bg-surface border border-border-subtle rounded-lg p-3 transition-colors duration-150 hover:border-border-strong">
                       <Link href={`${basePath}/${deal.id}`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded">
-                        <p className="text-[24px] leading-none font-semibold text-primary tabular-nums" style={{ fontStretch: '90%', letterSpacing: '-0.01em' }}>{formatMoney(deal.amount)}</p>
-                        <p className="mt-2 text-[14px] text-primary leading-snug line-clamp-2">{deal.title}</p>
+                        <p className="text-[14px] text-primary leading-snug line-clamp-2">{deal.title}</p>
+                        <p className="mt-1.5 text-[17px] leading-none font-medium text-primary tabular-nums">{formatMoney(deal.amount)}</p>
                         <div className="mt-2 flex items-center justify-between gap-2 min-h-[22px]">
                           <span className="text-[13px] text-muted tabular-nums">
                             {deal.effective_probability != null ? `${deal.effective_probability}% ${t('likely')}` : ''}
@@ -434,7 +446,7 @@ export default function DealsBoard() {
                         disabled={movingId === deal.id}
                         onChange={(e) => handleMoveStage(deal.id, Number(e.target.value))}
                         aria-label={t('Move to stage')}
-                        className="mt-2 w-full h-8 text-[13px] bg-surface border border-border rounded-md px-1.5 text-muted focus:outline-none focus:border-accent disabled:opacity-50"
+                        className="mt-2.5 w-full h-8 text-[13px] bg-surface-elevated border border-transparent rounded-md pl-2.5 text-secondary hover:border-border focus:outline-none focus:border-accent disabled:opacity-50"
                       >
                         {stages.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>
@@ -446,6 +458,11 @@ export default function DealsBoard() {
               </div>
             </section>
           ))}
+        </div>
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-page to-transparent transition-opacity duration-200 ${moreRight ? 'opacity-100' : 'opacity-0'}`}
+          />
         </div>
       </div>
       <CsvImportModal

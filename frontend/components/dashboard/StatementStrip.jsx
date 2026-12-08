@@ -18,7 +18,7 @@ export function StripCell({ label, value, hint, href, tone, lead = false, ariaLa
             </div>
             <div
                 className={`shrink-0 text-right font-semibold tabular-nums ${tone === 'error' ? 'text-error' : 'text-primary'} ${lead ? 'text-[32px] leading-none' : 'text-[18px]'}`}
-                style={{ fontStretch: '90%', letterSpacing: '-0.01em' }}
+                style={{ letterSpacing: '-0.01em' }}
             >
                 {value}
             </div>

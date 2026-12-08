@@ -1225,6 +1225,7 @@ const hi = {
   "Optional. Leave empty to use the account ID.": "वैकल्पिक। अकाउंट आईडी इस्तेमाल करने के लिए खाली छोड़ें।",
   "No calls in this period. Widen the dates or clear the filters. Calls appear here as soon as someone rings your business number.": "इस अवधि में कोई कॉल नहीं। तारीखें बढ़ाएँ या फ़िल्टर हटाएँ। जैसे ही कोई आपके बिज़नेस नंबर पर कॉल करेगा, कॉल यहाँ दिखेंगी।",
   "We could not save these details. Check the account ID and token, then try again.": "ये जानकारी सेव नहीं हो सकी। अकाउंट आईडी और टोकन जाँचें, फिर कोशिश करें।",
+  "Unable to load deals. Please try again.": "डील लोड नहीं हो सकीं। फिर से कोशिश करें।",
 };
 
 module.exports = hi;

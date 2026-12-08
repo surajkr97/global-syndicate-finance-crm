@@ -81,7 +81,7 @@ export default function LiveCallBanner() {
               <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[12px] font-medium text-white/90 first-letter:uppercase">{dept}</span>
             </div>
             <div className="mt-3 min-w-0">
-              <p className="text-[22px] font-semibold leading-tight truncate !text-white" style={{ fontStretch: '92%' }}>{name}</p>
+              <p className="text-[22px] font-semibold leading-tight truncate !text-white">{name}</p>
               <p className="mt-0.5 text-[15px] !text-white/70 tabular-nums">{c.from_phone}</p>
               {c.lead_id && (c.lead_status || c.lead_source) && (
                 <p className="mt-2 text-[13px] !text-white/85">

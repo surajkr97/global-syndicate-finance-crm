@@ -192,13 +192,13 @@ export default function InvoiceDetailPage() {
                     <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-3">
-                                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary tabular-nums" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>{invoice.id}</h1>
+                                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary tabular-nums" style={{ letterSpacing: '-0.015em' }}>{invoice.id}</h1>
                                 <StatusBadge status={invoice.status} t={t} />
                             </div>
                             <p className="mt-2 text-[14px] text-secondary">{invoice.client.name}</p>
                         </div>
                         <div className="sm:text-right">
-                            <div className="text-[32px] font-semibold leading-none text-primary tabular-nums" style={{ fontStretch: '90%', letterSpacing: '-0.01em' }}>{invoice.amount}</div>
+                            <div className="text-[32px] font-semibold leading-none text-primary tabular-nums" style={{ letterSpacing: '-0.01em' }}>{invoice.amount}</div>
                             <div className="mt-1.5 text-[14px] text-muted">{t('Due on')} <span className="tabular-nums text-secondary">{invoice.dueDate || '—'}</span></div>
                         </div>
                     </div>
@@ -259,7 +259,7 @@ export default function InvoiceDetailPage() {
                             <InvoiceGstSummary invoice={invoice} />
                             <div className="flex items-baseline justify-between border-t border-border pt-3">
                                 <span className="text-[16px] font-semibold text-primary">{t('Total')}</span>
-                                <span className="text-[22px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{invoice.amount}</span>
+                                <span className="text-[22px] font-semibold text-primary tabular-nums">{invoice.amount}</span>
                             </div>
                         </div>
                     </section>

@@ -32,7 +32,7 @@ export default function KPICard({
                 ) : null}
             </div>
             <div className={isMD ? '' : 'mt-2'}>
-                <div className={`font-display text-[26px] font-semibold tracking-tight tabular-nums [font-stretch:88%] leading-none ${color}`}>
+                <div className={`font-display text-[26px] font-semibold tracking-tight tabular-nums leading-none ${color}`}>
                     {value}
                 </div>
                 {subValue && (

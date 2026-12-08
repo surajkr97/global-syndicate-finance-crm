@@ -24,6 +24,7 @@
     --color-text-primary: #161d33;
     --color-text-secondary: #4a5163;
     --color-text-muted: #747a8b;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23747a8b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
     --color-text-inverse: #ffffff;
     --color-border: #dde0d8;
     --color-border-subtle: #eaece6;
@@ -56,6 +57,7 @@
     --color-text-primary: #e7e9f0;
     --color-text-secondary: #a9afc2;
     --color-text-muted: #7b8299;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%237b8299' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 12 12'%3E%3Cpath d='m3 4.5 3 3 3-3'/%3E%3C/svg%3E");
     --color-text-inverse: #0d1224;
     --color-border: #262e47;
     --color-border-subtle: #1e2540;
@@ -104,7 +106,7 @@
   h2,
   h3,
   h4 {
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.01em;
     color: var(--color-text-primary);
@@ -112,7 +114,6 @@
 
   h1 {
     font-size: 1.625rem;
-    font-stretch: 92%;
   }
 
   h2 {
@@ -284,8 +285,7 @@
   .headline-xl,
   .headline-lg,
   .headline-md {
-    font-weight: 600;
-    font-stretch: 90%;
+    font-weight: 500;
     letter-spacing: -0.02em;
     color: var(--color-text-primary);
   }
@@ -337,8 +337,7 @@
 
   .metric-value {
     font-size: 1.875rem;
-    font-weight: 600;
-    font-stretch: 88%;
+    font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.015em;
     color: var(--color-text-primary);
@@ -362,8 +361,7 @@
 
   .page-title {
     font-size: 1.75rem;
-    font-weight: 600;
-    font-stretch: 90%;
+    font-weight: 500;
     letter-spacing: -0.015em;
     line-height: 1.1;
     color: var(--color-text-primary);
@@ -388,7 +386,7 @@
     color: #fffaf0;
     display: grid;
     place-items: center;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.95rem;
     font-stretch: 85%;
     line-height: 1;
@@ -535,7 +533,7 @@
   background: rgba(255, 255, 255, 0.12);
   color: rgba(255, 255, 255, 0.88);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.25rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -582,6 +580,25 @@ input,
 textarea,
 select {
   caret-color: var(--color-accent);
+}
+
+select:not([multiple]):not([size]) {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: var(--select-chevron);
+  background-position: right 0.75rem center;
+  background-size: 0.75rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+select:disabled {
+  cursor: not-allowed;
+}
+
+select option {
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
 }
 
 input[type='checkbox'],
@@ -688,8 +705,7 @@ a {
 
 .auth-panel-brand-name {
   font-size: 1.0625rem;
-  font-weight: 600;
-  font-stretch: 90%;
+  font-weight: 500;
 }
 
 @media (min-width: 960px) {
@@ -723,8 +739,7 @@ a {
 
 .auth-panel-headline {
   font-size: clamp(2rem, 2.9vw, 2.75rem);
-  font-weight: 600;
-  font-stretch: 88%;
+  font-weight: 500;
   line-height: 1.1;
   letter-spacing: -0.02em;
   color: #fff;
@@ -754,7 +769,7 @@ a {
   display: flex;
   justify-content: space-between;
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 500;
   padding-bottom: 0.625rem;
   border-bottom: 1px solid #c3c7be;
 }
@@ -793,7 +808,7 @@ a {
 }
 
 .auth-slip td:last-child {
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .auth-form-side {
@@ -830,8 +845,7 @@ a {
 
 .auth-card-title {
   font-size: 1.625rem;
-  font-weight: 600;
-  font-stretch: 92%;
+  font-weight: 500;
   letter-spacing: -0.015em;
   color: var(--color-text-primary);
   margin: 0 0 0.375rem;
@@ -888,7 +902,7 @@ a {
   padding: 0 1rem;
   border-radius: 0.375rem;
   font-size: 0.9375rem;
-  font-weight: 600;
+  font-weight: 500;
   background: var(--color-btn);
   color: var(--color-btn-fg);
   border: none;

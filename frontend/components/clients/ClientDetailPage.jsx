@@ -171,7 +171,7 @@ export default function ClientDetailPage() {
                     <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>{client.name}</h1>
+                                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ letterSpacing: '-0.015em' }}>{client.name}</h1>
                                 <span className="badge badge-success">{t('Client')}</span>
                                 <ChurnBadge id={params.id} />
                             </div>
@@ -301,7 +301,7 @@ export default function ClientDetailPage() {
                         <dl className="px-5 py-1 text-[14px]">
                             <div className="flex items-baseline justify-between border-b border-border-subtle py-3">
                                 <dt className="text-primary">{t('Billed so far')}</dt>
-                                <dd className="text-[22px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{inr(billed)}</dd>
+                                <dd className="text-[22px] font-semibold text-primary tabular-nums">{inr(billed)}</dd>
                             </div>
                             <div className="flex items-baseline justify-between border-b border-border-subtle py-2.5">
                                 <dt className="text-secondary">{t('Paid')}</dt>

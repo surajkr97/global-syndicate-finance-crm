@@ -50,7 +50,7 @@ function StatCard({ label, value, icon: Icon, suffix = '', prefix = '', subtitle
           <Icon size={14} className="text-muted" strokeWidth={1.75} />
         ) : null}
       </div>
-      <div className="font-display text-[26px] font-semibold tracking-tight text-primary tabular-nums [font-stretch:88%]">
+      <div className="font-display text-[26px] font-semibold tracking-tight text-primary tabular-nums">
         {prefix}{typeof value === 'number' && value >= 1000 ? animVal.toLocaleString('en-IN') : animVal}{suffix}
       </div>
       {subtitle && <p className="text-[12px] text-muted mt-1">{subtitle}</p>}

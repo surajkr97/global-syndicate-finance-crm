@@ -154,7 +154,7 @@ export default function UnassignedPoolPage() {
           <p className="page-subtitle">{t('Leads with no owner')}</p>
         </div>
         <dl className="rounded-lg border border-border bg-surface px-5 py-2 min-w-[96px]">
-          <dd className="text-[22px] leading-tight font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{loading ? '—' : total}</dd>
+          <dd className="text-[22px] leading-tight font-semibold text-primary tabular-nums">{loading ? '—' : total}</dd>
           <dt className="text-[13px] text-muted">{t('Total')}</dt>
         </dl>
       </div>

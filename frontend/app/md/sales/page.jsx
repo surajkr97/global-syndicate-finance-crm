@@ -101,7 +101,7 @@ export default function MDSalesPage() {
                                 <li key={stage.label} className="px-5 py-3.5">
                                     <div className="flex items-baseline justify-between">
                                         <span className="text-[14px] text-primary">{stage.label}</span>
-                                        <span className="text-[18px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{stage.value}</span>
+                                        <span className="text-[18px] font-semibold text-primary tabular-nums">{stage.value}</span>
                                     </div>
                                     <div className="mt-2 h-1.5 rounded-full bg-surface-elevated" aria-hidden="true">
                                         <div
