@@ -55,7 +55,7 @@ export default function TeamSwitcher({ className = '' }) {
           window.location.reload();
         }}
 
-        className="input !h-10 !w-auto !text-[14px] !font-medium max-w-[12rem] truncate cursor-pointer"
+        className="input !h-8 !w-auto !text-[13px] !font-medium max-w-[10rem] truncate"
         aria-label="Active team"
       >
         <option value="" disabled>

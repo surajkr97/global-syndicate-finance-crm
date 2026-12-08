@@ -18,9 +18,9 @@ export default function LanguageToggle({ isOpen = true }) {
             title={locale === 'en' ? 'हिन्दी में बदलें' : 'Switch to English'}
             className={`nav-item group ${isOpen ? '' : 'justify-center px-0'}`}
         >
-            <Languages size={16} strokeWidth={1.75} className="nav-icon" />
+            <Languages size={16} strokeWidth={1.6} className="nav-icon" />
             {isOpen && (
-                <span className="text-[14px] font-medium flex-1 text-left">
+                <span className="flex-1 text-left">
                     {locale === 'en' ? 'English' : 'हिन्दी'}
                 </span>
             )}

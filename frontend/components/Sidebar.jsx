@@ -12,7 +12,6 @@ import api from '../services/api';
 import { useLiveRefresh } from '../lib/useLiveRefresh';
 import brand from '../lib/brand.cjs';
 import BrandMark from './BrandMark';
-import Guilloche from './brand/Guilloche';
 import {
     LayoutDashboard,
     Users,
@@ -241,6 +240,35 @@ const ROLE_NAVIGATION = {
     ],
 };
 
+const humanize = (segment) => {
+    const words = decodeURIComponent(segment).replace(/[-_]+/g, ' ');
+    return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/** Breadcrumb trail for the top bar, named after the sidebar items. */
+export function breadcrumbFor(role, pathname) {
+    const items = (ROLE_NAVIGATION[role] || []).flatMap((item) => [item, ...(item.children || [])]).filter((item) => item.href);
+    const home = items.find((item) => item.name === 'Dashboard');
+    const match = items
+        .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+        .sort((a, b) => b.href.length - a.href.length)[0];
+    const crumbs = [];
+    if (home && match !== home) crumbs.push({ label: home.name, href: home.href });
+    if (match) {
+        crumbs.push({ label: match.name, href: match.href });
+        const rest = pathname.slice(match.href.length).split('/').filter(Boolean);
+        rest.forEach((segment, i) => {
+            const href = `${match.href}/${rest.slice(0, i + 1).join('/')}`;
+            crumbs.push({ label: /^\d+$/.test(segment) ? `#${segment}` : humanize(segment), href, raw: /^\d+$/.test(segment) });
+        });
+    } else {
+        pathname.split('/').filter(Boolean).forEach((segment, i, all) => {
+            crumbs.push({ label: humanize(segment), href: `/${all.slice(0, i + 1).join('/')}` });
+        });
+    }
+    return crumbs;
+}
+
 export default function Sidebar({ isOpen, setIsOpen }) {
     const pathname = usePathname();
     const { user, loading } = useAuth();
@@ -409,37 +437,31 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             {/* Mobile overlay */}
             {isOpen && (
                 <div
-                    className="fixed inset-0 bg-ink/40 z-40 lg:hidden"
+                    className="fixed inset-0 bg-ink/30 z-40 lg:hidden"
                     onClick={() => setIsOpen(false)}
                 />
             )}
 
             {/* Sidebar */}
             <div
-                className={`sidebar-ink fixed top-0 left-0 z-50 h-full bg-ink text-white transition-[width,transform] duration-200 ${isOpen ? 'w-60 translate-x-0' : 'w-16 -translate-x-full lg:translate-x-0'}`}
+                className={`sidebar-ink fixed top-0 left-0 z-50 h-full transition-[width,transform] duration-200 ${isOpen ? 'w-60 translate-x-0' : 'w-16 -translate-x-full lg:translate-x-0'}`}
             >
                 <div className="flex flex-col h-full">
-                    <div className={`relative flex items-center h-16 shrink-0 overflow-hidden border-b border-white/10 ${isOpen ? 'pl-4 pr-2 justify-between' : 'justify-center'}`}>
-                        {isOpen && (
-                            <Guilloche
-                                className="pointer-events-none absolute -right-14 -top-16 h-52 w-52 text-brass-400 opacity-[0.14]"
-                                variant="rosette"
-                            />
-                        )}
+                    <div className={`flex items-center h-14 shrink-0 border-b border-border ${isOpen ? 'pl-4 pr-2 justify-between' : 'justify-center'}`}>
                         <Link
                             href="/"
-                            className="relative flex items-center gap-2.5 min-w-0 text-white hover:text-white rounded-md"
+                            className="flex items-center gap-2.5 min-w-0 text-primary rounded-md"
                             aria-label={brand.name}
                         >
-                            <BrandMark />
+                            <BrandMark className="!h-7 !w-7" />
                             {isOpen && (
-                                <span className="font-display text-[14px] font-semibold leading-tight truncate max-w-[8.5rem]" title={brand.name}>{brand.name}</span>
+                                <span className="text-[14px] font-semibold tracking-[-0.01em] leading-tight truncate max-w-[9rem]" title={brand.name}>{brand.name}</span>
                             )}
                         </Link>
                         {isOpen && (
                             <button
                                 onClick={() => setIsOpen(!isOpen)}
-                                className="relative p-1.5 rounded-md text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                                className="p-1.5 rounded-md text-muted hover:bg-surface-elevated hover:text-primary transition-colors"
                                 aria-label={t('Collapse sidebar')}
                             >
                                 <PanelLeftClose size={16} />
@@ -447,14 +469,14 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                         )}
                     </div>
 
-                    <nav className="sidebar-scroll flex-1 px-2.5 py-2 space-y-0.5 overflow-y-auto">
+                    <nav className="sidebar-scroll flex-1 px-2.5 py-1.5 space-y-0.5 overflow-y-auto">
                         {ledgerError && (
-                            <div className="mb-3 px-3 py-2 rounded-md bg-white/5 border border-white/15">
-                                <p className="text-xs text-white/80 mb-2">{ledgerError}</p>
+                            <div className="mb-3 px-3 py-2 rounded-md bg-surface-elevated border border-border">
+                                <p className="text-xs text-secondary mb-2">{ledgerError}</p>
                                 <button
                                     type="button"
                                     onClick={fetchLedgers}
-                                    className="text-xs font-medium text-brass-400 hover:underline"
+                                    className="text-xs font-medium text-accent hover:underline"
                                 >
                                     Retry
                                 </button>
@@ -466,7 +488,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                                 return isOpen && (
                                     <div
                                         key={`cat-${idx}`}
-                                        className="pt-5 pb-1.5 px-3 text-[12px] font-medium text-white/50"
+                                        className="nav-section"
                                     >
                                         {t(item.category)}
                                     </div>
@@ -502,11 +524,11 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                     </nav>
 
                     {/* Footer */}
-                    <div className="p-2.5 border-t border-white/10 shrink-0 space-y-0.5">
+                    <div className="p-2.5 border-t border-border shrink-0 space-y-0.5">
                         {!isOpen && (
                             <button
                                 onClick={() => setIsOpen(true)}
-                                className="w-full flex items-center justify-center h-9 rounded-md text-white/60 hover:bg-white/10 hover:text-white transition-colors"
+                                className="w-full flex items-center justify-center h-9 rounded-md text-muted hover:bg-surface-elevated hover:text-primary transition-colors"
                                 aria-label={t('Expand sidebar')}
                             >
                                 <Menu size={16} />
@@ -550,12 +572,12 @@ function NavItem({ item, isActive, Icon, isOpen, pathname, t = (s) => s, badge =
                 >
                     <Icon
                         size={16}
-                        strokeWidth={1.75}
+                        strokeWidth={isActive ? 2 : 1.6}
                         className="nav-icon"
                     />
                     {isOpen && (
                         <>
-                            <span className={`text-[14px] flex-1 text-left ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                            <span className="flex-1 text-left truncate">
                                 {label}
                             </span>
                             {/* Chevron */}
@@ -578,9 +600,9 @@ function NavItem({ item, isActive, Icon, isOpen, pathname, t = (s) => s, badge =
                                 <Link
                                     key={child.name}
                                     href={child.href}
-                                    className={`block text-[13.5px] py-1.5 px-2.5 rounded-md transition-colors ${isChildActive
-                                        ? 'text-white font-medium bg-white/[0.08]'
-                                        : 'text-white/60 hover:text-white hover:bg-white/[0.05]'
+                                    className={`block text-[13px] py-1.5 px-2.5 rounded-md transition-colors ${isChildActive
+                                        ? 'text-accent font-medium bg-accent-subtle'
+                                        : 'text-secondary hover:text-primary hover:bg-surface-elevated'
                                         }`}
                                 >
                                     {child.name}
@@ -602,11 +624,11 @@ function NavItem({ item, isActive, Icon, isOpen, pathname, t = (s) => s, badge =
         >
             <Icon
                 size={16}
-                strokeWidth={1.75}
+                strokeWidth={isActive ? 2 : 1.6}
                 className="nav-icon"
             />
             {isOpen && (
-                <span className={`text-[14px] flex-1 ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                <span className="flex-1 truncate">
                     {label}
                 </span>
             )}
