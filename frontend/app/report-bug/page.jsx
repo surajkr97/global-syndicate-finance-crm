@@ -52,7 +52,7 @@ export default function ReportBugPage() {
 
     const getFileIcon = (type) => {
         if (type.startsWith('image/')) return <Image size={14} className="text-blue-500" />;
-        if (type.startsWith('video/')) return <Video size={14} className="text-violet-500" />;
+        if (type.startsWith('video/')) return <Video size={14} className="text-blue-500" />;
         return <FileText size={14} className="text-slate-400" />;
     };
 

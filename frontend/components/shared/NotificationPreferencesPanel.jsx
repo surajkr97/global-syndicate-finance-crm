@@ -140,7 +140,7 @@ export default function NotificationPreferencesPanel() {
 
   if (loading) {
     return (
-      <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 animate-pulse">
+      <div className="panel p-5">
         <div className="h-4 w-48 rounded bg-slate-200 dark:bg-slate-700 mb-4" />
         <div className="space-y-3">
           <div className="h-14 rounded bg-slate-100 dark:bg-slate-900/40" />
@@ -152,7 +152,7 @@ export default function NotificationPreferencesPanel() {
   }
 
   return (
-    <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+    <div className="panel p-5">
       <div className="flex items-center justify-between gap-4 mb-4">
         <div className="flex items-center gap-2">
           <Bell size={16} className="text-slate-500" />
@@ -169,12 +169,12 @@ export default function NotificationPreferencesPanel() {
       </div>
 
       {error ? (
-        <div className="mb-3 px-3 py-2 rounded border border-red-200 bg-red-50 text-xs text-red-700">
+        <div className="mb-3 px-3 py-2 rounded border border-red-200 bg-red-50 text-xs text-error">
           {error}
         </div>
       ) : null}
       {success ? (
-        <div className="mb-3 px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-xs text-emerald-700">
+        <div className="mb-3 px-3 py-2 rounded border border-emerald-200 bg-emerald-50 text-xs text-success">
           {success}
         </div>
       ) : null}

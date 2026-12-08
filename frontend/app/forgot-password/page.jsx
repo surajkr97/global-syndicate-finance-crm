@@ -4,8 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '../../services/api';
-import brand from '../../lib/brand.cjs';
-import BrandMark from '../../components/BrandMark';
+import { PublicPage, Sheet, FormField } from '../../components/public/PublicParts';
 
 export default function ForgotPasswordPage() {
     const router = useRouter();
@@ -28,7 +27,7 @@ export default function ForgotPasswordPage() {
             setMessage(res.data.message);
             setStep('otp');
         } catch (err) {
-            setError(err.response?.data?.detail || 'Failed to send reset code');
+            setError(err.response?.data?.detail || 'We could not send the code. Check the email address and try again.');
         } finally {
             setLoading(false);
         }
@@ -56,7 +55,7 @@ export default function ForgotPasswordPage() {
             });
             setStep('success');
         } catch (err) {
-            setError(err.response?.data?.detail || 'Failed to reset password');
+            setError(err.response?.data?.detail || 'The code is wrong or has expired. Request a new code and try again.');
         } finally {
             setLoading(false);
         }
@@ -64,77 +63,50 @@ export default function ForgotPasswordPage() {
 
     if (step === 'success') {
         return (
-            <div className="min-h-screen bg-page flex items-center justify-center py-12 px-4 animate-fade-in-up">
-                <div className="max-w-md w-full">
-                    <div className="bg-surface rounded-2xl shadow-xl border border-border p-8 sm:p-10 text-center">
-                        <div className="w-16 h-16 bg-success/10 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg className="w-8 h-8 text-success" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                            </svg>
-                        </div>
-                        <h2 className="text-xl font-bold text-primary mb-2">Password Reset!</h2>
-                        <p className="text-sm text-secondary mb-6">Your password has been updated. You can now log in.</p>
-                        <Link
-                            href="/login"
-                            className="inline-block w-full py-3 px-4 bg-accent hover:opacity-90 text-page font-semibold rounded-lg text-center transition-all"
-                        >
-                            Go to Login
-                        </Link>
-                    </div>
-                </div>
-            </div>
+            <PublicPage width="max-w-md" label="Reset password">
+                <Sheet className="p-6 sm:p-8">
+                    <h1 className="text-xl font-semibold text-primary">Password changed</h1>
+                    <p className="mt-2 text-sm text-secondary">Sign in with your email and the new password.</p>
+                    <Link href="/login" className="btn btn-primary w-full mt-6">Go to sign in</Link>
+                </Sheet>
+            </PublicPage>
         );
     }
 
     return (
-        <div className="min-h-screen bg-page flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-[400px] w-full">
-                <div className="bg-surface rounded-xl border border-border p-8 sm:p-9">
-
-                    <div className="mb-8">
-                        <Link href="/" className="inline-flex items-center gap-2.5 mb-6 hover:opacity-80 transition-opacity">
-                            <BrandMark />
-                            <span className="font-display text-[15px] font-semibold tracking-tight text-primary">{brand.name}</span>
-                        </Link>
-                        <h2 className="page-title">
-                            {step === 'email' ? 'Forgot password' : 'Reset password'}
-                        </h2>
-                        <p className="page-subtitle">
+        <PublicPage width="max-w-md" label="Reset password">
+            <Sheet className="p-6 sm:p-8">
+                <div>
+                    <div className="mb-6">
+                        <h1 className="text-xl font-semibold text-primary">
+                            {step === 'email' ? 'Forgot your password?' : 'Set a new password'}
+                        </h1>
+                        <p className="mt-1 text-sm text-secondary">
                             {step === 'email'
-                                ? 'Enter your email and we’ll send a reset code.'
-                                : 'Enter the code and your new password.'}
+                                ? 'Enter your work email. We will send a 6-digit code.'
+                                : 'Enter the 6-digit code from your email and choose a new password.'}
                         </p>
                     </div>
 
                     {error && (
-                        <div className="bg-error/10 border border-error/20 text-error px-4 py-3 rounded-lg text-sm flex items-center gap-2 mb-6 animate-fade-in">
-                            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {error}
-                        </div>
+                        <p role="alert" className="mb-5 text-sm text-error">{error}</p>
                     )}
 
                     {message && step === 'otp' && (
-                        <div className="bg-accent/10 border border-accent/20 text-accent px-4 py-3 rounded-lg text-sm flex items-center gap-2 mb-6 animate-fade-in">
-                            <svg className="w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            {message}
-                        </div>
+                        <p role="status" className="mb-5 text-sm text-secondary">{message}</p>
                     )}
 
                     {step === 'email' ? (
                         <form onSubmit={handleRequestCode} className="space-y-5">
                             <div>
-                                <label htmlFor="email" className="block text-sm font-semibold text-secondary mb-1.5">
-                                    Email address
+                                <label htmlFor="email" className="block text-[13px] font-medium text-primary mb-1">
+                                    Email
                                 </label>
                                 <input
                                     id="email"
                                     type="email"
                                     required
-                                    className="w-full px-4 py-3 bg-surface border border-border rounded-lg text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all shadow-sm"
+                                    className="input"
                                     placeholder="name@company.com"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
@@ -143,31 +115,31 @@ export default function ForgotPasswordPage() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full py-3 px-4 bg-accent hover:opacity-90 text-page font-semibold rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                                className="btn btn-primary w-full disabled:opacity-50"
                             >
-                                {loading ? 'Sending...' : 'Send Reset Code'}
+                                {loading ? 'Sending...' : 'Send code'}
                             </button>
                         </form>
                     ) : (
                         <form onSubmit={handleResetPassword} className="space-y-5">
                             <div>
-                                <label htmlFor="otp" className="block text-sm font-semibold text-secondary mb-1.5">
-                                    Reset Code
+                                <label htmlFor="otp" className="block text-[13px] font-medium text-primary mb-1">
+                                    Code from email
                                 </label>
                                 <input
                                     id="otp"
                                     type="text"
                                     required
                                     maxLength={6}
-                                    className="w-full px-4 py-3 bg-surface border border-border rounded-lg text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all shadow-sm text-center text-lg tracking-[0.3em] font-bold"
+                                    className="input text-center text-lg tabular-nums"
                                     placeholder="000000"
                                     value={otpCode}
                                     onChange={(e) => setOtpCode(e.target.value)}
                                 />
                             </div>
                             <div>
-                                <label htmlFor="newPassword" className="block text-sm font-semibold text-secondary mb-1.5">
-                                    New Password
+                                <label htmlFor="newPassword" className="block text-[13px] font-medium text-primary mb-1">
+                                    New password
                                 </label>
                                 <div className="relative">
                                     <input
@@ -175,30 +147,30 @@ export default function ForgotPasswordPage() {
                                         type={showPassword ? 'text' : 'password'}
                                         required
                                         minLength={8}
-                                        className="w-full px-4 py-3 bg-surface border border-border rounded-lg text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all shadow-sm"
-                                        placeholder="Min. 8 characters"
+                                        className="input"
+                                        placeholder="At least 8 characters"
                                         value={newPassword}
                                         onChange={(e) => setNewPassword(e.target.value)}
                                     />
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-accent hover:text-accent-hover transition-colors"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-accent"
                                     >
                                         {showPassword ? 'Hide' : 'Show'}
                                     </button>
                                 </div>
                             </div>
                             <div>
-                                <label htmlFor="confirmPassword" className="block text-sm font-semibold text-secondary mb-1.5">
-                                    Confirm Password
+                                <label htmlFor="confirmPassword" className="block text-[13px] font-medium text-primary mb-1">
+                                    Confirm new password
                                 </label>
                                 <input
                                     id="confirmPassword"
                                     type={showPassword ? 'text' : 'password'}
                                     required
                                     minLength={8}
-                                    className="w-full px-4 py-3 bg-surface border border-border rounded-lg text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all shadow-sm"
+                                    className="input"
                                     placeholder="Re-enter password"
                                     value={confirmPassword}
                                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -207,24 +179,18 @@ export default function ForgotPasswordPage() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full py-3 px-4 bg-accent hover:opacity-90 text-page font-semibold rounded-lg shadow-sm hover:shadow-md hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+                                className="btn btn-primary w-full disabled:opacity-50"
                             >
-                                {loading ? 'Resetting...' : 'Reset Password'}
+                                {loading ? 'Saving...' : 'Save new password'}
                             </button>
                         </form>
                     )}
 
-                    <div className="mt-8 text-center text-sm">
-                        <Link href="/login" className="font-semibold text-accent hover:text-accent-hover hover:underline transition-colors">
-                            ← Back to Login
-                        </Link>
+                    <div className="mt-6 text-sm">
+                        <Link href="/login" className="font-medium text-accent hover:underline">Back to sign in</Link>
                     </div>
-
                 </div>
-                <p className="text-center text-xs text-muted mt-8">
-                    &copy; 2026 {brand.productName}.
-                </p>
-            </div>
-        </div>
+            </Sheet>
+        </PublicPage>
     );
 }

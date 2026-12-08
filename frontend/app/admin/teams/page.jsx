@@ -188,20 +188,20 @@ export default function AdminTeamsPage() {
     if (loading) return <TeamsSkeleton />;
 
     return (
-        <div className="mx-auto max-w-[1360px] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
+        <div className="max-w-[90rem] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
 
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">Teams</h1>
-                    <p className="text-[15px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Manage team composition and membership.</p>
+                    <h1 className="page-title">Teams</h1>
+                    <p className="page-subtitle">Manage team composition and membership.</p>
                 </div>
                 <button
                     onClick={() => setShowCreateTeamModal(true)}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-indigo-500 text-white rounded-lg font-medium hover:bg-indigo-600 transition-colors"
+                    className="btn btn-primary"
                 >
                     <Plus size={16} />
-                    Create Team
+                    Create team
                 </button>
             </div>
 
@@ -243,15 +243,15 @@ export default function AdminTeamsPage() {
                     <div className="col-span-12 lg:col-span-8 space-y-5">
 
                         {/* Manager */}
-                        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                        <div className="panel p-5">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white">{selectedTeam.name}</h3>
                             </div>
                             <div className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
                                 <div className="flex items-center gap-3">
-                                    <Shield size={18} className="text-purple-500" />
+                                    <Shield size={18} className="text-blue-500" />
                                     <div>
-                                        <div className="text-[11px] text-slate-400 font-medium">Team Manager</div>
+                                        <div className="text-[11px] text-slate-400 font-medium">Team manager</div>
                                         <div className="text-[14px] font-semibold text-slate-800 dark:text-slate-200">
                                             {selectedTeam.manager?.name || 'No manager assigned'}
                                         </div>
@@ -267,14 +267,14 @@ export default function AdminTeamsPage() {
                         </div>
 
                         {/* Members */}
-                        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
+                        <div className="panel p-5">
                             <div className="flex items-center justify-between mb-4">
-                                <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white">Team Members ({selectedTeam.members.length})</h3>
+                                <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white">Team members ({selectedTeam.members.length})</h3>
                                 <button
                                     onClick={() => { setSelectedMemberIds([]); setMemberQuery(''); setShowAddMemberModal(true); }}
                                     className="flex items-center gap-1 text-[12px] font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
                                 >
-                                    <Plus size={14} /> Add Member
+                                    <Plus size={14} /> Add member
                                 </button>
                             </div>
                             <div className="space-y-2">
@@ -307,11 +307,11 @@ export default function AdminTeamsPage() {
                 )}
             </div>
 
-            {/* Create Team Modal */}
+            {/* Create team Modal */}
             {showCreateTeamModal && (
-                <Modal title="Create Team" onClose={() => setShowCreateTeamModal(false)}>
+                <Modal title="Create team" onClose={() => setShowCreateTeamModal(false)}>
                     <div className="mb-4">
-                        <label className="block text-[12px] font-medium text-slate-500 mb-1">Team Name</label>
+                        <label className="block text-[13px] font-medium text-primary mb-1">Team Name</label>
                         <input
                             type="text"
                             value={newTeamName}
@@ -322,16 +322,16 @@ export default function AdminTeamsPage() {
                     </div>
                     <div className="flex gap-3">
                         <button onClick={() => setShowCreateTeamModal(false)} className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg font-medium">Cancel</button>
-                        <button onClick={confirmCreateTeam} disabled={!newTeamName.trim() || isSubmitting} className="flex-1 px-4 py-2.5 bg-indigo-500 text-white rounded-lg font-medium disabled:opacity-50">
+                        <button onClick={confirmCreateTeam} disabled={!newTeamName.trim() || isSubmitting} className="btn btn-primary flex-1 disabled:opacity-50">
                             {isSubmitting ? 'Creating...' : 'Create'}
                         </button>
                     </div>
                 </Modal>
             )}
 
-            {/* Add Member Modal */}
+            {/* Add member Modal */}
             {showAddMemberModal && (
-                <Modal title="Add Member" onClose={() => setShowAddMemberModal(false)}>
+                <Modal title="Add member" onClose={() => setShowAddMemberModal(false)}>
                     <div className="mb-4">
                         <input
                             type="text"
@@ -387,7 +387,7 @@ export default function AdminTeamsPage() {
                     </div>
                     <div className="flex gap-3">
                         <button onClick={() => setShowAddMemberModal(false)} className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg font-medium">Cancel</button>
-                        <button onClick={confirmAddMember} disabled={selectedMemberIds.length === 0 || isSubmitting} className="flex-1 px-4 py-2.5 bg-indigo-500 text-white rounded-lg font-medium disabled:opacity-50">
+                        <button onClick={confirmAddMember} disabled={selectedMemberIds.length === 0 || isSubmitting} className="btn btn-primary flex-1 disabled:opacity-50">
                             {isSubmitting ? 'Adding...' : selectedMemberIds.length > 1 ? `Add ${selectedMemberIds.length}` : 'Add'}
                         </button>
                     </div>
@@ -398,7 +398,7 @@ export default function AdminTeamsPage() {
             {showChangeManagerModal && (
                 <Modal title="Change Manager" onClose={() => setShowChangeManagerModal(false)}>
                     <div className="mb-4">
-                        <label className="block text-[12px] font-medium text-slate-500 mb-1">Select Manager</label>
+                        <label className="block text-[13px] font-medium text-primary mb-1">Select Manager</label>
                         <select
                             value={selectedNewManager}
                             onChange={(e) => setSelectedNewManager(e.target.value)}
@@ -412,7 +412,7 @@ export default function AdminTeamsPage() {
                     </div>
                     <div className="flex gap-3">
                         <button onClick={() => setShowChangeManagerModal(false)} className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-lg font-medium">Cancel</button>
-                        <button onClick={confirmChangeManager} disabled={isSubmitting} className="flex-1 px-4 py-2.5 bg-indigo-500 text-white rounded-lg font-medium disabled:opacity-50">
+                        <button onClick={confirmChangeManager} disabled={isSubmitting} className="btn btn-primary flex-1 disabled:opacity-50">
                             {isSubmitting ? 'Saving...' : 'Save'}
                         </button>
                     </div>
@@ -451,7 +451,7 @@ function Modal({ title, children, onClose }) {
 
 function TeamsSkeleton() {
     return (
-        <div className="mx-auto max-w-[1360px] space-y-6 animate-pulse">
+        <div className="max-w-[90rem] space-y-6 animate-pulse">
             <div className="flex justify-between">
                 <div className="space-y-2">
                     <div className="h-7 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>

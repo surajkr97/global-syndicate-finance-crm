@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
+import { PublicPage, Sheet } from '../../../../components/public/PublicParts';
 
 export default function StubPayPage() {
   const { token } = useParams();
@@ -27,27 +28,22 @@ export default function StubPayPage() {
   };
 
   return (
-    <div className="min-h-screen bg-page flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-surface border border-border rounded-lg p-8 shadow-sm space-y-4 text-center">
-        <h1 className="text-lg font-bold text-primary">Test payment</h1>
-        <p className="text-sm text-muted">
-          Razorpay is not configured. Confirm to mark this invoice paid in the CRM (local stub).
+    <PublicPage width="max-w-md" label="Payment">
+      <Sheet className="p-6 sm:p-8 space-y-4">
+        <h1 className="text-xl font-semibold text-primary">Test payment</h1>
+        <p className="text-sm text-secondary">
+          Online payments are not set up yet. Confirm below to mark this invoice as paid in the CRM.
         </p>
         {status === 'done' && (
-          <p className="text-sm text-emerald-700">Payment recorded. You can close this page.</p>
+          <p role="status" className="text-sm text-success">Payment recorded. You can close this page.</p>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-error">{error}</p>}
         {status !== 'done' && (
-          <button
-            type="button"
-            onClick={complete}
-            disabled={status === 'busy'}
-            className="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
-          >
-            {status === 'busy' ? 'Recording…' : 'Complete test payment'}
+          <button type="button" onClick={complete} disabled={status === 'busy'} className="btn btn-primary w-full disabled:opacity-50">
+            {status === 'busy' ? 'Recording...' : 'Complete test payment'}
           </button>
         )}
-      </div>
-    </div>
+      </Sheet>
+    </PublicPage>
   );
 }

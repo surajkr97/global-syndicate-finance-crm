@@ -69,38 +69,36 @@ export default function ApprovalSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-slate-700">← Settings</Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-2 flex items-center gap-2">
-            <ShieldCheck size={20} /> Deal & discount approvals
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Deal & discount approvals</h1>
+          <p className="page-subtitle">
             Large deals and deep quote discounts require admin/MD approval before close or accept.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-8">
+      <div className="page-body max-w-4xl space-y-6">
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
-          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-4">
-            {error && <p className="text-sm text-red-600">{error}</p>}
+          <div className="panel p-5 space-y-4">
+            {error && <p className="text-sm text-error">{error}</p>}
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-500 mb-1">Deal amount threshold (₹)</span>
+              <span className="block text-[13px] font-medium text-primary mb-1">Deal amount threshold (₹)</span>
               <input
                 type="number"
                 min={0}
                 value={dealThreshold}
                 onChange={(e) => setDealThreshold(e.target.value)}
                 placeholder="Leave empty to disable"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700"
+                className="input w-full"
               />
             </label>
             <label className="block">
-              <span className="block text-xs font-semibold text-slate-500 mb-1">Max discount off list (%)</span>
+              <span className="block text-[13px] font-medium text-primary mb-1">Max discount off list (%)</span>
               <input
                 type="number"
                 min={0}
@@ -108,14 +106,14 @@ export default function ApprovalSettingsPage() {
                 value={discountThreshold}
                 onChange={(e) => setDiscountThreshold(e.target.value)}
                 placeholder="Leave empty to disable"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700"
+                className="input w-full"
               />
             </label>
             <button
               type="button"
               onClick={save}
               disabled={saving}
-              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg disabled:opacity-50"
+              className="btn btn-primary disabled:opacity-50"
             >
               {saving ? 'Saving…' : 'Save thresholds'}
             </button>

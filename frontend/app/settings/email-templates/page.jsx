@@ -81,23 +81,18 @@ export default function EmailTemplatesPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-56px)] bg-page">
-      <div className="bg-surface border-b border-border px-6 py-4">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-muted hover:text-primary">
-            ← {t('Settings')}
-          </Link>
-          <h1 className="text-xl font-bold text-primary tracking-tight mt-2 flex items-center gap-2">
-            <Mail size={18} />
-            {t('Email templates')}
-          </h1>
-          <p className="text-sm text-muted mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">{t('Settings')}</Link>
+          <h1 className="page-title">{t('Email templates')}</h1>
+          <p className="page-subtitle">
             {t('Reusable subject and body for email campaigns.')}
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-6 py-6 space-y-4">
+      <div className="page-body max-w-4xl space-y-6">
         {loading && (
           <div className="flex items-center justify-center py-16">
             <Loader2 className="h-8 w-8 animate-spin text-accent" aria-label={t('Loading')} />
@@ -122,7 +117,7 @@ export default function EmailTemplatesPage() {
             {allowed && (
               <form
                 onSubmit={create}
-                className="p-5 rounded-xl border border-border bg-surface space-y-3"
+                className="panel p-5 space-y-3"
               >
                 <div className="text-sm font-semibold text-primary">{t('New template')}</div>
                 <label className="block text-xs text-muted">

@@ -72,7 +72,7 @@ export default function ProfilePage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Profile Info */}
                 <div className="md:col-span-2 space-y-6">
-                    <section className="bg-surface border border-border rounded-xl p-6 shadow-sm">
+                    <section className="panel p-5">
                         <div className="flex items-center gap-4 mb-6">
                             <div className="w-16 h-16 rounded-full bg-accent/10 flex items-center justify-center text-accent">
                                 <User size={32} />
@@ -110,7 +110,7 @@ export default function ProfilePage() {
                     </section>
 
                     {/* Security / Password */}
-                    <section className="bg-surface border border-border rounded-xl p-6 shadow-sm">
+                    <section className="panel p-5">
                         <div className="flex items-center gap-2 mb-6">
                             <Key size={20} className="text-primary" />
                             <h2 className="text-lg font-semibold text-primary">Security</h2>

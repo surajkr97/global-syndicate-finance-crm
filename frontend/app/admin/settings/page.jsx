@@ -153,12 +153,12 @@ export default function AdminSettingsPage() {
     if (loading) return <SettingsSkeleton />;
 
     return (
-        <div className="mx-auto max-w-[1100px] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
+        <div className="max-w-[90rem] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
 
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Settings</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Company-wide configuration</p>
+                <h1 className="page-title">Settings</h1>
+                <p className="page-subtitle">Settings for the whole company</p>
             </div>
 
             {/* Tabs */}
@@ -222,89 +222,89 @@ export default function AdminSettingsPage() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Company Name</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">Company Name</label>
                             <input
                                 type="text"
                                 value={companyName}
                                 onChange={(e) => setCompanyName(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-full"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Address</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">Address</label>
                             <textarea
                                 value={companyAddress}
                                 onChange={(e) => setCompanyAddress(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-full"
                                 rows={3}
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">GSTIN</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">GSTIN</label>
                             <input
                                 type="text"
                                 value={companyGST}
                                 onChange={(e) => setCompanyGST(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-full"
                             />
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">PAN</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">PAN</label>
                                 <input
                                     type="text"
                                     value={pan}
                                     onChange={(e) => setPan(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                    className="input w-full"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">CIN</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">CIN</label>
                                 <input
                                     type="text"
                                     value={cin}
                                     onChange={(e) => setCin(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                    className="input w-full"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">State</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">State</label>
                                 <input
                                     type="text"
                                     value={stateName}
                                     onChange={(e) => setStateName(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                    className="input w-full"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">State code</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">State code</label>
                                 <input
                                     type="text"
                                     value={stateCode}
                                     onChange={(e) => setStateCode(e.target.value)}
                                     maxLength={2}
-                                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                    className="input w-full"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Contact phone</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">Contact phone</label>
                                 <input
                                     type="text"
                                     value={contactPhone}
                                     onChange={(e) => setContactPhone(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                    className="input w-full"
                                 />
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Contact email</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">Contact email</label>
                                 <input
                                     type="email"
                                     value={contactEmail}
                                     onChange={(e) => setContactEmail(e.target.value)}
-                                    className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                    className="input w-full"
                                 />
                             </div>
                         </div>
@@ -313,56 +313,56 @@ export default function AdminSettingsPage() {
                             <h4 className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Bank details (for quotations)</h4>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div className="md:col-span-2">
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">A/c holder name</label>
+                                    <label className="block text-[13px] font-medium text-primary mb-1">A/c holder name</label>
                                     <input
                                         type="text"
                                         value={bankAccountName}
                                         onChange={(e) => setBankAccountName(e.target.value)}
-                                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                        className="input w-full"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Bank name</label>
+                                    <label className="block text-[13px] font-medium text-primary mb-1">Bank name</label>
                                     <input
                                         type="text"
                                         value={bankName}
                                         onChange={(e) => setBankName(e.target.value)}
-                                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                        className="input w-full"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">A/c number</label>
+                                    <label className="block text-[13px] font-medium text-primary mb-1">A/c number</label>
                                     <input
                                         type="text"
                                         value={bankAccountNumber}
                                         onChange={(e) => setBankAccountNumber(e.target.value)}
-                                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                        className="input w-full"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">IFSC</label>
+                                    <label className="block text-[13px] font-medium text-primary mb-1">IFSC</label>
                                     <input
                                         type="text"
                                         value={bankIfsc}
                                         onChange={(e) => setBankIfsc(e.target.value)}
-                                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                        className="input w-full"
                                     />
                                 </div>
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Default quote validity (days)</label>
+                                    <label className="block text-[13px] font-medium text-primary mb-1">Default quote validity (days)</label>
                                     <input
                                         type="number"
                                         min={1}
                                         value={quoteValidityDays}
                                         onChange={(e) => setQuoteValidityDays(e.target.value)}
-                                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                        className="input w-full"
                                     />
                                 </div>
                             </div>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Company Logo</label>
+                            <label className="block text-[13px] font-medium text-primary mb-2">Company Logo</label>
                             <div className="border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-lg p-6 text-center">
                                 <Upload size={32} className="mx-auto text-slate-400 mb-2" />
                                 <p className="text-sm text-slate-600 dark:text-slate-400 mb-1">Click to upload or drag and drop</p>
@@ -394,7 +394,7 @@ export default function AdminSettingsPage() {
                                     </button>
                                 </div>
                                 {require2FAError && (
-                                    <p className="text-xs text-rose-600 dark:text-rose-400 mt-2">{require2FAError}</p>
+                                    <p className="text-xs text-red-600 dark:text-red-400 mt-2">{require2FAError}</p>
                                 )}
                             </div>
                         )}
@@ -410,7 +410,7 @@ export default function AdminSettingsPage() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Lead Stages</label>
+                            <label className="block text-[13px] font-medium text-primary mb-2">Lead Stages</label>
                             <div className="flex flex-wrap gap-2">
                                 {leadStages.map((stage, i) => (
                                     <div key={i} className="flex items-center gap-2 px-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-lg text-sm">
@@ -422,10 +422,10 @@ export default function AdminSettingsPage() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-2">Lost Reasons</label>
+                            <label className="block text-[13px] font-medium text-primary mb-2">Lost Reasons</label>
                             <div className="space-y-2">
                                 {lostReasons.map((reason, i) => (
-                                    <div key={i} className="px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm">
+                                    <div key={i} className="input w-auto">
                                         {reason}
                                     </div>
                                 ))}
@@ -443,31 +443,31 @@ export default function AdminSettingsPage() {
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Invoice Prefix</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">Invoice Prefix</label>
                             <input
                                 type="text"
                                 value={invoicePrefix}
                                 onChange={(e) => setInvoicePrefix(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-full"
                                 placeholder="e.g. INV"
                             />
                             <p className="text-xs text-slate-400 mt-1">Invoices will be numbered as {invoicePrefix}-0001, {invoicePrefix}-0002, etc.</p>
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Default Tax Rate (%)</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">Default Tax Rate (%)</label>
                             <input
                                 type="number"
                                 value={taxRate}
                                 onChange={(e) => setTaxRate(e.target.value)}
-                                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-full"
                                 placeholder="e.g. 18"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Default Payment Terms</label>
-                            <select className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900">
+                            <label className="block text-[13px] font-medium text-primary mb-1">Default Payment Terms</label>
+                            <select className="input w-full">
                                 <option>Net 30 days</option>
                                 <option>Net 15 days</option>
                                 <option>Net 60 days</option>
@@ -531,7 +531,7 @@ export default function AdminSettingsPage() {
                                         setRunningReminders(false);
                                     }
                                 }}
-                                className="px-3 py-1.5 text-xs font-medium bg-slate-900 text-white rounded-lg disabled:opacity-50"
+                                className="btn btn-primary disabled:opacity-50"
                             >
                                 {runningReminders ? 'Sending…' : 'Send due reminders now'}
                             </button>
@@ -561,7 +561,7 @@ export default function AdminSettingsPage() {
                             <select
                                 value={newField.entity_type}
                                 onChange={(e) => setNewField({ ...newField, entity_type: e.target.value })}
-                                className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-auto"
                             >
                                 <option value="lead">Lead</option>
                                 <option value="deal">Deal</option>
@@ -571,18 +571,18 @@ export default function AdminSettingsPage() {
                                 placeholder="Name"
                                 value={newField.name}
                                 onChange={(e) => setNewField({ ...newField, name: e.target.value })}
-                                className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-auto"
                             />
                             <input
                                 placeholder="key_slug"
                                 value={newField.field_key}
                                 onChange={(e) => setNewField({ ...newField, field_key: e.target.value })}
-                                className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-auto"
                             />
                             <select
                                 value={newField.field_type}
                                 onChange={(e) => setNewField({ ...newField, field_type: e.target.value })}
-                                className="px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-auto"
                             >
                                 <option value="text">Text</option>
                                 <option value="number">Number</option>
@@ -610,7 +610,7 @@ export default function AdminSettingsPage() {
                                         alert(err.response?.data?.detail || 'Could not create field');
                                     }
                                 }}
-                                className="px-3 py-2 bg-slate-900 text-white rounded-lg text-sm"
+                                className="btn btn-primary"
                             >
                                 Add
                             </button>
@@ -620,7 +620,7 @@ export default function AdminSettingsPage() {
                                 placeholder="Options, comma separated"
                                 value={newField.options}
                                 onChange={(e) => setNewField({ ...newField, options: e.target.value })}
-                                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900"
+                                className="input w-full"
                             />
                         )}
                         <ul className="divide-y divide-slate-100 dark:divide-slate-700 text-sm">
@@ -642,7 +642,7 @@ export default function AdminSettingsPage() {
                     </p>
                     <button
                         onClick={handleSave}
-                        className="flex items-center gap-2 px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors"
+                        className="btn btn-primary"
                     >
                         <Save size={16} />
                         Save Changes
@@ -656,7 +656,7 @@ export default function AdminSettingsPage() {
 
 function SettingsSkeleton() {
     return (
-        <div className="mx-auto max-w-[1100px] space-y-4 animate-pulse">
+        <div className="max-w-[90rem] space-y-4 animate-pulse">
             <div className="space-y-1">
                 <div className="h-6 w-24 bg-slate-200 dark:bg-slate-800 rounded"></div>
                 <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>

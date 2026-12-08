@@ -150,16 +150,16 @@ export default function AdminApprovalsPage() {
     if (loading) return <ApprovalsSkeleton />;
 
     return (
-        <div className="mx-auto max-w-[1360px] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
+        <div className="max-w-[90rem] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
 
             {/* Header */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">User Approvals</h1>
-                    <p className="text-[15px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">Approve or reject new member registrations.</p>
+                    <h1 className="page-title">User approvals</h1>
+                    <p className="page-subtitle">Approve or reject new member registrations.</p>
                 </div>
                 <div className="flex items-center gap-2 px-3 py-1.5 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800">
-                    <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-400">{approvals.length + transferRequests.length} Pending Actions</span>
+                    <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-400">{approvals.length + transferRequests.length} waiting for you</span>
                 </div>
             </div>
 
@@ -228,14 +228,14 @@ export default function AdminApprovalsPage() {
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => handleApprove(user)}
-                                                    className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                                                    className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-success hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
                                                     title="Approve"
                                                 >
                                                     <Check size={16} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleReject(user)}
-                                                    className="p-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
+                                                    className="p-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-error hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
                                                     title="Reject"
                                                 >
                                                     <X size={16} />
@@ -300,14 +300,14 @@ export default function AdminApprovalsPage() {
                                             <div className="flex items-center justify-end gap-2">
                                                 <button
                                                     onClick={() => handleTransferAction(req, 'approve')}
-                                                    className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
+                                                    className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-success hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition-colors"
                                                     title="Approve Transfer"
                                                 >
                                                     <Check size={16} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleTransferAction(req, 'reject')}
-                                                    className="p-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
+                                                    className="p-1.5 rounded-lg bg-red-50 dark:bg-red-900/30 text-error hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
                                                     title="Reject Transfer"
                                                 >
                                                     <X size={16} />
@@ -338,7 +338,7 @@ export default function AdminApprovalsPage() {
 
                         <div className="space-y-4 mb-6">
                             <div>
-                                <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1">Role *</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">Role</label>
                                 <select
                                     value={assignedRole}
                                     onChange={(e) => setAssignedRole(e.target.value)}
@@ -352,7 +352,7 @@ export default function AdminApprovalsPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1">Team</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">Team</label>
                                 <select
                                     value={assignedTeam}
                                     onChange={(e) => setAssignedTeam(e.target.value)}
@@ -366,7 +366,7 @@ export default function AdminApprovalsPage() {
                             </div>
                             {assignedRole === 'Sales Executive' && (
                                 <div>
-                                    <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1">Reporting Manager</label>
+                                    <label className="block text-[13px] font-medium text-primary mb-1">Reporting Manager</label>
                                     <select
                                         value={assignedManager}
                                         onChange={(e) => setAssignedManager(e.target.value)}
@@ -391,7 +391,7 @@ export default function AdminApprovalsPage() {
                             <button
                                 onClick={confirmApproval}
                                 disabled={!assignedRole || isSubmitting}
-                                className="flex-1 px-4 py-2.5 bg-emerald-500 text-white rounded-lg font-medium hover:bg-emerald-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="btn btn-primary flex-1 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {isSubmitting ? 'Approving...' : 'Approve'}
                             </button>
@@ -409,7 +409,7 @@ export default function AdminApprovalsPage() {
                         <p className="text-[14px] text-slate-600 dark:text-slate-400 mb-4">Reject registration for <strong>{selectedUser.name}</strong></p>
 
                         <div className="mb-6">
-                            <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1">Reason (optional)</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">Reason (optional)</label>
                             <textarea
                                 value={rejectionReason}
                                 onChange={(e) => setRejectionReason(e.target.value)}
@@ -459,7 +459,7 @@ export default function AdminApprovalsPage() {
                         </p>
 
                         <div className="mb-6">
-                            <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1">Admin Comment (optional)</label>
+                            <label className="block text-[13px] font-medium text-primary mb-1">Admin Comment (optional)</label>
                             <textarea
                                 value={adminComment}
                                 onChange={(e) => setAdminComment(e.target.value)}
@@ -493,7 +493,7 @@ export default function AdminApprovalsPage() {
 
 function ApprovalsSkeleton() {
     return (
-        <div className="mx-auto max-w-[1360px] space-y-6 animate-pulse">
+        <div className="max-w-[90rem] space-y-6 animate-pulse">
             <div className="space-y-2">
                 <div className="h-7 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>
                 <div className="h-4 w-64 bg-slate-200 dark:bg-slate-800 rounded"></div>

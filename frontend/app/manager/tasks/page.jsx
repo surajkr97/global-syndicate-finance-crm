@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { CornerDownRight, Briefcase, UserCircle, Plus, Check, Clock, User, X } from 'lucide-react';
+import { Plus, Check, X } from 'lucide-react';
+import Tabs from '../../../components/ui/Tabs';
 import { startOfDay, isPast, isSameDay, isFuture } from 'date-fns';
 import { parseTaskDueDate } from '../../../lib/taskDue';
 import api from '../../../services/api';
@@ -116,112 +117,86 @@ export default function ManagerTasksPage() {
                 <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4" onClick={() => setShowCreate(false)}>
                     <div className="bg-surface rounded-xl shadow-2xl border border-border w-full max-w-md" onClick={e => e.stopPropagation()}>
                         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
-                            <h3 className="text-base font-bold text-primary">Assign New Task</h3>
-                            <button onClick={() => setShowCreate(false)} className="text-muted hover:text-primary"><X size={18} /></button>
+                            <h3 className="text-base font-semibold text-primary">Assign a task</h3>
+                            <button onClick={() => setShowCreate(false)} aria-label="Close" className="text-muted hover:text-primary"><X size={18} /></button>
                         </div>
                         <form onSubmit={handleCreate} className="p-5 space-y-3">
-                            <input required placeholder="Task Title *" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
-                                className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm text-primary placeholder:text-muted focus:ring-2 focus:ring-accent/20 focus:border-accent" />
+                            <input required placeholder="Task title" value={form.title} onChange={e => setForm({ ...form, title: e.target.value })}
+                                className="input w-full" />
                             <select required value={form.assignee_id} onChange={e => setForm({ ...form, assignee_id: e.target.value })}
-                                className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm text-primary focus:ring-2 focus:ring-accent/20 focus:border-accent">
-                                <option value="">Assign to... *</option>
+                                className="input w-full">
+                                <option value="">Assign to</option>
                                 {teamMembers.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
                             </select>
                             <input required type="date" value={form.due_date} onChange={e => setForm({ ...form, due_date: e.target.value })}
-                                className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm text-primary focus:ring-2 focus:ring-accent/20 focus:border-accent" />
+                                className="input w-full" />
                             <select value={form.priority} onChange={e => setForm({ ...form, priority: e.target.value })}
-                                className="w-full px-3 py-2 bg-surface border border-border rounded-lg text-sm text-primary focus:ring-2 focus:ring-accent/20 focus:border-accent">
-                                <option value="low">Low Priority</option>
-                                <option value="medium">Medium Priority</option>
-                                <option value="high">High Priority</option>
+                                className="input w-full">
+                                <option value="low">Low priority</option>
+                                <option value="medium">Medium priority</option>
+                                <option value="high">High priority</option>
                             </select>
                             <button type="submit" disabled={creating}
-                                className="w-full py-2.5 bg-accent hover:bg-accent-hover text-white font-bold rounded-lg text-sm disabled:opacity-50 transition-all">
-                                {creating ? 'Creating...' : 'Create & Assign Task'}
+                                className="btn btn-primary w-full disabled:opacity-50">
+                                {creating ? 'Assigning…' : 'Assign task'}
                             </button>
                         </form>
                     </div>
                 </div>
             )}
 
-            <div className="max-w-5xl mx-auto px-6 space-y-4">
-                <div className="flex items-center gap-1 p-1 bg-surface-elevated/50 border border-border rounded-lg w-fit">
-                    {['all', 'Overdue', 'Today', 'Upcoming', 'Completed'].map((tab) => (
-                        <button key={tab} onClick={() => setActiveTab(tab)}
-                            className={`px-3 py-1 text-[11px] font-bold rounded-md transition-all ${activeTab === tab
-                                ? 'bg-surface text-accent shadow-sm ring-1 ring-border' : 'text-muted hover:text-secondary hover:bg-surface-elevated'}`}>
-                            {tab === 'all' ? 'All' : tab}
-                        </button>
-                    ))}
-                </div>
+            <div className="page-body">
+                <Tabs
+                    label="Task list"
+                    tabs={['all', 'Overdue', 'Today', 'Upcoming', 'Completed'].map((id) => ({ id, label: id === 'all' ? 'All open' : id }))}
+                    value={activeTab}
+                    onChange={setActiveTab}
+                    className="border-b border-border"
+                />
 
-                <div className="overflow-x-auto">
-                    <div className="bg-surface border border-border rounded shadow-sm overflow-hidden min-w-[600px] min-h-[400px]">
-                        <div className="divide-y divide-border/50">
-                            {loading ? (
-                                <div className="p-16 text-center text-muted text-[13px] font-medium animate-pulse">Loading tasks...</div>
-                            ) : getTasksForTab().length === 0 ? (
-                                <div className="p-16 text-center text-muted text-[13px] font-medium italic">No tasks found.</div>
-                            ) : (
-                                getTasksForTab().map((task) => {
-                                    const isCompleted = (task.status || '').toLowerCase() === 'completed';
-                                    return (
-                                    <div key={task.id}
-                                        className={`group flex items-center gap-4 px-5 py-3 hover:bg-surface-elevated/20 transition-colors ${isCompleted ? 'opacity-40 saturate-0' : ''}`}>
-                                        <button onClick={() => toggleTask(task.id)}
-                                            className={`shrink-0 w-4 h-4 rounded border transition-all flex items-center justify-center ${isCompleted
-                                                ? 'bg-success border-success text-white' : 'border-border-strong hover:border-accent text-transparent bg-surface'}`}>
-                                            <Check size={10} strokeWidth={4} />
+                <div className="panel mt-4 overflow-x-auto">
+                    {loading ? (
+                        <p role="status" className="px-5 py-12 text-[13px] text-muted">Loading tasks…</p>
+                    ) : getTasksForTab().length === 0 ? (
+                        <p className="px-5 py-12 text-[13px] text-muted">No tasks here. Use Add task to assign one to your team.</p>
+                    ) : (
+                        <ul className="divide-y divide-border-subtle min-w-[600px]">
+                            {getTasksForTab().map((task) => {
+                                const isCompleted = (task.status || '').toLowerCase() === 'completed';
+                                const priority = task.priority ? String(task.priority).toLowerCase() : '';
+                                return (
+                                    <li key={task.id} className="flex min-h-[52px] items-center gap-4 px-5 py-2 hover:bg-surface-elevated">
+                                        <button
+                                            type="button"
+                                            onClick={() => toggleTask(task.id)}
+                                            aria-label={isCompleted ? `Mark "${task.title}" as not done` : `Mark "${task.title}" as done`}
+                                            className={`flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border ${isCompleted
+                                                ? 'bg-ink border-ink text-white' : 'border-border-strong hover:border-accent text-transparent bg-surface'}`}
+                                        >
+                                            <Check size={11} strokeWidth={3} />
                                         </button>
-                                        <div className="flex-1 min-w-0">
-                                            <div className="flex items-center gap-3">
-                                                <span className={`text-[13px] font-bold text-primary group-hover:text-accent transition-colors ${isCompleted ? 'line-through opacity-50' : ''}`}>
-                                                    {task.title}
-                                                </span>
-                                                {task.assigned_to && (
-                                                    <span className="text-[11px] font-bold text-muted bg-surface-elevated px-1.5 py-0.5 rounded border border-border">
-                                                        <User size={9} className="inline mr-1" />{task.assigned_to}
-                                                    </span>
-                                                )}
-                                                {task.priority && (() => {
-                                                    const priority = String(task.priority).toLowerCase();
-                                                    return (
-                                                        <span className={`text-[11px] font-bold px-1.5 py-0.5 rounded border ${priority === 'high' ? 'text-red-600 bg-red-50 border-red-200' :
-                                                            priority === 'medium' ? 'text-amber-600 bg-amber-50 border-amber-200' :
-                                                                'text-slate-500 bg-slate-50 border-slate-200'}`}>
-                                                            {priority}
-                                                        </span>
-                                                    );
-                                                })()}
-                                            </div>
+                                        <div className={`min-w-0 flex-1 ${isCompleted ? 'opacity-60' : ''}`}>
+                                            <p className={`truncate text-sm font-medium text-primary ${isCompleted ? 'line-through' : ''}`}>{task.title}</p>
+                                            {task.assigned_to && <p className="text-[13px] text-muted truncate">Assigned to {task.assigned_to}</p>}
                                         </div>
-                                        <div className="shrink-0 flex items-center gap-2 tabular-nums">
-                                            <div className="flex items-center gap-1.5 text-[11px] font-bold tracking-tight text-muted">
-                                                <Clock size={12} strokeWidth={2.5} />
-                                                {task.dueDate || task.due_date || 'No date'}
-                                            </div>
-                                        </div>
-                                    </div>
-                                    )
-                                })
-                            )}
-                        </div>
-                    </div>
+                                        {priority && (
+                                            <span className={`badge ${priority === 'high' ? 'badge-error' : priority === 'medium' ? 'badge-warning' : 'badge-neutral'}`}>
+                                                {priority === 'high' ? 'High' : priority === 'medium' ? 'Medium' : 'Low'}
+                                            </span>
+                                        )}
+                                        <span className="w-28 shrink-0 text-right text-[13px] tabular-nums text-muted">
+                                            {task.dueDate || task.due_date || 'No due date'}
+                                        </span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    )}
                 </div>
 
-                <div className="bg-surface-elevated/30 border border-border p-3 rounded flex items-center justify-between text-[11px] font-bold text-muted tracking-tight">
-                    <div className="flex items-center gap-4">
-                        <span>{getTasksForTab().length} tasks</span>
-                        <div className="w-1 h-1 bg-border rounded-full" />
-                        <span>
-                            Completion: {Math.round(((tasks.filter(t => (t.status || '').toLowerCase() === 'completed').length) / (tasks.length || 1)) * 100)}%
-                        </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <div className="w-1.5 h-1.5 bg-success rounded-full shadow-[0_0_8px_rgba(34,197,94,0.4)]" />
-                        <span>Live</span>
-                    </div>
-                </div>
+                <p className="mt-3 text-[13px] text-muted">
+                    {getTasksForTab().length} tasks shown. {Math.round(((tasks.filter(t => (t.status || '').toLowerCase() === 'completed').length) / (tasks.length || 1)) * 100)}% of all tasks are done.
+                </p>
             </div>
         </div>
     );

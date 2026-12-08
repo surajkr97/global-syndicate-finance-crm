@@ -72,25 +72,20 @@ export default function MarketplaceSettingsPage() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-blue-600">
-            Settings
-          </Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
-            <Store size={18} />
-            Marketplace
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Marketplace</h1>
+          <p className="page-subtitle">
             First-party apps only. Installing bookmarks a feature we already ship — there is no third-party store.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-4">
+      <div className="page-body max-w-4xl space-y-6">
         {error && (
-          <div className="text-sm text-red-600 dark:text-red-400">{error}</div>
+          <div className="text-sm text-error">{error}</div>
         )}
         {loading ? (
           <div className="text-sm text-slate-500">Loading…</div>
@@ -103,7 +98,7 @@ export default function MarketplaceSettingsPage() {
             return (
               <div
                 key={app.slug}
-                className="p-5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex flex-col sm:flex-row sm:items-center gap-4"
+                className="panel p-5 flex flex-col sm:flex-row sm:items-center gap-4"
               >
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-semibold text-slate-900 dark:text-white">
@@ -119,7 +114,7 @@ export default function MarketplaceSettingsPage() {
                 <div className="flex flex-wrap items-center gap-2">
                   <Link
                     href={app.settings_href}
-                    className="inline-flex items-center px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+                    className="btn btn-secondary"
                   >
                     Open settings
                   </Link>
@@ -128,7 +123,7 @@ export default function MarketplaceSettingsPage() {
                       type="button"
                       onClick={() => install(app.slug)}
                       disabled={busy}
-                      className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                      className="btn btn-primary disabled:opacity-50"
                     >
                       Install
                     </button>
@@ -138,7 +133,7 @@ export default function MarketplaceSettingsPage() {
                       type="button"
                       onClick={() => uninstall(app.slug)}
                       disabled={busy}
-                      className="px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                      className="btn btn-secondary disabled:opacity-50"
                     >
                       Uninstall
                     </button>

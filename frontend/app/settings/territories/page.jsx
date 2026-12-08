@@ -162,22 +162,20 @@ export default function TerritoriesSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-            ← Settings
-          </Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-2">Territories</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Territories</h1>
           <p className="text-sm text-slate-500 mt-1">
             Route new leads to teams by service type or source. Lower priority runs first.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-6">
+      <div className="page-body max-w-4xl space-y-6">
         {error && (
-          <p className="text-sm text-red-600 dark:text-red-400">
+          <p className="text-sm text-error">
             {error}
           </p>
         )}
@@ -188,7 +186,7 @@ export default function TerritoriesSettingsPage() {
           <>
             <form
               onSubmit={createTerritory}
-              className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3"
+              className="panel p-5 space-y-3"
             >
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Create territory</h2>
               <input
@@ -196,7 +194,7 @@ export default function TerritoriesSettingsPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Territory name"
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                className="input w-full"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="block text-xs">
@@ -205,7 +203,7 @@ export default function TerritoriesSettingsPage() {
                     required
                     value={teamId}
                     onChange={(e) => setTeamId(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                    className="input mt-1 w-full"
                   >
                     {teams.length === 0 ? (
                       <option value="">No teams available</option>
@@ -224,21 +222,21 @@ export default function TerritoriesSettingsPage() {
                     type="number"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value)}
-                    className="mt-1 w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                    className="input mt-1 w-full"
                   />
                 </label>
               </div>
               <button
                 type="submit"
                 disabled={creating || teams.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold rounded-lg disabled:opacity-50"
+                className="btn btn-primary disabled:opacity-50"
               >
                 <Plus size={12} />
                 {creating ? 'Creating…' : 'Create territory'}
               </button>
             </form>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <div className="panel p-5">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
                 <MapPin size={14} />
                 Territories ({territories.length})
@@ -269,7 +267,7 @@ export default function TerritoriesSettingsPage() {
                           <button
                             type="button"
                             onClick={() => removeTerritory(territory.id, territory.name)}
-                            className="p-1.5 text-slate-400 hover:text-red-600"
+                            className="p-1.5 text-slate-400 hover:text-error"
                             aria-label={`Delete ${territory.name}`}
                           >
                             <Trash2 size={14} />
@@ -277,7 +275,7 @@ export default function TerritoriesSettingsPage() {
                         </div>
 
                         <div>
-                          <p className="text-xs font-medium text-slate-600 dark:text-slate-300 mb-2">Rules</p>
+                          <p className="block text-[13px] font-medium text-primary mb-2">Rules</p>
                           {territory.rules?.length > 0 ? (
                             <ul className="space-y-1.5 mb-3">
                               {territory.rules.map((rule) => (
@@ -293,7 +291,7 @@ export default function TerritoriesSettingsPage() {
                                   <button
                                     type="button"
                                     onClick={() => removeRule(territory.id, rule.id)}
-                                    className="p-1 text-slate-400 hover:text-red-600"
+                                    className="p-1 text-slate-400 hover:text-error"
                                     aria-label="Delete rule"
                                   >
                                     <Trash2 size={12} />

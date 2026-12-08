@@ -162,39 +162,39 @@ function SecurityInner() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Two-factor authentication</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Two-factor authentication</h1>
+          <p className="page-subtitle">
             Add an authenticator app as a second sign-in step.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-4xl mx-auto px-8 space-y-6">
+      <div className="page-body max-w-4xl space-y-6">
         {forced && (
-          <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-900/30 flex items-start gap-3">
+          <div className="p-4 rounded-xl border border-warning/30 bg-warning/10 flex items-start gap-3">
             <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0" />
-            <p className="text-sm text-amber-800 dark:text-amber-200">
+            <p className="text-sm text-primary">
               Your company requires two-factor authentication for all members. Set it up below to continue.
             </p>
           </div>
         )}
 
         {loading && (
-          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <div className="panel p-5">
             <p className="text-sm text-slate-500 dark:text-slate-400">Loading two-factor status…</p>
           </div>
         )}
 
         {!loading && error && (
-          <div className="p-6 rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-900/20">
-            <p className="text-sm text-rose-700 dark:text-rose-300">{error}</p>
+          <div className="p-6 rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20">
+            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             <button
               type="button"
               onClick={fetchStatus}
-              className="mt-3 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+              className="btn btn-secondary"
             >
               Retry
             </button>
@@ -213,7 +213,7 @@ function SecurityInner() {
         )}
 
         {!loading && !error && ((status && !status.enabled) || setupToken) && !recoveryCodes && (
-          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <div className="panel p-5">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 p-1.5 rounded-md bg-slate-100 dark:bg-slate-700">
                 <ShieldAlert size={14} className="text-slate-500" />
@@ -231,14 +231,14 @@ function SecurityInner() {
                 type="button"
                 onClick={handleEnable}
                 disabled={enrolling}
-                className="mt-4 px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors disabled:opacity-50"
+                className="btn btn-primary disabled:opacity-50"
               >
                 {enrolling ? 'Starting…' : 'Enable 2FA'}
               </button>
             ) : (
               <div className="mt-5 space-y-4 border-t border-slate-200 dark:border-slate-700 pt-5">
                 <div>
-                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <p className="block text-[13px] font-medium text-primary mb-1">
                     1. Enter this key in your authenticator app (Google Authenticator, Authy, etc.)
                   </p>
                   <div className="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono text-sm tracking-wider text-slate-900 dark:text-white select-all">
@@ -247,7 +247,7 @@ function SecurityInner() {
                 </div>
 
                 <div>
-                  <p className="text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                  <p className="block text-[13px] font-medium text-primary mb-1">
                     Or use the setup URI if your app supports importing one:
                   </p>
                   <code className="block px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 break-all select-all">
@@ -256,7 +256,7 @@ function SecurityInner() {
                 </div>
 
                 <form onSubmit={handleConfirm} className="space-y-2">
-                  <label htmlFor="confirmCode" className="block text-xs font-medium text-slate-600 dark:text-slate-400">
+                  <label htmlFor="confirmCode" className="block text-[13px] font-medium text-primary">
                     2. Enter the 6-digit verification code
                   </label>
                   <div className="flex gap-2">
@@ -270,29 +270,29 @@ function SecurityInner() {
                       placeholder="000000"
                       value={confirmCode}
                       onChange={(e) => setConfirmCode(e.target.value.replace(/\D/g, ''))}
-                      className="w-40 px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-slate-400"
+                      className="input w-40"
                     />
                     <button
                       type="submit"
                       disabled={confirming}
-                      className="px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors disabled:opacity-50"
+                      className="btn btn-primary disabled:opacity-50"
                     >
                       {confirming ? 'Verifying…' : 'Verify & activate'}
                     </button>
                   </div>
-                  {enrollError && <p className="text-xs text-rose-600 dark:text-rose-400">{enrollError}</p>}
+                  {enrollError && <p className="text-xs text-red-600 dark:text-red-400">{enrollError}</p>}
                 </form>
               </div>
             )}
-            {enrollError && !enrollment && <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{enrollError}</p>}
+            {enrollError && !enrollment && <p className="mt-2 text-xs text-red-600 dark:text-red-400">{enrollError}</p>}
           </div>
         )}
 
         {!loading && !error && status && status.enabled && !recoveryCodes && (
-          <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+          <div className="panel p-5">
             <div className="flex items-start gap-3">
               <div className="mt-0.5 p-1.5 rounded-md bg-emerald-100 dark:bg-emerald-900/40">
-                <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+                <ShieldCheck size={14} className="text-success" />
               </div>
               <div>
                 <div className="text-sm font-semibold text-slate-900 dark:text-white">Two-factor authentication is on</div>
@@ -303,7 +303,7 @@ function SecurityInner() {
             </div>
 
             {actionError && (
-              <p className="mt-4 text-xs text-rose-600 dark:text-rose-400">{actionError}</p>
+              <p className="mt-4 text-xs text-red-600 dark:text-red-400">{actionError}</p>
             )}
 
             <div className="mt-5 pt-5 border-t border-slate-200 dark:border-slate-700 space-y-4">
@@ -316,7 +316,7 @@ function SecurityInner() {
                   <button
                     type="button"
                     onClick={() => { setShowRegenPrompt((v) => !v); setActionError(''); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+                    className="btn btn-secondary"
                   >
                     <KeyRound size={12} />
                     Regenerate
@@ -325,7 +325,7 @@ function SecurityInner() {
                 {showRegenPrompt && (
                   <form onSubmit={handleRegenerate} className="mt-3 flex items-end gap-2">
                     <div className="flex-1">
-                      <label htmlFor="regenPassword" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      <label htmlFor="regenPassword" className="block text-[13px] font-medium text-primary mb-1">
                         Confirm your password
                       </label>
                       <input
@@ -335,13 +335,13 @@ function SecurityInner() {
                         autoComplete="current-password"
                         value={regenPassword}
                         onChange={(e) => setRegenPassword(e.target.value)}
-                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                        className="input w-full"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={regenLoading || !regenPassword}
-                      className="px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors disabled:opacity-50"
+                      className="btn btn-primary disabled:opacity-50"
                     >
                       {regenLoading ? 'Working…' : 'Confirm'}
                     </button>
@@ -358,7 +358,7 @@ function SecurityInner() {
                   <button
                     type="button"
                     onClick={() => { setShowDisablePrompt((v) => !v); setActionError(''); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-rose-300 dark:border-rose-700 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/20"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-red-300 dark:border-red-700 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-900/20"
                   >
                     Disable 2FA
                   </button>
@@ -366,7 +366,7 @@ function SecurityInner() {
                 {showDisablePrompt && (
                   <form onSubmit={handleDisable} className="mt-3 flex items-end gap-2">
                     <div className="flex-1">
-                      <label htmlFor="disablePassword" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">
+                      <label htmlFor="disablePassword" className="block text-[13px] font-medium text-primary mb-1">
                         Confirm your password
                       </label>
                       <input
@@ -376,13 +376,13 @@ function SecurityInner() {
                         autoComplete="current-password"
                         value={disablePassword}
                         onChange={(e) => setDisablePassword(e.target.value)}
-                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                        className="input w-full"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={disableLoading || !disablePassword}
-                      className="px-4 py-2 bg-rose-600 text-white rounded-lg text-sm font-medium hover:bg-rose-700 transition-colors disabled:opacity-50"
+                      className="px-4 py-2 bg-red-600 text-white rounded-lg text-sm font-medium hover:bg-red-700 transition-colors disabled:opacity-50"
                     >
                       {disableLoading ? 'Working…' : 'Confirm'}
                     </button>
@@ -411,7 +411,7 @@ export default function SecuritySettingsPage() {
 
 function RecoveryCodesCard({ codes, copied, onCopy, onDownload, onAcknowledge, acknowledgeLabel = "I've saved these codes" }) {
   return (
-    <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+    <div className="panel p-5">
       <div className="text-sm font-semibold text-slate-900 dark:text-white">Save your recovery codes</div>
       <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
         Each code can be used once to sign in if you lose access to your authenticator app. Store them somewhere safe.
@@ -429,7 +429,7 @@ function RecoveryCodesCard({ codes, copied, onCopy, onDownload, onAcknowledge, a
         <button
           type="button"
           onClick={onCopy}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+          className="btn btn-secondary"
         >
           <Copy size={12} />
           {copied ? 'Copied' : 'Copy codes'}
@@ -437,7 +437,7 @@ function RecoveryCodesCard({ codes, copied, onCopy, onDownload, onAcknowledge, a
         <button
           type="button"
           onClick={onDownload}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700"
+          className="btn btn-secondary"
         >
           <Download size={12} />
           Download as .txt
@@ -447,7 +447,7 @@ function RecoveryCodesCard({ codes, copied, onCopy, onDownload, onAcknowledge, a
       <button
         type="button"
         onClick={onAcknowledge}
-        className="mt-5 w-full px-4 py-2 bg-slate-900 dark:bg-slate-700 text-white rounded-lg text-sm font-medium hover:bg-slate-800 dark:hover:bg-slate-600 transition-colors"
+        className="btn btn-primary w-full"
       >
         {acknowledgeLabel}
       </button>

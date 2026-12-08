@@ -60,12 +60,12 @@ export default function AdminAuditPage() {
     if (loading) return <AuditSkeleton />;
 
     return (
-        <div className="mx-auto max-w-[1360px] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
+        <div className="max-w-[90rem] space-y-4 pb-8 font-sans text-slate-900 dark:text-slate-100">
 
             {/* Header */}
             <div>
-                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-white">Audit Logs</h1>
-                <p className="text-sm text-slate-500 dark:text-slate-400 mt-0.5">Track admin actions and changes</p>
+                <h1 className="page-title">Audit log</h1>
+                <p className="page-subtitle">Who changed what, and when</p>
             </div>
 
             {/* Filters */}
@@ -86,7 +86,7 @@ export default function AdminAuditPage() {
                 <select
                     value={actionFilter}
                     onChange={(e) => setActionFilter(e.target.value)}
-                    className="px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-700 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                    className="input w-auto"
                 >
                     {actionTypes.map(action => (
                         <option key={action} value={action}>{action === 'All' ? 'All Actions' : action}</option>
@@ -94,7 +94,7 @@ export default function AdminAuditPage() {
                 </select>
 
                 {/* Date Range (placeholder) */}
-                <button className="flex items-center gap-2 px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                <button className="input w-auto">
                     <Calendar size={14} />
                     <span>Last 30 days</span>
                 </button>
@@ -158,7 +158,7 @@ export default function AdminAuditPage() {
 
 function AuditSkeleton() {
     return (
-        <div className="mx-auto max-w-[1360px] space-y-4 animate-pulse">
+        <div className="max-w-[90rem] space-y-4 animate-pulse">
             <div className="space-y-1">
                 <div className="h-6 w-32 bg-slate-200 dark:bg-slate-800 rounded"></div>
                 <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>

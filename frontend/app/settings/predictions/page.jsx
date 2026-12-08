@@ -94,28 +94,26 @@ export default function PredictionsSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">
-            ← Settings
-          </Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-2">Predictive AI</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Predictive AI</h1>
           <p className="text-sm text-slate-500 mt-1">
             A deal win-probability model learned from your closed deals, and churn risk from
             invoice history.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-6">
-        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <p className="text-sm text-error">{error}</p>}
 
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
           <>
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-4">
+            <div className="panel p-5 space-y-4">
               <div className="flex items-start justify-between gap-3">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                   <Brain size={14} /> Deal win-probability model
@@ -124,7 +122,7 @@ export default function PredictionsSettingsPage() {
                   type="button"
                   onClick={train}
                   disabled={training}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold rounded-lg disabled:opacity-50"
+                  className="btn btn-primary disabled:opacity-50"
                 >
                   <RefreshCw size={12} className={training ? 'animate-spin' : ''} />
                   {training ? 'Training…' : 'Train now'}
@@ -141,7 +139,7 @@ export default function PredictionsSettingsPage() {
 
               {weights && Object.keys(weights).length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Learned win-rates</p>
+                  <p className="block text-[13px] font-medium text-primary">Learned win-rates</p>
                   {Object.entries(weights).map(([feature, table]) => (
                     <div key={feature} className="text-xs">
                       <span className="font-mono text-slate-500">{feature}</span>
@@ -158,7 +156,7 @@ export default function PredictionsSettingsPage() {
               )}
             </div>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <div className="panel p-5">
               <div className="flex items-center justify-between gap-3 mb-4">
                 <h2 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                   <AlertTriangle size={14} /> At-risk clients ({visibleChurn.length})

@@ -112,25 +112,25 @@ export default function WhatsAppSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-slate-800">← Settings</Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-2">WhatsApp templates</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">WhatsApp templates</h1>
           <p className="text-sm text-slate-500 mt-1">
             Gupshup approved templates only. Connection {configured ? 'is ready' : 'is not configured'}.
             Point Gupshup’s inbound webhook at <code className="text-xs">/api/whatsapp/webhook?source=YOUR_NUMBER</code>.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-6">
-        {error && <p className="text-sm text-red-600">{typeof error === 'object' ? JSON.stringify(error) : error}</p>}
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <p className="text-sm text-error">{typeof error === 'object' ? JSON.stringify(error) : error}</p>}
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
           <>
-            <form onSubmit={saveConnection} className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+            <form onSubmit={saveConnection} className="panel p-5 space-y-3">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Gupshup connection</h2>
               <label className="block text-xs">
                 <span className="text-slate-500">Source WhatsApp number</span>
@@ -138,7 +138,7 @@ export default function WhatsAppSettingsPage() {
                   value={source}
                   onChange={(e) => setSource(e.target.value)}
                   placeholder="917834811114"
-                  className="mt-1 w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                  className="input mt-1 w-full"
                 />
               </label>
               <label className="block text-xs">
@@ -148,7 +148,7 @@ export default function WhatsAppSettingsPage() {
                   value={apiKey}
                   onChange={(e) => setApiKey(e.target.value)}
                   autoComplete="off"
-                  className="mt-1 w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                  className="input mt-1 w-full"
                 />
               </label>
               <label className="block text-xs">
@@ -156,7 +156,7 @@ export default function WhatsAppSettingsPage() {
                 <select
                   value={cadenceTemplateId}
                   onChange={(e) => setCadenceTemplateId(e.target.value)}
-                  className="mt-1 w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                  className="input mt-1 w-full"
                 >
                   <option value="">Keep SMS for day 1</option>
                   {items.map((row) => (
@@ -167,45 +167,45 @@ export default function WhatsAppSettingsPage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
+                className="btn btn-primary disabled:opacity-50"
               >
                 {saving ? 'Saving…' : 'Save connection'}
               </button>
             </form>
 
-            <form onSubmit={createTemplate} className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+            <form onSubmit={createTemplate} className="panel p-5 space-y-3">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white">Add template</h2>
               <input
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Internal name"
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                className="input w-full"
               />
               <input
                 required
                 value={providerId}
                 onChange={(e) => setProviderId(e.target.value)}
                 placeholder="Gupshup template id"
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                className="input w-full"
               />
               <input
                 value={variableKeys}
                 onChange={(e) => setVariableKeys(e.target.value)}
                 placeholder="variable keys, comma-separated (name, company)"
-                className="w-full px-3 py-2 border border-slate-200 dark:border-slate-600 rounded-lg text-sm bg-white dark:bg-slate-900"
+                className="input w-full"
               />
               <button
                 type="submit"
                 disabled={creating}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-lg disabled:opacity-50"
+                className="btn btn-primary disabled:opacity-50"
               >
                 <MessageCircle size={12} />
                 {creating ? 'Saving…' : 'Save template'}
               </button>
             </form>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <div className="panel p-5">
               <h2 className="text-sm font-semibold text-slate-900 dark:text-white mb-4">Templates</h2>
               <ul className="space-y-3">
                 {items.map((row) => (
@@ -217,7 +217,7 @@ export default function WhatsAppSettingsPage() {
                     <button
                       type="button"
                       onClick={() => remove(row.id)}
-                      className="p-1.5 text-slate-400 hover:text-red-600"
+                      className="p-1.5 text-slate-400 hover:text-error"
                       aria-label={`Delete ${row.name}`}
                     >
                       <Trash2 size={14} />

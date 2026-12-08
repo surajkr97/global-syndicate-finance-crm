@@ -40,7 +40,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                 <form onSubmit={handleSubmit} className="space-y-6 max-w-xl">
 
                     <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">Leave Type</label>
+                        <label className="block text-[13px] font-medium text-primary">Leave Type</label>
                         <div className="relative">
                             <select
                                 name="type"
@@ -60,7 +60,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
 
                     <div className="grid grid-cols-2 gap-6">
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">Start Date</label>
+                            <label className="block text-[13px] font-medium text-primary">Start Date</label>
                             <input
                                 type="date"
                                 name="start"
@@ -71,7 +71,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">End Date</label>
+                            <label className="block text-[13px] font-medium text-primary">End Date</label>
                             <input
                                 type="date"
                                 name="end"
@@ -84,7 +84,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 ">Reason (Optional)</label>
+                        <label className="block text-[13px] font-medium text-primary">Reason (Optional)</label>
                         <textarea
                             name="reason"
                             value={formData.reason}
@@ -99,7 +99,7 @@ const LeaveRequestForm = ({ onSubmit, isLoading }) => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="px-6 py-2.5 bg-slate-900 dark:bg-blue-600 text-white text-sm font-semibold rounded-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-none flex items-center gap-2"
+                            className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isLoading ? 'Processing...' : 'Submit Request'}
                         </button>
@@ -115,13 +115,13 @@ const LeaveRequestList = ({ requests }) => {
         switch (status) {
             case 'Approved':
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold rounded border border-emerald-100 dark:border-emerald-800">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 dark:bg-emerald-900/20 text-success text-xs font-semibold rounded border border-emerald-100 dark:border-emerald-800">
                         <CheckCircle size={10} /> Approved
                     </span>
                 );
             case 'Rejected':
                 return (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-400 text-xs font-semibold rounded border border-rose-100 dark:border-rose-800">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 text-xs font-semibold rounded border border-red-100 dark:border-red-800">
                         <XCircle size={10} /> Rejected
                     </span>
                 );
@@ -192,7 +192,7 @@ const LeaveApprovalList = ({ requests, onAction }) => {
         <div className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden mb-8">
             <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/50 flex items-center justify-between bg-slate-50/50 dark:bg-slate-800">
                 <h2 className="text-sm font-bold text-slate-800 dark:text-white flex items-center gap-2">
-                    <CheckCircle size={16} className="text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle size={16} className="text-success" />
                     Pending Approvals
                 </h2>
                 <span className="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs font-bold">
@@ -222,7 +222,7 @@ const LeaveApprovalList = ({ requests, onAction }) => {
                                     <div className="flex items-center gap-2">
                                         <button
                                             onClick={() => onAction(req.id, 'Approved')}
-                                            className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded transition-colors"
+                                            className="btn btn-primary"
                                         >
                                             Approve
                                         </button>
@@ -338,7 +338,7 @@ export default function LeaveRequestsPage() {
                     <div className="max-w-4xl mx-0 space-y-8">
 
                         {error && !loading && (
-                            <div className="p-4 mb-4 bg-red-50 border border-red-100 text-red-600 text-xs font-semibold rounded-lg flex items-center justify-between">
+                            <div className="p-4 mb-4 bg-red-50 border border-red-100 text-error text-xs font-semibold rounded-lg flex items-center justify-between">
                                 <span>{error}</span>
                                 <button
                                     onClick={fetchData}
