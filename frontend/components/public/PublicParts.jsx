@@ -1,5 +1,4 @@
 import brand from '../../lib/brand.cjs';
-import BrandMark from '../BrandMark';
 
 const PRINT_CSS = `
 @media print {
@@ -21,9 +20,11 @@ export function PublicPage({ children, width = 'max-w-3xl', label = '', compact 
       <style>{PRINT_CSS}</style>
       <div className={`mx-auto w-full ${width}`}>
         <header className="flex items-center justify-between gap-3 pb-4">
-          <div className="flex items-center gap-2.5">
-            <BrandMark />
-            <span className="text-[15px] font-semibold text-primary" style={{ fontStretch: '92%' }}>{brand.name}</span>
+          <div className="flex items-center">
+            {/* eslint-disable @next/next/no-img-element */}
+            <img src={brand.crestSrc} alt={brand.name} width={130} height={96} className="block h-24 w-auto dark:hidden print:hidden" />
+            <img src={brand.crestOnDarkSrc} alt={brand.name} width={130} height={96} className="hidden h-24 w-auto dark:block print:hidden" />
+            <img src="/images/brand/gsf-crest.png" alt={brand.name} width={130} height={96} className="hidden h-24 w-auto print:block" />
           </div>
           {label && <span className="pub-noprint text-sm text-muted">{label}</span>}
         </header>

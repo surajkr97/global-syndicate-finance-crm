@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import api from '../../services/api';
+import brand from '../../lib/brand.cjs';
 import { PublicPage, Sheet, FormField } from '../../components/public/PublicParts';
 
 export default function ForgotPasswordPage() {
@@ -188,6 +189,7 @@ export default function ForgotPasswordPage() {
 
                     <div className="mt-6 text-sm">
                         <Link href="/login" className="font-medium text-accent hover:underline">Back to sign in</Link>
+                        <span className="text-muted"> to {brand.productName}</span>
                     </div>
                 </div>
             </Sheet>

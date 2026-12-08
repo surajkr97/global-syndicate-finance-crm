@@ -219,7 +219,7 @@ export default function AdminTeamsPage() {
                                 key={team.id}
                                 onClick={() => fetchTeamDetail(team.id)}
                                 className={`flex items-center justify-between px-5 py-4 cursor-pointer transition-colors ${selectedTeam?.id === team.id
-                                    ? 'bg-indigo-50 dark:bg-indigo-900/20 border-l-2 border-indigo-500'
+                                    ? 'bg-accent-subtle'
                                     : 'hover:bg-slate-50 dark:hover:bg-slate-800/80'
                                     }`}
                             >
