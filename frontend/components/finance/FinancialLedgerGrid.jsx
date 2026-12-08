@@ -263,7 +263,7 @@ export default function FinancialLedgerGrid({
                                             <button
                                                 type="button"
                                                 onClick={() => handleDelete(row.id)}
-                                                className="p-1 text-slate-400 hover:text-red-600 rounded"
+                                                className="p-1 text-slate-400 hover:text-error rounded"
                                                 title="Delete"
                                             >
                                                 <Trash2 size={14} />

@@ -1,477 +1,245 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import api from '../../../services/api';
-import {
-    TrendingUp,
-    TrendingDown,
-    Minus,
-    ChevronRight,
-    X,
-    ArrowRight,
-    Info,
-    Calendar
-} from 'lucide-react';
-import {
-    LineChart, Line
-} from 'recharts';
+import { ChevronRight, X } from 'lucide-react';
+import { LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
 import ChartWrapper from '../../../components/shared/ChartWrapper';
+import { useT } from '../../../contexts/LocaleContext';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import DashPanel from '../../../components/dashboard/DashPanel';
+import PageHead, { PageMessage, LoadingBlock } from '../../../components/insights/PageHead';
+import { useChartColors, GRID_PROPS, AXIS_PROPS, SheetTooltip } from '../../../components/charts/chartTheme';
 
-
-// Signal definitions for each alert type (read-only reference)
+// What each alert measures, in plain words.
 const SIGNAL_DEFINITIONS = {
-    'Liquidity Gap Projected': { metric: 'Projected Cashflow', comparison: 'End of Period vs Safety Threshold', threshold: '₹50k buffer' },
-    'Major Account Churn Signal': { metric: 'Engagement Score', comparison: 'Current Week vs Previous Week', threshold: '>30% drop' },
-    'Conversion Rate Dip': { metric: 'Conversion Rate %', comparison: 'Current vs Q3 Baseline', threshold: '<20%' },
-    'Stalled Deals in Negotiation': { metric: 'Days in Stage', comparison: 'Current avg vs Target', threshold: '>14 days' },
-    'Abnormal Discounting': { metric: 'Discount %', comparison: 'Current avg vs Historical avg', threshold: '>15%' },
-    'Lead Inflow Spike': { metric: 'New Leads/Day', comparison: 'Current vs 30-day avg', threshold: '>+25%' }
+    'Liquidity Gap Projected': { metric: 'Cash expected by the end of the period', comparison: 'Against a safe minimum', threshold: 'Less than ₹50,000 spare' },
+    'Major Account Churn Signal': { metric: 'How active the client is', comparison: 'This week against last week', threshold: 'More than 30% drop' },
+    'Conversion Rate Dip': { metric: 'Share of leads won', comparison: 'Now against last quarter', threshold: 'Below 20%' },
+    'Stalled Deals in Negotiation': { metric: 'Days a deal sits in one stage', comparison: 'Average against the target', threshold: 'More than 14 days' },
+    'Abnormal Discounting': { metric: 'Average discount given', comparison: 'Now against the usual', threshold: 'More than 15%' },
+    'Lead Inflow Spike': { metric: 'New leads per day', comparison: 'Now against the 30-day average', threshold: 'Up by more than 25%' }
 };
 
+const SEVERITY = {
+    High: { label: 'Serious', cls: 'badge-error' },
+    Medium: { label: 'Moderate', cls: 'badge-warning' },
+    Low: { label: 'Minor', cls: 'badge-neutral' },
+};
+
+const GO_TO = [
+    { label: 'Revenue', hint: 'Money received and still to collect', route: '/md/revenue' },
+    { label: 'Invoices', hint: 'Which invoices are overdue', route: '/md/invoices' },
+    { label: 'Sales', hint: 'Deals and win rates', route: '/md/sales' },
+    { label: 'Leads', hint: 'New and stuck leads', route: '/md/leads' },
+];
+
+function RiskChart({ data }) {
+    const { series } = useChartColors();
+    return (
+        <ChartWrapper width="100%" height="100%">
+            <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <CartesianGrid {...GRID_PROPS} />
+                <XAxis dataKey="date" {...AXIS_PROPS} dy={8} />
+                <YAxis {...AXIS_PROPS} allowDecimals={false} width={28} />
+                <Tooltip content={<SheetTooltip />} cursor={{ stroke: 'var(--color-border-strong)' }} />
+                <Line type="monotone" dataKey="value" name="Alerts" stroke={series[0]} strokeWidth={2} dot={false} activeDot={{ r: 3.5, strokeWidth: 0 }} />
+            </LineChart>
+        </ChartWrapper>
+    );
+}
+
 export default function MDMonitoringPage() {
-    const router = useRouter();
+    const t = useT();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [selectedAlert, setSelectedAlert] = useState(null);
 
-    useEffect(() => {
-        const fetchMonitoring = async () => {
-            try {
-                setLoading(true);
-                const res = await api.get('/md/monitoring');
-                const apiData = res.data;
+    const load = async () => {
+        try {
+            setLoading(true);
+            setFailed(false);
+            const res = await api.get('/md/monitoring');
+            const apiData = res.data;
 
-                const riskTrend = apiData.risk_trend || [];
-                let trendDirection = 'stable';
-                let trendSummary = "System parameters stabilized.";
-                
-                if (riskTrend.length >= 2) {
-                    const todayVal = riskTrend[riskTrend.length - 1].value;
-                    const yestVal = riskTrend[riskTrend.length - 2].value;
-                    if (todayVal > yestVal) {
-                        trendDirection = 'worsening';
-                        trendSummary = `Risk signals increased by ${todayVal - yestVal} compared to yesterday.`;
-                    } else if (todayVal < yestVal) {
-                        trendDirection = 'improving';
-                        trendSummary = `Risk signals decreased by ${yestVal - todayVal} compared to yesterday.`;
-                    } else {
-                        trendDirection = 'stable';
-                        trendSummary = `Risk volume remained stable at ${todayVal} signals.`;
-                    }
-                }
-
-                // Bridge backend to rich frontend format
-                const enrichedData = {
-                    summary: {
-                        activeAlerts: apiData.alerts?.length || 0,
-                        highSeverity: apiData.alerts?.filter(a => a.severity === 'High').length || 0,
-                        trendDirection: trendDirection
-                    },
-                    riskTrend: riskTrend,
-                    trendSummary: trendSummary,
-                    alerts: apiData.alerts?.map(a => ({
-                        id: a.id,
-                        severity: a.severity || 'Medium',
-                        title: a.title || 'System Alert',
-                        category: a.type || 'General',
-                        evidence: [a.message],
-                        trend: trendDirection === 'worsening' ? 'up' : trendDirection === 'improving' ? 'down' : 'flat',
-                        detected: 'Today',
-                        description: a.message
-                    })) || [],
-                    aiInterpretation: apiData.ai_interpretation || []
-                };
-
-                setData(enrichedData);
-            } catch (err) {
-                console.error("Failed to fetch MD monitoring", err);
-            } finally {
-                setLoading(false);
+            const riskTrend = apiData.risk_trend || [];
+            let direction = 'stable';
+            let diff = 0;
+            if (riskTrend.length >= 2) {
+                const todayVal = riskTrend[riskTrend.length - 1].value;
+                const yestVal = riskTrend[riskTrend.length - 2].value;
+                diff = Math.abs(todayVal - yestVal);
+                direction = todayVal > yestVal ? 'worse' : todayVal < yestVal ? 'better' : 'stable';
             }
-        };
-        fetchMonitoring();
-    }, []);
 
-    if (loading) return <MonitoringSkeleton />;
+            setData({
+                direction,
+                diff,
+                riskTrend,
+                alerts: (apiData.alerts || []).map((a) => ({
+                    id: a.id,
+                    severity: a.severity || 'Medium',
+                    title: a.title || 'Alert',
+                    category: a.type || 'General',
+                    message: a.message,
+                })),
+                summary: apiData.ai_interpretation || [],
+            });
+        } catch (err) {
+            console.error("Failed to fetch MD monitoring", err);
+            setFailed(true);
+        } finally {
+            setLoading(false);
+        }
+    };
 
-    if (!data) return (
-        <div className="flex items-center justify-center h-[60vh]">
-            <p className="text-[15px] text-slate-500 dark:text-slate-400">No alerts detected for selected period.</p>
-        </div>
-    );
+    useEffect(() => { load(); }, []);
 
-    // Limit alerts to top 7
-    const topAlerts = data.alerts.slice(0, 7);
+    useEffect(() => {
+        if (!selectedAlert) return undefined;
+        const onKey = (e) => { if (e.key === 'Escape') setSelectedAlert(null); };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [selectedAlert]);
 
-    // Calculate severity distribution
-    const highCount = data.alerts.filter(a => a.severity === 'High').length;
-    const medCount = data.alerts.filter(a => a.severity === 'Medium').length;
-    const lowCount = data.alerts.filter(a => a.severity === 'Low').length;
+    const title = t('Monitoring');
+    const subtitle = t('What needs your attention across the company');
 
-    // Trend direction text
-    const trendText = data.summary.trendDirection === 'stable' ? 'Stable' :
-        data.summary.trendDirection === 'improving' ? 'Improving' : 'Worsening';
+    if (loading) return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} subtitle={subtitle} /><LoadingBlock /></div>;
+    if (failed || !data) {
+        return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} /><PageMessage title={t('Alerts could not be loaded')} body={t('Check your connection and try again.')} action={t('Try again')} onAction={load} /></div>;
+    }
+
+    const alerts = data.alerts.slice(0, 7);
+    const serious = data.alerts.filter((a) => a.severity === 'High').length;
+    const sinceYesterday = data.direction === 'stable'
+        ? t('No change since yesterday')
+        : `${data.diff} ${data.direction === 'worse' ? t('more than yesterday') : t('fewer than yesterday')}`;
+
+    const def = selectedAlert ? SIGNAL_DEFINITIONS[selectedAlert.title] : null;
 
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
-            <div className="page-header">
-                <div>
-                    <h1 className="page-title">Monitoring</h1>
-                    <p className="page-subtitle">Risk signals and alerts</p>
-                </div>
-                <div className="flex items-center gap-2.5">
-                    <button className="flex items-center gap-2 px-3 py-1.5 bg-surface border border-border rounded-md text-secondary text-[12px] font-bold tracking-tight hover:bg-surface-elevated shadow-sm transition-all">
-                        <Calendar size={14} className="text-muted" strokeWidth={2.5} />
-                        <span>Live Stream</span>
-                    </button>
-                </div>
-            </div>
+            <PageHead title={title} subtitle={subtitle} />
 
             <div className="page-body space-y-5">
-
-            {/* SECTION 1: EXECUTIVE SUMMARY (8 + 4 split) */}
-            <div className="grid grid-cols-12 gap-5">
-
-                {/* Risk Snapshot (col-span-8) */}
-                <div className="col-span-12 lg:col-span-8 bg-surface rounded-md border border-border shadow-sm p-5 flex flex-col justify-between">
-                    <div className="flex items-center justify-between mb-6">
-                        <h3 className="text-[14px] font-bold text-primary tracking-tight">Executive Risk Snapshot</h3>
-                        <div className="flex items-center gap-4">
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-error"></span>
-                                <span className="text-[11px] font-black text-muted ">{highCount} Critical</span>
-                            </div>
-                            <div className="flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-warning"></span>
-                                <span className="text-[11px] font-black text-muted ">{medCount} Warning</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-8">
-                        <div>
-                            <div className="text-[32px] font-black text-primary tracking-tighter tabular-nums leading-none">{data.summary.activeAlerts}</div>
-                            <div className="text-[11px] text-muted font-black mt-2">Active Signals</div>
-                        </div>
-                        <div>
-                            <div className="text-[32px] font-black text-error tracking-tighter tabular-nums leading-none">{data.summary.highSeverity}</div>
-                            <div className="text-[11px] text-muted font-black mt-2">Critical Path</div>
-                        </div>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                {trendText === 'Improving' && <TrendingDown size={28} className="text-success" strokeWidth={3} />}
-                                {trendText === 'Worsening' && <TrendingUp size={28} className="text-error" strokeWidth={3} />}
-                                {trendText === 'Stable' && <Minus size={28} className="text-muted" strokeWidth={3} />}
-                                <span className={`text-[20px] font-black tracking-tight ${trendText === 'Improving' ? 'text-success' :
-                                    trendText === 'Worsening' ? 'text-error' :
-                                        'text-primary'
-                                    }`}>
-                                    {trendText}
-                                </span>
-                            </div>
-                            <div className="text-[11px] text-muted font-black mt-2">Velocity Vector</div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Trend Direction (col-span-4) */}
-                <div className="col-span-12 lg:col-span-4 bg-surface rounded-md border border-border shadow-sm p-5">
-                    <h3 className="text-[14px] font-bold text-primary tracking-tight mb-4">Risk Trajectory</h3>
-                    <div className="h-[80px] w-full mb-4">
-                        <ChartWrapper width="100%" height="100%">
-                            <LineChart data={data.riskTrend}>
-                                <Line
-                                    type="monotone"
-                                    dataKey="value"
-                                    stroke="var(--color-accent)"
-                                    strokeWidth={3}
-                                    dot={false}
-                                />
-                            </LineChart>
-                        </ChartWrapper>
-                    </div>
-                    <p className="text-[12px] text-secondary font-bold tracking-tight mb-1 opacity-70">Detection Volume</p>
-                    <p className="text-[13px] text-primary font-bold">{data.trendSummary || 'System parameters stabilized.'}</p>
-                </div>
-            </div>
-
-            {/* SECTION 2: ALERT LEDGER (Swiss Design Style) */}
-            <div className="bg-surface rounded-md border border-border shadow-sm overflow-hidden min-h-[400px]">
-                <div className="px-5 py-3 border-b border-border bg-surface-elevated/20 flex items-center justify-between">
-                    <h3 className="text-[14px] font-bold text-primary tracking-tight">Signal Interface</h3>
-                    <div className="text-[11px] font-black text-muted ">Real-time Synchronization Active</div>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead>
-                            <tr className="border-b border-border bg-surface-elevated/5">
-                                <th className="py-2.5 px-5 text-[11px] font-black text-muted ">Severity</th>
-                                <th className="py-2.5 px-5 text-[11px] font-black text-muted ">Signal</th>
-                                <th className="py-2.5 px-5 text-[11px] font-black text-muted ">Domain</th>
-                                <th className="py-2.5 px-5 text-[11px] font-black text-muted ">Forensic Evidence</th>
-                                <th className="py-2.5 px-5 text-[11px] font-black text-muted text-center">Trend</th>
-                                <th className="py-2.5 px-5 text-[11px] font-black text-muted ">Detection</th>
-                                <th className="py-2.5 px-5"></th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-border/50">
-                            {topAlerts.map((alert, idx) => (
-                                <tr
-                                    key={alert.id}
-                                    onClick={() => setSelectedAlert(alert)}
-                                    className={`group hover:bg-surface-elevated/50 cursor-pointer transition-all border-l-2 border-transparent hover:border-accent ${idx % 2 !== 0 ? 'bg-surface-elevated/5' : ''}`}
-                                >
-                                    <td className="py-3 px-5">
-                                        <div className="flex items-center gap-2">
-                                            <div className={`w-1.5 h-1.5 rounded-full ${alert.severity === 'High' ? 'bg-error animate-pulse' : alert.severity === 'Medium' ? 'bg-warning' : 'bg-info'}`}></div>
-                                            <span className={`text-[11px] font-black ${alert.severity === 'High' ? 'text-error' :
-                                                alert.severity === 'Medium' ? 'text-warning' :
-                                                    'text-info'
-                                                }`}>
-                                                {alert.severity}
-                                            </span>
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-5 text-[13px] font-bold text-primary group-hover:text-accent transition-colors">{alert.title}</td>
-                                    <td className="py-3 px-5">
-                                        <span className="text-[11px] font-black text-muted bg-surface-elevated px-1.5 py-0.5 rounded-[4px] border border-border">
-                                            {alert.category.split(' ')[0]}
-                                        </span>
-                                    </td>
-                                    <td className="py-3 px-5">
-                                        <div className="flex flex-wrap gap-1.5">
-                                            {alert.evidence?.slice(0, 1).map((ev, i) => (
-                                                <span key={i} className="text-[11px] font-bold text-accent px-2 py-0.5 bg-accent/5 border border-accent/10 rounded-[4px]">
-                                                    {ev}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    </td>
-                                    <td className="py-3 px-5 text-center">
-                                        {alert.trend === 'up' && <TrendingUp size={14} className="text-success mx-auto" strokeWidth={3} />}
-                                        {alert.trend === 'down' && <TrendingDown size={14} className="text-error mx-auto" strokeWidth={3} />}
-                                        {alert.trend === 'flat' && <Minus size={14} className="text-muted mx-auto" strokeWidth={3} />}
-                                    </td>
-                                    <td className="py-3 px-5 text-[12px] font-bold text-muted tracking-tight font-mono">{alert.detected}</td>
-                                    <td className="py-3 px-5 text-right w-10">
-                                        <ChevronRight size={14} className="text-muted group-hover:text-accent group-hover:translate-x-0.5 transition-all" />
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* SECTION 3: ANALYTICS */}
-            <div className="grid grid-cols-12 gap-5">
-
-                {/* What to Review Next */}
-                <div className="col-span-12 lg:col-span-6 bg-surface rounded-md border border-border shadow-sm p-5">
-                    <h3 className="text-[14px] font-bold text-primary tracking-tight mb-5">Analytic Continuations</h3>
-                    <div className="space-y-1.5">
-                        {[
-                            { label: 'Revenue Momentum Matrix', delta: '+8.4%', route: '/md/revenue', trend: 'up' },
-                            { label: 'Settlement Latency Ledger', delta: '-4.2%', route: '/md/invoices', trend: 'down' },
-                            { label: 'Conversion Velocity Index', delta: '-1.2%', route: '/md/sales', trend: 'down' },
-                            { label: 'Funnel Integrity Audit', delta: '+12.1%', route: '/md/leads', trend: 'up' }
-                        ].map((item, i) => (
-                            <div
-                                key={i}
-                                onClick={() => router.push(item.route)}
-                                className="flex items-center justify-between px-3 py-2 bg-surface hover:bg-surface-elevated border border-border rounded-md cursor-pointer transition-all group"
-                            >
-                                <span className="text-[12px] font-bold text-secondary tracking-tight">{item.label}</span>
-                                <div className="flex items-center gap-4">
-                                    <span className={`text-[12px] font-black tabular-nums font-mono ${item.trend === 'up' ? 'text-success' : 'text-error'}`}>{item.delta}</span>
-                                    <ChevronRight size={14} className="text-muted group-hover:text-accent transition-all" />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-
-                <div className="col-span-12 lg:col-span-6 bg-surface rounded-md border border-border shadow-sm p-5 flex flex-col">
-                    <h3 className="text-[14px] font-bold text-primary tracking-tight mb-5">Executive Brief</h3>
-                    <div className="space-y-3 flex-1">
-                        {data.aiInterpretation && data.aiInterpretation.slice(0, 3).map((insight, i) => (
-                            <div key={i} className="flex items-start gap-4 p-3 bg-surface-elevated/30 rounded-md border border-border/50">
-                                <span className={`shrink-0 px-2 py-0.5 text-[11px] font-black rounded-[4px] border ${insight.type === 'RISK' ? 'bg-error/10 text-error border-error/20' :
-                                    insight.type === 'FINANCE' ? 'bg-success/10 text-success border-success/20' :
-                                        'bg-info/10 text-info border-info/20'
-                                    }`}>
-                                    {insight.type}
-                                </span>
-                                <div className="flex-1 min-w-0">
-                                    <p className="text-[13px] font-bold text-primary mb-1.5 leading-tight">{insight.title}</p>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {insight.evidence.map((ev, j) => (
-                                            <span key={j} className="text-[11px] font-bold text-muted tracking-tight px-1.5 py-0.5 bg-surface border border-border rounded-[4px]">{ev}</span>
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            </div>
-
-            {/* ALERT DRAWER (Refined for Enterprise Alpha) */}
-            {selectedAlert && (
-                <AlertDrawer
-                    alert={selectedAlert}
-                    onClose={() => setSelectedAlert(null)}
-                    riskTrend={data.riskTrend}
-                    router={router}
+                <StatementStrip
+                    title={t('Summary')}
+                    items={[
+                        { key: 'open', label: t('Open alerts'), hint: sinceYesterday, value: data.alerts.length },
+                        { key: 'serious', label: t('Serious alerts'), value: serious, tone: serious > 0 ? 'error' : undefined },
+                    ]}
                 />
-            )}
-        </div>
-            </div>
-    );
-}
 
-// --- ALERT DRAWER COMPONENT ---
-
-function AlertDrawer({ alert, onClose, riskTrend, router }) {
-    const signalDef = SIGNAL_DEFINITIONS[alert.title] || null;
-
-    return (
-        <div className="fixed inset-0 z-50 flex justify-end">
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm transition-opacity" onClick={onClose}></div>
-            <div className="relative w-full max-w-sm bg-surface h-full shadow-2xl border-l border-border p-6 overflow-y-auto animate-in slide-in-from-right duration-200">
-                <div className="flex items-center justify-between mb-8">
-                    <h2 className="text-[16px] font-bold text-primary tracking-tight"> forensics analysis</h2>
-                    <button onClick={onClose} className="p-1 rounded-md hover:bg-surface-elevated text-muted transition-colors">
-                        <X size={18} strokeWidth={2.5} />
-                    </button>
-                </div>
-
-                {/* Title + Severity */}
-                <div className="mb-8">
-                    <div className={`inline-flex items-center gap-2 px-2 py-0.5 rounded-[4px] border text-[11px] font-black mb-4 ${alert.severity === 'High' ? 'bg-error/10 text-error border-error/20' :
-                        alert.severity === 'Medium' ? 'bg-warning/10 text-warning border-warning/20' :
-                            'bg-info/10 text-info border-info/20'
-                        }`}>
-                        <div className="w-1.5 h-1.5 rounded-full bg-current"></div>
-                        {alert.severity} SEVERITY
-                    </div>
-                    <h3 className="text-[16px] font-bold text-primary leading-tight mb-2">{alert.title}</h3>
-                    <div className="flex items-center gap-2 text-[11px] font-black text-muted ">
-                        <span>{alert.category}</span>
-                        <span>•</span>
-                        <span>Detected {alert.detected}</span>
-                    </div>
-                </div>
-
-                <div className="space-y-6">
-                    {/* forensics Observation */}
-                    <div>
-                        <h4 className="text-[11px] text-muted font-black mb-3"> forensics Observation</h4>
-                        <p className="text-[13px] text-secondary font-medium leading-relaxed opacity-90">{alert.description}</p>
-                    </div>
-
-                    {/* Evidence Matrix */}
-                    <div>
-                        <h4 className="text-[11px] text-muted font-black mb-3">Evidence Matrix</h4>
-                        {alert.evidence && alert.evidence.length > 0 ? (
-                            <div className="space-y-2">
-                                {alert.evidence.slice(0, 6).map((ev, i) => (
-                                    <div key={i} className="flex items-center justify-between p-2.5 bg-surface-elevated/30 border border-border rounded-md">
-                                        <span className="text-[11px] font-black text-muted ">Signal Value</span>
-                                        <span className="text-[12px] font-black text-accent tabular-nums font-mono">{ev}</span>
-                                    </div>
-                                ))}
-                            </div>
+                <div className="grid grid-cols-12 gap-5">
+                    <section className="panel col-span-12 lg:col-span-8">
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Alerts')}</h2></div>
+                        {alerts.length === 0 ? (
+                            <p className="px-5 py-10 text-[14px] text-muted">{t('No alerts right now. Everything is on track.')}</p>
                         ) : (
-                            <div className="p-4 bg-surface-elevated/20 rounded-md border border-border border-dashed text-center">
-                                <p className="text-[11px] text-muted font-bold tracking-tight italic opacity-50">Forensic data synchronized</p>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-[14px]">
+                                    <thead>
+                                        <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                            <th className="h-10 pl-5 pr-3 font-normal">{t('How serious')}</th>
+                                            <th className="px-3 font-normal">{t('Alert')}</th>
+                                            <th className="px-3 font-normal">{t('Area')}</th>
+                                            <th className="px-3 font-normal">{t('Detail')}</th>
+                                            <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-border-subtle">
+                                        {alerts.map((alert) => {
+                                            const sev = SEVERITY[alert.severity] || SEVERITY.Medium;
+                                            return (
+                                                <tr key={alert.id} onClick={() => setSelectedAlert(alert)} className="group h-[52px] cursor-pointer hover:bg-surface-elevated">
+                                                    <td className="whitespace-nowrap pl-5 pr-3"><span className={`badge ${sev.cls}`}>{t(sev.label)}</span></td>
+                                                    <td className="px-3 font-medium text-primary">
+                                                        <button type="button" onClick={(e) => { e.stopPropagation(); setSelectedAlert(alert); }} className="text-left hover:text-accent hover:underline">{alert.title}</button>
+                                                    </td>
+                                                    <td className="whitespace-nowrap px-3 text-secondary">{alert.category}</td>
+                                                    <td className="px-3 text-secondary">{alert.message}</td>
+                                                    <td className="pr-5 text-right"><ChevronRight size={16} className="inline-block text-muted group-hover:text-accent" aria-hidden="true" /></td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
                             </div>
                         )}
-                    </div>
+                    </section>
 
-                    {/* Trajectory */}
-                    <div>
-                        <h4 className="text-[11px] text-muted font-black mb-3">Trajectory Vector</h4>
-                        <div className="h-[60px] w-full bg-surface-elevated/20 rounded-md border border-border p-2">
-                            <ChartWrapper width="100%" height="100%">
-                                <LineChart data={riskTrend}>
-                                    <Line type="monotone" dataKey="value" stroke="var(--color-accent)" strokeWidth={2} dot={false} />
-                                </LineChart>
-                            </ChartWrapper>
+                    <DashPanel className="col-span-12 lg:col-span-4" title={t('Alerts over the last 7 days')} bodyClassName="px-3 pb-4 pt-4">
+                        <div className="h-[220px]"><RiskChart data={data.riskTrend} /></div>
+                    </DashPanel>
+                </div>
+
+                <div className="grid grid-cols-12 gap-5">
+                    <section className="panel col-span-12 lg:col-span-6">
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('What to look at next')}</h2></div>
+                        <ul className="divide-y divide-border-subtle">
+                            {GO_TO.map((item) => (
+                                <li key={item.route}>
+                                    <Link href={item.route} className="group flex items-center justify-between gap-4 px-5 py-3 hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent">
+                                        <span>
+                                            <span className="block text-[14px] text-primary">{t(item.label)}</span>
+                                            <span className="block text-[13px] text-muted">{t(item.hint)}</span>
+                                        </span>
+                                        <ChevronRight size={16} className="text-muted group-hover:text-accent" aria-hidden="true" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+
+                    <section className="panel col-span-12 lg:col-span-6">
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('In short')}</h2></div>
+                        {data.summary.length === 0 ? (
+                            <p className="px-5 py-8 text-[14px] text-muted">{t('Nothing to report.')}</p>
+                        ) : (
+                            <ul className="divide-y divide-border-subtle">
+                                {data.summary.slice(0, 3).map((item, i) => (
+                                    <li key={i} className="px-5 py-3.5">
+                                        <p className="text-[14px] font-medium text-primary">{item.title}</p>
+                                        <p className="mt-0.5 text-[13px] text-muted">{(item.evidence || []).join(', ')}</p>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </section>
+                </div>
+            </div>
+
+            {selectedAlert && (
+                <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true" aria-label={t('Alert details')}>
+                    <div className="absolute inset-0 bg-ink/40" onClick={() => setSelectedAlert(null)} />
+                    <div className="relative h-full w-full max-w-sm overflow-y-auto border-l border-border bg-surface p-6 shadow-2xl">
+                        <div className="mb-6 flex items-center justify-between">
+                            <h2 className="text-[17px] font-semibold text-primary">{t('Alert details')}</h2>
+                            <button type="button" aria-label={t('Close')} onClick={() => setSelectedAlert(null)} className="rounded-md p-1.5 text-muted hover:bg-surface-elevated hover:text-primary"><X size={18} /></button>
+                        </div>
+                        <span className={`badge ${(SEVERITY[selectedAlert.severity] || SEVERITY.Medium).cls}`}>{t((SEVERITY[selectedAlert.severity] || SEVERITY.Medium).label)}</span>
+                        <h3 className="mt-3 text-[18px] font-semibold leading-tight text-primary">{selectedAlert.title}</h3>
+                        <p className="mt-1 text-[13px] text-muted">{selectedAlert.category}</p>
+                        <p className="mt-4 text-[14px] leading-relaxed text-secondary">{selectedAlert.message}</p>
+
+                        {def && (
+                            <dl className="mt-6 divide-y divide-border-subtle border-y border-border-subtle text-[14px]">
+                                <div className="py-3"><dt className="text-[13px] text-muted">{t('What is measured')}</dt><dd className="text-primary">{t(def.metric)}</dd></div>
+                                <div className="py-3"><dt className="text-[13px] text-muted">{t('Compared with')}</dt><dd className="text-primary">{t(def.comparison)}</dd></div>
+                                <div className="py-3"><dt className="text-[13px] text-muted">{t('Raised when')}</dt><dd className="text-error">{t(def.threshold)}</dd></div>
+                            </dl>
+                        )}
+
+                        <div className="mt-6">
+                            <h4 className="mb-2 text-[13px] text-muted">{t('Alerts over the last 7 days')}</h4>
+                            <div className="h-[120px]"><RiskChart data={data.riskTrend} /></div>
                         </div>
                     </div>
-
-                    {/* Operational Definition */}
-                    {signalDef && (
-                        <div className="p-4 bg-surface-elevated/40 rounded-md border border-border">
-                            <h4 className="text-[11px] text-muted font-black mb-4 flex items-center gap-2">
-                                <Info size={14} className="opacity-50" />
-                                Operational Definition
-                            </h4>
-                            <div className="space-y-3">
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[11px] font-bold text-muted tracking-tight">Metric Class</span>
-                                    <span className="text-[11px] font-black text-primary tracking-tight">{signalDef.metric}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[11px] font-bold text-muted tracking-tight">Delta Reference</span>
-                                    <span className="text-[11px] font-black text-primary tracking-tight">{signalDef.comparison}</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <span className="text-[11px] font-bold text-muted tracking-tight">Alert Threshold</span>
-                                    <span className="text-[11px] font-black text-error tracking-tight">{signalDef.threshold}</span>
-                                </div>
-                            </div>
-                        </div>
-                    )}
                 </div>
-
-                {/* Navigational Anchors */}
-                <div className="mt-8 pt-6 border-t border-border">
-                    <h4 className="text-[11px] text-muted font-black mb-4">Integrations</h4>
-                    <div className="grid grid-cols-2 gap-2">
-                        {[
-                            { label: 'Revenue Matrix', route: '/md/revenue' },
-                            { label: 'Control Plane', route: '/md/dashboard' },
-                            { label: 'Incentive Engine', route: '/md/points' },
-                            { label: 'Sales Ledger', route: '/md/sales' }
-                        ].map((link, i) => (
-                            <button
-                                key={i}
-                                onClick={() => router.push(link.route)}
-                                className="flex items-center justify-between px-3 py-2 bg-surface hover:bg-surface-elevated border border-border rounded-md text-[11px] font-bold text-secondary transition-all group"
-                            >
-                                {link.label}
-                                <ChevronRight size={12} className="text-muted group-hover:text-accent transition-all" />
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
-}
-
-function MonitoringSkeleton() {
-    return (
-        <div className="mx-auto max-w-[1440px] px-6 py-4 space-y-6 animate-pulse bg-page min-h-screen">
-            <div className="flex justify-between py-4 border-b border-border">
-                <div className="space-y-2">
-                    <div className="h-6 w-48 bg-surface border border-border rounded"></div>
-                    <div className="h-4 w-64 bg-surface border border-border rounded"></div>
-                </div>
-            </div>
-            <div className="grid grid-cols-12 gap-5">
-                <div className="col-span-8 h-[180px] bg-surface border border-border rounded-md"></div>
-                <div className="col-span-4 h-[180px] bg-surface border border-border rounded-md"></div>
-            </div>
-            <div className="bg-surface border border-border rounded-md h-[400px]"></div>
-            <div className="grid grid-cols-12 gap-5">
-                <div className="col-span-6 h-[200px] bg-surface border border-border rounded-md"></div>
-                <div className="col-span-6 h-[200px] bg-surface border border-border rounded-md"></div>
-            </div>
+            )}
         </div>
     );
 }

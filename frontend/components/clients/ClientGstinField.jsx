@@ -31,7 +31,7 @@ export default function ClientGstinField({ clientId, gstin, canEdit, onSaved }) 
                         maxLength={15}
                         placeholder="22AAAAA0000A1Z5"
                         aria-label="Buyer GSTIN"
-                        className="flex-1 px-2 py-1.5 border border-slate-200 dark:border-slate-700 rounded-md text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-mono"
+                        className="flex-1 px-2 py-1.5 border border-slate-200 dark:border-slate-700 rounded-md text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
                     />
                     <button
                         type="button"
@@ -43,7 +43,7 @@ export default function ClientGstinField({ clientId, gstin, canEdit, onSaved }) 
                     </button>
                 </div>
             ) : (
-                <p className="text-sm text-slate-700 dark:text-slate-300 font-mono">{gstin || '—'}</p>
+                <p className="text-sm text-slate-700 dark:text-slate-300">{gstin || '—'}</p>
             )}
         </div>
     );

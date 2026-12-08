@@ -1,298 +1,202 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Fragment } from 'react';
+import Link from 'next/link';
 import api from '../../../services/api';
-import {
-    Users, TrendingUp, Target, DollarSign, ChevronRight,
-    Loader2, Briefcase, AlertTriangle, Activity, CheckCircle,
-} from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
+import { useT } from '../../../contexts/LocaleContext';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import PageHead, { PageMessage, LoadingBlock } from '../../../components/insights/PageHead';
+import { inr } from '../../../components/dashboard/format';
 
-function KPICard({ label, value, icon: Icon, suffix = '', prefix = '', subtitle }) {
-    return (
-        <div className="panel p-3">
-            <div className="flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center shrink-0">
-                    <Icon size={15} className="text-accent" />
-                </div>
-                <div className="min-w-0">
-                    <div className="text-xl font-semibold tracking-tight text-primary tabular-nums leading-tight">
-                        {prefix}{typeof value === 'number' ? value.toLocaleString() : value}{suffix}
-                    </div>
-                    <p className="text-[12px] text-muted mt-0.5">{label}</p>
-                    {subtitle && <p className="text-[11px] text-muted mt-0.5">{subtitle}</p>}
-                </div>
-            </div>
-        </div>
-    );
-}
+const SEV = { High: ['Serious', 'badge-error'], Medium: ['Moderate', 'badge-warning'], Low: ['Minor', 'badge-neutral'] };
 
-function BreakdownBar({ label, value, total, barClass }) {
+function ShareRow({ label, value, total, display, barClass }) {
     const pct = total > 0 ? Math.round((value / total) * 100) : 0;
     return (
-        <div className="flex items-center gap-3">
-            <span className="text-[12px] font-medium text-secondary w-28 truncate">{label}</span>
-            <div className="flex-1 h-1.5 bg-surface-elevated rounded-full overflow-hidden">
+        <li className="flex items-center gap-3 px-5 py-3">
+            <span className="w-32 shrink-0 truncate text-[14px] text-primary">{label}</span>
+            <div className="h-1.5 min-w-0 flex-1 rounded-full bg-surface-elevated" aria-hidden="true">
                 <div className={`h-full rounded-full ${barClass}`} style={{ width: `${pct}%` }} />
             </div>
-            <span className="text-[12px] font-semibold text-primary w-8 text-right tabular-nums">{value}</span>
-            <span className="text-[11px] text-muted w-10 text-right tabular-nums">{pct}%</span>
-        </div>
+            <span className="w-24 shrink-0 text-right text-[14px] font-medium text-primary tabular-nums">{display ?? value}</span>
+        </li>
     );
 }
 
 export default function MDTeamsPage() {
-    const router = useRouter();
+    const t = useT();
     const [teamsData, setTeamsData] = useState(null);
     const [salesData, setSalesData] = useState(null);
     const [monitoringData, setMonitoringData] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [expandedTeam, setExpandedTeam] = useState(null);
 
-    useEffect(() => {
-        const fetchAll = async () => {
-            try {
-                const [teamsRes, salesRes, monRes] = await Promise.allSettled([
-                    api.get('/md/teams'),
-                    api.get('/md/sales'),
-                    api.get('/md/monitoring'),
-                ]);
-                if (teamsRes.status === 'fulfilled') setTeamsData(teamsRes.value.data);
-                if (salesRes.status === 'fulfilled') setSalesData(salesRes.value.data);
-                if (monRes.status === 'fulfilled') setMonitoringData(monRes.value.data);
-            } catch (err) {
-                console.error('Failed to fetch MD teams data', err);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchAll();
-    }, []);
+    const fetchAll = async () => {
+        setLoading(true);
+        setFailed(false);
+        const [teamsRes, salesRes, monRes] = await Promise.allSettled([
+            api.get('/md/teams'),
+            api.get('/md/sales'),
+            api.get('/md/monitoring'),
+        ]);
+        if (teamsRes.status === 'fulfilled') setTeamsData(teamsRes.value.data); else setFailed(true);
+        if (salesRes.status === 'fulfilled') setSalesData(salesRes.value.data);
+        if (monRes.status === 'fulfilled') setMonitoringData(monRes.value.data);
+        setLoading(false);
+    };
 
-    if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[calc(100vh-56px)] bg-page">
-                <div className="flex flex-col items-center gap-3">
-                    <Loader2 className="h-6 w-6 animate-spin text-accent" />
-                    <span className="text-[13px] text-muted">Loading teams…</span>
-                </div>
-            </div>
-        );
+    useEffect(() => { fetchAll(); }, []);
+
+    const title = t('Teams');
+
+    if (loading) return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} /><LoadingBlock /></div>;
+    if (failed) {
+        return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} /><PageMessage title={t('Teams could not be loaded')} body={t('Check your connection and try again.')} action={t('Try again')} onAction={fetchAll} /></div>;
     }
 
     const teams = teamsData?.teams || [];
-    const totalMembers = teams.reduce((s, t) => s + t.member_count, 0);
-    const totalLeads = teams.reduce((s, t) => s + t.total_leads, 0);
-    const totalConverted = teams.reduce((s, t) => s + (t.converted_leads || 0), 0);
-    const totalRevenue = teams.reduce((s, t) => s + t.revenue, 0);
-    const totalOrders = teams.reduce((s, t) => s + (t.order_count || 0), 0);
+    const totalMembers = teams.reduce((s, x) => s + x.member_count, 0);
+    const totalLeads = teams.reduce((s, x) => s + x.total_leads, 0);
+    const totalConverted = teams.reduce((s, x) => s + (x.converted_leads || 0), 0);
+    const totalRevenue = teams.reduce((s, x) => s + x.revenue, 0);
+    const totalOrders = teams.reduce((s, x) => s + (x.order_count || 0), 0);
     const overallWinRate = totalLeads > 0 ? Math.round((totalConverted / totalLeads) * 100) : 0;
-
-    const salesSummary = salesData?.summary || {};
+    const summary = salesData?.summary || {};
     const alerts = monitoringData?.alerts || [];
-    const highSeverity = alerts.filter((a) => a?.severity === 'High').length;
+    const serious = alerts.filter((a) => a?.severity === 'High').length;
 
     const leadsSorted = [...teams].sort((a, b) => b.total_leads - a.total_leads);
     const revenueSorted = [...teams].sort((a, b) => b.revenue - a.revenue);
+    const subtitle = `${teams.length} ${teams.length !== 1 ? t('teams') : t('team')}, ${totalMembers} ${t('people')}`;
 
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
-            <div className="page-header">
-                <div>
-                    <h1 className="page-title">Teams</h1>
-                    <p className="page-subtitle">
-                        {teams.length} team{teams.length !== 1 ? 's' : ''} · {totalMembers} members
-                    </p>
-                </div>
-            </div>
+            <PageHead title={title} subtitle={subtitle} />
 
             <div className="page-body space-y-5">
-                <section className="space-y-3">
-                    <h2 className="text-[13px] font-medium text-secondary">Company performance</h2>
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-                        <KPICard label="Total leads" value={totalLeads} icon={Target} />
-                        <KPICard label="Converted" value={totalConverted} icon={CheckCircle} />
-                        <KPICard label="Win rate" value={overallWinRate} icon={TrendingUp} suffix="%" />
-                        <KPICard label="Revenue" value={Math.round(totalRevenue)} icon={DollarSign} prefix="₹" />
-                        <KPICard label="Orders" value={totalOrders} icon={Briefcase} />
-                        <KPICard
-                            label="Alerts"
-                            value={alerts.length}
-                            icon={AlertTriangle}
-                            subtitle={highSeverity > 0 ? `${highSeverity} high severity` : 'All clear'}
-                        />
-                    </div>
-                </section>
+                <StatementStrip
+                    title={t('The whole company')}
+                    items={[
+                        { key: 'rev', label: t('Revenue'), value: inr(Math.round(totalRevenue)) },
+                        { key: 'leads', label: t('Leads'), value: totalLeads },
+                        { key: 'won', label: t('Leads won'), hint: `${overallWinRate}% ${t('of all leads')}`, value: totalConverted },
+                        { key: 'orders', label: t('Orders'), value: totalOrders },
+                        { key: 'alerts', label: t('Open alerts'), hint: serious > 0 ? `${serious} ${t('serious')}` : t('All clear'), value: alerts.length, href: '/md/monitoring' },
+                    ]}
+                />
 
-                {salesSummary.total_deals != null && (
-                    <section className="space-y-3">
-                        <h2 className="text-[13px] font-medium text-secondary">Deals overview</h2>
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                            <KPICard label="Total deals" value={salesSummary.total_deals || 0} icon={Briefcase} />
-                            <KPICard label="Active" value={salesSummary.active || 0} icon={Activity} />
-                            <KPICard label="Won" value={salesSummary.won || 0} icon={CheckCircle} />
-                            <KPICard label="Deal win rate" value={salesSummary.win_rate || 0} icon={TrendingUp} suffix="%" />
-                        </div>
-                    </section>
+                {summary.total_deals != null && (
+                    <StatementStrip
+                        title={t('Deals')}
+                        items={[
+                            { key: 'all', label: t('All deals'), value: summary.total_deals || 0 },
+                            { key: 'open', label: t('Still open'), value: summary.active || 0 },
+                            { key: 'won', label: t('Won'), value: summary.won || 0 },
+                            { key: 'rate', label: t('Won of closed deals'), value: `${summary.win_rate || 0}%` },
+                        ]}
+                    />
                 )}
 
                 {teams.length > 1 && (
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <div className="panel p-4">
-                            <h3 className="text-[13px] font-medium text-secondary mb-4">Leads by team</h3>
-                            <div className="space-y-3">
-                                {leadsSorted.map((t) => (
-                                    <BreakdownBar key={t.id} label={t.name} value={t.total_leads} total={totalLeads || 1} barClass="bg-accent" />
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                        <section className="panel">
+                            <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Leads by team')}</h2></div>
+                            <ul className="divide-y divide-border-subtle">
+                                {leadsSorted.map((tm) => <ShareRow key={tm.id} label={tm.name} value={tm.total_leads} total={totalLeads || 1} barClass="bg-accent" />)}
+                            </ul>
+                        </section>
+                        <section className="panel">
+                            <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Revenue by team')}</h2></div>
+                            <ul className="divide-y divide-border-subtle">
+                                {revenueSorted.map((tm) => (
+                                    <ShareRow key={tm.id} label={tm.name} value={Math.round(tm.revenue)} total={Math.round(totalRevenue) || 1} display={inr(Math.round(tm.revenue))} barClass="bg-brass" />
                                 ))}
-                            </div>
-                        </div>
-                        <div className="panel p-4">
-                            <h3 className="text-[13px] font-medium text-secondary mb-4">Revenue by team</h3>
-                            <div className="space-y-3">
-                                {revenueSorted.map((t) => (
-                                    <BreakdownBar
-                                        key={t.id}
-                                        label={t.name}
-                                        value={Math.round(t.revenue)}
-                                        total={Math.round(totalRevenue) || 1}
-                                        barClass="bg-success"
-                                    />
-                                ))}
-                            </div>
-                        </div>
+                            </ul>
+                        </section>
                     </div>
                 )}
 
                 {alerts.length > 0 && (
-                    <section className="space-y-3">
-                        <h2 className="text-[13px] font-medium text-secondary flex items-center gap-2">
-                            <AlertTriangle size={14} className="text-warning" />
-                            Active alerts
-                        </h2>
-                        <div className="panel divide-y divide-border overflow-hidden">
-                            {alerts.slice(0, 10).map((alert, i) => (
-                                <div key={i} className="flex items-center justify-between px-4 py-3">
-                                    <div className="flex items-center gap-3 min-w-0">
-                                        <span
-                                            className={`w-2 h-2 rounded-full shrink-0 ${
-                                                alert.severity === 'High'
-                                                    ? 'bg-error'
-                                                    : alert.severity === 'Medium'
-                                                      ? 'bg-warning'
-                                                      : 'bg-accent'
-                                            }`}
-                                        />
-                                        <div className="min-w-0">
-                                            <p className="text-sm text-primary truncate">{alert.title || alert.message || 'Alert'}</p>
-                                            {alert.description && (
-                                                <p className="text-[11px] text-muted mt-0.5">{alert.description}</p>
-                                            )}
-                                        </div>
-                                    </div>
-                                    <span className="badge badge-neutral shrink-0">{alert.severity || 'Info'}</span>
-                                </div>
-                            ))}
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[15px] font-semibold text-primary">{t('Open alerts')}</h2>
+                            <Link href="/md/monitoring" className="text-[13px] font-medium text-accent hover:text-accent-hover">{t('See all alerts')}</Link>
                         </div>
+                        <ul className="divide-y divide-border-subtle">
+                            {alerts.slice(0, 5).map((alert, i) => {
+                                const [label, cls] = SEV[alert.severity] || ['Info', 'badge-neutral'];
+                                return (
+                                    <li key={i} className="flex items-center justify-between gap-4 px-5 py-3">
+                                        <div className="min-w-0">
+                                            <p className="truncate text-[14px] text-primary">{alert.title || alert.message || t('Alert')}</p>
+                                            {alert.message && alert.title && <p className="mt-0.5 text-[13px] text-muted">{alert.message}</p>}
+                                        </div>
+                                        <span className={`badge shrink-0 ${cls}`}>{t(label)}</span>
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     </section>
                 )}
 
-                <section className="space-y-3">
-                    <h2 className="text-[13px] font-medium text-secondary">Team details</h2>
-
+                <section className="panel">
+                    <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Each team')}</h2></div>
                     {teams.length === 0 ? (
-                        <div className="panel p-12 text-center">
-                            <p className="text-[13px] text-muted">No teams configured yet.</p>
-                        </div>
+                        <p className="px-5 py-10 text-[14px] text-muted">{t('No teams yet. Teams are set up by an admin.')}</p>
                     ) : (
-                        <div className="space-y-3">
-                            {teams.map((team) => (
-                                <div key={team.id} className="panel overflow-hidden">
-                                    <button
-                                        type="button"
-                                        onClick={() => setExpandedTeam(expandedTeam === team.id ? null : team.id)}
-                                        className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-surface-elevated transition-colors text-left"
-                                    >
-                                        <div className="flex items-center gap-3">
-                                            <div className="w-9 h-9 rounded-lg bg-accent/10 flex items-center justify-center">
-                                                <Users size={16} className="text-accent" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-sm font-semibold text-primary">{team.name}</h3>
-                                                <p className="text-[12px] text-muted mt-0.5">
-                                                    Manager: {team.manager} · {team.member_count} member
-                                                    {team.member_count !== 1 ? 's' : ''}
-                                                </p>
-                                            </div>
-                                        </div>
-
-                                        <div className="flex items-center gap-5">
-                                            <div className="text-right hidden md:block">
-                                                <div className="text-[11px] text-muted">Leads</div>
-                                                <div className="text-sm font-semibold text-primary tabular-nums">{team.total_leads}</div>
-                                            </div>
-                                            <div className="text-right hidden md:block">
-                                                <div className="text-[11px] text-muted">Win %</div>
-                                                <div className="text-sm font-semibold text-primary tabular-nums">{team.conversion_rate}%</div>
-                                            </div>
-                                            <div className="text-right hidden md:block">
-                                                <div className="text-[11px] text-muted">Revenue</div>
-                                                <div className="text-sm font-semibold text-primary tabular-nums">
-                                                    ₹{team.revenue.toLocaleString(undefined, { maximumFractionDigits: 0 })}
-                                                </div>
-                                            </div>
-                                            <div className="text-right hidden lg:block">
-                                                <div className="text-[11px] text-muted">Orders</div>
-                                                <div className="text-sm font-semibold text-primary tabular-nums">{team.order_count}</div>
-                                            </div>
-                                            <ChevronRight
-                                                size={16}
-                                                className={`text-muted transition-transform ${expandedTeam === team.id ? 'rotate-90' : ''}`}
-                                            />
-                                        </div>
-                                    </button>
-
-                                    {expandedTeam === team.id && (
-                                        <div className="border-t border-border">
-                                            <div className="px-4 py-2 bg-surface-elevated/50 text-[11px] font-medium text-muted">
-                                                Members
-                                            </div>
-                                            <div className="divide-y divide-border">
-                                                {team.members.map((member) => (
-                                                    <div
-                                                        key={member.id}
-                                                        role="button"
-                                                        tabIndex={0}
-                                                        onClick={() => router.push(`/md/employee-lookup/${member.id}`)}
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === 'Enter') router.push(`/md/employee-lookup/${member.id}`);
-                                                        }}
-                                                        className="flex items-center justify-between px-4 py-3 hover:bg-surface-elevated cursor-pointer transition-colors"
-                                                    >
-                                                        <div className="flex items-center gap-3">
-                                                            <div className="w-8 h-8 rounded-full bg-surface-elevated border border-border flex items-center justify-center text-[11px] font-semibold text-secondary">
-                                                                {member.full_name?.charAt(0) || '?'}
-                                                            </div>
-                                                            <div>
-                                                                <p className="text-sm font-medium text-primary">{member.full_name}</p>
-                                                                <p className="text-[12px] text-muted">{member.email}</p>
-                                                            </div>
-                                                        </div>
-                                                        <div className="flex items-center gap-3">
-                                                            <span className="badge badge-neutral">{member.role}</span>
-                                                            <span
-                                                                className={`w-2 h-2 rounded-full ${
-                                                                    member.status === 'active' ? 'bg-success' : 'bg-muted'
-                                                                }`}
-                                                            />
-                                                            <ChevronRight size={14} className="text-muted" />
-                                                        </div>
-                                                    </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-[14px]">
+                                <thead>
+                                    <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                        <th className="h-10 pl-5 pr-3 font-normal">{t('Team')}</th>
+                                        <th className="px-3 font-normal">{t('Manager')}</th>
+                                        <th className="px-3 text-right font-normal">{t('People')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Leads')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Share won')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Revenue')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Orders')}</th>
+                                        <th className="w-10 pr-5"><span className="sr-only">{t('Show people')}</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border-subtle">
+                                    {teams.map((team) => {
+                                        const open = expandedTeam === team.id;
+                                        return (
+                                            <Fragment key={team.id}>
+                                                <tr onClick={() => setExpandedTeam(open ? null : team.id)} className="h-[52px] cursor-pointer hover:bg-surface-elevated">
+                                                    <td className="pl-5 pr-3 font-medium text-primary">
+                                                        <button type="button" aria-expanded={open} onClick={(e) => { e.stopPropagation(); setExpandedTeam(open ? null : team.id); }} className="text-left hover:text-accent">{team.name}</button>
+                                                    </td>
+                                                    <td className="px-3 text-secondary">{team.manager}</td>
+                                                    <td className="px-3 text-right text-secondary tabular-nums">{team.member_count}</td>
+                                                    <td className="px-3 text-right text-secondary tabular-nums">{team.total_leads}</td>
+                                                    <td className="px-3 text-right text-secondary tabular-nums">{team.conversion_rate}%</td>
+                                                    <td className="whitespace-nowrap px-3 text-right font-medium text-primary tabular-nums">{inr(Math.round(team.revenue))}</td>
+                                                    <td className="px-3 text-right text-secondary tabular-nums">{team.order_count}</td>
+                                                    <td className="pr-5 text-right"><ChevronRight size={16} className={`inline-block text-muted ${open ? 'rotate-90' : ''}`} aria-hidden="true" /></td>
+                                                </tr>
+                                                {open && team.members.map((member) => (
+                                                    <tr key={member.id} className="h-[52px] bg-surface-elevated">
+                                                        <td className="pl-9 pr-3" colSpan={2}>
+                                                            <Link href={`/md/employee-lookup/${member.id}`} className="font-medium text-primary hover:text-accent hover:underline">{member.full_name}</Link>
+                                                            <span className="ml-3 text-[13px] text-muted">{member.email}</span>
+                                                        </td>
+                                                        <td className="px-3 text-secondary" colSpan={3}>{member.role}</td>
+                                                        <td className="px-3" colSpan={3}>
+                                                            <span className="inline-flex items-center gap-1.5 text-[13px] text-secondary">
+                                                                <span className={`h-2 w-2 rounded-full ${member.status === 'active' ? 'bg-success' : 'bg-muted'}`} aria-hidden="true" />
+                                                                {member.status === 'active' ? t('Working') : t('Not working')}
+                                                            </span>
+                                                        </td>
+                                                    </tr>
                                                 ))}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            ))}
+                                            </Fragment>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
                         </div>
                     )}
                 </section>

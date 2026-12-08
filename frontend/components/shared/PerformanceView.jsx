@@ -1,132 +1,72 @@
 'use client';
 
-import {
-    CheckCircle2,
-    Target,
-    TrendingUp,
-    Calendar,
-    Users
-} from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
+import StatementStrip from '../dashboard/StatementStrip';
+import PageHead from '../insights/PageHead';
 
-export default function PerformanceView({ data }) {
-    if (!data) return null;
-
-    const { header, leadsMetrics, taskStatus, activity, footer } = data;
-
+function Lines({ items }) {
+    const t = useT();
     return (
-        <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
-            <div className="page-header">
-                <div>
-                    <h1 className="page-title">
-                        {header?.title || 'Performance'}
-                    </h1>
-                    <p className="page-subtitle">
-                        {header?.subtitle || 'Metrics overview'}
-                    </p>
+        <dl className="divide-y divide-border-subtle">
+            {items.map((item) => (
+                <div key={item.label} className="flex items-baseline justify-between gap-4 px-5 py-3 text-[14px]">
+                    <dt className="text-secondary">{t(item.label)}</dt>
+                    <dd className={`text-[18px] font-semibold tabular-nums ${item.tone === 'error' ? 'text-error' : 'text-primary'}`} style={{ fontStretch: '90%' }}>{item.value ?? 0}</dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
+export default function PerformanceView({ data, embedded = false }) {
+    const t = useT();
+    if (!data) {
+        return (
+            <div className="min-h-[calc(100vh-56px)] bg-page">
+                <PageHead title={t('My performance')} />
+                <div className="page-body">
+                    <div className="panel mt-2 max-w-xl px-6 py-10 text-center">
+                        <h2 className="text-[16px] font-semibold text-primary">{t('Performance could not be loaded')}</h2>
+                        <p className="mt-1.5 text-[14px] text-muted">{t('Check your connection and refresh the page.')}</p>
+                    </div>
                 </div>
             </div>
+        );
+    }
 
-            <div className="page-body space-y-5">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    {leadsMetrics?.map((metric, index) => {
-                        const Icon = metric.icon === 'Target' ? Target :
-                            metric.icon === 'CheckCircle2' ? CheckCircle2 :
-                                metric.icon === 'TrendingUp' ? TrendingUp :
-                                    metric.icon === 'Users' ? Users : Target;
+    const { header, leadsMetrics = [], taskStatus, activity, footer } = data;
 
-                        const valueColorClass = metric.color === 'emerald' ? 'text-success' :
-                            metric.color === 'blue' ? 'text-accent' :
-                                'text-primary';
+    return (
+        <div className={embedded ? '' : 'min-h-[calc(100vh-56px)] bg-page pb-8'}>
+            {!embedded && <PageHead title={t(header?.title || 'My performance')} subtitle={t(header?.subtitle || 'How your work is going')} />}
 
-                        return (
-                            <div key={index} className="panel p-4 flex flex-col justify-between min-h-[7.5rem]">
-                                <span className="text-[12px] font-medium text-muted">
-                                    {metric.label}
-                                </span>
-                                <div className="flex items-end justify-between mt-2">
-                                    <span className={`text-2xl font-semibold tabular-nums ${valueColorClass}`}>{metric.value}</span>
-                                    <Icon size={18} className="text-muted mb-0.5" />
-                                </div>
+            <div className={embedded ? 'space-y-5' : 'page-body space-y-5'}>
+                <StatementStrip
+                    title={t('Summary')}
+                    asOf={footer?.text}
+                    items={leadsMetrics.map((m) => ({ key: m.label, label: t(m.label), value: m.value }))}
+                />
+
+                <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+                    <section className="panel">
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t(taskStatus?.title || 'Tasks')}</h2></div>
+                        <Lines items={[
+                            { label: 'Completed', value: taskStatus?.completed },
+                            { label: 'In progress', value: taskStatus?.inProgress },
+                            { label: 'Overdue', value: taskStatus?.overdue, tone: taskStatus?.overdue > 0 ? 'error' : undefined },
+                        ]} />
+                    </section>
+
+                    <section className="panel">
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t(activity?.title || 'Recent activity')}</h2></div>
+                        {[activity?.section1, activity?.section2].filter(Boolean).map((section) => (
+                            <div key={section.title} className="border-b border-border-subtle last:border-b-0">
+                                <p className="px-5 pt-3 text-[13px] text-muted">{t(section.title)}</p>
+                                <Lines items={section.items || []} />
                             </div>
-                        );
-                    })}
+                        ))}
+                    </section>
                 </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <div className="panel p-4">
-                        <h3 className="text-[13px] font-medium text-secondary mb-4 flex items-center gap-2">
-                            <CheckCircle2 size={16} className="text-muted" />
-                            {taskStatus?.title || 'Task Completion Status'}
-                        </h3>
-
-                        <div className="space-y-2">
-                            <div className="flex items-center justify-between p-3 bg-surface-elevated rounded-lg border border-border">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-success" />
-                                    <span className="text-sm text-secondary">Completed</span>
-                                </div>
-                                <span className="text-sm font-semibold text-primary tabular-nums">{taskStatus?.completed}</span>
-                            </div>
-
-                            <div className="flex items-center justify-between p-3 bg-surface-elevated rounded-lg border border-border">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-accent" />
-                                    <span className="text-sm text-secondary">In Progress</span>
-                                </div>
-                                <span className="text-sm font-semibold text-primary tabular-nums">{taskStatus?.inProgress}</span>
-                            </div>
-
-                            <div className="flex items-center justify-between p-3 bg-surface-elevated rounded-lg border border-border">
-                                <div className="flex items-center gap-3">
-                                    <div className="w-2 h-2 rounded-full bg-error" />
-                                    <span className="text-sm text-secondary">Overdue</span>
-                                </div>
-                                <span className="text-sm font-semibold text-error tabular-nums">{taskStatus?.overdue}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="panel p-4">
-                        <h3 className="text-[13px] font-medium text-secondary mb-4 flex items-center gap-2">
-                            <Calendar size={16} className="text-muted" />
-                            {activity?.title || 'Activity Breakdown'}
-                        </h3>
-
-                        <div className="space-y-5">
-                            <div>
-                                <p className="text-[11px] font-medium text-muted mb-2">
-                                    {activity?.section1?.title || 'Recent'}
-                                </p>
-                                <div className="space-y-2 pl-3 border-l-2 border-border">
-                                    {activity?.section1?.items.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between items-center text-sm">
-                                            <span className="text-secondary">{item.label}</span>
-                                            <span className="font-medium text-primary tabular-nums">{item.value}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-
-                            <div>
-                                <p className="text-[11px] font-medium text-muted mb-2">
-                                    {activity?.section2?.title || 'Historical'}
-                                </p>
-                                <div className="space-y-2 pl-3 border-l-2 border-border">
-                                    {activity?.section2?.items.map((item, idx) => (
-                                        <div key={idx} className="flex justify-between items-center text-sm">
-                                            <span className="text-secondary">{item.label}</span>
-                                            <span className="font-medium text-primary tabular-nums">{item.value}</span>
-                                        </div>
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <p className="text-center text-[12px] text-muted pt-2 border-t border-border">
-                    {footer?.text || 'Data reflects current snapshot'}
-                </p>
             </div>
         </div>
     );

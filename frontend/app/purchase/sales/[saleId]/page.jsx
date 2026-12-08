@@ -131,7 +131,7 @@ export default function SalesReviewDetailPage() {
             {/* Back Link */}
             <Link
                 href="/purchase/sales"
-                className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-500 hover:text-emerald-600 transition-colors"
+                className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-500 hover:text-success transition-colors"
             >
                 <ArrowLeft size={16} />
                 Back to Sales Review
@@ -141,7 +141,7 @@ export default function SalesReviewDetailPage() {
             <div className="flex items-start justify-between">
                 <div>
                     <div className="flex items-center gap-3 mb-2">
-                        <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">{sale.saleId}</h1>
+                        <h1 className="text-[28px] font-semibold text-slate-900 dark:text-white leading-tight">{sale.saleId}</h1>
                         <StatusBadge status={sale.status} />
                     </div>
                     <p className="text-[15px] text-slate-500 dark:text-slate-400 font-medium">{sale.client.name}</p>
@@ -196,10 +196,10 @@ export default function SalesReviewDetailPage() {
                             </div>
                             <div className="flex justify-between text-[14px]">
                                 <span className="text-slate-600 dark:text-slate-400 flex items-center gap-2">
-                                    <Percent size={14} className="text-amber-500" />
+                                    <Percent size={14} className="text-warning" />
                                     Discount ({sale.pricing.discount})
                                 </span>
-                                <span className="text-red-600 dark:text-red-400">-{sale.pricing.discountAmount}</span>
+                                <span className="text-error ">-{sale.pricing.discountAmount}</span>
                             </div>
                             <div className="flex justify-between text-[14px]">
                                 <span className="text-slate-600 dark:text-slate-400">GST</span>
@@ -211,11 +211,11 @@ export default function SalesReviewDetailPage() {
                             </div>
                         </div>
                         {parseFloat(sale.pricing.discount) >= 10 && (
-                            <div className="mt-4 p-3 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-200 dark:border-amber-800 flex items-start gap-2">
-                                <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 mt-0.5" />
+                            <div className="mt-4 p-3 bg-warning  rounded-lg border border-warning  flex items-start gap-2">
+                                <AlertTriangle size={16} className="text-warning  mt-0.5" />
                                 <div>
-                                    <div className="text-[13px] font-medium text-amber-700 dark:text-amber-400">High Discount Applied</div>
-                                    <div className="text-[12px] text-amber-600 dark:text-amber-500">Discount exceeds 10% threshold. Review required.</div>
+                                    <div className="text-[13px] font-medium text-warning ">High Discount Applied</div>
+                                    <div className="text-[12px] text-warning ">Discount exceeds 10% threshold. Review required.</div>
                                 </div>
                             </div>
                         )}
@@ -241,7 +241,7 @@ export default function SalesReviewDetailPage() {
                                 <button
                                     onClick={() => setShowApproveModal(true)}
                                     disabled={actionLoading}
-                                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-success hover:bg-success text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                                 >
                                     <CheckCircle size={18} />
                                     Approve Sale
@@ -249,7 +249,7 @@ export default function SalesReviewDetailPage() {
                                 <button
                                     onClick={() => setShowRejectModal(true)}
                                     disabled={actionLoading}
-                                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg font-medium transition-colors disabled:opacity-50"
+                                    className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-error hover:bg-error text-white rounded-lg font-medium transition-colors disabled:opacity-50"
                                 >
                                     <XCircle size={18} />
                                     Reject Sale
@@ -286,10 +286,10 @@ export default function SalesReviewDetailPage() {
                         {sale.invoiceLinkage.hasInvoice ? (
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2">
-                                    <Receipt size={16} className="text-emerald-500" />
+                                    <Receipt size={16} className="text-success" />
                                     <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">{sale.invoiceLinkage.invoiceId}</span>
                                 </div>
-                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${sale.invoiceLinkage.invoiceStatus === 'Draft' ? 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}`}>
+                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${sale.invoiceLinkage.invoiceStatus === 'Draft' ? 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : 'bg-success text-success  '}`}>
                                     {sale.invoiceLinkage.invoiceStatus}
                                 </span>
                             </div>
@@ -300,7 +300,7 @@ export default function SalesReviewDetailPage() {
 
                     {/* Audit Strip */}
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Audit Trail</h3>
+                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">History</h3>
                         <div className="space-y-3 text-[12px]">
                             <div className="flex items-start gap-3">
                                 <Clock size={14} className="text-slate-400 mt-0.5" />
@@ -321,7 +321,7 @@ export default function SalesReviewDetailPage() {
                                 </div>
                             )}
                             {!sale.reviewedAt && (
-                                <div className="text-slate-400 italic">Not yet reviewed</div>
+                                <div className="text-slate-400">Not yet reviewed</div>
                             )}
                         </div>
                     </div>
@@ -361,11 +361,11 @@ export default function SalesReviewDetailPage() {
 function StatusBadge({ status }) {
     let colors = 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
     if (status === 'Pending Review') {
-        colors = 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
+        colors = 'bg-warning text-warning  ';
     } else if (status === 'Approved') {
-        colors = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
+        colors = 'bg-success text-success  ';
     } else if (status === 'Rejected') {
-        colors = 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400';
+        colors = 'bg-error text-error  ';
     }
 
     return (
@@ -377,13 +377,13 @@ function StatusBadge({ status }) {
 
 function ConfirmationModal({ title, message, confirmLabel, confirmColor, showReason, reason, onReasonChange, onConfirm, onCancel }) {
     const colorClasses = {
-        emerald: 'bg-emerald-500 hover:bg-emerald-600',
-        red: 'bg-red-500 hover:bg-red-600'
+        emerald: 'bg-success hover:bg-success',
+        red: 'bg-error hover:bg-error'
     };
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-            <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onCancel}></div>
+            <div className="absolute inset-0 bg-black/40" onClick={onCancel}></div>
             <div className="relative bg-white dark:bg-slate-900 rounded-xl shadow-xl p-6 w-full max-w-md" style={{ animation: 'fadeInUp 200ms ease-out forwards' }}>
                 <h3 className="text-[18px] font-semibold text-slate-900 dark:text-white mb-2">{title}</h3>
                 <p className="text-[14px] text-slate-600 dark:text-slate-400 mb-4">{message}</p>
@@ -393,7 +393,7 @@ function ConfirmationModal({ title, message, confirmLabel, confirmColor, showRea
                         <textarea
                             value={reason}
                             onChange={(e) => onReasonChange(e.target.value)}
-                            className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-[14px] bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500"
+                            className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-[14px] bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-error"
                             rows={3}
                             placeholder="Enter reason for rejection..."
                         />

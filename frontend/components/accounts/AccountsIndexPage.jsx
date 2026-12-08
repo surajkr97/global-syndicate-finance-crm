@@ -2,13 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Building2, ChevronRight, Loader2 } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronRight } from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
+import PageHead, { LoadingBlock } from '../insights/PageHead';
 import api from '../../services/api';
 import { accountsHomePath } from '../../lib/leadsPaths';
 
 export default function AccountsIndexPage() {
+    const t = useT();
     const pathname = usePathname();
+    const router = useRouter();
     const basePath = accountsHomePath(pathname);
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -22,7 +26,7 @@ export default function AccountsIndexPage() {
             setItems(res.data?.items ?? []);
             setError(null);
         } catch (err) {
-            setError('Failed to load accounts');
+            setError('The accounts could not be loaded.');
             setItems([]);
         } finally {
             setLoading(false);
@@ -44,79 +48,69 @@ export default function AccountsIndexPage() {
             await load();
         } catch (err) {
             const detail = err.response?.data?.detail;
-            alert(typeof detail === 'string' ? detail : 'Could not create account');
+            alert(typeof detail === 'string' ? detail : 'The account could not be added.');
         } finally {
             setSaving(false);
         }
     };
 
     if (loading) {
-        return (
-            <div className="flex items-center justify-center min-h-[calc(100vh-56px)] bg-page">
-                <Loader2 className="h-6 w-6 animate-spin text-accent" />
-            </div>
-        );
+        return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={t('Accounts')} subtitle={t('Companies you sell to, with the people linked to each')} /><LoadingBlock rows={4} /></div>;
     }
 
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
-            <div className="page-header">
-                <div>
-                    <h1 className="page-title">Accounts</h1>
-                    <p className="page-subtitle">Buyer companies. Link people (clients) for B2B.</p>
-                </div>
-            </div>
+            <PageHead title={t('Accounts')} subtitle={t('Companies you sell to, with the people linked to each')} />
 
             <div className="page-body space-y-5">
-                <form onSubmit={create} className="panel p-4 flex flex-col sm:flex-row gap-2 sm:items-center max-w-xl">
-                    <label className="sr-only" htmlFor="new-account-name">New account name</label>
+                <form onSubmit={create} className="flex max-w-xl flex-col gap-2 sm:flex-row sm:items-center">
+                    <label className="sr-only" htmlFor="new-account-name">{t('New account name')}</label>
                     <input
                         id="new-account-name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Company name"
+                        placeholder={t('Company name')}
                         className="input flex-1"
                     />
-                    <button
-                        type="submit"
-                        disabled={saving || !name.trim()}
-                        className="btn btn-primary shrink-0"
-                    >
-                        {saving ? 'Saving…' : 'Add account'}
+                    <button type="submit" disabled={saving || !name.trim()} className="btn btn-primary shrink-0 disabled:opacity-50">
+                        {saving ? t('Saving') : t('Add account')}
                     </button>
                 </form>
 
                 {error && (
-                    <p className="text-sm text-error" role="alert">{error}</p>
+                    <p className="text-[14px] text-error" role="alert">{t(error)} <button type="button" onClick={load} className="underline">{t('Try again')}</button></p>
                 )}
 
                 {items.length === 0 && !error ? (
-                    <div className="panel p-12 text-center">
-                        <p className="text-[13px] text-muted">No accounts yet</p>
+                    <div className="panel px-6 py-12 text-center">
+                        <p className="text-[15px] font-medium text-primary">{t('No accounts yet')}</p>
+                        <p className="mt-1 text-[14px] text-muted">{t('Type a company name above to add the first one.')}</p>
                     </div>
-                ) : (
-                    <div className="panel overflow-hidden divide-y divide-border">
-                        {items.map((row) => (
-                            <Link
-                                key={row.id}
-                                href={`${basePath}/${row.id}`}
-                                className="group block hover:bg-surface-elevated transition-colors"
-                            >
-                                <div className="px-4 py-3.5 flex items-center justify-between">
-                                    <div>
-                                        <p className="text-sm font-semibold text-primary flex items-center gap-2">
-                                            <Building2 size={16} className="text-muted" />
-                                            {row.name}
-                                        </p>
-                                        <p className="text-[12px] text-muted mt-0.5">
-                                            {row.contact_count} {row.contact_count === 1 ? 'contact' : 'contacts'}
-                                        </p>
-                                    </div>
-                                    <ChevronRight size={16} className="text-muted group-hover:text-accent" />
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
+                ) : items.length > 0 && (
+                    <section className="panel">
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-[14px]">
+                                <thead>
+                                    <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                        <th className="h-10 pl-5 pr-3 font-normal">{t('Company')}</th>
+                                        <th className="px-3 text-right font-normal">{t('People linked')}</th>
+                                        <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-border-subtle">
+                                    {items.map((row) => (
+                                        <tr key={row.id} onClick={() => router.push(`${basePath}/${row.id}`)} className="group h-[52px] cursor-pointer hover:bg-surface-elevated">
+                                            <td className="pl-5 pr-3 font-medium text-primary">
+                                                <Link href={`${basePath}/${row.id}`} onClick={(e) => e.stopPropagation()} className="hover:text-accent hover:underline">{row.name}</Link>
+                                            </td>
+                                            <td className="px-3 text-right text-secondary tabular-nums">{row.contact_count}</td>
+                                            <td className="pr-5 text-right"><ChevronRight size={16} className="inline-block text-muted group-hover:text-accent" aria-hidden="true" /></td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
                 )}
             </div>
         </div>
