@@ -1,37 +1,41 @@
 'use client';
-import { BarChart, Bar, Cell, XAxis, Tooltip, CartesianGrid } from 'recharts';
-
-const COLORS = ['#6366f1', '#8b5cf6', '#a78bfa', '#c4b5fd', '#10b981'];
+import { BarChart, Bar, YAxis, Tooltip } from 'recharts';
+import AxisFrame, { niceMax } from './AxisFrame';
+import { useChartColors, SheetTooltip } from './chartTheme';
 
 export default function PipelineChart({
     data,
     barSize = 16,
     xDataKey = 'stage',
     barDataKey = 'count',
+    height = 160,
+    barName = 'Leads',
 }) {
+    const { series } = useChartColors();
     if (!data || !Array.isArray(data) || data.length === 0) {
         return (
-            <div
-                style={{ width: '100%', height: '120px' }}
-                className="flex items-center justify-center text-[10px] text-muted uppercase font-bold bg-surface-elevated/5 rounded"
-            >
-                No Data Available
+            <div style={{ height }} className="flex items-center justify-center text-[13px] text-muted">
+                Nothing in the pipeline yet.
             </div>
         );
     }
+    const yMax = niceMax(Math.max(...data.map((d) => Number(d[barDataKey]) || 0)));
 
     return (
-        <div className="w-full overflow-x-auto">
-            <BarChart width={720} height={120} data={data} barSize={barSize}>
-                <CartesianGrid strokeDasharray="2 2" vertical={false} stroke="var(--color-border)" opacity={0.3} />
-                <XAxis dataKey={xDataKey} stroke="var(--color-text-muted)" fontSize={10} tickLine={false} axisLine={false} />
-                <Tooltip cursor={{ fill: 'var(--color-surface-elevated)', opacity: 0.5 }} contentStyle={{ backgroundColor: 'var(--color-surface)', border: '1px solid var(--color-border)', fontSize: '10px' }} />
-                <Bar dataKey={barDataKey} radius={[2, 2, 0, 0]} minPointSize={0}>
-                    {data.map((entry, index) => (
-                        <Cell key={`cell-pipeline-${index}`} fill={COLORS[index % COLORS.length]} />
-                    ))}
-                </Bar>
+        <AxisFrame
+            height={height}
+            yMax={yMax}
+            yTicks={2}
+            yWidth={36}
+            formatY={(v) => String(Math.round(v))}
+            xLabels={data.map((d) => d[xDataKey])}
+            xMode="band"
+        >
+            <BarChart data={data} barSize={barSize} barCategoryGap={2} margin={{ top: 8, right: 0, left: 0, bottom: 8 }}>
+                <YAxis hide domain={[0, yMax]} />
+                <Tooltip content={<SheetTooltip />} cursor={{ fill: 'var(--color-surface-elevated)' }} />
+                <Bar dataKey={barDataKey} name={barName} fill={series[0]} radius={[4, 4, 0, 0]} />
             </BarChart>
-        </div>
+        </AxisFrame>
     );
 }

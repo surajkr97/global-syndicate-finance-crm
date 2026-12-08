@@ -65,7 +65,7 @@ export default function LeadEditModal({ isOpen, onClose, onSaved, lead }) {
           )}
           {FIELDS.map((field) => (
             <div key={field.name} className="space-y-1.5">
-              <label htmlFor={`lead-edit-${field.name}`} className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+              <label htmlFor={`lead-edit-${field.name}`} className="text-[11px] font-bold text-slate-500 ">
                 {field.label}
               </label>
               <input

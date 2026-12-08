@@ -109,7 +109,7 @@ export default function FinancialLedgerPage() {
         <div className="flex flex-col h-full overflow-hidden p-4">
             {/* Header */}
             <div className="shrink-0 mb-4">
-                <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100 tracking-tight">
+                <h1 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
                     {data.ledger_name || slug.replace(/_/g, ' ')}
                 </h1>
                 {data.ledger_name && (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
+import { PublicPage, Sheet, FormField, Notice } from '../../../components/public/PublicParts';
 
 export default function PublicWebToCasePage() {
   const { slug } = useParams();
@@ -56,7 +57,7 @@ export default function PublicWebToCasePage() {
         body: JSON.stringify(form),
       });
       if (res.status === 429) {
-        setError('Too many submissions. Please try again later.');
+        setError('Too many attempts from this device. Wait ten minutes and try again.');
         return;
       }
       if (res.status === 400) {
@@ -64,59 +65,47 @@ export default function PublicWebToCasePage() {
         return;
       }
       if (!res.ok) {
-        setError('Could not send. Please try again.');
+        setError('We could not send this. Check your connection and try again.');
         return;
       }
       setStatus('success');
     } catch {
-      setError('Could not send. Please try again.');
+      setError('We could not send this. Check your connection and try again.');
     }
   };
 
   return (
-    <div className="min-h-screen bg-page flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md bg-surface border border-border rounded-lg p-8 shadow-sm">
-        {status === 'loading' && (
-          <p className="text-sm text-muted text-center">Loading form…</p>
-        )}
-        {status === 'error' && (
-          <p className="text-sm text-red-600 text-center">This form is not available.</p>
-        )}
-        {status === 'success' && (
-          <p className="text-sm text-slate-700 text-center">Thanks. We received your request.</p>
-        )}
+    <PublicPage width="max-w-md" label="Support">
+      <Sheet className="p-6 sm:p-8">
+        {status === 'loading' && <p className="text-sm text-muted">Loading the form...</p>}
+        {status === 'error' && <Notice tone="error" title="This form is not available">The link may be wrong or switched off. Ask the sender for a current link.</Notice>}
+        {status === 'success' && <Notice title="Thank you">We received your request and will reply by email.</Notice>}
         {status === 'form' && (
-          <form onSubmit={onSubmit} className="space-y-3">
-            <h1 className="text-lg font-semibold text-slate-900">{meta.headline}</h1>
-            {meta.company_name && (
-              <p className="text-xs text-slate-500">{meta.company_name}</p>
-            )}
-            <label className="block text-xs text-slate-500">
-              Name
-              <input name="name" value={form.name} onChange={onChange} required className="mt-1 w-full text-sm rounded-md border border-slate-300 px-2 py-1.5" />
-            </label>
-            <label className="block text-xs text-slate-500">
-              Email
-              <input name="email" type="email" value={form.email} onChange={onChange} required className="mt-1 w-full text-sm rounded-md border border-slate-300 px-2 py-1.5" />
-            </label>
-            <label className="block text-xs text-slate-500">
-              Subject
-              <input name="subject" value={form.subject} onChange={onChange} required className="mt-1 w-full text-sm rounded-md border border-slate-300 px-2 py-1.5" />
-            </label>
-            <label className="block text-xs text-slate-500">
-              Message
-              <textarea name="body" value={form.body} onChange={onChange} required rows={4} className="mt-1 w-full text-sm rounded-md border border-slate-300 px-2 py-1.5" />
-            </label>
+          <form onSubmit={onSubmit} className="space-y-4 relative">
+            <div>
+              <h1 className="text-xl font-semibold text-primary">{meta.headline}</h1>
+              {meta.company_name && <p className="mt-1 text-sm text-secondary">{meta.company_name}</p>}
+            </div>
+            <FormField label="Your name">
+              <input name="name" value={form.name} onChange={onChange} required className="input" />
+            </FormField>
+            <FormField label="Email">
+              <input name="email" value={form.email} onChange={onChange} type="email" required className="input" />
+            </FormField>
+            <FormField label="Subject">
+              <input name="subject" value={form.subject} onChange={onChange} required className="input" />
+            </FormField>
+            <FormField label="How can we help?">
+              <textarea name="body" value={form.body} onChange={onChange} rows={4} required className="input" />
+            </FormField>
             <div className="hidden" aria-hidden="true">
               <input name="website" value={form.website} onChange={onChange} tabIndex={-1} autoComplete="off" />
             </div>
-            {error && <p className="text-xs text-red-600">{error}</p>}
-            <button type="submit" className="w-full px-3 py-2 rounded-md text-sm font-semibold bg-blue-600 text-white">
-              Submit
-            </button>
+            {error && <p role="alert" className="text-sm text-error">{error}</p>}
+            <button type="submit" className="btn btn-primary w-full">Send request</button>
           </form>
         )}
-      </div>
-    </div>
+      </Sheet>
+    </PublicPage>
   );
 }

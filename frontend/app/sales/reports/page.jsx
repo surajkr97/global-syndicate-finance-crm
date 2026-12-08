@@ -50,8 +50,8 @@ function StatCard({ label, value, icon: Icon, suffix = '', prefix = '', subtitle
           <Icon size={14} className="text-muted" strokeWidth={1.75} />
         ) : null}
       </div>
-      <div className="font-mono text-[22px] font-semibold tracking-tight text-primary tabular-nums">
-        {prefix}{typeof value === 'number' && value >= 1000 ? animVal.toLocaleString() : animVal}{suffix}
+      <div className="font-display text-[26px] font-semibold tracking-tight text-primary tabular-nums [font-stretch:88%]">
+        {prefix}{typeof value === 'number' && value >= 1000 ? animVal.toLocaleString('en-IN') : animVal}{suffix}
       </div>
       {subtitle && <p className="text-[12px] text-muted mt-1">{subtitle}</p>}
     </div>
@@ -174,7 +174,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
             <StatCard label="Total" value={Math.round(m.total_revenue || 0)} icon={DollarSign} prefix="₹" />
             <StatCard label="Paid" value={Math.round(m.paid_revenue || 0)} icon={CheckCircle} prefix="₹" />
             <StatCard label="Outstanding" value={Math.round(m.outstanding_revenue || 0)} icon={AlertTriangle} prefix="₹" />
-            <StatCard label="My orders" value={m.my_orders || 0} icon={Briefcase} subtitle={m.my_revenue ? `₹${Math.round(m.my_revenue).toLocaleString()}` : null} />
+            <StatCard label="My orders" value={m.my_orders || 0} icon={Briefcase} subtitle={m.my_revenue ? `₹${Math.round(m.my_revenue).toLocaleString('en-IN')}` : null} />
           </div>
         </section>
 

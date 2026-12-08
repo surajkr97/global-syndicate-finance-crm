@@ -49,7 +49,7 @@ export default function NoteModal({ isOpen, onClose, onRefresh, endpoint }) {
                     )}
 
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Note Content *</label>
+                        <label className="text-[11px] font-bold text-slate-500 ">Note Content *</label>
                         <textarea
                             required
                             rows={4}

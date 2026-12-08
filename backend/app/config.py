@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     )
 
     APP_NAME: str = "Global Syndicate Finance CRM"
-    BUG_REPORT_EMAIL: str = "suraj@perioxia.com"
+    BUG_REPORT_EMAIL: Optional[str] = None
     ENVIRONMENT: str = "development"
     LOG_LEVEL: str = "INFO"
     # Hosts trusted for X-Forwarded-* headers (the reverse proxy), comma-separated.

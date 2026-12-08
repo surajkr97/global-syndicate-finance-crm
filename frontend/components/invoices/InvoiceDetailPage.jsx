@@ -6,19 +6,11 @@ import Link from 'next/link';
 import api from '../../services/api';
 import InvoiceGstSummary from './InvoiceGstSummary';
 import ShareLinkControls from '../portal/ShareLinkControls';
-import {
-    ArrowLeft,
-    CheckCircle,
-    Clock,
-    AlertTriangle,
-    Building,
-    User,
-    FileDown,
-    FileText,
-    BookMarked
-} from 'lucide-react';
+import { ArrowLeft, CheckCircle, Clock, FileDown, BookMarked } from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
 
 export default function InvoiceDetailPage() {
+    const t = useT();
     const router = useRouter();
     const params = useParams();
     const [loading, setLoading] = useState(true);
@@ -33,12 +25,12 @@ export default function InvoiceDetailPage() {
         const st = statusMap[(d.status || '').toLowerCase()] || d.status || 'Draft';
 
         const timeline = [];
-        if (d.issued) timeline.push({ date: d.issued, event: 'Invoice Created', status: 'complete' });
+        if (d.issued) timeline.push({ date: d.issued, event: 'Invoice created', status: 'complete' });
         if (st === 'Pending' || st === 'Overdue' || st === 'Paid')
-            timeline.push({ date: d.issued, event: 'Invoice Sent', status: 'complete' });
-        if (d.due) timeline.push({ date: d.due, event: 'Payment Due', status: st === 'Paid' ? 'complete' : 'pending' });
-        if (st === 'Paid') timeline.push({ date: d.due, event: 'Payment Received', status: 'complete' });
-        else timeline.push({ date: null, event: 'Payment Received', status: 'upcoming' });
+            timeline.push({ date: d.issued, event: 'Invoice sent', status: 'complete' });
+        if (d.due) timeline.push({ date: d.due, event: 'Payment due', status: st === 'Paid' ? 'complete' : 'pending' });
+        if (st === 'Paid') timeline.push({ date: d.due, event: 'Payment received', status: 'complete' });
+        else timeline.push({ date: null, event: 'Payment received', status: 'upcoming' });
 
         return {
             id: d.number,
@@ -175,280 +167,200 @@ export default function InvoiceDetailPage() {
     if (loading) return <DetailSkeleton />;
 
     if (!invoice) return (
-        <div className="mx-auto max-w-[1100px] py-12 text-center text-slate-500">
-            Invoice not found.
+        <div className="min-h-full bg-page px-6 py-10">
+            <div className="panel max-w-xl px-6 py-8">
+                <h2 className="text-[17px] font-semibold text-primary">{t('Invoice not found')}</h2>
+                <p className="mt-1 text-[14px] text-muted">{t('This invoice does not exist, or you cannot see it.')}</p>
+                <button type="button" onClick={goBack} className="btn btn-secondary mt-5">{t('Go back')}</button>
+            </div>
         </div>
     );
 
-    return (
-        <div className="mx-auto max-w-[1100px] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
-            {/* Back Link */}
-            <button
-                onClick={goBack}
-                className="inline-flex items-center gap-2 text-[13px] font-medium text-slate-500 hover:text-blue-600 transition-colors"
-            >
-                <ArrowLeft size={16} />
-                Back
-            </button>
+    const btnBusy = 'disabled:opacity-50';
 
-            {/* Header */}
-            <div className="flex items-start justify-between">
-                <div>
-                    <div className="flex items-center gap-3 mb-2">
-                        <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-tight">{invoice.id}</h1>
-                        <StatusBadge status={invoice.status} />
+    return (
+        <div className="min-h-full bg-page pb-12">
+            <header className="border-b border-border bg-surface">
+                <div className="max-w-[90rem] px-6 pb-5 pt-4">
+                    <button
+                        type="button"
+                        onClick={goBack}
+                        className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded px-1 text-[13px] text-muted hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                    >
+                        <ArrowLeft size={14} aria-hidden="true" /> {t('Back')}
+                    </button>
+                    <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+                        <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-3">
+                                <h1 className="text-[30px] font-semibold leading-[1.1] text-primary tabular-nums" style={{ fontStretch: '90%', letterSpacing: '-0.015em' }}>{invoice.id}</h1>
+                                <StatusBadge status={invoice.status} t={t} />
+                            </div>
+                            <p className="mt-2 text-[14px] text-secondary">{invoice.client.name}</p>
+                        </div>
+                        <div className="sm:text-right">
+                            <div className="text-[32px] font-semibold leading-none text-primary tabular-nums" style={{ fontStretch: '90%', letterSpacing: '-0.01em' }}>{invoice.amount}</div>
+                            <div className="mt-1.5 text-[14px] text-muted">{t('Due on')} <span className="tabular-nums text-secondary">{invoice.dueDate || '—'}</span></div>
+                        </div>
                     </div>
-                    <p className="text-[15px] text-slate-500 dark:text-slate-400 font-medium">{invoice.client.name}</p>
-                </div>
-                <div className="text-right space-y-2">
-                    <div className="text-[32px] font-bold text-slate-900 dark:text-white">{invoice.amount}</div>
-                    <div className="text-[13px] text-slate-500">Due: {invoice.dueDate}</div>
-                    <div className="flex flex-wrap justify-end gap-2">
-                        <button
-                            type="button"
-                            onClick={downloadPdf}
-                            disabled={busy}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-lg border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
-                        >
-                            <FileDown size={14} />
-                            Download PDF
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <button type="button" onClick={downloadPdf} disabled={busy} className={`btn btn-secondary ${btnBusy}`}>
+                            <FileDown size={15} aria-hidden="true" />
+                            {t('Download PDF')}
                         </button>
                         {invoice.sellerGstin && invoice.buyerGstin && !invoice.irn && (
-                            <button
-                                type="button"
-                                onClick={generateIrn}
-                                disabled={busy}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
-                            >
-                                Generate IRN
+                            <button type="button" onClick={generateIrn} disabled={busy} className={`btn btn-primary ${btnBusy}`}>
+                                {t('Generate IRN')}
                             </button>
                         )}
-                        <button
-                            type="button"
-                            onClick={syncAccounting}
-                            disabled={busy}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-medium rounded-lg border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-50"
-                        >
-                            <BookMarked size={14} />
-                            Sync to accounting
+                        <button type="button" onClick={syncAccounting} disabled={busy} className={`btn btn-secondary ${btnBusy}`}>
+                            <BookMarked size={15} aria-hidden="true" />
+                            {t('Sync to accounting')}
                         </button>
+                        {actionError && <p role="alert" className="text-[14px] text-error">{actionError}</p>}
                     </div>
-                    {actionError && <p className="text-[12px] text-red-600">{actionError}</p>}
                 </div>
-            </div>
+            </header>
 
-            <div className="grid grid-cols-12 gap-6">
-
-                {/* Main Content */}
-                <div className="col-span-12 lg:col-span-8 space-y-6">
-
-                    {/* Invoice Items */}
-                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Invoice Items</h3>
+            <div className="grid max-w-[90rem] grid-cols-1 items-start gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="min-w-0 space-y-6">
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Items')}</h2>
+                        </div>
                         <div className="overflow-x-auto">
-                            <table className="w-full text-[13px]">
+                            <table className="w-full text-left text-[14px]">
                                 <thead>
-                                    <tr className="border-b border-slate-100 dark:border-slate-700/50">
-                                        <th className="text-left py-2 font-medium text-slate-500 whitespace-nowrap">Description</th>
-                                        <th className="text-left py-2 font-medium text-slate-500 w-24 whitespace-nowrap">HSN</th>
-                                        <th className="text-center py-2 font-medium text-slate-500 w-20 whitespace-nowrap">Qty</th>
-                                        <th className="text-right py-2 font-medium text-slate-500 w-28 whitespace-nowrap">Unit Price</th>
-                                        <th className="text-right py-2 font-medium text-slate-500 w-28 whitespace-nowrap">Total</th>
+                                    <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
+                                        <th className="h-10 pl-5 pr-3 font-normal">{t('Description')}</th>
+                                        <th className="px-3 font-normal">{t('HSN code')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Quantity')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Unit price')}</th>
+                                        <th className="pl-3 pr-5 text-right font-normal">{t('Amount')}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-slate-50 dark:divide-slate-700/50">
+                                <tbody className="divide-y divide-border-subtle">
                                     {invoice.items.map((item, i) => (
-                                        <tr key={i}>
-                                            <td className="py-2.5 text-slate-800 dark:text-slate-200 whitespace-nowrap">{item.description}</td>
-                                            <td className="py-2.5 text-slate-500 font-mono whitespace-nowrap">{item.hsn || '—'}</td>
-                                            <td className="py-2.5 text-center text-slate-600 dark:text-slate-400 whitespace-nowrap">{item.qty}</td>
-                                            <td className="py-2.5 text-right text-slate-600 dark:text-slate-400 whitespace-nowrap">{item.unitPrice}</td>
-                                            <td className="py-2.5 text-right font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap">{item.total}</td>
+                                        <tr key={i} className="h-[52px]">
+                                            <td className="pl-5 pr-3 text-primary">{item.description}</td>
+                                            <td className="whitespace-nowrap px-3 text-secondary tabular-nums">{item.hsn || '—'}</td>
+                                            <td className="whitespace-nowrap px-3 text-right text-secondary tabular-nums">{item.qty}</td>
+                                            <td className="whitespace-nowrap px-3 text-right text-secondary tabular-nums">{item.unitPrice}</td>
+                                            <td className="whitespace-nowrap pl-3 pr-5 text-right font-medium text-primary tabular-nums">{item.total}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                         </div>
-                        <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-700/50 space-y-2">
-                            <div className="flex justify-between text-[14px]">
-                                <span className="text-slate-600 dark:text-slate-400">Subtotal</span>
-                                <span className="text-slate-800 dark:text-slate-200">{invoice.subtotal}</span>
+                        <div className="space-y-2 border-t border-border px-5 py-4 text-[14px]">
+                            <div className="flex justify-between">
+                                <span className="text-secondary">{t('Subtotal')}</span>
+                                <span className="text-primary tabular-nums">{invoice.subtotal}</span>
                             </div>
                             <InvoiceGstSummary invoice={invoice} />
-                            <div className="border-t border-slate-100 dark:border-slate-700/50 pt-2 flex justify-between text-[16px] font-semibold">
-                                <span className="text-slate-900 dark:text-white">Total</span>
-                                <span className="text-slate-900 dark:text-white">{invoice.amount}</span>
+                            <div className="flex items-baseline justify-between border-t border-border pt-3">
+                                <span className="text-[16px] font-semibold text-primary">{t('Total')}</span>
+                                <span className="text-[22px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{invoice.amount}</span>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Payment Status Timeline */}
-                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Payment Timeline</h3>
-                        <div className="relative">
-                            <div className="absolute left-[11px] top-3 bottom-3 w-0.5 bg-slate-200 dark:bg-slate-700"></div>
-                            <div className="space-y-4">
-                                {invoice.paymentTimeline.map((step, i) => (
-                                    <div key={i} className="flex items-start gap-4 relative">
-                                        <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${step.status === 'complete' ? 'bg-emerald-500' :
-                                            step.status === 'pending' ? 'bg-amber-500' :
-                                                'bg-slate-300 dark:bg-slate-600'
-                                            }`}>
-                                            {step.status === 'complete' && <CheckCircle size={14} className="text-white" />}
-                                            {step.status === 'pending' && <Clock size={14} className="text-white" />}
-                                        </div>
-                                        <div>
-                                            <div className="text-[13px] font-medium text-slate-800 dark:text-slate-200">{step.event}</div>
-                                            <div className="text-[12px] text-slate-500">{step.date || 'Pending'}</div>
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Payment history')}</h2>
                         </div>
-                    </div>
+                        <ol className="px-5 py-4">
+                            {invoice.paymentTimeline.map((step, i) => (
+                                <li key={i} className="flex items-start gap-3 py-2">
+                                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                                        {step.status === 'complete' ? <CheckCircle size={18} className="text-success" />
+                                            : step.status === 'pending' ? <Clock size={18} className="text-warning" />
+                                                : <span className="h-3 w-3 rounded-full border-2 border-border-strong" />}
+                                    </span>
+                                    <div className="flex flex-1 flex-wrap items-baseline justify-between gap-x-4">
+                                        <span className={`text-[14px] ${step.status === 'upcoming' ? 'text-muted' : 'text-primary'}`}>{t(step.event)}</span>
+                                        <span className="text-[13px] text-muted tabular-nums">{step.date || t('Not yet')}</span>
+                                    </div>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
                 </div>
 
-                {/* Sidebar */}
-                <div className="col-span-12 lg:col-span-4 space-y-6">
-
-                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-3">Client portal</h3>
-                        <ShareLinkControls
-                            kind="invoice"
-                            id={invoice.db_id}
-                            shareActive={invoice.share_active}
-                            onChange={refetchInvoice}
-                        />
-                    </div>
-
-                    {/* Client Info */}
-                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Client Information</h3>
-                        <div className="space-y-3">
-                            <div className="flex items-center gap-3">
-                                <Building size={16} className="text-slate-400" />
-                                <div className="text-[13px] font-medium text-slate-800 dark:text-slate-200">{invoice.client.name}</div>
-                            </div>
-                            <div className="flex items-center gap-3">
-                                <User size={16} className="text-slate-400" />
-                                <div className="text-[13px] text-slate-600 dark:text-slate-400">{invoice.client.contact}</div>
-                            </div>
-                            <div className="text-[12px] text-slate-500 dark:text-slate-400 pl-7">
-                                {invoice.client.email}<br />
-                                {invoice.client.phone}
-                            </div>
-                            <div className="text-[12px] text-slate-500 dark:text-slate-400 pl-7 pt-2 border-t border-slate-100 dark:border-slate-700/50">
-                                {invoice.client.address}
-                            </div>
+                <div className="min-w-0 space-y-6">
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Invoice details')}</h2>
                         </div>
-                    </div>
+                        <dl className="px-5 py-1 text-[14px]">
+                            {[
+                                [t('Issued on'), invoice.issueDate],
+                                [t('Due on'), invoice.dueDate],
+                                [t('Payment terms'), invoice.paymentTerms],
+                                [t('Seller GSTIN'), invoice.sellerGstin, true],
+                                [t('Buyer GSTIN'), invoice.buyerGstin, true],
+                                [t('Place of supply'), invoice.placeOfSupply],
+                                [t('IRN'), invoice.irn, true],
+                                [t('Acknowledgement no.'), invoice.ackNo, true],
+                                accounting ? [t('Accounting'), accounting.status ? `${accounting.provider || ''} ${accounting.status}`.trim() : t('Not synced')] : null,
+                            ].filter((row) => row && row[1]).map(([label, value, code]) => (
+                                <div key={label} className="grid grid-cols-[120px_minmax(0,1fr)] gap-3 border-b border-border-subtle py-2.5 last:border-b-0">
+                                    <dt className="text-muted">{label}</dt>
+                                    <dd className={`break-all text-primary tabular-nums ${code ? 'font-mono text-[13px]' : ''}`}>{value}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
 
-                    {/* Invoice Details */}
-                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Invoice Details</h3>
-                        <div className="space-y-3 text-[13px]">
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Issue Date</span>
-                                <span className="text-slate-800 dark:text-slate-200">{invoice.issueDate}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Due Date</span>
-                                <span className="text-slate-800 dark:text-slate-200">{invoice.dueDate}</span>
-                            </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Payment Terms</span>
-                                <span className="text-slate-800 dark:text-slate-200">{invoice.paymentTerms}</span>
-                            </div>
-                            {invoice.sellerGstin && (
-                                <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500 shrink-0">Seller GSTIN</span>
-                                    <span className="text-slate-800 dark:text-slate-200 font-mono text-right break-all">{invoice.sellerGstin}</span>
-                                </div>
-                            )}
-                            {invoice.buyerGstin && (
-                                <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500 shrink-0">Buyer GSTIN</span>
-                                    <span className="text-slate-800 dark:text-slate-200 font-mono text-right break-all">{invoice.buyerGstin}</span>
-                                </div>
-                            )}
-                            {invoice.placeOfSupply && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-500">Place of supply</span>
-                                    <span className="text-slate-800 dark:text-slate-200">{invoice.placeOfSupply}</span>
-                                </div>
-                            )}
-                            {invoice.irn && (
-                                <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500 shrink-0">IRN</span>
-                                    <span className="text-slate-800 dark:text-slate-200 font-mono text-right break-all">{invoice.irn}</span>
-                                </div>
-                            )}
-                            {invoice.ackNo && (
-                                <div className="flex justify-between">
-                                    <span className="text-slate-500">Ack No</span>
-                                    <span className="text-slate-800 dark:text-slate-200 font-mono">{invoice.ackNo}</span>
-                                </div>
-                            )}
-                            {accounting && (
-                                <div className="flex justify-between gap-3">
-                                    <span className="text-slate-500 shrink-0">Accounting</span>
-                                    <span className="text-slate-800 dark:text-slate-200 text-right">
-                                        {accounting.status
-                                            ? `${accounting.provider || ''} · ${accounting.status}`
-                                            : 'Not synced'}
-                                    </span>
-                                </div>
-                            )}
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Billed to')}</h2>
                         </div>
-                    </div>
+                        <div className="space-y-1 px-5 py-4 text-[14px]">
+                            <p className="font-medium text-primary">{invoice.client.name}</p>
+                            {invoice.client.email && <p className="text-secondary">{invoice.client.email}</p>}
+                            {invoice.client.address && <p className="text-muted">{invoice.client.address}</p>}
+                        </div>
+                    </section>
+
+                    <section className="panel">
+                        <div className="panel-head">
+                            <h2 className="text-[16px] font-semibold text-primary">{t('Client portal')}</h2>
+                        </div>
+                        <div className="px-5 py-4">
+                            <ShareLinkControls
+                                kind="invoice"
+                                id={invoice.db_id}
+                                shareActive={invoice.share_active}
+                                onChange={refetchInvoice}
+                            />
+                        </div>
+                    </section>
                 </div>
             </div>
         </div>
     );
 }
 
-function StatusBadge({ status }) {
-    let colors = 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
-    let Icon = FileText;
-
-    if (status === 'Paid') {
-        colors = 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400';
-        Icon = CheckCircle;
-    } else if (status === 'Pending' || status === 'Sent') {
-        colors = 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400';
-        Icon = Clock;
-    } else if (status === 'Overdue') {
-        colors = 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-        Icon = AlertTriangle;
-    }
-
-    return (
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold uppercase ${colors}`}>
-            <Icon size={12} />
-            {status}
-        </span>
-    );
+function StatusBadge({ status, t }) {
+    const cls = status === 'Paid' ? 'badge-success'
+        : status === 'Overdue' ? 'badge-error'
+            : status === 'Pending' || status === 'Sent' ? 'badge-warning'
+                : 'badge-neutral';
+    return <span className={`badge ${cls}`}>{t(status)}</span>;
 }
 
 function DetailSkeleton() {
     return (
-        <div className="mx-auto max-w-[1100px] space-y-6 animate-pulse">
-            <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded"></div>
-            <div className="flex justify-between">
-                <div className="space-y-2">
-                    <div className="h-8 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>
-                    <div className="h-4 w-32 bg-slate-200 dark:bg-slate-800 rounded"></div>
+        <div className="min-h-full animate-pulse bg-page" role="status" aria-label="Loading">
+            <div className="h-28 border-b border-border bg-surface" />
+            <div className="grid max-w-[90rem] grid-cols-1 gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+                <div className="space-y-6">
+                    <div className="panel h-[260px]" />
+                    <div className="panel h-[180px]" />
                 </div>
-                <div className="h-10 w-32 bg-slate-200 dark:bg-slate-800 rounded"></div>
-            </div>
-            <div className="grid grid-cols-12 gap-6">
-                <div className="col-span-8 space-y-6">
-                    <div className="h-[250px] bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                    <div className="h-[180px] bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                </div>
-                <div className="col-span-4 space-y-6">
-                    <div className="h-[150px] bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
-                    <div className="h-[120px] bg-slate-200 dark:bg-slate-800 rounded-xl"></div>
+                <div className="space-y-6">
+                    <div className="panel h-[220px]" />
+                    <div className="panel h-[120px]" />
                 </div>
             </div>
         </div>

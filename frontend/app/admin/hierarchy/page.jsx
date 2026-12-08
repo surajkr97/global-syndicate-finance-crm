@@ -79,15 +79,13 @@ export default function AdminHierarchyPage() {
     const totalManagers = managers.length;
 
     return (
-        <div className="mx-auto max-w-[1360px] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
+        <div className="max-w-[90rem] space-y-6 pb-12 font-sans text-slate-900 dark:text-slate-100">
 
             {/* Header */}
             <div>
-                <h1 className="text-[28px] font-semibold tracking-tight text-slate-900 dark:text-white leading-tight flex items-center gap-3">
-                    <GitBranch className="text-indigo-500" size={28} />
-                    Organization Hierarchy
+                <h1 className="page-title">Reporting structure
                 </h1>
-                <p className="text-[15px] text-slate-500 dark:text-slate-400 font-medium mt-0.5">View and adjust reporting structure.</p>
+                <p className="page-subtitle">See who reports to whom, and move people between managers.</p>
             </div>
 
             {/* Summary Stats */}
@@ -97,7 +95,7 @@ export default function AdminHierarchyPage() {
                     <span className="text-[13px] font-medium text-slate-700 dark:text-slate-300">{hierarchy.length} Teams</span>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
-                    <Shield size={16} className="text-purple-500" />
+                    <Shield size={16} className="text-blue-500" />
                     <span className="text-[13px] font-medium text-slate-700 dark:text-slate-300">{totalManagers} Managers</span>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700">
@@ -109,7 +107,7 @@ export default function AdminHierarchyPage() {
             {/* Hierarchy Tree */}
             <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
                 <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700/50">
-                    <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">Team Structure</h3>
+                    <h3 className="text-[14px] font-semibold text-slate-900 dark:text-white">Teams and members</h3>
                 </div>
                 <div className="divide-y divide-slate-100 dark:divide-slate-700/50">
                     {hierarchy.map((team) => (
@@ -129,9 +127,9 @@ export default function AdminHierarchyPage() {
                                     <div className="text-[14px] font-semibold text-slate-800 dark:text-white">{team.name}</div>
                                     <div className="text-[11px] text-slate-400">{team.members.length} members</div>
                                 </div>
-                                <div className="flex items-center gap-2 px-3 py-1.5 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
-                                    <Shield size={14} className="text-purple-600 dark:text-purple-400" />
-                                    <span className="text-[12px] font-medium text-purple-700 dark:text-purple-400">{team.manager ? team.manager.name : 'Unassigned'}</span>
+                                <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                    <Shield size={14} className="text-blue-600 dark:text-blue-400" />
+                                    <span className="text-[12px] font-medium text-blue-700 dark:text-blue-400">{team.manager ? team.manager.name : 'Unassigned'}</span>
                                 </div>
                             </div>
 
@@ -150,7 +148,7 @@ export default function AdminHierarchyPage() {
                                                 </div>
                                                 <div>
                                                     <div className="text-[13px] font-medium text-slate-700 dark:text-slate-300">{member.name || member.full_name}</div>
-                                                    <div className="text-[10px] text-slate-400 font-mono">EMP{String(member.user_id || member.id).padStart(3, '0')}</div>
+                                                    <div className="text-[11px] text-slate-400 tabular-nums">EMP{String(member.user_id || member.id).padStart(3, '0')}</div>
                                                 </div>
                                             </div>
                                             <button
@@ -184,7 +182,7 @@ export default function AdminHierarchyPage() {
 
                         <div className="space-y-4 mb-6">
                             <div>
-                                <label className="block text-[12px] font-medium text-slate-500 mb-1">Target Team</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">Target Team</label>
                                 <select
                                     value={targetTeam}
                                     onChange={(e) => setTargetTeam(e.target.value)}
@@ -197,7 +195,7 @@ export default function AdminHierarchyPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-[12px] font-medium text-slate-500 mb-1">New Manager</label>
+                                <label className="block text-[13px] font-medium text-primary mb-1">New Manager</label>
                                 <select
                                     value={targetManager}
                                     onChange={(e) => setTargetManager(e.target.value)}
@@ -221,7 +219,7 @@ export default function AdminHierarchyPage() {
                             <button
                                 onClick={confirmReassign}
                                 disabled={!targetTeam}
-                                className="flex-1 px-4 py-2.5 bg-indigo-500 text-white rounded-lg font-medium disabled:opacity-50"
+                                className="btn btn-primary flex-1 disabled:opacity-50"
                             >
                                 Reassign
                             </button>
@@ -235,7 +233,7 @@ export default function AdminHierarchyPage() {
 
 function HierarchySkeleton() {
     return (
-        <div className="mx-auto max-w-[1360px] space-y-6 animate-pulse">
+        <div className="max-w-[90rem] space-y-6 animate-pulse">
             <div className="space-y-2">
                 <div className="h-7 w-56 bg-slate-200 dark:bg-slate-800 rounded"></div>
                 <div className="h-4 w-48 bg-slate-200 dark:bg-slate-800 rounded"></div>

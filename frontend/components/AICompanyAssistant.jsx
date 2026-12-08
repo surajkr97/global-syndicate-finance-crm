@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import api, { getActiveTeamId } from '../services/api';
-import { Send, Loader2, Sparkles, CheckCircle2, Circle, Wrench } from 'lucide-react';
+import { Send, Loader2, CheckCircle2, Circle, Wrench } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
 const DEFAULT_PARAMS = {
@@ -294,7 +294,7 @@ function recentForApi(messages) {
 function AgentProcessingCard({ phase }) {
   const phaseLabel = AGENT_PHASES[Math.min(phase, AGENT_PHASES.length - 1)]?.label ?? '';
   return (
-    <div className="rounded-md border border-accent/25 bg-accent/5 p-3 sm:p-4 space-y-2 sm:space-y-3">
+    <div className="space-y-2 sm:space-y-3">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-primary">
         <Loader2 className="animate-spin text-accent shrink-0" size={16} aria-hidden />
         <span>Working on your request</span>
@@ -303,7 +303,7 @@ function AgentProcessingCard({ phase }) {
         </span>
       </div>
       <p className="text-[11px] text-muted leading-snug">
-        The server is calling the AI and may run tools. This usually takes a few seconds; you can keep typing your next idea below once the reply appears.
+        This usually takes a few seconds.
       </p>
       <ul className="space-y-2.5 text-xs text-secondary">
         {AGENT_PHASES.map((p, i) => {
@@ -312,7 +312,7 @@ function AgentProcessingCard({ phase }) {
           return (
             <li key={p.key} className="flex items-start gap-2.5">
               {done ? (
-                <CheckCircle2 className="text-emerald-500 dark:text-emerald-400 shrink-0 mt-0.5" size={15} aria-hidden />
+                <CheckCircle2 className="text-success shrink-0 mt-0.5" size={15} aria-hidden />
               ) : active ? (
                 <Loader2 className="animate-spin text-accent shrink-0 mt-0.5" size={15} aria-hidden />
               ) : (
@@ -418,10 +418,10 @@ function ToolRunBlock({ action }) {
       <div className="flex flex-wrap items-center gap-2 px-3 py-2 border-b border-border/60 bg-surface-elevated/40">
         <Wrench size={13} className="text-muted shrink-0" aria-hidden />
         <span className="text-[13px] font-semibold text-primary">{displayName}</span>
-        <code className="text-[10px] text-muted font-mono hidden sm:inline">({name})</code>
+        <code className="text-[11px] text-muted font-mono hidden sm:inline">({name})</code>
         {outcome.badge ? (
           <span
-            className={`text-[10px] font-semibold uppercase ml-auto ${
+            className={`text-[11px] font-semibold ml-auto ${
               issue
                 ? 'text-red-600 dark:text-red-400'
                 : skipped || preview
@@ -463,19 +463,19 @@ function ToolRunBlock({ action }) {
       ) : null}
 
       <details className="border-t border-border/50 bg-page/40">
-        <summary className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-muted cursor-pointer hover:bg-surface-elevated/30">
-          Technical details (JSON)
+        <summary className="px-3 py-2 text-[12px] font-medium text-muted cursor-pointer hover:bg-surface-elevated/30">
+          Show raw data
         </summary>
         <div className="grid sm:grid-cols-2 gap-0 divide-y sm:divide-y-0 sm:divide-x divide-border/50 px-0 pb-2">
           <div className="p-2.5 min-w-0">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-muted mb-1">Parameters</div>
-            <pre className="text-[10px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
+            <div className="text-[12px] font-medium text-muted mb-1">Parameters</div>
+            <pre className="text-[11px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
               {params && Object.keys(params).length ? JSON.stringify(params, null, 2) : '{}'}
             </pre>
           </div>
           <div className="p-2.5 min-w-0">
-            <div className="text-[9px] font-bold uppercase tracking-wider text-muted mb-1">Raw result</div>
-            <pre className="text-[10px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
+            <div className="text-[12px] font-medium text-muted mb-1">Raw result</div>
+            <pre className="text-[11px] text-secondary font-mono whitespace-pre-wrap break-all max-h-40 overflow-y-auto leading-relaxed">
               {result !== undefined && result !== null ? JSON.stringify(result, null, 2) : '—'}
             </pre>
           </div>
@@ -494,7 +494,7 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
-      text: 'Ask anything about revenue, pipeline, and company status. MD/Manager can also execute team and ledger commands.',
+      text: 'Ask about revenue, deals and how the company is doing. Managers and the MD can also ask for teams and ledgers to be set up.',
     },
   ]);
   const [paramsMeta, setParamsMeta] = useState(null);
@@ -638,37 +638,34 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
           ? raw
           : Array.isArray(raw)
             ? raw.map((x) => (typeof x === 'object' && x?.msg ? x.msg : String(x))).join('; ')
-            : e?.message || 'Request failed';
+            : e?.message || 'The assistant did not respond. Try again in a moment.';
       setError(detail);
-      setMessages((m) => [...m, { role: 'assistant', text: `I couldn't run that: ${detail}` }]);
+      setMessages((m) => [...m, { role: 'assistant', text: `That did not run. ${detail}` }]);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-3xl w-full space-y-4">
-      <div className="flex items-center gap-2">
-        <Sparkles className="text-accent" size={18} />
-        <h1 className="text-lg font-bold text-primary">{title}</h1>
-      </div>
+    <div className="w-full max-w-4xl">
+      <h2 className="sr-only">{title}</h2>
 
-      <div className="rounded-lg border border-border bg-surface shadow-sm flex flex-col max-h-[min(72vh,640px)] min-h-[320px]">
+      <div className="panel flex flex-col max-h-[min(72vh,680px)] min-h-[360px]">
         <div
           ref={scrollRef}
-          className="flex-1 min-h-0 overflow-y-auto p-4 space-y-3 scroll-smooth"
+          className="flex-1 min-h-0 overflow-y-auto p-5 space-y-5"
         >
           {messages.map((m, idx) => (
             <div
               key={idx}
-              className={`p-3 rounded-md border text-sm ${
+              className={`text-sm ${
                 m.role === 'user'
-                  ? 'bg-surface-elevated/30 border-border text-primary'
-                  : 'bg-page border-border/60 text-secondary'
+                  ? 'ml-auto max-w-[85%] rounded-[10px] bg-surface-elevated px-4 py-3 text-primary'
+                  : 'max-w-[92%] px-1 text-secondary'
               }`}
             >
-              <div className="text-[10px] font-black uppercase tracking-widest text-muted mb-1">
-                {m.role === 'user' ? 'You' : 'AI'}
+              <div className="text-[13px] font-medium text-muted mb-1">
+                {m.role === 'user' ? 'You' : 'Assistant'}
               </div>
               {m.role === 'user' ? (
                 <div className="whitespace-pre-wrap text-primary">{m.text}</div>
@@ -677,15 +674,15 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
                   <div className="whitespace-pre-wrap text-primary">{m.text}</div>
                   {m.executedActions && m.executedActions.length > 0 ? (
                     <details className="rounded-md border border-border/80 bg-surface-elevated/20 overflow-hidden">
-                      <summary className="cursor-pointer px-3 py-2 text-[10px] font-black uppercase tracking-widest text-muted hover:bg-surface-elevated/35 transition-colors flex flex-wrap items-center gap-2 marker:text-muted">
+                      <summary className="cursor-pointer px-3 py-2 text-[13px] font-medium text-muted hover:bg-surface-elevated transition-colors flex flex-wrap items-center gap-2 marker:text-muted">
                         <Wrench size={14} className="shrink-0" aria-hidden />
                         <span className="text-left">
                           Supporting data
-                          <span className="block text-[9px] font-normal normal-case tracking-normal text-muted/90 mt-0.5">
-                            Plain-language summaries — expand for raw JSON
+                          <span className="block text-[11px] font-normal normal-case tracking-normal text-muted/90 mt-0.5">
+                            Open to see what was checked
                           </span>
                         </span>
-                        <span className="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[10px] font-bold normal-case tracking-normal ml-auto">
+                        <span className="rounded-full bg-accent/15 text-accent px-2 py-0.5 text-[12px] font-medium ml-auto">
                           {m.executedActions.length} step{m.executedActions.length === 1 ? '' : 's'}
                         </span>
                       </summary>
@@ -705,7 +702,7 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
 
         {loading ? (
           <div
-            className="shrink-0 border-t border-accent/20 bg-accent/5 px-4 py-3"
+            className="shrink-0 border-t border-border bg-surface-elevated px-5 py-3"
             aria-live="polite"
             aria-busy="true"
           >
@@ -716,7 +713,7 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
         <div className="shrink-0 border-t border-border p-3">
           {error && (
             <div className="mb-2 space-y-2">
-              <div className="text-xs font-bold text-error">{error}</div>
+              <div role="alert" className="text-[13px] text-error">{error}</div>
               {isAiProviderMissingError(error) && (
                 <div className="rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-secondary leading-relaxed">
                   <strong className="text-primary">This is a server configuration issue.</strong> OpenAI or Gemini API
@@ -731,8 +728,8 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
           )}
           {loading ? (
             <p className="mb-2 text-[11px] text-muted flex items-center gap-2">
-              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-accent animate-pulse shrink-0" aria-hidden />
-              Status updates appear in the panel directly above. Scroll the transcript if you need to re-read earlier turns.
+              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden />
+              Progress is shown above. You can scroll up to re-read earlier answers.
             </p>
           ) : null}
           <label className="mb-2 flex items-center gap-2 text-xs text-secondary cursor-pointer w-fit">
@@ -763,15 +760,18 @@ export default function AICompanyAssistant({ title = 'Company AI Assistant' }) {
                       ? 'Try: "List teams" or "Create a task for Alex due Friday"'
                       : 'Try: "What is today revenue and current business snapshot?"'
               }
-              className="flex-1 min-h-[44px] max-h-32 resize-y rounded-md border border-border bg-surface px-3 py-2 text-sm text-primary placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-accent"
+              className="input flex-1 min-h-[44px]"
+              rows={2}
+              aria-label="Your question"
             />
             <button
               type="button"
               onClick={send}
               disabled={loading}
-              className="h-auto p-4 my-2 rounded-full bg-accent text-white font-bold text-sm hover:opacity-90 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
+              className="btn btn-primary self-end disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              {loading ? <Loader2 className="animate-spin" size={16} /> : <Send size={16} />}
+              {loading ? <Loader2 className="animate-spin" size={16} aria-hidden /> : <Send size={16} aria-hidden />}
+              {loading ? 'Working…' : 'Send'}
             </button>
           </div>
         </div>

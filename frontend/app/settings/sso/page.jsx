@@ -95,47 +95,48 @@ export default function SamlSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">SAML SSO</h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">SAML SSO</h1>
           <p className="text-sm text-slate-500 mt-1">
             Company IdP login for existing users. Paste ACS URL and SP entity ID into your IdP.
           </p>
         </div>
-      </div>
-      <div className="max-w-4xl mx-auto px-8">
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
-          <form onSubmit={onSubmit} className="space-y-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-6">
-            {error && <p className="text-sm text-red-600">{error}</p>}
+          <form onSubmit={onSubmit} className="panel p-5 space-y-4">
+            {error && <p className="text-sm text-error">{error}</p>}
             <div className="text-sm space-y-1">
-              <p><span className="text-slate-500">Company code</span> <span className="font-mono">{form.company_code || '—'}</span></p>
+              <p><span className="text-slate-500">Company code</span> <span className="font-medium text-primary">{form.company_code || '—'}</span></p>
               <p><span className="text-slate-500">ACS URL</span> <span className="font-mono break-all">{form.acs_url || '—'}</span></p>
               <p><span className="text-slate-500">SP entity ID</span> <span className="font-mono break-all">{form.sp_entity_id || '—'}</span></p>
             </div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               IdP entity ID
               <input name="idp_entity_id" value={form.idp_entity_id} onChange={onChange} required
-                className="mt-1 w-full border border-slate-200 dark:border-slate-600 rounded-md px-3 py-2 text-sm bg-transparent" />
+                className="input mt-1 w-full" />
             </label>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               IdP SSO URL
               <input name="idp_sso_url" value={form.idp_sso_url} onChange={onChange} required
-                className="mt-1 w-full border border-slate-200 dark:border-slate-600 rounded-md px-3 py-2 text-sm bg-transparent" />
+                className="input mt-1 w-full" />
             </label>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-200">
               IdP certificate (PEM){form.certificate_set ? ' — already saved; paste to replace' : ''}
               <textarea name="idp_certificate_pem" value={form.idp_certificate_pem} onChange={onChange} rows={6}
-                className="mt-1 w-full border border-slate-200 dark:border-slate-600 rounded-md px-3 py-2 text-sm font-mono bg-transparent" />
+                className="input mt-1 w-full font-mono" />
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" name="enabled" checked={form.enabled} onChange={onChange} />
               Enable SAML login
             </label>
             <button type="submit" disabled={saving}
-              className="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded-md disabled:opacity-50">
+              className="btn btn-primary disabled:opacity-50">
               {saving ? 'Saving…' : 'Save'}
             </button>
           </form>

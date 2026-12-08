@@ -90,25 +90,26 @@ export default function EinvoiceSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-4xl mx-auto">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
           <p className="text-xs text-slate-400 mb-1">
-            <Link href="/settings" className="hover:underline">Settings</Link>
+            <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
             {' / E-invoice'}
           </p>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">GST e-invoice (IRN)</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <h1 className="page-title">GST e-invoice (IRN)</h1>
+          <p className="page-subtitle">
             NIC/IRP or GSP credentials. Without them, Generate IRN stays on the local stub.
           </p>
         </div>
-      </div>
-      <div className="max-w-4xl mx-auto px-8">
-        {error && <p className="text-sm text-red-600 mb-4">{error}</p>}
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <p className="text-sm text-error mb-4">{error}</p>}
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
-          <form onSubmit={save} className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-3">
+          <form onSubmit={save} className="panel p-5 space-y-3">
             <div className="flex items-center gap-2 text-xs">
               <span className={`px-2 py-0.5 rounded font-semibold ${live ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>
                 {live ? 'Live' : 'Stub'}
@@ -121,7 +122,7 @@ export default function EinvoiceSettingsPage() {
                 value={baseUrl}
                 onChange={(e) => setBaseUrl(e.target.value)}
                 placeholder="https://…"
-                className="mt-1 w-full px-2 py-1.5 border rounded text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-600"
+                className="input mt-1 w-full"
               />
             </label>
             <label className="block text-xs">
@@ -129,7 +130,7 @@ export default function EinvoiceSettingsPage() {
               <input
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                className="mt-1 w-full px-2 py-1.5 border rounded text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-600"
+                className="input mt-1 w-full"
               />
             </label>
             <label className="block text-xs">
@@ -139,7 +140,7 @@ export default function EinvoiceSettingsPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={passwordSet ? 'unchanged' : ''}
-                className="mt-1 w-full px-2 py-1.5 border rounded text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-600"
+                className="input mt-1 w-full"
               />
             </label>
             <label className="block text-xs">
@@ -147,7 +148,7 @@ export default function EinvoiceSettingsPage() {
               <input
                 value={clientId}
                 onChange={(e) => setClientId(e.target.value)}
-                className="mt-1 w-full px-2 py-1.5 border rounded text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-600"
+                className="input mt-1 w-full"
               />
             </label>
             <label className="block text-xs">
@@ -157,10 +158,10 @@ export default function EinvoiceSettingsPage() {
                 value={clientSecret}
                 onChange={(e) => setClientSecret(e.target.value)}
                 placeholder={clientSecretSet ? 'unchanged' : ''}
-                className="mt-1 w-full px-2 py-1.5 border rounded text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-600"
+                className="input mt-1 w-full"
               />
             </label>
-            <button type="submit" disabled={saving} className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white text-xs rounded-lg disabled:opacity-50">
+            <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">
               <FileText size={12} />
               {saving ? 'Saving…' : 'Save'}
             </button>

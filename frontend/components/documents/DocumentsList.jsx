@@ -82,7 +82,7 @@ export default function DocumentsList({ entityType, entityId, canUpload = true, 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Documents</h2>
+        <h2 className="text-xs font-bold text-slate-500 ">Documents</h2>
         {canUpload && (
           <div>
             <input 
@@ -109,7 +109,7 @@ export default function DocumentsList({ entityType, entityId, canUpload = true, 
         ) : documents.length === 0 ? (
           <div className="text-center py-6 px-4 bg-slate-50 dark:bg-slate-700/30 rounded-lg border border-dashed border-slate-200 dark:border-slate-700">
             <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">No documents uploaded</p>
-            <p className="text-[10px] text-slate-400">Supported files: PDF, Images, Docs</p>
+            <p className="text-[11px] text-slate-400">Supported files: PDF, Images, Docs</p>
           </div>
         ) : (
           documents.map(doc => {
@@ -123,7 +123,7 @@ export default function DocumentsList({ entityType, entityId, canUpload = true, 
                     <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate cursor-pointer hover:text-blue-600 transition-colors" onClick={() => handleDownload(doc.id, doc.filename)} title={doc.filename}>
                       {doc.filename}
                     </p>
-                    <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400">
+                    <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-400">
                       <span className="truncate max-w-[80px]" title={doc.uploaded_by_name}>{doc.uploaded_by_name}</span>
                       <span>•</span>
                       <span>{doc.created_at ? formatDistanceToNow(parseISO(doc.created_at), { addSuffix: true }) : ''}</span>

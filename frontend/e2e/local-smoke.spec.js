@@ -45,7 +45,7 @@ test.describe('Local dev stack (external servers)', () => {
 
     if (path.startsWith('/md/')) {
       await page.goto('/md/teams');
-      await expect(page.getByRole('heading', { name: 'Teams Overview' })).toBeVisible({ timeout: 20000 });
+      await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible({ timeout: 20000 });
       await page.goto('/md/revenue');
       await expect(page.getByText(/unable to load|please retry/i)).toHaveCount(0);
     } else if (path.startsWith('/sales/')) {

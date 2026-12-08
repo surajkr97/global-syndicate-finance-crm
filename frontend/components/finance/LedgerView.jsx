@@ -1,22 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import {
-    Table,
-    Plus,
-    Download,
-    Filter,
-    Search,
-    MoreHorizontal,
-    Edit2,
-    Trash2,
-    Lock
-} from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Plus, Download, Edit2, Trash2, Lock } from 'lucide-react';
+import { useT } from '../../contexts/LocaleContext';
+import SearchBox from '../ui/SearchBox';
 import { financeService } from '../../services/financeService';
 import LedgerEntryModal from './LedgerEntryModal';
 
 export default function LedgerView({ data }) {
+    const t = useT();
     const { ledger, ledger_name, can_edit, columns, rows: initialRows } = data;
     const [rows, setRows] = useState(initialRows);
     const [searchQuery, setSearchQuery] = useState('');
@@ -44,14 +36,14 @@ export default function LedgerView({ data }) {
     };
 
     const handleDelete = async (rowId) => {
-        if (!confirm("Are you sure you want to delete this entry?")) return;
+        if (!confirm(t("Delete this entry?"))) return;
 
         try {
             await financeService.deleteEntry(ledger, rowId);
             setRows(prev => prev.filter(r => r.id !== rowId));
         } catch (error) {
             console.error("Failed to delete entry", error);
-            alert("Failed to delete entry");
+            alert(t("The entry could not be deleted."));
         }
     };
 
@@ -70,129 +62,102 @@ export default function LedgerView({ data }) {
             setIsModalOpen(false);
         } catch (error) {
             console.error("Failed to save entry", error);
-            alert("Failed to save entry. Please try again.");
+            alert(t("The entry could not be saved. Try again."));
         } finally {
             setIsSaving(false);
         }
     };
 
     return (
-        <div className="flex flex-col h-full bg-white dark:bg-slate-900 overflow-hidden">
-            {/* Header Toolbar - Compact & Solid */}
-            <div className="flex items-center justify-between px-6 py-3 border-b border-border bg-white dark:bg-slate-900 shrink-0">
-                <div className="flex items-center gap-4">
-                    <h1 className="text-lg font-bold text-primary tracking-tight">{ledger_name || 'Ledger'}</h1>
-                    {!can_edit && (
-                        <div className="flex items-center gap-1.5 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-muted bg-surface-elevated border border-border rounded">
-                            <Lock size={12} /> Read Only
-                        </div>
-                    )}
+        <div className="flex h-full min-h-[calc(100vh-56px)] flex-col overflow-hidden bg-page">
+            <div className="page-header shrink-0">
+                <div className="min-w-0">
+                    <h1 className="page-title">{ledger_name || t('Ledger')}</h1>
+                    <p className="page-subtitle">
+                        {filteredRows.length} {filteredRows.length === 1 ? t('entry') : t('entries')}
+                        {!can_edit && (
+                            <span className="ml-3 inline-flex items-center gap-1 text-muted"><Lock size={12} aria-hidden="true" /> {t('View only')}</span>
+                        )}
+                    </p>
                 </div>
-
-                <div className="flex items-center gap-2">
-                    <div className="relative group">
-                        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-accent transition-colors" size={14} />
-                        <input
-                            type="text"
-                            placeholder="Search..."
-                            className="pl-8 pr-3 py-1.5 text-[13px] bg-surface-elevated border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-accent focus:border-accent w-48 transition-all"
-                            value={searchQuery}
-                            onChange={(e) => setSearchQuery(e.target.value)}
-                        />
-                    </div>
-
-                    <button className="flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium text-secondary hover:bg-surface-elevated border border-border rounded-md transition-colors">
-                        <Download size={14} /> Export
+                <div className="flex flex-wrap items-center gap-2">
+                    <SearchBox value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={t('Search this ledger')} className="w-56" />
+                    <button type="button" className="btn btn-secondary">
+                        <Download size={14} aria-hidden="true" /> {t('Export')}
                     </button>
-
                     {can_edit && (
-                        <button
-                            onClick={handleAdd}
-                            className="flex items-center gap-1.5 px-3 py-1.5 text-[13px] font-semibold text-white bg-accent hover:bg-accent-hover rounded-md shadow-sm transition-all"
-                        >
-                            <Plus size={14} strokeWidth={2.5} /> Add Entry
+                        <button type="button" onClick={handleAdd} className="btn btn-primary">
+                            <Plus size={14} aria-hidden="true" /> {t('Add entry')}
                         </button>
                     )}
                 </div>
             </div>
 
-            {/* Excel-style Table Grid - High Density */}
-            <div className="flex-1 overflow-auto bg-page">
-                <table className="w-full text-left border-separate border-spacing-0">
-                    <thead className="sticky top-0 z-20 shadow-[0_1px_0_0_rgba(0,0,0,0.05)] dark:shadow-[0_1px_0_0_rgba(255,255,255,0.05)]">
-                        <tr className="bg-white dark:bg-slate-900">
-                            {columns.map((col, idx) => (
-                                <th
-                                    key={idx}
-                                    className="px-4 py-2 text-[11px] font-bold text-muted uppercase tracking-wider border-b border-border border-r border-border/50 last:border-r-0 select-none whitespace-nowrap"
-                                    style={{ width: col.width || 'auto' }}
-                                >
-                                    {col.label || col}
-                                </th>
-                            ))}
-                            {can_edit && (
-                                <th className="px-4 py-2 text-[11px] font-bold text-muted uppercase tracking-wider border-b border-border w-16 text-center">
-                                    Actions
-                                </th>
-                            )}
-                        </tr>
-                    </thead>
-                    <tbody className="bg-white dark:bg-slate-900 divide-y divide-border/50">
-                        {filteredRows.length > 0 ? (
-                            filteredRows.map((row, rIdx) => (
-                                <tr
-                                    key={row.id || rIdx}
-                                    className="hover:bg-slate-50 dark:hover:bg-slate-800/40 even:bg-slate-50/30 dark:even:bg-slate-800/10 transition-colors group"
-                                >
-                                    {columns.map((col, cIdx) => (
-                                        <td
-                                            key={cIdx}
-                                            className={`px-4 py-1.5 text-[13px] text-secondary border-r border-border/30 last:border-r-0 truncate max-w-xs tabular-nums ${col.className || ''}`}
-                                        >
-                                            {row[col.key] || row[col]}
-                                        </td>
-                                    ))}
-                                    {can_edit && (
-                                        <td className="px-2 py-1.5 text-center whitespace-nowrap border-border/30">
-                                            <div className="opacity-0 group-hover:opacity-100 flex items-center justify-center gap-1.5 transition-opacity">
-                                                <button
-                                                    onClick={() => handleEdit(row)}
-                                                    className="p-1 text-muted hover:text-accent rounded hover:bg-accent/10 transition-colors"
-                                                >
-                                                    <Edit2 size={13} />
-                                                </button>
-                                                <button
-                                                    onClick={() => handleDelete(row.id)}
-                                                    className="p-1 text-muted hover:text-error rounded hover:bg-error/10 transition-colors"
-                                                >
-                                                    <Trash2 size={13} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    )}
-                                </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td colSpan={columns.length + (can_edit ? 1 : 0)} className="px-4 py-10 text-center text-muted italic text-[13px]">
-                                    No records found in this ledger.
-                                </td>
+            <div className="page-body min-h-0 w-full flex-1">
+                <div className="panel max-h-[calc(100vh-14rem)] overflow-auto">
+                    <table className="w-full border-separate border-spacing-0 text-left">
+                        <thead className="sticky top-0 z-20">
+                            <tr className="bg-surface-elevated">
+                                {columns.map((col, idx) => (
+                                    <th
+                                        key={idx}
+                                        className="h-10 select-none whitespace-nowrap border-b border-border px-4 text-[13px] font-normal text-muted"
+                                        style={{ width: col.width || 'auto' }}
+                                    >
+                                        {col.label || col}
+                                    </th>
+                                ))}
+                                {can_edit && (
+                                    <th className="h-10 w-20 border-b border-border px-4 text-right text-[13px] font-normal text-muted">
+                                        <span className="sr-only">{t('Actions')}</span>
+                                    </th>
+                                )}
                             </tr>
-                        )}
-                    </tbody>
-                </table>
-            </div>
-
-            {/* Status Footer - Minimalist */}
-            <div className="px-6 py-1.5 border-t border-border bg-white dark:bg-slate-900 text-[11px] font-medium text-muted flex justify-between items-center shrink-0">
-                <div className="flex items-center gap-4">
-                    <span>{filteredRows.length} records found</span>
-                    <span className="w-1 h-1 bg-border rounded-full" />
-                    <span>Scanned in 12ms</span>
-                </div>
-                <div className="flex items-center gap-2">
-                    <div className={`w-1.5 h-1.5 rounded-full ${can_edit ? 'bg-success' : 'bg-warning'}`} />
-                    <span className="uppercase tracking-wider">{can_edit ? 'Full Access' : 'View Only'}</span>
+                        </thead>
+                        <tbody>
+                            {filteredRows.length > 0 ? (
+                                filteredRows.map((row, rIdx) => (
+                                    <tr key={row.id || rIdx} className="group h-[52px] hover:bg-surface-elevated">
+                                        {columns.map((col, cIdx) => (
+                                            <td
+                                                key={cIdx}
+                                                className={`max-w-xs truncate border-b border-border-subtle px-4 text-[14px] text-primary tabular-nums ${col.className || ''}`}
+                                            >
+                                                {row[col.key] || row[col]}
+                                            </td>
+                                        ))}
+                                        {can_edit && (
+                                            <td className="whitespace-nowrap border-b border-border-subtle px-3 text-right">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleEdit(row)}
+                                                    aria-label={t('Edit entry')}
+                                                    className="rounded p-1.5 text-muted hover:bg-surface hover:text-accent"
+                                                >
+                                                    <Edit2 size={14} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDelete(row.id)}
+                                                    aria-label={t('Delete entry')}
+                                                    className="rounded p-1.5 text-muted hover:bg-surface hover:text-error"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            </td>
+                                        )}
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan={columns.length + (can_edit ? 1 : 0)} className="px-4 py-14 text-center">
+                                        <p className="text-[15px] font-medium text-primary">{rows.length === 0 ? t('No entries yet') : t('No entries match')}</p>
+                                        <p className="mt-1 text-[14px] text-muted">{rows.length === 0 ? (can_edit ? t('Choose Add entry to record the first one.') : t('Nothing has been recorded in this ledger.')) : t('Try a different search.')}</p>
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
                 </div>
             </div>
 

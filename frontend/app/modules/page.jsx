@@ -26,18 +26,16 @@ export default function CustomModulesIndexPage() {
   }, []);
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
-            <Layers size={18} />
-            Custom modules
-          </h1>
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <h1 className="page-title">Custom modules</h1>
         </div>
-      </div>
-      <div className="max-w-3xl mx-auto px-8">
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
         {loading && <p className="text-sm text-slate-500">Loading…</p>}
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-error">{error}</p>}
         {!loading && !error && items.length === 0 && (
           <p className="text-sm text-slate-500">No custom modules yet. Admins can create them in Settings.</p>
         )}

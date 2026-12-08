@@ -128,22 +128,22 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
   };
 
   const inputClass =
-    'w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900 text-slate-900 dark:text-white';
+    'input';
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5 space-y-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide">Meetings & calls</h2>
+    <div className="panel px-5 py-4 space-y-5">
+      <h2 className="text-[16px] font-semibold text-primary">Meetings & calls</h2>
 
       {!hideHistory && loading && (
-        <p className="text-xs text-slate-400 flex items-center gap-2">
+        <p className="text-[13px] text-muted flex items-center gap-2">
           <Loader2 size={12} className="animate-spin" /> Loading activity…
         </p>
       )}
 
-      {error && <p className="text-xs text-red-600">{typeof error === 'string' ? error : 'Something went wrong'}</p>}
+      {error && <p className="text-[13px] text-error">{typeof error === 'string' ? error : 'Something went wrong'}</p>}
 
       <form onSubmit={handleCall} className="space-y-2">
-        <p className="text-[10px] font-bold text-slate-400 uppercase">Log call</p>
+        <p className="text-[14px] font-medium text-primary">Log call</p>
         <label className="block">
           <span className="sr-only">Direction</span>
           <select
@@ -190,24 +190,24 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
         <button
           type="submit"
           disabled={saving || !parentId}
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium rounded-lg disabled:opacity-50"
+          className="btn btn-primary disabled:opacity-50"
         >
           <Phone size={12} />
           {saving ? 'Saving…' : 'Log call'}
         </button>
       </form>
 
-      <form onSubmit={handleMeeting} className="space-y-2 pt-3 border-t border-slate-100 dark:border-slate-700/50">
-        <p className="text-[10px] font-bold text-slate-400 uppercase">Schedule meeting</p>
+      <form onSubmit={handleMeeting} className="space-y-2 pt-3 border-t border-border-subtle">
+        <p className="text-[14px] font-medium text-primary">Schedule meeting</p>
         {calendar && !calendar.connected && (
-          <p className="text-xs text-slate-500">
+          <p className="text-[13px] text-muted">
             Saves in CRM only.{' '}
             <Link href="/settings/calendar" className="underline">Connect Google or Outlook</Link>
             {' '}to push site visits to your calendar.
           </p>
         )}
         {calendar?.connected && (
-          <p className="text-xs text-slate-500">Also creating an event on {calendar.email}</p>
+          <p className="text-[13px] text-muted">Also creating an event on {calendar.email}</p>
         )}
         <label className="block">
           <span className="sr-only">Subject</span>
@@ -245,7 +245,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
         <button
           type="submit"
           disabled={saving || !parentId}
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium rounded-lg disabled:opacity-50"
+          className="btn btn-primary disabled:opacity-50"
         >
           <Calendar size={12} />
           {saving ? 'Saving…' : 'Schedule meeting'}
@@ -253,13 +253,13 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
       </form>
 
       {!hideHistory && !loading && meetings.length === 0 && calls.length === 0 && !error && (
-        <p className="text-xs text-slate-400 text-center py-2 italic">No meetings or calls yet.</p>
+        <p className="text-[13px] text-muted text-center py-2">No meetings or calls yet.</p>
       )}
 
       {!hideHistory && !loading && (meetings.length > 0 || calls.length > 0) && (
-        <ul className="space-y-2 pt-2 border-t border-slate-100 dark:border-slate-700/50">
+        <ul className="space-y-2 pt-2 border-t border-border-subtle">
           {calls.map((c) => (
-            <li key={`call-${c.id}`} className="text-xs text-slate-600 dark:text-slate-300 flex flex-wrap items-center gap-1.5">
+            <li key={`call-${c.id}`} className="text-[13px] text-secondary flex flex-wrap items-center gap-1.5">
               <span className="font-medium capitalize">{c.direction} call</span>
               {c.duration_seconds != null ? ` · ${c.duration_seconds}s` : ''}
               {c.outcome ? ` · ${c.outcome}` : ''}
@@ -268,7 +268,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
             </li>
           ))}
           {meetings.map((m) => (
-            <li key={`meeting-${m.id}`} className="text-xs text-slate-600 dark:text-slate-300">
+            <li key={`meeting-${m.id}`} className="text-[13px] text-secondary">
               <span className="font-medium">{m.subject}</span>
               {` · ${m.status}`}
               {m.calendar_synced ? ' · on calendar' : ''}

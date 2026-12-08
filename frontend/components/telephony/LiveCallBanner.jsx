@@ -60,8 +60,7 @@ export default function LiveCallBanner() {
   return (
     <div className="fixed bottom-6 right-6 z-[60] flex flex-col-reverse gap-3 w-[340px] max-w-[calc(100vw-2rem)]" aria-live="polite">
       {visible.map((c) => {
-        const dept = c.department === 'sales' ? t('Sales') : c.department === 'support' ? t('Support') : null;
-        const title = dept ? `${t('Incoming call')} · ${dept}` : `${t('Incoming call')} · ${t('choosing option')}`;
+        const dept = c.department === 'sales' ? t('Sales') : c.department === 'support' ? t('Support') : t('choosing option');
         const name = c.lead_name || c.client_name || t('Unknown caller');
         const href = c.lead_id
           ? `${leadsHomePath(pathname)}/${c.lead_id}`
@@ -69,32 +68,34 @@ export default function LiveCallBanner() {
             ? `${clientsHomePath(pathname)}/${c.client_id}`
             : null;
         return (
-          <div key={c.id} className="bg-surface border border-border rounded-md shadow-lg p-3">
-            <div className="flex items-start gap-3">
-              <span className="relative flex h-10 w-10 shrink-0 items-center justify-center">
-                <span className="absolute inset-0 rounded-full bg-info opacity-25 animate-ping" />
-                <span className="badge-info relative flex h-10 w-10 items-center justify-center rounded-full">
-                  <Phone size={16} />
+          <div key={c.id} className="bg-ink text-white rounded-xl shadow-pop p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="flex items-center gap-2 text-[13px] font-medium !text-white/75">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="absolute inset-0 rounded-full bg-brass-400 opacity-60 animate-ping" />
+                  <span className="relative h-2.5 w-2.5 rounded-full bg-brass-400" />
                 </span>
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-medium text-info">{title}</p>
-                <p className="text-sm font-semibold text-primary truncate">{name}</p>
-                <p className="font-mono text-[12px] text-muted">{c.from_phone}</p>
-                {c.lead_id && (c.lead_status || c.lead_source) && (
-                  <p className="text-[12px] text-secondary mt-1">
-                    {[c.lead_status, c.lead_source].filter(Boolean).join(' · ')}
-                  </p>
-                )}
-                {c.lead_note && (
-                  <p className="text-[12px] text-muted truncate" title={c.lead_note}>{c.lead_note}</p>
-                )}
-              </div>
+                <Phone size={14} aria-hidden="true" />
+                {t('Incoming call')}
+              </p>
+              <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[12px] font-medium text-white/90 first-letter:uppercase">{dept}</span>
             </div>
-            <div className="mt-3 flex justify-end gap-2">
-              <button type="button" onClick={() => dismiss(c.id)} className="btn btn-ghost">{t('Dismiss')}</button>
+            <div className="mt-3 min-w-0">
+              <p className="text-[22px] font-semibold leading-tight truncate !text-white" style={{ fontStretch: '92%' }}>{name}</p>
+              <p className="mt-0.5 text-[15px] !text-white/70 tabular-nums">{c.from_phone}</p>
+              {c.lead_id && (c.lead_status || c.lead_source) && (
+                <p className="mt-2 text-[13px] !text-white/85">
+                  {[c.lead_status, c.lead_source].filter(Boolean).join(', ')}
+                </p>
+              )}
+              {c.lead_note && (
+                <p className="mt-0.5 text-[13px] !text-white/60 truncate" title={c.lead_note}>{c.lead_note}</p>
+              )}
+            </div>
+            <div className="mt-4 flex justify-end gap-2">
+              <button type="button" onClick={() => dismiss(c.id)} className="h-9 px-3.5 rounded-md text-[14px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors">{t('Dismiss')}</button>
               {href && (
-                <Link href={href} className="btn btn-primary">
+                <Link href={href} className="inline-flex h-9 items-center px-4 rounded-md bg-white text-ink hover:bg-white/90 hover:text-ink text-[14px] font-semibold transition-colors">
                   {c.lead_id ? t('Open lead') : t('Open client')}
                 </Link>
               )}

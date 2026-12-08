@@ -121,11 +121,11 @@ def get_md_dashboard(
     stalled_leads = lead_q.filter(Lead.status.in_(WORKING_LEAD_STATUSES), Lead.created_at < d14_ago).count()
     ai_brief = []
     if overdue_inv_count > 0:
-        ai_brief.append({"id": 1, "title": "Revenue Risk", "summary": f"{overdue_inv_count} invoice(s) are overdue. Review immediately.", "link": "/md/invoices"})
+        ai_brief.append({"id": 1, "title": "Revenue Risk", "summary": "1 invoice is overdue" if overdue_inv_count == 1 else f"{overdue_inv_count} invoices are overdue", "link": "/md/invoices"})
     if stalled_leads > 0:
-        ai_brief.append({"id": 2, "title": "Pipeline Stagnation", "summary": f"{stalled_leads} lead(s) have been stalled for 14+ days.", "link": "/md/leads"})
+        ai_brief.append({"id": 2, "title": "Pipeline Stagnation", "summary": "1 lead has not moved in over 14 days" if stalled_leads == 1 else f"{stalled_leads} leads have not moved in over 14 days", "link": "/md/leads"})
     if not ai_brief:
-        ai_brief.append({"id": 1, "title": "All Clear", "summary": "No critical alerts. Pipeline and finances are healthy.", "link": "/md/dashboard"})
+        ai_brief.append({"id": 1, "title": "All Clear", "summary": "Nothing needs your attention right now", "link": "/md/dashboard"})
     
     return {
         "kpis": [

@@ -9,7 +9,8 @@ import { useNotification } from '../../contexts/NotificationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
 import Skeleton from '../shared/Skeleton';
-import { Plus, TrendingUp, Trophy, Upload, Undo2 } from 'lucide-react';
+import { Plus, Upload, Undo2 } from 'lucide-react';
+import Segmented from '../ui/Segmented';
 import CsvImportModal, { useImportUndo } from '../shared/CsvImportModal';
 
 function formatMoney(value) {
@@ -257,145 +258,113 @@ export default function DealsBoard() {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-56px)] bg-page">
         <div className="flex flex-col items-center gap-3">
-          <div className="text-[13px] text-error font-bold uppercase tracking-widest">{error}</div>
-          <button onClick={() => (pipelineId != null ? fetchBoard(pipelineId, view) : fetchPipelines())} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black uppercase tracking-tight">Retry</button>
+          <div className="text-[13px] text-error font-bold ">{error}</div>
+          <button onClick={() => (pipelineId != null ? fetchBoard(pipelineId, view) : fetchPipelines())} className="px-4 py-2 bg-accent hover:bg-accent-hover text-white rounded-md text-[11px] font-black tracking-tight">Retry</button>
         </div>
       </div>
     );
   }
 
+  const selectClass = 'h-9 text-[14px] bg-surface border border-border-strong rounded-md px-2.5 text-primary focus:outline-none focus:border-accent focus:ring-2 focus:ring-accent/20';
+
   return (
     <div className="min-h-[calc(100vh-56px)] bg-page flex flex-col">
-      <div className="bg-surface border-b border-border px-6 py-4">
-        <div className="max-w-[1400px] mx-auto flex items-center justify-between gap-4">
-          <div>
-                            <h1 className="page-title">{t('Deals')}</h1>
-            <p className="page-subtitle">
-              {selected?.name || board?.pipeline_name || 'Opportunities by stage'}
-            </p>
-          </div>
-          <div className="flex items-center gap-3 flex-wrap justify-end">
-            <div className="flex rounded-md border border-border overflow-hidden" role="group" aria-label="Deal view">
-              {[
-                { id: '', label: 'All' },
-                { id: 'due_today', label: 'Due today' },
-                { id: 'rotting', label: 'Rotting' },
-              ].map((opt) => (
-                <button
-                  key={opt.id || 'all'}
-                  type="button"
-                  onClick={() => setView(opt.id)}
-                  className={`px-2.5 py-1.5 text-[13px] font-medium ${
-                    view === opt.id ? 'bg-primary text-surface' : 'bg-surface text-secondary hover:bg-surface-elevated'
-                  }`}
-                >
-                  {t(opt.label)}
-                </button>
-              ))}
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">{t('Deals')}</h1>
+          <p className="page-subtitle">
+            {selected?.name || board?.pipeline_name || t('Deals by stage')}
+          </p>
+        </div>
+        <div className="flex items-stretch gap-6 flex-wrap justify-end">
+          <dl className="hidden sm:flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
+            <div className="px-5 py-2">
+              <dt className="text-[13px] text-muted">{t('Open forecast')}</dt>
+              <dd className="text-[20px] leading-tight font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{formatMoney(board?.open_forecast)}</dd>
             </div>
-            <label className="flex items-center gap-2">
-              <span className="sr-only">Saved views</span>
-              <select
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) applySavedFilter(e.target.value);
-                  e.target.value = '';
-                }}
-                className="text-[11px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-2 py-1.5 text-primary focus:outline-none focus:border-accent"
-              >
-                <option value="">{t('Saved views')}</option>
-                {savedFilters.map((f) => (
-                  <option key={f.id} value={f.id}>{f.name}</option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              onClick={handleSaveFilter}
-              disabled={savingFilter}
-              className="px-2.5 py-1.5 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary disabled:opacity-50"
-            >
-              {t('Save view')}
-            </button>
-            <label className="flex items-center gap-2">
-              <span className="sr-only">Pipeline</span>
-              <select
-                value={pipelineId ?? ''}
-                onChange={(e) => setPipelineId(Number(e.target.value))}
-                className="text-[11px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-2 py-1.5 text-primary focus:outline-none focus:border-accent"
-              >
-                {pipelines.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}{p.is_default ? ' (default)' : ''}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {canConfigure && pipelineId != null && selected && (
-              <label className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-tight text-primary">
-                <input
-                  type="checkbox"
-                  checked={Boolean(selected.blueprint_enabled)}
-                  onChange={(e) => handleBlueprintToggle(e.target.checked)}
-                  disabled={togglingBlueprint}
-                  className="rounded border-border"
-                />
-                {t('Enforce blueprint')}
-              </label>
-            )}
-            {canConfigure && (
-              <button
-                type="button"
-                onClick={handleNewPipeline}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[12px] font-bold uppercase tracking-tight text-primary hover:border-accent"
-              >
-                {t('New pipeline')}
-              </button>
-            )}
-            <div className="hidden sm:flex items-center gap-4 px-4 py-1.5 bg-surface-elevated/50 border border-border rounded-md shadow-inner">
-              <div className="flex items-center gap-1.5">
-                <TrendingUp size={14} strokeWidth={2.5} className="text-accent" />
-                <span className="text-[10px] font-black text-muted uppercase tracking-widest">{t('Open Forecast')}</span>
-                <span className="text-[12px] font-bold text-primary tabular-nums">{formatMoney(board?.open_forecast)}</span>
-              </div>
-              <div className="w-px h-4 bg-border" />
-              <div className="flex items-center gap-1.5">
-                <Trophy size={14} strokeWidth={2.5} className="text-success" />
-                <span className="text-[10px] font-black text-muted uppercase tracking-widest">{t('Won')}</span>
-                <span className="text-[12px] font-bold text-primary tabular-nums">{formatMoney(board?.won_value)}</span>
-              </div>
+            <div className="px-5 py-2">
+              <dt className="text-[13px] text-muted">{t('Won')}</dt>
+              <dd className="text-[20px] leading-tight font-semibold text-success tabular-nums" style={{ fontStretch: '90%' }}>{formatMoney(board?.won_value)}</dd>
             </div>
+          </dl>
+          <div className="flex items-center gap-2">
             {canUndo && (
-              <button
-                type="button"
-                onClick={undo}
-                disabled={undoing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary hover:bg-surface-elevated disabled:opacity-50"
-              >
-                <Undo2 size={14} strokeWidth={2.5} /> {t('Undo last import')}
+              <button type="button" onClick={undo} disabled={undoing} className="btn btn-ghost disabled:opacity-50">
+                <Undo2 size={14} aria-hidden="true" /> {t('Undo last import')}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setImportOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border rounded-md text-[11px] font-bold uppercase tracking-tight text-primary hover:bg-surface-elevated"
-            >
-              <Upload size={14} strokeWidth={2.5} /> {t('Import CSV')}
+            <button type="button" onClick={() => setImportOpen(true)} className="btn btn-secondary">
+              <Upload size={14} aria-hidden="true" /> {t('Import CSV')}
             </button>
-            <button
-              onClick={handleCreateDeal}
-              disabled={creating}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-accent hover:bg-accent-hover text-white rounded-md text-[12px] font-bold uppercase tracking-tight transition-all shadow-sm shadow-accent/10 disabled:opacity-50"
-            >
-              <Plus size={14} strokeWidth={2.5} /> {t('New Deal')}
+            <button onClick={handleCreateDeal} disabled={creating} className="btn btn-primary disabled:opacity-50">
+              <Plus size={14} strokeWidth={2.25} aria-hidden="true" /> {t('New Deal')}
             </button>
           </div>
         </div>
       </div>
 
-      <div className="max-w-[1400px] mx-auto px-6 py-8 flex-1 w-full">
+      <div className="page-body flex-1 w-full">
+        <div className="flex items-center gap-x-3 gap-y-2 flex-wrap mb-4">
+          <Segmented
+            label={t('Deal view')}
+            value={view}
+            onChange={setView}
+            options={[
+              { id: '', label: t('All') },
+              { id: 'due_today', label: t('Due today') },
+              { id: 'rotting', label: t('Rotting') },
+            ]}
+          />
+          <label>
+            <span className="sr-only">Pipeline</span>
+            <select value={pipelineId ?? ''} onChange={(e) => setPipelineId(Number(e.target.value))} className={selectClass}>
+              {pipelines.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}{p.is_default ? ' (default)' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="sr-only">Saved views</span>
+            <select
+              value=""
+              onChange={(e) => {
+                if (e.target.value) applySavedFilter(e.target.value);
+                e.target.value = '';
+              }}
+              className={selectClass}
+            >
+              <option value="">{t('Saved views')}</option>
+              {savedFilters.map((f) => (
+                <option key={f.id} value={f.id}>{f.name}</option>
+              ))}
+            </select>
+          </label>
+          <button type="button" onClick={handleSaveFilter} disabled={savingFilter} className="btn btn-ghost disabled:opacity-50">
+            {t('Save view')}
+          </button>
+          {canConfigure && pipelineId != null && selected && (
+            <label className="flex items-center gap-2 text-[14px] text-secondary">
+              <input
+                type="checkbox"
+                checked={Boolean(selected.blueprint_enabled)}
+                onChange={(e) => handleBlueprintToggle(e.target.checked)}
+                disabled={togglingBlueprint}
+                className="rounded border-border-strong accent-[var(--color-accent)]"
+              />
+              {t('Enforce blueprint')}
+            </label>
+          )}
+          {canConfigure && (
+            <button type="button" onClick={handleNewPipeline} className="btn btn-ghost">
+              {t('New pipeline')}
+            </button>
+          )}
+        </div>
+
         {totalDeals === 0 && (
-          <p className="text-[13px] text-muted font-medium italic mb-4">
+          <p className="text-[14px] text-muted mb-4">
             {view === 'due_today'
               ? t('No deals due today.')
               : view === 'rotting'
@@ -403,33 +372,28 @@ export default function DealsBoard() {
                 : t('No deals in this pipeline yet.')}
           </p>
         )}
-        <div className="flex gap-4 overflow-x-auto pb-4">
+        <div className="flex gap-4 overflow-x-auto pb-4 items-start">
           {(board?.stages || []).map((stage) => (
-            <div key={stage.stage_id} className="w-72 shrink-0 flex flex-col bg-surface rounded border border-border shadow-sm">
-              <div className="px-4 py-3 border-b border-border bg-surface-elevated/50">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-[12px] font-black text-primary uppercase tracking-tight truncate">{stage.name}</h2>
-                  <span className="text-[10px] font-bold text-muted bg-surface px-1.5 py-0.5 rounded border border-border">{stage.deals?.length || 0}</span>
+            <section key={stage.stage_id} aria-label={stage.name} className="w-[284px] shrink-0 flex flex-col rounded-[10px] bg-surface-elevated">
+              <div className="px-4 pt-3.5 pb-3">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="text-[15px] font-semibold text-primary truncate">
+                    {stage.name}
+                    <span className="ml-2 text-[13px] font-normal text-muted tabular-nums">{stage.deals?.length || 0}</span>
+                  </h2>
+                  <span className="text-[15px] font-semibold text-primary tabular-nums" style={{ fontStretch: '90%' }}>{formatMoney(stage.stage_total)}</span>
                 </div>
-                <div className="mt-1 flex items-center justify-between text-[10px] font-bold text-muted uppercase tracking-wide">
-                  <span>Total {formatMoney(stage.stage_total)}</span>
-                  <span>Wtd {formatMoney(stage.weighted_value)}</span>
-                </div>
+                <p className="mt-0.5 text-[13px] text-muted text-right tabular-nums">{t('Weighted')} {formatMoney(stage.weighted_value)}</p>
                 {stage.required_fields?.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {stage.required_fields.map((field) => (
-                      <span
-                        key={field}
-                        className="text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 bg-accent/10 text-accent border border-accent/20 rounded"
-                      >
-                        {field}
-                      </span>
+                      <span key={field} className="badge badge-info">{field}</span>
                     ))}
                   </div>
                 )}
                 {canConfigure && selected?.blueprint_enabled && (
                   <label className="mt-2 block">
-                    <span className="text-[9px] font-bold text-muted uppercase tracking-wide">Required to leave</span>
+                    <span className="text-[13px] text-muted">{t('Required to leave')}</span>
                     <select
                       multiple
                       value={stage.required_fields || []}
@@ -437,7 +401,7 @@ export default function DealsBoard() {
                         const keys = Array.from(e.target.selectedOptions, (o) => o.value);
                         handleRequiredFieldsChange(stage.stage_id, keys);
                       }}
-                      className="mt-1 w-full text-[10px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-1.5 py-1 text-primary focus:outline-none focus:border-accent"
+                      className="mt-1 w-full text-[13px] bg-surface border border-border-strong rounded-md px-1.5 py-1 text-primary focus:outline-none focus:border-accent"
                       size={3}
                     >
                       {ALLOWED_REQUIRED_FIELDS.map((field) => (
@@ -447,31 +411,30 @@ export default function DealsBoard() {
                   </label>
                 )}
               </div>
-              <div className="p-2 space-y-2 flex-1 min-h-[80px]">
+              <div className="px-2 pb-2 space-y-2 min-h-[72px]">
                 {(stage.deals || []).length === 0 ? (
-                  <p className="text-[11px] text-muted italic text-center py-4">No deals in this stage</p>
+                  <p className="text-[13px] text-muted text-center py-5">{t('No deals in this stage')}</p>
                 ) : (
                   stage.deals.map((deal) => (
-                    <div key={deal.id} className="bg-surface-elevated/40 border border-border rounded-md p-3 hover:border-accent/40 transition-colors">
-                      <Link href={`${basePath}/${deal.id}`} className="block">
-                        <div className="flex items-start justify-between gap-2">
-                          <p className="text-[12px] font-bold text-primary truncate">{deal.title}</p>
+                    <div key={deal.id} className="bg-surface border border-border rounded-lg p-3 hover:border-border-strong">
+                      <Link href={`${basePath}/${deal.id}`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded">
+                        <p className="text-[24px] leading-none font-semibold text-primary tabular-nums" style={{ fontStretch: '90%', letterSpacing: '-0.01em' }}>{formatMoney(deal.amount)}</p>
+                        <p className="mt-2 text-[14px] text-primary leading-snug line-clamp-2">{deal.title}</p>
+                        <div className="mt-2 flex items-center justify-between gap-2 min-h-[22px]">
+                          <span className="text-[13px] text-muted tabular-nums">
+                            {deal.effective_probability != null ? `${deal.effective_probability}% ${t('likely')}` : ''}
+                          </span>
                           {deal.missing_next_activity && (
-                            <span className="shrink-0 text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 rounded">
-                              {t('No next step')}
-                            </span>
+                            <span className="badge badge-warning shrink-0">{t('No next step')}</span>
                           )}
                         </div>
-                        <p className="text-[12px] font-bold text-accent tabular-nums mt-1">{formatMoney(deal.amount)}</p>
-                        <p className="text-[10px] text-muted font-medium uppercase tracking-wide mt-0.5">
-                          {deal.effective_probability != null ? `${deal.effective_probability}% probability` : ''}
-                        </p>
                       </Link>
                       <select
                         value={stage.stage_id}
                         disabled={movingId === deal.id}
                         onChange={(e) => handleMoveStage(deal.id, Number(e.target.value))}
-                        className="mt-2 w-full text-[10px] font-bold uppercase tracking-tight bg-surface border border-border rounded px-1.5 py-1 text-muted focus:outline-none focus:border-accent disabled:opacity-50"
+                        aria-label={t('Move to stage')}
+                        className="mt-2 w-full h-8 text-[13px] bg-surface border border-border rounded-md px-1.5 text-muted focus:outline-none focus:border-accent disabled:opacity-50"
                       >
                         {stages.map((s) => (
                           <option key={s.id} value={s.id}>{s.name}</option>
@@ -481,7 +444,7 @@ export default function DealsBoard() {
                   ))
                 )}
               </div>
-            </div>
+            </section>
           ))}
         </div>
       </div>

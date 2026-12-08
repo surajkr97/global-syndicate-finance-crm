@@ -75,10 +75,10 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">
-      <h2 className="text-xs font-bold text-slate-500 uppercase tracking-wide mb-4">WhatsApp</h2>
+    <div className="panel px-5 py-4">
+      <h2 className="text-[16px] font-semibold text-primary mb-3">{t('WhatsApp')}</h2>
       <form onSubmit={handleSend} className="space-y-2 mb-4">
-        <p className="text-xs text-slate-500">
+        <p className="text-[13px] text-muted">
           To: {leadPhone || 'this lead has no phone'}
         </p>
         <label className="block">
@@ -87,7 +87,7 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
             required
             value={templateId}
             onChange={(e) => setTemplateId(e.target.value)}
-            className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
+            className="input"
           >
             <option value="">Select a template…</option>
             {templates.map((t) => (
@@ -95,11 +95,11 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
             ))}
           </select>
         </label>
-        {error && <p className="text-xs text-red-600">{typeof error === 'object' ? JSON.stringify(error) : error}</p>}
+        {error && <p className="text-[13px] text-error">{typeof error === 'object' ? JSON.stringify(error) : error}</p>}
         <button
           type="submit"
           disabled={sending || !leadPhone || !templateId}
-          className="inline-flex items-center gap-2 px-3 py-1.5 bg-slate-900 text-white text-xs rounded-lg disabled:opacity-50"
+          className="btn btn-primary disabled:opacity-50"
         >
           <MessageCircle size={12} />
           {sending ? 'Sending…' : 'Send template'}
@@ -115,13 +115,13 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
               onChange={(e) => setSessionBody(e.target.value)}
               rows={2}
               placeholder="Reply in the 24-hour session window"
-              className="w-full px-2 py-1.5 border border-slate-200 dark:border-slate-600 rounded text-sm bg-white dark:bg-slate-900"
+              className="input"
             />
           </label>
           <button
             type="submit"
             disabled={sessionSending || !leadPhone || !sessionBody.trim()}
-            className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-700 text-white text-xs rounded-lg disabled:opacity-50"
+            className="btn btn-primary disabled:opacity-50"
           >
             {sessionSending ? 'Sending…' : 'Send session message'}
           </button>
@@ -142,16 +142,16 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
           return (
             <div key={row.id} className={`flex ${inbound ? 'justify-start' : 'justify-end'}`}>
               <div
-                className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                className={`max-w-[80%] rounded-2xl px-3 py-2 text-[14px] ${
                   inbound
-                    ? 'bg-slate-100 text-slate-800 dark:bg-slate-700 dark:text-slate-100 rounded-bl-sm'
-                    : 'bg-emerald-50 text-emerald-950 dark:bg-emerald-900/40 dark:text-emerald-50 rounded-br-sm'
+                    ? 'bg-surface border border-border text-primary rounded-bl-sm'
+                    : 'bg-accent-subtle text-primary rounded-br-sm'
                 }`}
               >
                 <p className="whitespace-pre-wrap break-words">{row.body || t('Template message')}</p>
-                <p className="mt-1 text-[11px] text-slate-400">
+                <p className="mt-1 text-[12px] text-muted">
                   {when}
-                  {!inbound && row.status ? ` · ${row.status}` : ''}
+                  {!inbound && row.status ? `, ${row.status}` : ''}
                   {row.error ? ` — ${row.error}` : ''}
                 </p>
               </div>
@@ -159,7 +159,7 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
           );
         })}
         {items.length === 0 && (
-          <p className="text-xs text-slate-400 text-center py-2">No WhatsApp messages yet.</p>
+          <p className="text-[13px] text-muted text-center py-2">No WhatsApp messages yet.</p>
         )}
       </div>
       )}

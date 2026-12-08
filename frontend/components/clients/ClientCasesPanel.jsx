@@ -41,7 +41,7 @@ export default function ClientCasesPanel({ clientId }) {
   };
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-slate-200 dark:border-slate-700 p-4 space-y-3">
+    <div className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-3">
       <div className="text-sm font-semibold text-slate-900 dark:text-white">Cases</div>
       <form onSubmit={create} className="space-y-2">
         <input
@@ -59,11 +59,11 @@ export default function ClientCasesPanel({ clientId }) {
           placeholder="Details"
           className="w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
         />
-        <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white disabled:opacity-50">
+        <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-md text-xs font-semibold bg-accent text-white disabled:opacity-50">
           Open case
         </button>
       </form>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+      {error && <p className="text-xs text-error">{error}</p>}
       {items.length === 0 ? (
         <p className="text-xs text-slate-400">No cases on this client.</p>
       ) : (

@@ -114,7 +114,7 @@ export default function InvoicesPage() {
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden">
                         <div className="overflow-x-auto">
                             <table className="w-full text-left text-sm whitespace-nowrap">
-                                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-slate-500 font-medium uppercase tracking-wider text-[11px]">
+                                <thead className="bg-slate-50 dark:bg-slate-700/50 border-b border-slate-200 dark:border-slate-700 text-slate-500 font-medium text-[11px]">
                                     <tr>
                                         <th className="px-6 py-3">Invoice</th>
                                         <th className="px-6 py-3">Client</th>
@@ -130,7 +130,7 @@ export default function InvoicesPage() {
                                     {invoices.length > 0 ? (
                                         invoices.map((invoice) => (
                                             <tr key={invoice.id} className="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors group">
-                                                <td className="px-6 py-4 font-mono text-slate-600 dark:text-slate-300 text-xs">
+                                                <td className="px-6 py-4 tabular-nums text-slate-600 dark:text-slate-300 text-[13px]">
                                                     {invoice.id}
                                                 </td>
                                                 <td className="px-6 py-4 font-medium text-slate-900 dark:text-white">

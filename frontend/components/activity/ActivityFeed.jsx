@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { History, Loader2 } from 'lucide-react';
+import { Loader2, Mail, Phone, Users, StickyNote, CheckSquare, CalendarClock, MessageCircle, Pencil } from 'lucide-react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
-import { CallStatusBadge, CallDepartmentBadge, formatDuration } from '../calls/CallBadges';
+import { CallStatusBadge, CallDepartmentBadge, CallDirectionIcon, formatDuration } from '../calls/CallBadges';
 
 const KIND_LABEL = {
   email: 'Email',
@@ -29,14 +29,43 @@ function formatWhen(iso) {
 }
 
 function ivrCallLine(call, t) {
-  if (call.status === 'answered') {
-    const by = call.agent_name ? `${t('Answered by')} ${call.agent_name}` : t('Answered');
-    return call.duration_seconds != null ? `${by} · ${formatDuration(call.duration_seconds)}` : by;
-  }
+  if (call.status === 'answered') return call.agent_name ? `${t('Answered by')} ${call.agent_name}` : t('Answered');
   if (call.status === 'missed') return t('No one answered');
   if (call.status === 'abandoned') return t('Hung up in the menu');
   if (call.status === 'live') return t('Call in progress');
   return null;
+}
+
+const KIND_ICON = {
+  email: Mail,
+  call: Phone,
+  meeting: Users,
+  note: StickyNote,
+  task: CheckSquare,
+  follow_up: CalendarClock,
+  whatsapp: MessageCircle,
+  audit: Pencil,
+};
+
+function CallRecord({ call, t }) {
+  const line = ivrCallLine(call, t);
+  const dir = call.direction === 'outbound' ? 'Outgoing call' : 'Incoming call';
+  return (
+    <div className="mt-2 rounded-lg bg-surface-elevated px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+        <CallDirectionIcon call={call} size={18} />
+        <span className="text-[14px] font-medium text-primary">{t(dir)}</span>
+        <CallDepartmentBadge department={call.department} />
+        <CallStatusBadge status={call.status} />
+        {call.duration_seconds != null && (
+          <span className="ml-auto text-[14px] tabular-nums text-secondary" title={t('Duration')}>
+            {formatDuration(call.duration_seconds)}
+          </span>
+        )}
+      </div>
+      {line && <p className="mt-1.5 text-[13px] text-secondary pl-[30px]">{line}</p>}
+    </div>
+  );
 }
 
 export default function ActivityFeed({ entityType, entityId, reloadKey }) {
@@ -85,63 +114,50 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
   }, [entityType, entityId, reloadKey]);
 
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-6">
-      <h2 className="text-sm font-bold text-slate-800 dark:text-white mb-6 flex items-center gap-2">
-        <History size={16} className="text-slate-400" />
-        Activity
-      </h2>
-      {loading && items.length === 0 && (
-        <p className="text-xs text-slate-400 flex items-center gap-2">
-          <Loader2 size={12} className="animate-spin" /> Loading activity…
-        </p>
-      )}
-      {error && <p className="text-xs text-red-600">{error}</p>}
-      {!loading && !error && items.length === 0 && (
-        <p className="text-xs text-slate-400 text-center py-4 italic">No activity yet.</p>
-      )}
-      {!error && items.length > 0 && (
-        <div className="relative space-y-8 pl-3 border-l-2 border-slate-100 dark:border-slate-700 ml-2">
-          {items.map((item) => (
-            <div key={item.id} className="relative pl-6">
-              <div className="absolute -left-[9px] top-0 w-4 h-4 rounded-full border-2 border-white dark:border-slate-800 bg-slate-200 dark:bg-slate-600 ring-1 ring-slate-100 dark:ring-slate-700" />
-              <div className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                    {item.title}
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="text-[16px] font-semibold text-primary">{t('Activity')}</h2>
+      </div>
+      <div className="px-5 py-4">
+        {loading && items.length === 0 && (
+          <p className="text-[13px] text-muted flex items-center gap-2">
+            <Loader2 size={14} className="animate-spin" /> {t('Loading activity…')}
+          </p>
+        )}
+        {error && <p className="text-[13px] text-error">{error}</p>}
+        {!loading && !error && items.length === 0 && (
+          <p className="text-[14px] text-muted py-6 text-center">{t('No activity yet. Notes, calls, emails and tasks for this record appear here.')}</p>
+        )}
+        {!error && items.length > 0 && (
+          <ol className="relative">
+            <span aria-hidden="true" className="absolute left-[13px] top-3 bottom-3 w-px bg-border" />
+            {items.map((item) => {
+              const Icon = KIND_ICON[item.kind] || Pencil;
+              const call = item.kind === 'call' ? callsById[item.source_id] : null;
+              const isRecord = !!call?.status;
+              return (
+                <li key={item.id} className="relative flex gap-3.5 pb-5 last:pb-0">
+                  <span className="relative z-10 grid place-items-center h-[27px] w-[27px] shrink-0 rounded-full bg-surface border border-border text-muted">
+                    <Icon size={13} strokeWidth={1.75} aria-hidden="true" />
                   </span>
-                  <span className="text-[10px] text-slate-400 font-medium shrink-0">
-                    {formatWhen(item.occurred_at)}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <p className="text-[10px] uppercase tracking-wide text-slate-400">
-                    {KIND_LABEL[item.kind] || item.kind}
-                  </p>
-                  {item.kind === 'call' && callsById[item.source_id] && (
-                    <>
-                      <CallDepartmentBadge department={callsById[item.source_id].department} />
-                      <CallStatusBadge status={callsById[item.source_id].status} />
-                    </>
-                  )}
-                </div>
-                {item.kind === 'call' && callsById[item.source_id]?.status ? (
-                  <p className="text-xs text-slate-600 dark:text-slate-300">
-                    {ivrCallLine(callsById[item.source_id], t)}
-                  </p>
-                ) : item.body && (
-                  <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">
-                    {item.body}
-                  </p>
-                )}
-              </div>
-            </div>
-          ))}
-          <div className="relative pl-6">
-            <div className="absolute -left-[5px] top-1.5 w-2 h-2 rounded-full bg-slate-200 dark:bg-slate-700" />
-            <p className="text-[10px] text-slate-400 italic">Start of timeline</p>
-          </div>
-        </div>
-      )}
-    </div>
+                  <div className="min-w-0 flex-1 -mt-0.5">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <p className="text-[14px] font-medium text-primary">{item.title}</p>
+                      <time className="text-[13px] text-muted shrink-0">{formatWhen(item.occurred_at)}</time>
+                    </div>
+                    <p className="text-[13px] text-muted">{t(KIND_LABEL[item.kind] || item.kind)}</p>
+                    {isRecord ? (
+                      <CallRecord call={call} t={t} />
+                    ) : item.body && (
+                      <p className="mt-1 text-[14px] text-secondary whitespace-pre-wrap">{item.body}</p>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </section>
   );
 }

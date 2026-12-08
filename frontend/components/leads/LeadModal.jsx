@@ -132,7 +132,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Full Name *</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Full Name *</label>
                             <input
                                 required
                                 type="text"
@@ -144,7 +144,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Company</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Company</label>
                             <input
                                 type="text"
                                 name="company"
@@ -158,7 +158,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
 
                     {teams.length > 0 && (
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Team *</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Team *</label>
                             <select
                                 required
                                 name="team_id"
@@ -177,7 +177,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
 
                     {isManager && (
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Assign To</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Assign To</label>
                             <select
                                 name="assigned_to_id"
                                 value={formData.assigned_to_id}
@@ -191,13 +191,13 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                                     </option>
                                 ))}
                             </select>
-                            <p className="text-[10px] text-slate-400">&ldquo;Open to Anyone&rdquo; lets any sales exec in the team claim this lead.</p>
+                            <p className="text-[11px] text-slate-400">&ldquo;Open to Anyone&rdquo; lets any sales exec in the team claim this lead.</p>
                         </div>
                     )}
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Email Address</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Email Address</label>
                             <input
                                 type="email"
                                 name="email"
@@ -208,7 +208,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                             />
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Phone Number</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Phone Number</label>
                             <input
                                 type="tel"
                                 name="phone"
@@ -222,7 +222,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
 
                     <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Lead Source</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Lead Source</label>
                             <select
                                 name="source"
                                 value={formData.source}
@@ -238,7 +238,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                             </select>
                         </div>
                         <div className="space-y-1.5">
-                            <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Service Interested In</label>
+                            <label className="text-[11px] font-bold text-slate-500 ">Service Interested In</label>
                             <input
                                 type="text"
                                 name="service_type"
@@ -251,7 +251,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                     </div>
 
                     <div className="space-y-1.5">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Initial Note</label>
+                        <label className="text-[11px] font-bold text-slate-500 ">Initial Note</label>
                         <textarea
                             name="notes"
                             value={formData.notes}

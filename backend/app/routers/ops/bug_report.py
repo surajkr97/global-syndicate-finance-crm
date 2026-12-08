@@ -105,7 +105,7 @@ def submit_bug_report(
 
     subject = f"[CRM Bug Report] {category} — from {current_user.full_name}"
 
-    success = send_email_with_attachments(
+    success = bool(settings.BUG_REPORT_EMAIL) and send_email_with_attachments(
         to_email=settings.BUG_REPORT_EMAIL,
         subject=subject,
         html_content=html_body,

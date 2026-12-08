@@ -125,39 +125,34 @@ export default function AccountingSettingsPage() {
   const connected = connection?.status === 'connected';
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-3xl mx-auto">
-          <Link href="/settings" className="text-xs text-slate-500 hover:text-blue-600">
-            Settings
-          </Link>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white mt-1 flex items-center gap-2">
-            <BookMarked size={18} />
-            Accounting sync
-          </h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
+          <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
+          <h1 className="page-title">Accounting sync</h1>
+          <p className="page-subtitle">
             Push invoices to Tally or QuickBooks. Set a Tally URL to push to a live
             Tally gateway; without one (and for QuickBooks) a stub records the
             mapping without a live call.
           </p>
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-3xl mx-auto px-8 space-y-6">
+      <div className="page-body max-w-4xl space-y-6">
         {error && (
-          <div className="text-sm text-red-600 dark:text-red-400">{error}</div>
+          <div className="text-sm text-error">{error}</div>
         )}
         {loading ? (
           <div className="text-sm text-slate-500">Loading…</div>
         ) : (
           <>
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-4">
+            <div className="panel p-5 space-y-4">
               <div className="text-sm font-semibold text-slate-900 dark:text-white">Connection</div>
               <p className="text-xs text-slate-500">
                 Status: {connected ? `Connected (${connection.provider})` : 'Disconnected'}
                 {connected && (
                   <span
-                    className={`ml-2 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase ${connection.live
+                    className={`ml-2 px-1.5 py-0.5 rounded text-[11px] font-bold ${connection.live
                       ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
                       : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'}`}
                   >
@@ -166,7 +161,7 @@ export default function AccountingSettingsPage() {
                 )}
               </p>
               {connection?.last_error && (
-                <p className="text-xs text-red-600 dark:text-red-400">Last error: {connection.last_error}</p>
+                <p className="text-xs text-error">Last error: {connection.last_error}</p>
               )}
               <div className="flex flex-wrap items-center gap-3">
                 <label className="text-xs text-slate-500" htmlFor="provider">
@@ -177,7 +172,7 @@ export default function AccountingSettingsPage() {
                   value={provider}
                   onChange={(e) => setProvider(e.target.value)}
                   disabled={busy}
-                  className="text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                  className="input w-auto"
                 >
                   <option value="tally">Tally</option>
                   <option value="quickbooks">QuickBooks</option>
@@ -186,7 +181,7 @@ export default function AccountingSettingsPage() {
                   type="button"
                   onClick={doConnect}
                   disabled={busy}
-                  className="px-3 py-1.5 rounded-md text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="btn btn-primary disabled:opacity-50"
                 >
                   Connect
                 </button>
@@ -194,7 +189,7 @@ export default function AccountingSettingsPage() {
                   type="button"
                   onClick={doDisconnect}
                   disabled={busy || !connected}
-                  className="px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                  className="btn btn-secondary disabled:opacity-50"
                 >
                   Disconnect
                 </button>
@@ -202,7 +197,7 @@ export default function AccountingSettingsPage() {
                   type="button"
                   onClick={doSync}
                   disabled={busy || !connected}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-300 dark:border-slate-600 disabled:opacity-50"
+                  className="btn btn-secondary disabled:opacity-50"
                 >
                   <RefreshCw size={12} />
                   Sync invoices
@@ -221,7 +216,7 @@ export default function AccountingSettingsPage() {
                       onChange={(e) => setTallyUrl(e.target.value)}
                       disabled={busy}
                       placeholder="http://localhost:9000"
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                      className="input mt-1 w-full"
                     />
                   </div>
                   <div>
@@ -235,7 +230,7 @@ export default function AccountingSettingsPage() {
                       onChange={(e) => setTallyCompany(e.target.value)}
                       disabled={busy}
                       placeholder="As shown in Tally"
-                      className="mt-1 w-full text-sm rounded-md border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2 py-1.5"
+                      className="input mt-1 w-full"
                     />
                   </div>
                   <p className="sm:col-span-2 text-[11px] text-slate-400">
@@ -246,7 +241,7 @@ export default function AccountingSettingsPage() {
               )}
             </div>
 
-            <div className="p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+            <div className="panel p-5">
               <div className="text-sm font-semibold text-slate-900 dark:text-white mb-3">Last sync items</div>
               {items.length === 0 ? (
                 <p className="text-xs text-slate-500">No invoices synced yet.</p>
@@ -258,7 +253,7 @@ export default function AccountingSettingsPage() {
                         Invoice #{row.invoice_id}
                         <span className="ml-2 text-xs text-slate-500">{row.provider}</span>
                       </span>
-                      <span className="text-xs text-slate-500 font-mono">
+                      <span className="text-xs text-slate-500">
                         {row.status}
                         {row.external_id ? ` · ${row.external_id.slice(0, 8)}` : ''}
                       </span>

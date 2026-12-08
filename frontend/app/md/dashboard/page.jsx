@@ -3,30 +3,32 @@
 import { useState, useEffect } from 'react';
 import api from '../../../services/api';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import {
-    Activity,
-    Users,
-    TrendingUp,
-    Receipt,
-    ArrowUpRight,
     AlertTriangle,
+    ChevronRight,
     RefreshCw,
     Calendar,
     UserSearch,
-    TrendingDown
 } from 'lucide-react';
 import MomentumChart from '../../../components/charts/MomentumChart';
-import PipelineChart from '../../../components/charts/PipelineChart';
-import { RetentionChart, LiquidityChart } from '../../../components/charts/SharedCharts';
+import { RetentionChart } from '../../../components/charts/SharedCharts';
+import { useChartColors } from '../../../components/dashboard/chartTheme';
 
 import { useNotification } from '../../../contexts/NotificationContext';
-import KPICard from '../../../components/shared/KPICard';
+import { useT } from '../../../contexts/LocaleContext';
+import StatementStrip from '../../../components/dashboard/StatementStrip';
+import DashPanel from '../../../components/dashboard/DashPanel';
+import StageBars from '../../../components/dashboard/StageBars';
+import { inr } from '../../../components/dashboard/format';
 import MissedCallsTile from '../../../components/calls/MissedCallsTile';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
-import Skeleton, { CardSkeleton } from '../../../components/shared/Skeleton';
+import Skeleton from '../../../components/shared/Skeleton';
 
 export default function MDDashboard() {
     const router = useRouter();
+    const t = useT();
+    const colors = useChartColors();
     const { showToast } = useNotification();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -87,12 +89,33 @@ export default function MDDashboard() {
     }
     if (!data) return null;
 
+    const kpi = (re) => data.kpis.find((k) => re.test(String(k.label)));
+    const revenue = kpi(/revenue/i);
+    const paid = kpi(/paid/i);
+    const pending = kpi(/pending/i);
+    const win = kpi(/win/i);
+    const clients = kpi(/client/i);
+    const leads = kpi(/lead/i);
+    const stripItems = [
+        revenue && { key: 'revenue', label: t('Revenue'), value: inr(revenue.value), hint: t('Total invoiced'), href: revenue.route || revenue.link },
+        paid && { key: 'paid', label: t('Invoices paid'), value: paid.value, href: paid.route || paid.link },
+        pending && { key: 'pending', label: t('Unpaid invoices'), value: pending.value, href: pending.route || pending.link },
+        win && { key: 'win', label: t('Win rate'), value: win.value, hint: t('Of leads closed'), href: win.route || win.link },
+        clients && { key: 'clients', label: t('Active clients'), value: clients.value, href: clients.route || clients.link },
+    ].filter(Boolean);
+
+    const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
+    const attention = data.aiBrief.slice(0, 3);
+    const stages = data.pipelineSummary.stageDistribution;
+    const counts = data.financeSnapshot.counts;
+    const invoiceTotal = (counts.paid || 0) + (counts.outstanding || 0) + (counts.overdue || 0);
+
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Director</h1>
-                    <p className="page-subtitle">Company performance</p>
+                    <p className="page-subtitle">{t('How the business is doing')}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -102,11 +125,11 @@ export default function MDDashboard() {
                         className="btn btn-secondary"
                     >
                         <UserSearch size={14} />
-                        Lookup
+                        {t('Find employee')}
                     </button>
                     <button type="button" className="btn btn-secondary">
                         <Calendar size={14} />
-                        L30D
+                        {t('Last 30 days')}
                     </button>
                     <button
                         type="button"
@@ -120,226 +143,173 @@ export default function MDDashboard() {
             </div>
 
             <div className="page-body space-y-5">
-            <OnboardingChecklist />
+                <OnboardingChecklist />
 
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                {data.kpis.map((kpi) => (
-                    <KPICard
-                        key={kpi.id}
-                        label={kpi.label}
-                        value={kpi.value}
-                        subValue={kpi.subValue}
-                        trend={kpi.trend}
-                        change={kpi.change}
-                        variant="md"
-                        onClick={() => router.push(kpi.route || kpi.link || '#')}
-                    />
-                ))}
-                <MissedCallsTile role="md" variant="md" />
-            </div>
-
-            <div className="grid grid-cols-12 gap-4">
-
-                <div className="col-span-12 lg:col-span-8 panel">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <div className="flex items-center gap-2">
-                            <Activity size={15} className="text-accent" />
-                            <h3 className="text-[13px] font-medium text-secondary">Sales momentum</h3>
-                        </div>
-                        <LinkText href="/md/sales">View analytics</LinkText>
-                    </div>
-                    <div className="p-5 flex gap-6">
-                        <div className="flex-1 min-w-0 h-[220px]">
-                            <MomentumChart data={data.salesMomentum.trend} />
-                        </div>
-                        <div className="w-[160px] flex flex-col justify-center gap-4 border-l border-border pl-5">
-                            {data.salesMomentum.outcomes.map((outcome, i) => (
-                                <div key={i}>
-                                    <span className="block text-[10px] text-muted font-black uppercase tracking-widest mb-0.5">{outcome.stage}</span>
-                                    <div className="text-[20px] font-black tabular-nums font-mono" style={{ color: outcome.color }}>{outcome.count}</div>
-                                </div>
+                {attention.length > 0 && (
+                    <DashPanel title={t('Needs your attention')}>
+                        <ul className="divide-y divide-border-subtle">
+                            {attention.map((item) => (
+                                <li key={item.id}>
+                                    <Link
+                                        href={item.link || '#'}
+                                        className="group flex flex-col gap-1 px-5 py-3 transition-colors hover:bg-surface-elevated sm:flex-row sm:items-center sm:gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
+                                    >
+                                        <span className="hidden h-2 w-2 shrink-0 rounded-full sm:block" style={{ background: /risk|overdue/i.test(item.title) ? colors.status.bad : colors.status.warn }} aria-hidden="true" />
+                                        <span className="shrink-0 text-[14px] font-medium text-primary sm:w-44">{t(ATTENTION_TITLES[item.title] || item.title)}</span>
+                                        <span className="min-w-0 flex-1 text-[14px] text-secondary sm:truncate">{item.summary}</span>
+                                        <ChevronRight size={14} className="shrink-0 text-border-strong group-hover:text-accent" aria-hidden="true" />
+                                    </Link>
+                                </li>
                             ))}
+                        </ul>
+                    </DashPanel>
+                )}
+
+                <StatementStrip title={t('Summary')} asOf={`${t('As of')} ${today}`} items={stripItems}>
+                    <MissedCallsTile role="md" />
+                </StatementStrip>
+
+                <div className="grid grid-cols-12 gap-5">
+                    <DashPanel
+                        className="col-span-12 lg:col-span-8"
+                        title={t('Revenue, last 7 days')}
+                        actionHref="/md/sales"
+                        actionLabel={t('Sales details')}
+                        bodyClassName="flex flex-col"
+                    >
+                        <div className="px-3 pb-3 pt-4">
+                            <MomentumChart data={data.salesMomentum.trend} height={260} />
                         </div>
-                    </div>
+                        {data.salesMomentum.outcomes.length > 0 && (
+                            <div className="flex divide-x divide-border-subtle border-t border-border-subtle">
+                                {data.salesMomentum.outcomes.map((outcome) => (
+                                    <div key={outcome.stage} className="flex-1 px-5 py-3">
+                                        <span className="text-[13px] text-muted">{outcome.stage}</span>
+                                        <div className="text-[20px] font-semibold tabular-nums text-primary" style={{ fontStretch: '90%' }}>{outcome.count}</div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </DashPanel>
+
+                    <DashPanel
+                        className="col-span-12 lg:col-span-4"
+                        title={t('Leads by stage')}
+                        subtitle={leads ? `${leads.value} ${t('leads in the pipeline')}` : undefined}
+                        actionHref="/md/leads"
+                        actionLabel={t('All leads')}
+                    >
+                        <StageBars data={stages} emptyText={t('No leads yet. Add a lead to see it here.')} />
+                    </DashPanel>
                 </div>
 
-                <div className="col-span-12 lg:col-span-4 panel flex flex-col">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <div className="flex items-center gap-2">
-                            <TrendingUp size={15} className="text-accent" />
-                            <h3 className="text-[13px] font-medium text-secondary">Pipeline</h3>
+                <div className="grid grid-cols-12 gap-5">
+                    <DashPanel
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        title={t('Clients at risk')}
+                        actionHref="/md/clients"
+                        actionLabel={t('All clients')}
+                    >
+                        <div className="grid grid-cols-2 divide-x divide-border-subtle">
+                            <div className="px-5 py-4">
+                                <div className="text-[13px] text-muted">{t('At risk')}</div>
+                                <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-primary" style={{ fontStretch: '90%' }}>{data.clientSnapshot.status.risk}</div>
+                            </div>
+                            <div className="px-5 py-4">
+                                <div className="text-[13px] text-muted">{t('Active clients')}</div>
+                                <div className="mt-1 text-[28px] font-semibold leading-none tabular-nums text-primary" style={{ fontStretch: '90%' }}>{data.clientSnapshot.status.active}</div>
+                            </div>
                         </div>
-                        <LinkText href="/md/leads">Open funnel</LinkText>
-                    </div>
-                    <div className="p-5 flex-1 flex flex-col">
-                        <div className="h-[120px] w-full mb-4">
-                            <PipelineChart data={data.pipelineSummary.stageDistribution} />
-                        </div>
-                        <div className="space-y-2">
-                            <InsightTile label="Primary Stage" value={data.pipelineSummary.topStage} />
-                            <InsightTile label="Stagnation Index" value={data.pipelineSummary.stalledStage} highlight="amber" />
-                        </div>
-                    </div>
-                </div>
-
-                {/* ROW 2: CLIENT HEALTH (6) + INVOICE HEALTH (6) */}
-                <div className="col-span-12 lg:col-span-6 panel">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <div className="flex items-center gap-2">
-                            <Users size={15} className="text-success" />
-                            <h3 className="text-[13px] font-medium text-secondary">Client retention</h3>
-                        </div>
-                        <LinkText href="/md/clients">Clients</LinkText>
-                    </div>
-                    <div className="p-5 flex gap-6">
-                        <div className="flex-1 min-w-0 h-[140px]">
+                        <div className="border-t border-border-subtle px-5 pb-3 pt-4">
+                            <p className="mb-2 text-[13px] text-muted">{t('Clients added each month')}</p>
                             <RetentionChart data={data.clientSnapshot.growth} />
                         </div>
-                        <div className="w-[120px] space-y-3">
-                            <div>
-                                <span className="text-[10px] text-muted font-black uppercase tracking-widest block mb-0.5">Total Active</span>
-                                <div className="text-[18px] font-black text-primary tabular-nums">{data.clientSnapshot.status.active}</div>
-                            </div>
-                            <div>
-                                <span className="text-[10px] text-muted font-black uppercase tracking-widest block mb-0.5">Risk Vectors</span>
-                                <div className="text-[18px] font-black text-warning tabular-nums">{data.clientSnapshot.status.risk}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    </DashPanel>
 
-                <div className="col-span-12 lg:col-span-6 panel">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <div className="flex items-center gap-2">
-                            <Receipt size={15} className="text-error" />
-                            <h3 className="text-[13px] font-medium text-secondary">Liquidity</h3>
-                        </div>
-                        <LinkText href="/md/invoices">Invoices</LinkText>
-                    </div>
-                    <div className="p-5 flex gap-4">
-                        <div className="w-[120px] h-[120px]">
-                            <LiquidityChart data={data.financeSnapshot.invoiceHealth} />
-                        </div>
-                        <div className="flex-1 grid grid-cols-2 gap-x-6 gap-y-2">
-                            <StatRow label="Invoiced" value={data.financeSnapshot.counts.paid} color="text-success" />
-                            <StatRow label="Pending" value={data.financeSnapshot.counts.outstanding} color="text-warning" />
-                            <StatRow label="Overdue" value={data.financeSnapshot.counts.overdue} color="text-error" />
-                        </div>
-                    </div>
-                </div>
+                    <DashPanel
+                        className="col-span-12 md:col-span-6 xl:col-span-4"
+                        title={t('Money in')}
+                        subtitle={`${invoiceTotal} ${t('invoices')}`}
+                        actionHref="/md/invoices"
+                        actionLabel={t('All invoices')}
+                    >
+                        {invoiceTotal > 0 && (
+                            <div className="px-5 pt-4"><div className="flex h-2 gap-0.5" role="img" aria-label={`${counts.paid} ${t('Paid')}, ${counts.outstanding} ${t('Waiting for payment')}, ${counts.overdue} ${t('Overdue')}`}>
+                                {[['paid', colors.status.good], ['outstanding', colors.status.warn], ['overdue', colors.status.bad]].map(([k, c]) => (
+                                    counts[k] > 0 ? <div key={k} className="h-full rounded-[4px]" style={{ flex: counts[k], background: c }} /> : null
+                                ))}
+                            </div></div>
+                        )}
+                        <ul className="divide-y divide-border-subtle pt-2">
+                            <MoneyRow label={t('Paid')} value={counts.paid} color={colors.status.good} />
+                            <MoneyRow label={t('Waiting for payment')} value={counts.outstanding} color={colors.status.warn} />
+                            <MoneyRow label={t('Overdue')} value={counts.overdue} color={colors.status.bad} bad />
+                        </ul>
+                    </DashPanel>
 
-                {/* ROW 3: TREND WATCHLIST (6) + EXECUTIVE BRIEF (6) */}
-                <div className="col-span-12 lg:col-span-6 panel">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <div className="flex items-center gap-2">
-                            <TrendingUp size={15} className="text-muted" />
-                            <h3 className="text-[13px] font-medium text-secondary">Watchlist</h3>
-                        </div>
-                        <LinkText href="/md/sales">Sales</LinkText>
-                    </div>
-                    <div className="divide-y divide-border/50">
-                        {data.trendWatchlist.map((trend, i) => (
-                            <div key={i} className="flex items-center justify-between px-5 py-2.5 hover:bg-surface-elevated/10 transition-colors">
-                                <span className="text-[12px] font-bold text-secondary uppercase tracking-tight">{trend.name}</span>
-                                <div className={`flex items-center gap-1.5 ${trend.trend === 'up' ? 'text-success' : trend.trend === 'down' ? 'text-error' : 'text-muted'}`}>
-                                    {trend.trend === 'up' ? <TrendingUp size={14} strokeWidth={2.5} /> : <TrendingDown size={14} strokeWidth={2.5} />}
-                                    <span className="text-[13px] font-black tabular-nums">{trend.delta}</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <DashPanel
+                        className="col-span-12 xl:col-span-4"
+                        title={t('How the team is moving')}
+                        actionHref="/md/sales"
+                        actionLabel={t('Sales details')}
+                    >
+                        {data.trendWatchlist.length === 0 ? (
+                            <p className="px-5 py-8 text-[13px] text-muted">{t('Nothing to compare yet. Figures appear after a few days of activity.')}</p>
+                        ) : (
+                            <ul className="divide-y divide-border-subtle">
+                                {data.trendWatchlist.map((trend) => (
+                                    <li key={trend.name} className="flex items-center justify-between px-5 py-3.5">
+                                        <span className="text-[14px] text-primary">{t(TREND_NAMES[trend.name] || trend.name)}</span>
+                                        <span className={`text-[15px] font-medium tabular-nums ${trend.trend === 'up' ? 'text-success' : trend.trend === 'down' ? 'text-error' : 'text-muted'}`}>
+                                            {trend.delta}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </DashPanel>
                 </div>
-
-                <div className="col-span-12 lg:col-span-6 panel relative overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-border">
-                        <h3 className="text-[13px] font-medium text-secondary">Brief</h3>
-                    </div>
-                    <div className="p-5 relative z-10">
-                        <div className="space-y-2.5">
-                            {data.aiBrief.slice(0, 2).map((insight) => (
-                                <div key={insight.id} onClick={() => router.push(insight.link)} className="p-2.5 rounded border border-border bg-surface-elevated/20 hover:border-accent/40 cursor-pointer transition-all group">
-                                    <div className="flex justify-between items-start">
-                                        <h4 className="text-[12px] font-bold text-primary uppercase tracking-tight group-hover:text-accent transition-colors">{insight.title}</h4>
-                                        <ArrowUpRight size={12} className="text-muted group-hover:text-accent transition-all" />
-                                    </div>
-                                    <p className="text-[11px] text-muted font-medium mt-1 line-clamp-1 leading-relaxed opacity-80">{insight.summary}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
             </div>
-            </div>
-            </div>
-    );
-}
-
-// --- SUBCOMPONENTS ---
-
-// --- SUBCOMPONENTS ---
-
-function InsightTile({ label, value, highlight }) {
-    return (
-        <div className="flex justify-between items-center px-3 py-1.5 rounded border border-border bg-surface-elevated/10">
-            <span className="text-[11px] font-bold text-muted uppercase tracking-tight">{label}</span>
-            <span className={`text-[13px] font-black tabular-nums ${highlight === 'amber' ? 'text-warning' :
-                highlight === 'red' ? 'text-error' :
-                    'text-primary'
-                }`}>{value}</span>
         </div>
     );
 }
 
-function StatRow({ label, value, color }) {
-    return (
-        <div className="flex justify-between items-center py-1 border-b border-border/50 last:border-0">
-            <span className="text-[11px] font-bold text-muted uppercase tracking-tight">{label}</span>
-            <span className={`text-[13px] font-black tabular-nums ${color}`}>{value}</span>
-        </div>
-    );
-}
+const ATTENTION_TITLES = {
+    'Revenue Risk': 'Overdue invoices',
+    'Pipeline Stagnation': 'Stuck deals',
+};
 
-function LinkText({ href, children }) {
-    const router = useRouter();
+const TREND_NAMES = {
+    'Lead Velocity': 'New leads',
+    'SLA Adherence': 'Follow-ups done on time',
+};
+
+function MoneyRow({ label, value, color, bad }) {
     return (
-        <button onClick={() => router.push(href)} className="text-[11px] font-black text-accent hover:text-accent-hover uppercase tracking-tight transition-all">
-            {children}
-        </button>
+        <li className="flex items-center justify-between px-5 py-3.5">
+            <span className="inline-flex items-center gap-3 text-[14px] text-primary">
+                <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden="true" />
+                {label}
+            </span>
+            <span className={`text-[15px] font-medium tabular-nums ${bad && value > 0 ? 'text-error' : 'text-primary'}`}>{value}</span>
+        </li>
     );
 }
 
 function DashboardSkeleton() {
     return (
-        <div className="mx-auto max-w-[1440px] px-6 py-4 space-y-6 bg-page min-h-screen">
-            <div className="flex items-center justify-between py-4 border-b border-border">
+        <div className="min-h-screen bg-page">
+            <div className="page-header">
                 <div className="space-y-2">
                     <Skeleton className="h-7 w-48" />
                     <Skeleton className="h-4 w-32 opacity-60" />
                 </div>
-                <div className="flex gap-3">
-                    <Skeleton className="h-9 w-32" />
-                    <Skeleton className="h-9 w-9" />
-                </div>
             </div>
-            
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {[...Array(4)].map((_, i) => <CardSkeleton key={i} />)}
-            </div>
-
-            <div className="grid grid-cols-12 gap-6">
-                <div className="col-span-12 lg:col-span-8 bg-surface border border-border rounded-xl p-6 space-y-4">
-                    <div className="flex items-center justify-between border-b border-border pb-4">
-                        <Skeleton className="h-5 w-48" />
-                        <Skeleton className="h-4 w-24" />
-                    </div>
-                    <Skeleton className="h-[300px] w-full rounded-lg" />
-                </div>
-                <div className="col-span-12 lg:col-span-4 space-y-6">
-                    <div className="bg-surface border border-border rounded-xl p-6 space-y-4">
-                        <Skeleton className="h-5 w-32" />
-                        <Skeleton className="h-[200px] w-full rounded-lg" />
-                    </div>
+            <div className="page-body space-y-5">
+                <Skeleton className="h-[120px] w-full rounded-[10px]" />
+                <div className="grid grid-cols-12 gap-5">
+                    <Skeleton className="col-span-12 lg:col-span-8 h-[340px] rounded-[10px]" />
+                    <Skeleton className="col-span-12 lg:col-span-4 h-[340px] rounded-[10px]" />
                 </div>
             </div>
         </div>

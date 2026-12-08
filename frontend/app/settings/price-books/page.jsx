@@ -160,21 +160,22 @@ export default function PriceBooksSettingsPage() {
   }
 
   return (
-    <div className="min-h-full bg-slate-50 dark:bg-slate-900 pb-10">
-      <div className="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-8 py-6 mb-8">
-        <div className="max-w-5xl mx-auto">
+    <div className="min-h-full bg-page pb-10">
+      <header className="page-header">
+        <div>
           <p className="text-xs text-slate-400 mb-1">
-            <Link href="/settings" className="hover:underline">Settings</Link>
+            <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
             {' / Price books'}
           </p>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">Price books</h1>
-          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+          <h1 className="page-title">Price books</h1>
+          <p className="page-subtitle">
             Named price lists per product. The default book applies to new quotes and invoices when no book is chosen.
           </p>
         </div>
-      </div>
-      <div className="max-w-5xl mx-auto px-8 space-y-6">
-        {error && <p className="text-sm text-red-600">{error}</p>}
+      </header>
+
+      <div className="page-body max-w-4xl space-y-6">
+        {error && <p className="text-sm text-error">{error}</p>}
         {loading ? (
           <p className="text-sm text-slate-500">Loading…</p>
         ) : (
@@ -185,30 +186,30 @@ export default function PriceBooksSettingsPage() {
                 <input
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="mt-1 w-full px-2 py-1.5 border rounded text-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-600"
+                  className="input mt-1 w-full"
                 />
               </label>
-              <button type="submit" disabled={saving} className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-900 text-white text-xs rounded-lg disabled:opacity-50">
+              <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">
                 <Plus size={12} /> Add book
               </button>
             </form>
 
             <div className="grid md:grid-cols-3 gap-4">
               <div className="md:col-span-1 p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 space-y-2">
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Books</p>
+                <p className="block text-[13px] font-medium text-primary">Books</p>
                 {books.length === 0 && <p className="text-xs text-slate-400">No books yet.</p>}
                 {books.map((b) => (
                   <div key={b.id} className={`rounded-lg border p-2 ${selectedId === String(b.id) ? 'border-blue-400 bg-blue-50/50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700'}`}>
                     <button type="button" onClick={() => setSelectedId(String(b.id))} className="text-left w-full text-sm font-medium text-slate-900 dark:text-white">
                       {b.name}
-                      {b.is_default && <span className="ml-1 text-[10px] text-emerald-600">default</span>}
+                      {b.is_default && <span className="ml-1 text-[11px] text-success">default</span>}
                     </button>
-                    <p className="text-[10px] text-slate-400 mt-1">{b.entry_count || 0} prices</p>
+                    <p className="text-[11px] text-slate-400 mt-1">{b.entry_count || 0} prices</p>
                     <div className="flex gap-2 mt-2">
                       {!b.is_default && (
-                        <button type="button" onClick={() => setDefault(b.id)} className="text-[10px] text-blue-600 hover:underline">Set default</button>
+                        <button type="button" onClick={() => setDefault(b.id)} className="text-[11px] text-blue-600 hover:underline">Set default</button>
                       )}
-                      <button type="button" onClick={() => deleteBook(b.id)} className="text-[10px] text-red-600 hover:underline inline-flex items-center gap-0.5">
+                      <button type="button" onClick={() => deleteBook(b.id)} className="text-[11px] text-error hover:underline inline-flex items-center gap-0.5">
                         <Trash2 size={10} /> Delete
                       </button>
                     </div>
@@ -223,7 +224,7 @@ export default function PriceBooksSettingsPage() {
                   <>
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="text-sm font-semibold text-slate-900 dark:text-white">{selectedBook.name}</h2>
-                      <button type="button" onClick={saveEntries} disabled={saving} className="px-3 py-1.5 bg-slate-900 text-white text-xs rounded-lg disabled:opacity-50">
+                      <button type="button" onClick={saveEntries} disabled={saving} className="btn btn-primary disabled:opacity-50">
                         Save prices
                       </button>
                     </div>
