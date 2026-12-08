@@ -676,10 +676,32 @@ a {
   color: #fff;
 }
 
+.auth-panel-crest {
+  display: none;
+}
+
+.auth-panel-brand-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
 .auth-panel-brand-name {
   font-size: 1.0625rem;
   font-weight: 600;
   font-stretch: 90%;
+}
+
+@media (min-width: 960px) {
+  .auth-panel-crest {
+    display: block;
+    width: auto;
+    height: 11rem;
+  }
+
+  .auth-panel-brand-compact {
+    display: none;
+  }
 }
 
 .auth-panel-copy,

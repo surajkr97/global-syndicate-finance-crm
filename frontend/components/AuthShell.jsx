@@ -21,8 +21,13 @@ export default function AuthShell({ children }) {
                 <Guilloche className="auth-panel-rosette" variant="rosette" />
                 <div className="auth-panel-inner">
                     <Link href="/" className="auth-panel-brand">
-                        <span className="brand-mark">{brand.monogram}</span>
-                        <span className="auth-panel-brand-name">{brand.name}</span>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={brand.crestOnDarkSrc} alt={brand.name} width={640} height={473} className="auth-panel-crest" />
+                        <span className="auth-panel-brand-compact">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={brand.logoSrc} alt="" width={36} height={36} className="h-9 w-9" />
+                            <span className="auth-panel-brand-name">{brand.name}</span>
+                        </span>
                     </Link>
 
                     <div className="auth-panel-copy">
