@@ -105,7 +105,10 @@ export default function MDRevenuePage() {
     const weeks = (data.summaryTable || []).slice(0, 8);
     const weekMax = Math.max(1, ...weeks.map((w) => Number(String(w.revenue).replace(/[^0-9.]/g, '')) || 0));
     const risks = (data.risks || []).slice(0, 5);
-    const insight = (data.aiInsights || [])[0];
+
+    const trendLine = last30Change && last30Change.tone !== 'muted'
+        ? `${t(last30Change.tone === 'error' ? 'Money received is down' : 'Money received is up')} ${last30Change.text.replace(/^[+−]/, '')} ${t('against the 30 days before')}`
+        : undefined;
 
     const stripItems = [
         { key: 'total', label: t('Received so far'), value: inrText(total?.value) },
@@ -137,7 +140,7 @@ export default function MDRevenuePage() {
 
                 <DashPanel
                     title={t('Money received')}
-                    subtitle={data.trendInsight}
+                    subtitle={trendLine}
                     bodyClassName="px-5 pb-5 pt-4"
                 >
                     <div className="mb-3 flex justify-end">
@@ -218,15 +221,9 @@ export default function MDRevenuePage() {
                     </section>
                 </div>
 
-                {insight && (
+                {trendLine && (
                     <section className="panel flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-                        <div className="min-w-0">
-                            <h2 className="text-[15px] font-semibold text-primary">{insight.title}</h2>
-                            <p className="mt-0.5 text-[14px] text-secondary">
-                                <span className={insight.tag === 'Healthy' ? 'text-success' : 'text-warning'}>{insight.tag}</span>
-                                {(insight.evidence || []).map((ev) => `. ${ev}`).join('')}
-                            </p>
-                        </div>
+                        <p className="text-[14px] text-secondary">{trendLine}.</p>
                         <Link href="/md/sales" className="btn btn-secondary">{t('Open sales report')}</Link>
                     </section>
                 )}

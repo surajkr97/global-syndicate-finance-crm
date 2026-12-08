@@ -1039,6 +1039,8 @@ const hi = {
   "serious": "गंभीर",
   "team": "टीम",
   "teams": "टीमें",
+  "Money received is down": "मिला हुआ पैसा घटा है",
+  "Money received is up": "मिला हुआ पैसा बढ़ा है",
 };
 
 module.exports = hi;
