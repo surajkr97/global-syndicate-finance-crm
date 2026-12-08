@@ -21,38 +21,37 @@ const OVERLAY_SCRIPT = () => {
         transform:translate(-3px,-2px);transition:transform .05s linear}
       #demo-cursor svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
       .demo-ripple{position:fixed;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;
-        border:2px solid rgba(37,99,235,.85);z-index:2147483646;pointer-events:none;animation:demoRipple .55s ease-out forwards}
+        border:2px solid rgba(176,125,37,.9);z-index:2147483646;pointer-events:none;animation:demoRipple .55s ease-out forwards}
       @keyframes demoRipple{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
       #demo-caption{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;
-        max-width:980px;padding:14px 26px;border-radius:999px;background:rgba(15,23,42,.92);color:#fff;
-        font:600 22px/1.35 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px;
+        max-width:980px;padding:14px 26px;border-radius:999px;background:rgba(23,32,66,.94);color:#fff;border:1px solid rgba(215,169,81,.35);
+        font:600 23px/1.35 "Anek Latin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-stretch:92%;letter-spacing:.1px;
         box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .35s ease;text-align:center}
       #demo-caption.on{opacity:1}
-      #demo-caption small{display:block;font-weight:500;font-size:16px;color:#cbd5e1;margin-top:2px}
+      #demo-caption small{display:block;font-weight:500;font-size:16px;color:#e6cf9f;margin-top:2px;font-stretch:100%}
       #demo-card{position:fixed;inset:0;z-index:2147483644;display:flex;align-items:center;justify-content:center;
-        background:linear-gradient(135deg,#0f172a 0%,#13324a 55%,#0f4c5c 100%);color:#fff;opacity:0;pointer-events:none;
-        transition:opacity .6s ease;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+        background:radial-gradient(120% 90% at 50% 0%,#222c55 0%,#172042 55%,#0d1430 100%);color:#fff;opacity:0;pointer-events:none;
+        transition:opacity .6s ease;font-family:"Anek Latin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
       #demo-card.on{opacity:1}
       body.demo-carding #demo-cursor{opacity:0}
-      #demo-card .mono{width:96px;height:96px;border-radius:24px;background:#fff;color:#0f4c5c;display:flex;
-        align-items:center;justify-content:center;font:800 54px/1 Inter,ui-sans-serif,system-ui;margin:0 auto 28px}
-      #demo-card h1{font-size:64px;font-weight:800;margin:0 0 14px;letter-spacing:-.5px;text-align:center;color:#fff !important}
-      #demo-card p{font-size:28px;color:#cbd5e1 !important;margin:0;text-align:center}
-      #demo-card .tag{margin-top:34px;font-size:20px;color:#94a3b8;text-align:center}
+      #demo-card .crest{display:block;height:190px;width:auto;margin:0 auto 26px}
+      #demo-card h1{font-size:68px;font-weight:700;font-stretch:88%;margin:0 0 14px;letter-spacing:-.5px;text-align:center;color:#fff !important}
+      #demo-card p{font-size:28px;color:#d5d9e8 !important;margin:0;text-align:center}
+      #demo-card .tag{margin-top:34px;font-size:21px;color:#d7a951;text-align:center}
       #demo-phone{position:fixed;left:28px;bottom:28px;width:300px;z-index:2147483643;pointer-events:none;
         border-radius:38px;background:#0b1220;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);
-        font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transform:translateY(130%);
+        font-family:"Anek Latin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transform:translateY(130%);
         transition:transform .5s cubic-bezier(.2,.8,.2,1)}
       #demo-phone.on{transform:translateY(0)}
-      #demo-phone .screen{border-radius:28px;background:linear-gradient(180deg,#1e293b,#0f172a);color:#fff;padding:22px 18px 18px;min-height:470px}
+      #demo-phone .screen{border-radius:28px;background:linear-gradient(180deg,#222c55,#172042);color:#fff;padding:22px 18px 18px;min-height:470px}
       #demo-phone .lbl{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:#94a3b8;text-align:center}
       #demo-phone .who{font-size:22px;font-weight:700;text-align:center;margin-top:10px}
       #demo-phone .num{font-size:15px;color:#cbd5e1;text-align:center;margin-top:4px}
-      #demo-phone .status{margin:16px auto 14px;font-size:15px;color:#a7f3d0;text-align:center;min-height:42px}
+      #demo-phone .status{margin:16px auto 14px;font-size:15px;color:#e6cf9f;text-align:center;min-height:42px}
       #demo-phone .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 6px}
       #demo-phone .key{height:50px;border-radius:999px;background:rgba(255,255,255,.08);display:flex;align-items:center;
         justify-content:center;font-size:22px;font-weight:600;transition:background .15s,transform .15s}
-      #demo-phone .key.hit{background:#22c55e;color:#04220f;transform:scale(1.08)}
+      #demo-phone .key.hit{background:#d7a951;color:#172042;transform:scale(1.08)}
       #demo-phone .end{width:56px;height:56px;border-radius:999px;background:#ef4444;margin:16px auto 0;display:flex;
         align-items:center;justify-content:center}
       #demo-phone .foot{font-size:11px;color:#64748b;text-align:center;margin-top:10px}
@@ -167,7 +166,7 @@ class Demo {
     await this.page.evaluate(({ title, subtitle, tag }) => {
       let el = document.getElementById('demo-card');
       if (!el) { el = document.createElement('div'); el.id = 'demo-card'; document.body.appendChild(el); }
-      el.innerHTML = `<div><div class="mono">G</div><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}${tag ? `<div class="tag">${tag}</div>` : ''}</div>`;
+      el.innerHTML = `<div><img class="crest" src="/images/brand/gsf-crest-on-dark.webp" alt=""><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}${tag ? `<div class="tag">${tag}</div>` : ''}</div>`;
       document.body.classList.add('demo-carding');
       requestAnimationFrame(() => el.classList.add('on'));
     }, { title, subtitle, tag });
@@ -227,7 +226,7 @@ class Demo {
       el.innerHTML = `<div class="screen"><div class="lbl">Caller's phone · simulated</div><div class="who">${who}</div>
         <div class="num">${num}</div><div class="status" id="demo-phone-status">${status}</div><div class="pad">${keys}</div>
         <div class="end"><svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.956.956 0 010-1.36C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.72c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 00-2.67-1.85.996.996 0 01-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></div>
-        <div class="foot">Real calls come in on your Exotel number</div></div>`;
+        <div class="foot">Live calls will use your Tata Tele number</div></div>`;
       requestAnimationFrame(() => el.classList.add('on'));
     }, { who, num, status });
     await this.pause(700);
