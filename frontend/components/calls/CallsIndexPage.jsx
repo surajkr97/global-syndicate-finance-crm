@@ -276,7 +276,7 @@ export default function CallsIndexPage() {
             <div className="px-4 py-12 text-center">
               <Phone className="mx-auto mb-2 text-muted" size={20} />
               <p className="text-sm font-medium text-primary">{t('No calls found')}</p>
-              <p className="text-[13px] text-muted mt-1">{t('No calls in this period. Widen the dates or clear the filters. Calls appear here as soon as someone rings your Exotel number.')}</p>
+              <p className="text-[13px] text-muted mt-1">{t('No calls in this period. Widen the dates or clear the filters. Calls appear here as soon as someone rings your business number.')}</p>
             </div>
           ) : (
             <div className="overflow-x-auto">

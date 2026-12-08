@@ -29,7 +29,8 @@ async function main() {
   const d = new Demo(page, OUT);
   await d.init();
   const nav = (name) => page.locator('nav').getByRole('link', { name, exact: true });
-  const settle = async (ms = 1200) => { await page.waitForLoadState('networkidle').catch(() => {}); await d.pause(ms); };
+  // Pages poll for live calls, so the network never goes idle: cap the wait instead of hitting the 20 s timeout.
+  const settle = async (ms = 1200) => { await page.waitForLoadState('networkidle', { timeout: 2500 }).catch(() => {}); await d.pause(ms); };
   const want = (scene) => !ONLY || ONLY.includes(scene);
 
   async function login(email, { show = false } = {}) {
@@ -77,6 +78,21 @@ async function main() {
     return banner;
   }
 
+  // Visit every page once off camera: the first load after a fresh start is slow and would freeze the video.
+  const WARM = {
+    'suraj@perioxia.com': ['/admin/dashboard', '/admin/users', '/admin/teams', '/settings/telephony'],
+    'priya.sharma@gsf.demo': ['/sales/dashboard', '/sales/follow-ups', '/sales/leads', '/sales/deals', '/sales/quotes', '/sales/calls'],
+    'rajiv.malhotra@gsf.demo': ['/md/dashboard', '/md/calls', '/md/leads/unassigned', '/md/invoices', '/md/conversations', '/reports/forecast', '/md/monitoring'],
+  };
+  for (const [email, paths] of Object.entries(WARM)) {
+    await login(email);
+    for (const path of paths) {
+      await page.goto(`${BASE}${path}`, { timeout: 180000 });
+      await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
+    }
+  }
+  await context.clearCookies();
+
   await page.goto(`${BASE}/login`);
   await page.locator('input[name="email"]').waitFor();
   // 0. Title: fully shown before the first frame is captured
@@ -93,7 +109,7 @@ async function main() {
     await d.pause(3200);
     await go(nav('User Management'), 'Admin creates users and gives each one a role', 'MD · Manager · Sales · Purchase', 3500);
     await go(nav('Team Management'), 'Sales and Customer Support teams', undefined, 3000);
-    await go('/settings/telephony', 'The phone menu is set up once', 'Paste these links into the Exotel call flow', 4200);
+    await go('/settings/telephony', 'The phone menu is set up once', 'Each step of the call flow points to these links', 4200);
     await d.clearCaption();
   }
 
@@ -119,7 +135,7 @@ async function main() {
     if (!want('sales')) await login('priya.sharma@gsf.demo');
     const call = sid();
     const from = '09811122233';
-    await d.caption('A customer calls the company number', 'Calls are simulated for this demo. Live calls come in on your Exotel number.');
+    await d.caption('A customer calls the company number', 'Calls are simulated for this demo. Live calls will use your Tata Tele number.');
     await d.phone({ who: 'Ramesh Kumar', num: '+91 98111 22233', status: 'Calling Global Syndicate Finance…' });
     d.mark('ring');
     await d.pause(6000);
@@ -207,13 +223,26 @@ async function main() {
     if (!want('md') && !want('ivr2')) await login('rajiv.malhotra@gsf.demo');
     await go(nav('Invoices'), 'GST invoices with payment links', undefined, 3500);
     await go(page.locator('nav').getByRole('link', { name: /^Conversations/ }), 'WhatsApp conversations in one inbox', undefined, 3800);
+    await go(nav('Forecast'), 'Monthly targets and the forecast for each person', undefined, 3800);
+    await go('/md/monitoring', 'Alerts that need attention, ranked by how serious they are', undefined, 4000);
+    await go(nav('Dashboard'), 'The same CRM in Hindi or English', 'One click, for every user', 1200);
+    await d.click(page.getByRole('button', { name: 'Switch to Hindi' }), 300);
+    await settle(600);
+    await d.pause(3800);
+    await d.click(page.getByRole('button', { name: 'Switch to English' }), 300);
+    await settle(400);
+    await d.caption('Light and dark mode');
+    await d.click(page.getByRole('button', { name: 'Switch to dark mode' }), 300);
+    await d.pause(3200);
+    await d.click(page.getByRole('button', { name: 'Switch to light mode' }), 300);
+    await d.pause(900);
   }
 
   await d.clearCaption();
   await d.card({
     title: 'Global Syndicate Finance CRM',
-    subtitle: 'Leads · Follow-ups · Quotes and GST invoices · WhatsApp · Phone menu with call logs',
-    tag: 'Next step: connect your Exotel number and go live',
+    subtitle: 'Leads · Follow-ups · Quotes and GST invoices · WhatsApp · Phone menu with call logs · Hindi and English',
+    tag: 'Next step: connect your Tata Tele number and go live',
     hold: 5000,
   });
   await d.stop();

@@ -3,7 +3,7 @@
 Re-records the product walkthrough (CRM tour plus two simulated IVR calls) as a compressed 1080p MP4.
 
 ```bash
-scripts/demo/run-demo.sh ~/Desktop/gsf-demo.mp4            # full video, about 3:20
+scripts/demo/run-demo.sh ~/Desktop/gsf-demo.mp4            # full video, about 4 minutes
 scripts/demo/run-demo.sh /tmp/try.mp4 admin,ivr1           # only some scenes
 CRF=24 scripts/demo/run-demo.sh out.mp4                    # bigger file, sharper (default 28)
 ```
