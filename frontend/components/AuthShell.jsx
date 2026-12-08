@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import brand from '../lib/brand.cjs';
-import Guilloche from './brand/Guilloche';
 
 const SLIP_ROWS = [
     { date: '01 Dec', particulars: 'Opening balance', amount: '', balance: '4,82,500' },
@@ -11,18 +10,19 @@ const SLIP_ROWS = [
 ];
 
 /**
- * Split auth chrome: navy ink panel with the guilloche rosette, form on paper.
- * The statement slip is decoration only, so it is hidden from assistive tech.
+ * Split auth chrome: a soft indigo intro panel, the form on white.
+ * The collections card is decoration only, so it is hidden from assistive tech.
  */
 export default function AuthShell({ children }) {
     return (
         <div className="auth-shell">
             <aside className="auth-panel">
-                <Guilloche className="auth-panel-rosette" variant="rosette" />
+                <div className="auth-panel-grid" aria-hidden="true" />
+                <div className="auth-panel-glow" aria-hidden="true" />
                 <div className="auth-panel-inner">
                     <Link href="/" className="auth-panel-brand">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={brand.crestOnDarkSrc} alt={brand.name} width={640} height={473} className="auth-panel-crest" />
+                        <img src={brand.crestSrc} alt={brand.name} width={640} height={473} className="auth-panel-crest" />
                         <span className="auth-panel-brand-compact">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={brand.logoSrc} alt="" width={36} height={36} className="h-9 w-9" />
@@ -41,8 +41,8 @@ export default function AuthShell({ children }) {
 
                     <div className="auth-slip" aria-hidden="true">
                         <div className="auth-slip-head">
-                            <span>Collections this week</span>
-                            <span>Amount in ₹</span>
+                            <span className="auth-slip-title">Collections this week</span>
+                            <span className="auth-slip-note">Amount in ₹</span>
                         </div>
                         <table>
                             <thead>

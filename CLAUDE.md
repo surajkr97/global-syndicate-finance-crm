@@ -50,7 +50,7 @@ Roles are `sales`, `manager`, `md`, `purchase`, `admin` and platform admin. The 
 - Role nav is `ROLE_NAVIGATION` in `components/Sidebar.jsx`. Path helpers are in `lib/objectPaths.cjs`.
 - A new public route must be allow-listed in four places: `src/middleware.ts`, `components/RouteGuard.jsx`, `components/Layout.jsx`, and the 401 interceptor in `services/api.js`.
 - `next.config.mjs` proxies `/api/*` to `BACKEND_URL`, so the browser calls only its own origin.
-- Styling uses the "Ledger Desk" Tailwind tokens (`bg-page`, `bg-surface`, `border-border`, `text-primary`, `text-muted`, `btn btn-primary`). Don't add a second style.
+- Styling follows `DESIGN.md` (tokens in `app/globals.css`: `bg-page`, `bg-surface`, `border-border`, `text-primary`, `text-muted`, `btn btn-primary`). Read it before UI work and don't add a second style.
 - i18n is English and Hindi. Add every new visible label to `lib/i18n/hi.cjs`, keyed by the English string.
 
 **Deploy** (`DEPLOYMENT.md`): the Deploy workflow is not in this repo yet (hosting not decided); a merge to `main` only runs Tests. When it is restored, it waits for manual approval and runs `deploy/deploy.sh` on the server. The deploy never runs migrations, installs pip packages or edits `.env`; those are manual steps. Review changes under `deploy/` as carefully as app code.

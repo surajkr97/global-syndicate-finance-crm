@@ -25,13 +25,13 @@ const OVERLAY_SCRIPT = () => {
       @keyframes demoRipple{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
       #demo-caption{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;
         max-width:980px;padding:14px 26px;border-radius:999px;background:rgba(23,32,66,.94);color:#fff;border:1px solid rgba(215,169,81,.35);
-        font:600 23px/1.35 "Anek Latin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-stretch:92%;letter-spacing:.1px;
+        font:600 23px/1.35 "Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.1px;
         box-shadow:0 10px 30px rgba(0,0,0,.25);opacity:0;transition:opacity .35s ease;text-align:center}
       #demo-caption.on{opacity:1}
       #demo-caption small{display:block;font-weight:500;font-size:16px;color:#e6cf9f;margin-top:2px;font-stretch:100%}
       #demo-card{position:fixed;inset:0;z-index:2147483644;display:flex;align-items:center;justify-content:center;
         background:radial-gradient(120% 90% at 50% 0%,#222c55 0%,#172042 55%,#0d1430 100%);color:#fff;opacity:0;pointer-events:none;
-        transition:opacity .6s ease;font-family:"Anek Latin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+        transition:opacity .6s ease;font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
       #demo-card.on{opacity:1}
       body.demo-carding #demo-cursor{opacity:0}
       #demo-card .crest{display:block;height:190px;width:auto;margin:0 auto 26px}
@@ -40,7 +40,7 @@ const OVERLAY_SCRIPT = () => {
       #demo-card .tag{margin-top:34px;font-size:21px;color:#d7a951;text-align:center}
       #demo-phone{position:fixed;left:28px;bottom:28px;width:300px;z-index:2147483643;pointer-events:none;
         border-radius:38px;background:#0b1220;padding:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);
-        font-family:"Anek Latin",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transform:translateY(130%);
+        font-family:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transform:translateY(130%);
         transition:transform .5s cubic-bezier(.2,.8,.2,1)}
       #demo-phone.on{transform:translateY(0)}
       #demo-phone .screen{border-radius:28px;background:linear-gradient(180deg,#222c55,#172042);color:#fff;padding:22px 18px 18px;min-height:470px}

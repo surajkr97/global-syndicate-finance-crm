@@ -3,15 +3,15 @@
 import { useEffect, useState } from 'react';
 
 // Categorical series colours, in fixed order, never cycled.
-export const SERIES_LIGHT = ['#2b46b5', '#b07d25', '#3a9bbf', '#6b7f2a'];
-export const SERIES_DARK = ['#7389f0', '#c4943c', '#3ea6c6', '#8a9e42'];
+export const SERIES_LIGHT = ['#5b5bd6', '#c4621a', '#2f8fb0', '#6b7f2a'];
+export const SERIES_DARK = ['#7a7aeb', '#d9762e', '#3ea6c6', '#8a9e42'];
 
 // Status colours: always paired with a label or icon. Grey is for "Other" and baselines only.
 export const STATUS_COLORS = {
     good: 'var(--color-success)',
     warn: 'var(--color-warning)',
     bad: 'var(--color-error)',
-    none: '#9ca1ab',
+    none: '#a3a8ba',
 };
 
 export function seriesFor(isDark) {

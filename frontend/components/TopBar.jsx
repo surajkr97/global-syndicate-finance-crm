@@ -1,14 +1,16 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Fragment, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
-import { Settings, LogOut, ChevronDown, User, Menu } from 'lucide-react';
+import { Settings, LogOut, User, Menu } from 'lucide-react';
 import { useT } from '../contexts/LocaleContext';
 import ThemeToggle from './ThemeToggle';
 import SearchDropdown from './SearchDropdown';
 import NotificationDropdown from './NotificationDropdown';
 import TeamSwitcher from './TeamSwitcher';
+import { breadcrumbFor } from './Sidebar';
 
 const ROLE_LABEL = {
     md: 'Managing Director',
@@ -22,11 +24,14 @@ export default function TopBar({ onOpenMenu }) {
     const t = useT();
     const { user, logout } = useAuth();
     const router = useRouter();
+    const pathname = usePathname();
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const displayName = user?.fullName || user?.full_name || 'Account';
     const initials = displayName.charAt(0).toUpperCase();
     const roleKey = typeof user?.role === 'string' ? user.role.toLowerCase() : '';
     const roleLabel = ROLE_LABEL[roleKey] || (roleKey ? roleKey.charAt(0).toUpperCase() + roleKey.slice(1) : null);
+
+    const crumbs = breadcrumbFor(roleKey, pathname);
 
     const handleLogout = () => {
         logout();
@@ -39,54 +44,61 @@ export default function TopBar({ onOpenMenu }) {
                 : '/settings';
 
     return (
-        <header className="relative z-40 bg-surface border-b border-border h-16 flex items-center justify-between gap-4 px-4 sm:px-6">
-            <div className="flex items-center gap-2 min-w-0 flex-1">
-                <button
-                    type="button"
-                    onClick={onOpenMenu}
-                    aria-label={t('Open menu')}
-                    className="lg:hidden -ml-1 h-10 w-10 shrink-0 inline-flex items-center justify-center rounded-md text-secondary hover:bg-surface-elevated hover:text-primary"
-                >
-                    <Menu size={20} aria-hidden="true" />
-                </button>
-                {roleKey !== 'admin' && <SearchDropdown />}
-            </div>
+        <header className="sticky top-0 z-40 h-12 flex items-center gap-2 border-b border-border bg-surface/90 backdrop-blur-md px-3 sm:px-4">
+            <button
+                type="button"
+                onClick={onOpenMenu}
+                aria-label={t('Open menu')}
+                className="lg:hidden h-8 w-8 shrink-0 inline-flex items-center justify-center rounded-md text-secondary hover:bg-surface-elevated hover:text-primary"
+            >
+                <Menu size={16} aria-hidden="true" />
+            </button>
+            <nav aria-label="Breadcrumb" className="hidden sm:flex min-w-0 items-center gap-1.5 text-[13px]">
+                {crumbs.map((crumb, i) => (
+                    <Fragment key={crumb.href}>
+                        {i > 0 && <span className="text-muted/50" aria-hidden="true">/</span>}
+                        {i === crumbs.length - 1 ? (
+                            <span className="truncate font-medium text-primary" aria-current="page">{crumb.raw ? crumb.label : t(crumb.label)}</span>
+                        ) : (
+                            <Link href={crumb.href} className="truncate text-muted hover:text-primary transition-colors">{t(crumb.label)}</Link>
+                        )}
+                    </Fragment>
+                ))}
+            </nav>
 
-            <div className="flex items-center gap-1 shrink-0">
-                <TeamSwitcher className="hidden md:block mr-2" />
-                <ThemeToggle className="!border-none !bg-transparent hover:!bg-surface-elevated h-9 w-9" />
+            <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1 sm:gap-1.5">
+                {roleKey !== 'admin' && <SearchDropdown />}
+                <TeamSwitcher className="hidden md:block" />
+                <ThemeToggle className="shrink-0 !border-none !bg-transparent hover:!bg-surface-elevated" />
                 <NotificationDropdown />
                 <button
                     onClick={() => router.push(settingsHref)}
-                    className="p-2 text-secondary hover:text-primary hover:bg-surface-elevated rounded-md transition-colors"
+                    className="hidden sm:inline-flex h-8 w-8 shrink-0 items-center justify-center text-secondary hover:text-primary hover:bg-surface-elevated rounded-md transition-colors"
                     aria-label="Settings"
                 >
-                    <Settings size={17} />
+                    <Settings size={16} />
                 </button>
 
-                <div className="w-px h-6 bg-border mx-2" />
-
-                <div className="relative">
+                <div className="relative shrink-0">
                     <button
                         onClick={() => setDropdownOpen(!dropdownOpen)}
                         aria-haspopup="menu"
                         aria-expanded={dropdownOpen}
-                        className="flex items-center gap-2.5 pl-1 pr-2 py-1 rounded-md hover:bg-surface-elevated transition-colors text-left"
+                        className="flex items-center gap-2 pl-1 pr-1.5 py-1 rounded-md hover:bg-surface-elevated transition-colors text-left"
                     >
-                        <div className="w-9 h-9 bg-ink text-white rounded-full flex items-center justify-center font-display text-[14px] font-semibold shrink-0">
+                        <div className="w-7 h-7 bg-accent text-white rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0 shadow-sm">
                             {initials}
                         </div>
-                        <span className="hidden sm:flex flex-col min-w-0 max-w-[12rem] leading-tight">
-                            <span className="text-[14px] font-semibold text-primary truncate">
+                        <span className="hidden sm:flex flex-col min-w-0 max-w-[8rem] leading-tight">
+                            <span className="text-[13px] font-medium text-primary truncate">
                                 {displayName}
                             </span>
                             {roleLabel && (
-                                <span className="text-[12px] text-muted truncate">
+                                <span className="text-[11px] text-muted truncate">
                                     {roleLabel}
                                 </span>
                             )}
                         </span>
-                        <ChevronDown size={14} className="text-muted" />
                     </button>
 
                     {dropdownOpen && (
@@ -95,21 +107,21 @@ export default function TopBar({ onOpenMenu }) {
                                 className="fixed inset-0 z-10"
                                 onClick={() => setDropdownOpen(false)}
                             />
-                            <div className="absolute right-0 mt-2 w-60 bg-surface rounded-xl shadow-pop z-20 overflow-hidden">
-                                <div className="px-3 py-2.5 border-b border-border">
-                                    <p className="text-[14px] font-semibold text-primary truncate">{displayName}</p>
+                            <div className="absolute right-0 mt-1.5 w-56 bg-surface border border-border rounded-lg shadow-pop z-20 overflow-hidden p-1">
+                                <div className="px-2 py-2 mb-1 border-b border-border">
+                                    <p className="text-[13px] font-medium text-primary truncate">{displayName}</p>
                                     {roleLabel && (
-                                        <p className="text-[13px] text-muted truncate">{roleLabel}</p>
+                                        <p className="text-xs text-muted truncate">{roleLabel}</p>
                                     )}
-                                    <p className="text-[13px] text-muted truncate">{user?.email}</p>
+                                    <p className="text-xs text-muted truncate">{user?.email}</p>
                                 </div>
-                                <div className="py-1" role="menu">
+                                <div role="menu">
                                     <button
                                         onClick={() => {
                                             router.push('/profile');
                                             setDropdownOpen(false);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 text-[14px] text-secondary hover:bg-surface-elevated"
+                                        className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-[13px] text-secondary hover:bg-surface-elevated"
                                     >
                                         <User size={15} className="text-muted" />
                                         Profile
@@ -119,7 +131,7 @@ export default function TopBar({ onOpenMenu }) {
                                             router.push(settingsHref);
                                             setDropdownOpen(false);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 text-[14px] text-secondary hover:bg-surface-elevated"
+                                        className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-[13px] text-secondary hover:bg-surface-elevated"
                                     >
                                         <Settings size={15} className="text-muted" />
                                         Settings
@@ -129,13 +141,13 @@ export default function TopBar({ onOpenMenu }) {
                                             router.push('/settings/telephony');
                                             setDropdownOpen(false);
                                         }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 text-[14px] text-secondary hover:bg-surface-elevated"
+                                        className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-[13px] text-secondary hover:bg-surface-elevated"
                                     >
                                         Softphone
                                     </button>
                                     <button
                                         onClick={handleLogout}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 text-[14px] text-error hover:bg-surface-elevated"
+                                        className="w-full flex items-center gap-2 px-2 py-2 rounded-md text-[13px] text-error hover:bg-surface-elevated"
                                     >
                                         <LogOut size={15} />
                                         Sign out

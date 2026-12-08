@@ -1,10 +1,10 @@
 const NEUTRAL = {
-  50: '#f7f8f5', 100: '#eff0ec', 200: '#e0e2dc', 300: '#c8cbc4', 400: '#9ca1ab', 500: '#6f7584',
-  600: '#535a6b', 700: '#3c4357', 800: '#262d44', 900: '#182036', 950: '#0d1224',
+  50: '#f7f8fb', 100: '#f0f1f4', 200: '#e7e9ee', 300: '#d9dce3', 400: '#a3a8ba', 500: '#7a8092',
+  600: '#656b7b', 700: '#4a5164', 800: '#2e3344', 900: '#1b2030', 950: '#12131c',
 };
-const INK = {
-  50: '#f0f3fd', 100: '#e1e7fa', 200: '#c6d0f4', 300: '#9daeea', 400: '#6e85dc', 500: '#4a64cb',
-  600: '#2b46b5', 700: '#233995', 800: '#1f3178', 900: '#1c2b5f', 950: '#121b3d',
+const INDIGO = {
+  50: '#f3f3fe', 100: '#eeeefe', 200: '#d9d9fa', 300: '#bcbcf5', 400: '#9a9aef', 500: '#7a7aeb',
+  600: '#5b5bd6', 700: '#4949c4', 800: '#3b3aa6', 900: '#33338a', 950: '#1f1f52',
 };
 const BRASS = {
   50: '#fbf6ec', 100: '#f5ead2', 200: '#ead3a3', 300: '#ddb76e', 400: '#cf9c45', 500: '#b98330',
@@ -52,19 +52,18 @@ export default {
         error: 'var(--color-error)',
         info: 'var(--color-info)',
 
-        // Paper-to-navy neutrals: every gray/slate/zinc/neutral utility lands on the Passbook palette
+        // Cool greys and one indigo accent
         gray: NEUTRAL, slate: NEUTRAL, zinc: NEUTRAL, neutral: NEUTRAL, stone: NEUTRAL,
-        // Cheque-blue ink for blue/indigo utilities
-        blue: INK, indigo: INK,
+        blue: INDIGO, indigo: INDIGO, violet: INDIGO, purple: INDIGO,
         brass: BRASS,
         ink: 'var(--color-ink)',
       },
       fontFamily: {
-        sans: ['Anek Latin', 'Anek Devanagari', 'system-ui', '-apple-system', 'sans-serif'],
-        display: ['Anek Latin', 'Anek Devanagari', 'system-ui', 'sans-serif'],
+        sans: ['Inter', 'Noto Sans Devanagari', 'ui-sans-serif', 'system-ui', '-apple-system', 'sans-serif'],
+        display: ['Inter', 'Noto Sans Devanagari', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
-      // Anek runs heavy: three weights only, so "semibold" reads as medium and "bold" as semibold
+      // Three weights only (400, 500, 600): "semibold" reads as medium and "bold" as semibold
       fontWeight: {
         semibold: '500',
         bold: '600',
@@ -91,7 +90,7 @@ export default {
         'editorial': '0.625rem',
         'xl': '0.625rem',
         '2xl': '0.75rem',
-        '3xl': '1rem',
+        '3xl': '0.875rem',
       },
       boxShadow: {
         'subtle': '0 1px 2px rgba(23, 32, 66, 0.05)',

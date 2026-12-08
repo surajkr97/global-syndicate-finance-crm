@@ -39,7 +39,7 @@ const TONE_DOT = {
 };
 
 const STATUS_STYLES = {
-  'Active': 'badge-info',
+  'Active': 'badge-neutral',
   'Converted': 'badge-success',
   'Lost': 'badge-neutral'
 };
