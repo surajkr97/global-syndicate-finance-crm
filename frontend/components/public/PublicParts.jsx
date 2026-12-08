@@ -30,8 +30,7 @@ export function PublicPage({ children, width = 'max-w-3xl', label = '', compact 
         </header>
         {children}
         <p className="pub-noprint mt-6 text-xs text-muted">
-          {brand.name}. Questions about this page? Write to{' '}
-          <a href={`mailto:${brand.contactEmail}`} className="underline underline-offset-2">{brand.contactEmail}</a>.
+          {brand.name}
         </p>
       </div>
     </div>

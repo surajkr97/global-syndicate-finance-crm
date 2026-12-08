@@ -7,5 +7,6 @@ module.exports = {
   logoSrc: '/images/brand/gsf-shield.webp',
   crestOnDarkSrc: '/images/brand/gsf-crest-on-dark.webp',
   crestSrc: '/images/brand/gsf-crest.webp',
+  // Shown on the privacy policy and profile page. Replace with GSF's own support email once they share it.
   contactEmail: 'suraj@perioxia.com',
 };

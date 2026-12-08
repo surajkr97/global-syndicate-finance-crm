@@ -4,6 +4,12 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { PublicPage, Sheet, StatusPill, Party, LineItems, Totals, Notice, PrintButton } from '../../../../components/public/PublicParts';
 
+function fmtDate(v) {
+  if (!v) return '';
+  const d = new Date(`${String(v).slice(0, 10)}T00:00:00`);
+  return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 function fmt(v) {
   return `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 }
@@ -63,8 +69,8 @@ export default function PublicInvoicePage() {
             companyName: data.company_name || '',
             clientName: data.client_name || '',
             status: data.status || '',
-            issueDate: data.issued_date || '',
-            dueDate: data.due_date || '',
+            issueDate: fmtDate(data.issued_date),
+            dueDate: fmtDate(data.due_date),
             subtotal: fmt(data.subtotal),
             tax: fmt(data.tax),
             cgst: fmt(data.cgst),
