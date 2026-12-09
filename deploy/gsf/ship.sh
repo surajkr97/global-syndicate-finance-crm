@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Ship a git ref to the GSF server and rebuild. Usage: ship.sh <ssh-target> [git-ref]
-# Stops before restarting anything if the database needs migrations.
+# Backs up an existing database first, and stops before restarting anything if it needs migrations.
 set -euo pipefail
 
 target="${1:?usage: ship.sh <ssh-target> [git-ref]}"
@@ -29,10 +29,14 @@ dc build
 
 dc up -d --wait postgres redis
 current="$(dc run --rm -T api alembic current 2>/dev/null </dev/null | awk '/^[0-9a-z_]+/ {print $1}' | sort | tr '\n' ' ')"
+if [ -n "$current" ]; then
+    echo "backing up before the deploy"
+    "$release/deploy/gsf/backup.sh" </dev/null
+fi
 heads="$(dc run --rm -T api alembic heads 2>/dev/null </dev/null | awk '/^[0-9a-z_]+/ {print $1}' | sort | tr '\n' ' ')"
 if [ "$current" != "$heads" ]; then
     echo "database is at '${current:-none}', code expects '$heads'." >&2
-    echo "nothing was restarted. Back up, then migrate:" >&2
+    echo "nothing was restarted.${current:+ A backup was just taken.} Migrate:" >&2
     echo "  docker compose -p gsf -f $release/deploy/gsf/docker-compose.yml --env-file /opt/gsf/gsf.env run --rm api alembic upgrade head" >&2
     echo "and run ship.sh again." >&2
     exit 3
@@ -41,6 +45,9 @@ fi
 dc up -d --wait
 ln -sfn "$release" /opt/gsf/current
 dc ps
+
+# The build cache is shared with other projects on this host; keep the most recently used 10 GiB.
+docker builder prune -af --max-used-space 10GB >/dev/null
 
 cd /opt/gsf/releases
 ls -1t | tail -n +4 | xargs -r rm -rf --
