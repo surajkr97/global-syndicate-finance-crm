@@ -28,8 +28,8 @@ dc build
 [ -e /opt/gsf/current ] || ln -sfn "$release" /opt/gsf/current
 
 dc up -d --wait postgres redis
-current="$(dc run --rm api alembic current 2>/dev/null | awk '/^[0-9a-z_]+/ {print $1}' | sort | tr '\n' ' ')"
-heads="$(dc run --rm api alembic heads 2>/dev/null | awk '/^[0-9a-z_]+/ {print $1}' | sort | tr '\n' ' ')"
+current="$(dc run --rm -T api alembic current 2>/dev/null </dev/null | awk '/^[0-9a-z_]+/ {print $1}' | sort | tr '\n' ' ')"
+heads="$(dc run --rm -T api alembic heads 2>/dev/null </dev/null | awk '/^[0-9a-z_]+/ {print $1}' | sort | tr '\n' ' ')"
 if [ "$current" != "$heads" ]; then
     echo "database is at '${current:-none}', code expects '$heads'." >&2
     echo "nothing was restarted. Back up, then migrate:" >&2
