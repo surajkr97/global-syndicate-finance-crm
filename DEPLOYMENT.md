@@ -43,11 +43,11 @@ dc() { docker compose -p gsf -f /opt/gsf/current/deploy/gsf/docker-compose.yml -
 deploy/gsf/ship.sh <ssh-target> [git-ref]
 ```
 
-Refuses a dirty worktree. It archives the ref to `/opt/gsf/releases/<sha>`, builds the images, and compares `alembic current` with `alembic heads`. If the database is behind it stops before restarting anything and prints the migrate command. Otherwise it runs `up -d --wait`, then points `current` at the new release (on a first install `current` is created right after the build, so the commands below work).
+Refuses a dirty worktree. It archives the ref to `/opt/gsf/releases/<sha>`, builds the images, runs `backup.sh` (skipped on an empty database; a failed backup stops the deploy), and compares `alembic current` with `alembic heads`. If the database is behind it stops before restarting anything and prints the migrate command. Otherwise it runs `up -d --wait`, then points `current` at the new release (on a first install `current` is created right after the build, so the commands below work). Last, it trims the Docker build cache to the 10 GiB used most recently (`docker builder prune -af --max-used-space 10GB`); the cache is shared with the other projects on the host, and recent layers stay, so routine builds keep their speed.
 
 ## Migrations
 
-Migrations must work with the old code still running (add columns or tables; drop or rename in a later release). Back up first (`deploy/gsf/backup.sh`), then:
+Migrations must work with the old code still running (add columns or tables; drop or rename in a later release). `ship.sh` has just taken a backup when it stops here, so:
 
 ```bash
 dc run --rm api alembic upgrade head
@@ -57,7 +57,7 @@ and run `ship.sh` again to restart on the new code.
 
 ## Backups
 
-`deploy/gsf/backup.sh` writes `/var/backups/gsf/<UTC timestamp>/{gsf.dump,files.tar.gz}` (verified with `pg_restore --list`), uploads both to Azure Blob `https://gsfcrmbackups.blob.core.windows.net/backups/<timestamp>/` using the VM's managed identity, checks the uploaded sizes, and removes local folders older than 14 days. Override with `BACKUP_DIR`, `BACKUP_ACCOUNT`, `BACKUP_CONTAINER`; `BACKUP_UPLOAD=0` skips the upload.
+`deploy/gsf/backup.sh` writes `/var/backups/gsf/<UTC timestamp>/{gsf.dump,files.tar.gz}` (verified with `pg_restore --list`), uploads both to Azure Blob `https://gsfcrmbackups.blob.core.windows.net/backups/<timestamp>/` using the VM's managed identity, checks the uploaded sizes, and removes local folders older than 14 days. It runs nightly from cron and before every deploy, so both kinds of backup sit in the same folder and expire the same way. Override with `BACKUP_DIR`, `BACKUP_ACCOUNT`, `BACKUP_CONTAINER`; `BACKUP_UPLOAD=0` skips the upload.
 
 The storage account `gsfcrmbackups` is in resource group `gsf-crm-rg` (Central India). Shared keys are off, so only Entra ID access works, and a lifecycle rule deletes blobs after 30 days. The VM's managed identity needs "Storage Blob Data Contributor" on container `backups`.
 
