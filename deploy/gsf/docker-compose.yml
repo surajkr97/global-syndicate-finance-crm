@@ -35,12 +35,12 @@ services:
       context: ../../backend
     image: gsf-api:prod
     env_file: ${GSF_ENV_FILE:-./gsf.env}
-    environment:
+    environment: &api-env
       DATABASE_URL: postgresql://gsf:${POSTGRES_PASSWORD}@postgres:5432/gsf
       REDIS_URL: redis://redis:6379/0
       CHAT_FILES_DIR: /data/chat-files
       TRUSTED_HOSTS: "*"
-    volumes:
+    volumes: &api-volumes
       - uploads:/app/uploads
       - chatfiles:/data/chat-files
     depends_on:
@@ -51,6 +51,24 @@ services:
     ports:
       - "${GSF_BIND:-127.0.0.1}:${GSF_API_PORT:-3101}:8000"
     mem_limit: 1g
+    restart: unless-stopped
+
+  jobs:
+    image: gsf-api:prod
+    command: ["python", "-m", "app.jobs", "loop"]
+    env_file: ${GSF_ENV_FILE:-./gsf.env}
+    environment: *api-env
+    volumes: *api-volumes
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    mem_limit: 256m
     restart: unless-stopped
 
   web:

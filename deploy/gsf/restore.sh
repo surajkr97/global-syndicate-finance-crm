@@ -13,7 +13,7 @@ fi
 src="$(cd "$1" && pwd)"
 [ -f "$src/gsf.dump" ] && [ -f "$src/files.tar.gz" ] || { echo "$src needs gsf.dump and files.tar.gz" >&2; exit 2; }
 
-"${COMPOSE[@]}" stop api web
+"${COMPOSE[@]}" stop jobs api web
 "${COMPOSE[@]}" up -d --wait postgres
 
 "${COMPOSE[@]}" exec -T postgres psql -U gsf -d postgres -v ON_ERROR_STOP=1 \
@@ -26,5 +26,5 @@ docker run --rm -i \
     alpine:3 sh -c 'rm -rf /dst/uploads/* /dst/chatfiles/* && tar -C /dst -xzf - && chown -R 10001:10001 /dst/uploads /dst/chatfiles' \
     < "$src/files.tar.gz"
 
-"${COMPOSE[@]}" up -d --wait api web
+"${COMPOSE[@]}" up -d --wait api web jobs
 echo "restored from $src"
