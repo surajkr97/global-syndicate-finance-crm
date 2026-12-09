@@ -1,0 +1,13 @@
+# 3100 and 3101 are GSF's web and api ports published on the docker0 gateway (GSF_BIND=172.17.0.1).
+gsf.perioxia.com {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /api/chat/* {
+		reverse_proxy 172.17.0.1:3101
+	}
+
+	handle {
+		reverse_proxy 172.17.0.1:3100
+	}
+}

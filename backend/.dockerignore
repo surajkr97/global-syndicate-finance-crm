@@ -1,0 +1,17 @@
+venv/
+env/
+.venv/
+tests/
+backend/
+docs/
+__pycache__/
+*.pyc
+*.db
+uploads/
+.env
+.env.*
+.pytest_cache/
+routes.txt
+README.md
+Dockerfile
+.dockerignore

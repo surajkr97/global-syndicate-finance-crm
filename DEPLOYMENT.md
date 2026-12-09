@@ -1,74 +1,95 @@
 # Deployment
 
-> **Client edition:** the Deploy workflow (`.github/workflows/deploy.yml`) is not included until the production server for Global Syndicate Finance is decided. `deploy/deploy.sh` still points at the old host (`PUB=`) and must be updated before first use.
+GSF runs as its own Docker Compose project (`gsf`) from `deploy/gsf/`: postgres, redis, api (FastAPI), web (Next.js). Web and api publish only on `${GSF_BIND}` (ports 3100 and 3101). A reverse proxy in front terminates TLS: the ERP VM's Caddy while GSF shares that VM, or the bundled `caddy` service (profile `standalone`) on a VM of its own.
 
-Production is one Ubuntu 26.04 server behind the client's domain: nginx → Next.js website (`crm-frontend`, port 3000) → FastAPI backend (`crm-backend`, port 8000). The database is Neon PostgreSQL; Redis runs on the server.
+Deploys never run migrations, and `.env` values are never edited for you.
 
-## How a change goes live
+## Layout on the server
 
-1. Merge a pull request into `main`. The **Tests** workflow runs.
-2. If Tests pass, the **Deploy** workflow starts and waits for approval: Actions → Deploy → *Review deployments* → *Approve*. Pick a quiet time; a backend restart drops chat and calls for a few seconds. Nothing goes live until you approve. If several merges are waiting, handle the run marked *Waiting* first (approve or reject it); the newest one queued behind it asks next, and runs in between are skipped.
-3. GitHub connects to the server with a key that can only run `deploy/gate.sh`, which runs `deploy/deploy.sh` from the commit being deployed.
-4. `deploy.sh` checks the server, builds and test-runs the website in a separate folder (port 3001), switches the live site, checks again, and rolls back by itself if any check fails.
-
-Only what changed restarts:
-
-| Change | What happens | Downtime |
-|---|---|---|
-| `frontend/` | website rebuilt (about 5 minutes before the switch) | about 5 s |
-| `backend/` code | backend restarted | about 8 s (chat and calls reconnect) |
-| docs, tests, CI only | the server's checkout moves forward | none |
-
-## What it never does
-
-It never changes the database or installs Python packages. If an update needs either, the deploy stops before touching anything and says what is missing. Do that step by hand, then open the failed Deploy run and choose *Re-run jobs*.
-
-It also never edits `backend/.env`. If new code needs a new setting, add it on the server before approving the deploy.
-
-`deploy/deploy.sh` is taken from the commit being deployed, so review changes to `deploy/` as carefully as app code before approving.
-
-**Database migration.** Migrations must work with the old code still running (add columns or tables; drop or rename only in a later release). Make a Neon backup branch first, then on the server:
-
-```bash
-cd /home/ubuntu/deploy && rm -rf migrate && mkdir migrate
-git -C /home/ubuntu/CRM- fetch origin main && git -C /home/ubuntu/CRM- archive origin/main | tar -x -C migrate
-cd migrate/backend && ln -s /home/ubuntu/CRM-/backend/.env .env
-/home/ubuntu/CRM-/backend/venv/bin/alembic upgrade head
+```
+/opt/gsf/gsf.env             secrets and settings (chmod 600, from deploy/gsf/gsf.env.example)
+/opt/gsf/releases/<sha>/     one git archive per deploy, last 3 kept
+/opt/gsf/current             symlink to the live release (DEPLOYED_COMMIT inside)
 ```
 
-**Python packages.** Install exactly the versions the deploy listed:
+`gsf.env` is read twice: compose takes it as `--env-file` (for `POSTGRES_PASSWORD`, `GSF_BIND`) and the api container takes it via `GSF_ENV_FILE`. Keep `GSF_ENV_FILE=/opt/gsf/gsf.env` in it.
+
+Shorthand used below:
 
 ```bash
-/home/ubuntu/CRM-/backend/venv/bin/pip install 'name==version'
+dc() { docker compose -p gsf -f /opt/gsf/current/deploy/gsf/docker-compose.yml --env-file /opt/gsf/gsf.env "$@"; }
 ```
 
-## Check-only run
+## First install on the shared ERP VM
 
-Actions → Deploy → *Run workflow* on `main`, then approve. It builds and test-runs the latest `main`; nothing live changes.
+1. The ERP's Caddy must load extra sites from `/opt/edge/caddy-sites` (ERP repo, `CADDY_SITES_DIR`). Once per VM: `sudo mkdir -p /opt/edge/caddy-sites`, set `CADDY_SITES_DIR=/opt/edge/caddy-sites` in the ERP's `infrastructure/.env.prod`, and recreate only its Caddy (`up -d --no-deps --no-build caddy`, a few seconds of ERP downtime).
+   Then `sudo mkdir -p /opt/gsf/releases /var/backups/gsf && sudo chown -R $USER /opt/gsf /var/backups/gsf`
+2. Copy `deploy/gsf/gsf.env.example` to `/opt/gsf/gsf.env`, `chmod 600`, fill every value (the file lists the commands for `SECRET_KEY` and `CHAT_ENCRYPTION_KEY`). Keep `GSF_BIND=172.17.0.1`.
+3. From your machine: `deploy/gsf/ship.sh <ssh-target>`. On a fresh database it builds the images, then stops with "nothing was restarted" because the schema is empty. That is expected.
+4. On the server:
+   ```bash
+   dc up -d --wait postgres redis
+   dc run --rm api alembic upgrade head
+   dc run --rm api python scripts/bootstrap_company.py --name "Global Syndicate Finance" --code GSF --admin-email <email> --admin-name "<name>"
+   dc up -d --wait
+   ```
+   The admin password is printed once unless `--admin-password` is given.
+5. `sudo cp /opt/gsf/current/deploy/gsf/gsf.caddy /opt/edge/caddy-sites/gsf.caddy && docker exec perioxia-caddy-1 caddy reload --config /etc/caddy/Caddyfile`
+6. DNS: A record `gsf.perioxia.com` to the VM's public IP.
 
-## Rolling back
+## Routine deploy
 
-- A failed check after the switch rolls back automatically.
-- Later: revert the commit in GitHub and deploy that, or follow `/home/ubuntu/deploy/cd-<time>-deploy/ROLLBACK.txt` (the previous website build is kept for the last two deploys).
+```bash
+deploy/gsf/ship.sh <ssh-target> [git-ref]
+```
 
-## Logs
+Refuses a dirty worktree. It archives the ref to `/opt/gsf/releases/<sha>`, builds the images, and compares `alembic current` with `alembic heads`. If the database is behind it stops before restarting anything and prints the migrate command. Otherwise it runs `up -d --wait`, then points `current` at the new release (on a first install `current` is created right after the build, so the commands below work).
 
-GitHub shows the run. The server keeps it in `/home/ubuntu/deploy/cd-<time>-<check|deploy>/run.log`, with the build logs beside it. The repository is public, so its Actions logs are public too; the scripts print only status lines.
+## Migrations
 
-## Turning it off
+Migrations must work with the old code still running (add columns or tables; drop or rename in a later release). Back up first (`deploy/gsf/backup.sh`), then:
 
-- Pause: Actions → Deploy → ⋯ → *Disable workflow*.
-- Remove: delete the `crm-deploy-gate` line from `/home/ubuntu/.ssh/authorized_keys`.
+```bash
+dc run --rm api alembic upgrade head
+```
 
-## One-time setup (new server or new owner)
+and run `ship.sh` again to restart on the new code.
 
-The scripts expect: the checkout at `/home/ubuntu/CRM-` on `main`, the `crm-frontend` and `crm-backend` services, the backend venv at `backend/venv`, Node at `/usr/bin/node`, and the `ubuntu` user with passwordless sudo.
+## Backups
 
-1. On the server, install the gate: `install -D -m 755 deploy/gate.sh /home/ubuntu/bin/crm-deploy-gate`. Changes to `gate.sh` must be installed again by hand; `deploy.sh` is always taken from the commit being deployed.
-2. Make a key pair on your computer: `ssh-keygen -t ed25519 -N '' -C github-deploy -f deploy_key`. Add `deploy_key.pub` to `/home/ubuntu/.ssh/authorized_keys` as one line:
-   `restrict,command="/home/ubuntu/bin/crm-deploy-gate" ssh-ed25519 AAAA... github-deploy`
-3. GitHub → Settings → Environments → new environment `production-server`: required reviewer (you), deployment branches limited to `main`. Add three environment secrets:
-   - `DEPLOY_HOST`: the server's IP address
-   - `DEPLOY_SSH_KEY`: the contents of `deploy_key` (the private key)
-   - `DEPLOY_KNOWN_HOSTS`: the output of `ssh-keyscan -t ed25519 <ip>`, after checking its fingerprint matches `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the server
-4. Delete `deploy_key` from your computer and do a check-only run.
+`deploy/gsf/backup.sh` writes `/var/backups/gsf/<UTC timestamp>/{gsf.dump,files.tar.gz}` (verified with `pg_restore --list`), uploads both to Azure Blob `https://gsfcrmbackups.blob.core.windows.net/backups/<timestamp>/` using the VM's managed identity, checks the uploaded sizes, and removes local folders older than 14 days. Override with `BACKUP_DIR`, `BACKUP_ACCOUNT`, `BACKUP_CONTAINER`; `BACKUP_UPLOAD=0` skips the upload.
+
+The storage account `gsfcrmbackups` is in resource group `gsf-crm-rg` (Central India). Shared keys are off, so only Entra ID access works, and a lifecycle rule deletes blobs after 30 days. The VM's managed identity needs "Storage Blob Data Contributor" on container `backups`.
+
+Cron (user in the docker group, run from `/opt/gsf/current`):
+
+```
+45 22 * * * /opt/gsf/current/deploy/gsf/backup.sh >> /var/backups/gsf/backup.log 2>&1
+```
+
+## Restore
+
+```bash
+/opt/gsf/current/deploy/gsf/restore.sh /var/backups/gsf/<timestamp> --yes
+```
+
+Stops api and web, drops and recreates the `gsf` database from `gsf.dump`, replaces the uploads and chat files, and starts api and web again. To fetch a backup that is only in Azure, download both files from the container into a folder first (`az storage blob download-batch --auth-mode login ...`).
+
+## Logs and status
+
+```bash
+dc ps
+dc logs -f --tail 200 api
+cat /opt/gsf/current/DEPLOYED_COMMIT
+```
+
+## Moving GSF to its own VM
+
+1. New VM with Docker and Compose; `sudo mkdir -p /opt/gsf/releases && sudo chown -R $USER /opt/gsf`.
+2. Copy `/opt/gsf/gsf.env` over; set `GSF_BIND=127.0.0.1`, `GSF_DOMAIN=gsf.perioxia.com`, `TLS_MODE=acme`.
+3. `deploy/gsf/ship.sh <new-ssh-target>` (stops at the migration check; fine).
+4. Grant the new VM's managed identity "Storage Blob Data Contributor" on container `backups` of account `gsfcrmbackups`.
+5. Restore the latest backup: `dc up -d --wait postgres redis`, then `restore.sh <backup folder> --yes` (it also starts api and web).
+6. `dc --profile standalone up -d` (ports 80 and 443 must be free).
+7. Move the DNS A record to the new VM, then check login and chat.
+8. On the old VM: remove `/opt/edge/caddy-sites/gsf.caddy` and reload the ERP Caddy. After a week, `dc down` there (add `-v` only once you no longer need the data).

@@ -79,3 +79,6 @@ backend/tmp/
 backend/backend/tests/_tmp_docs/
 
 passwords.md
+
+# Docker deploy secrets
+deploy/gsf/gsf.env

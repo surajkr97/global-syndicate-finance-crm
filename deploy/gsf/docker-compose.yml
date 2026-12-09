@@ -1,0 +1,96 @@
+name: gsf
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: gsf
+      POSTGRES_USER: gsf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the env file}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsf -d gsf"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 512m
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.0.5-alpine
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 192m
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ../../backend
+    image: gsf-api:prod
+    env_file: ${GSF_ENV_FILE:-./gsf.env}
+    environment:
+      DATABASE_URL: postgresql://gsf:${POSTGRES_PASSWORD}@postgres:5432/gsf
+      REDIS_URL: redis://redis:6379/0
+      CHAT_FILES_DIR: /data/chat-files
+      TRUSTED_HOSTS: "*"
+    volumes:
+      - uploads:/app/uploads
+      - chatfiles:/data/chat-files
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "${GSF_BIND:-127.0.0.1}:${GSF_API_PORT:-3101}:8000"
+    mem_limit: 1g
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../../frontend
+      args:
+        BACKEND_URL: http://api:8000
+    image: gsf-web:prod
+    environment:
+      BACKEND_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${GSF_BIND:-127.0.0.1}:${GSF_WEB_PORT:-3100}:3000"
+    mem_limit: 768m
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    profiles: ["standalone"]
+    environment:
+      DOMAIN: ${GSF_DOMAIN:-}
+      TLS_MODE: ${TLS_MODE:-acme}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.standalone:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  uploads:
+  chatfiles:
+  caddy_data:
+  caddy_config:

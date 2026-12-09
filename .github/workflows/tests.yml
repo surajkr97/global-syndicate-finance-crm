@@ -53,7 +53,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Check deploy scripts
-        run: bash -n ../deploy/deploy.sh && bash -n ../deploy/gate.sh
+        run: for f in ../deploy/gsf/*.sh; do bash -n "$f"; done
       # Ubuntu's own Python 3.14 package, the same build the production server runs.
       - name: Set up Python
         run: |

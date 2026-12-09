@@ -1,0 +1,20 @@
+(tls_acme) {
+}
+
+(tls_internal) {
+	tls internal
+}
+
+{$DOMAIN} {
+	import tls_{$TLS_MODE:acme}
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	handle /api/chat/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
