@@ -83,13 +83,24 @@ dc logs -f --tail 200 api
 cat /opt/gsf/current/DEPLOYED_COMMIT
 ```
 
+## Scheduled jobs
+
+The `jobs` service runs `python -m app.jobs loop` from the same image as `api`. It runs every active company's webhook retries every 5 minutes, reminders and scheduled reports every 15 minutes, and score recompute and prediction training daily at 21:00 UTC (02:30 IST). On start it runs the three frequent jobs once, not the daily ones.
+
+```bash
+dc logs -f --tail 200 jobs
+dc run --rm jobs python -m app.jobs <reminders|reports|webhooks|scoring|predictions|all>
+```
+
+A one-shot run exits non-zero if any company's job failed; the failure and traceback are in its output.
+
 ## Moving GSF to its own VM
 
 1. New VM with Docker and Compose; `sudo mkdir -p /opt/gsf/releases && sudo chown -R $USER /opt/gsf`.
 2. Copy `/opt/gsf/gsf.env` over; set `GSF_BIND=127.0.0.1`, `GSF_DOMAIN=gsf.perioxia.com`, `TLS_MODE=acme`.
 3. `deploy/gsf/ship.sh <new-ssh-target>` (stops at the migration check; fine).
 4. Grant the new VM's managed identity "Storage Blob Data Contributor" on container `backups` of account `gsfcrmbackups`.
-5. Restore the latest backup: `dc up -d --wait postgres redis`, then `restore.sh <backup folder> --yes` (it also starts api and web).
+5. Restore the latest backup: `dc up -d --wait postgres redis`, then `restore.sh <backup folder> --yes` (it also starts api, web and jobs).
 6. `dc --profile standalone up -d` (ports 80 and 443 must be free).
 7. Move the DNS A record to the new VM, then check login and chat.
 8. On the old VM: remove `/opt/edge/caddy-sites/gsf.caddy` and reload the ERP Caddy. After a week, `dc down` there (add `-v` only once you no longer need the data).
