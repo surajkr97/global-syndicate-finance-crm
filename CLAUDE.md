@@ -53,7 +53,7 @@ Roles are `sales`, `manager`, `md`, `purchase`, `admin` and platform admin. The 
 - Styling follows `DESIGN.md` (tokens in `app/globals.css`: `bg-page`, `bg-surface`, `border-border`, `text-primary`, `text-muted`, `btn btn-primary`). Read it before UI work and don't add a second style.
 - i18n is English and Hindi. Add every new visible label to `lib/i18n/hi.cjs`, keyed by the English string.
 
-**Deploy** (`DEPLOYMENT.md`): the Deploy workflow is not in this repo yet (hosting not decided); a merge to `main` only runs Tests. When it is restored, it waits for manual approval and runs `deploy/deploy.sh` on the server. The deploy never runs migrations, installs pip packages or edits `.env`; those are manual steps. Review changes under `deploy/` as carefully as app code.
+**Deploy** (`DEPLOYMENT.md`): GSF runs as the Docker Compose project `gsf` in `deploy/gsf/` (postgres, redis, api, web). `deploy/gsf/ship.sh <ssh-target>` archives a commit to `/opt/gsf/releases/<sha>`, builds the images on the server and restarts them; there is no deploy workflow, and a merge to `main` only runs Tests. The deploy never runs migrations or edits `gsf.env`: if the database is behind, `ship.sh` stops before restarting and prints the migrate command. Review changes under `deploy/` as carefully as app code.
 
 # Agent Rules
 
