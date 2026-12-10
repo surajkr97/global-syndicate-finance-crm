@@ -451,22 +451,22 @@ export default function InvoiceDetailPage() {
 }
 
 function StatusBadge({ status }) {
-    let colors = 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+    let colors = 'badge-neutral';
     let Icon = FileText;
 
     if (status === 'Paid') {
-        colors = 'bg-success text-success  ';
+        colors = 'badge-success';
         Icon = CheckCircle;
     } else if (status === 'Pending' || status === 'Sent') {
-        colors = 'bg-warning text-warning  ';
+        colors = 'badge-warning';
         Icon = Clock;
     } else if (status === 'Overdue') {
-        colors = 'bg-error text-error  ';
+        colors = 'badge-error';
         Icon = AlertTriangle;
     }
 
     return (
-        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-bold ${colors}`}>
+        <span className={`badge ${colors}`}>
             <Icon size={12} />
             {status}
         </span>

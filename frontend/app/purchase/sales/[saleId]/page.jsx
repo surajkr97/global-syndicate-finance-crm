@@ -291,7 +291,7 @@ export default function SalesReviewDetailPage() {
                                     <Receipt size={16} className="text-success" />
                                     <span className="text-[13px] font-medium text-slate-800 dark:text-slate-200">{sale.invoiceLinkage.invoiceId}</span>
                                 </div>
-                                <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${sale.invoiceLinkage.invoiceStatus === 'Draft' ? 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300' : 'bg-success text-success  '}`}>
+                                <span className={`badge ${sale.invoiceLinkage.invoiceStatus === 'Draft' ? 'badge-neutral' : 'badge-success'}`}>
                                     {sale.invoiceLinkage.invoiceStatus}
                                 </span>
                             </div>
@@ -361,17 +361,17 @@ export default function SalesReviewDetailPage() {
 }
 
 function StatusBadge({ status }) {
-    let colors = 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
+    let colors = 'badge-neutral';
     if (status === 'Pending Review') {
-        colors = 'bg-warning text-warning  ';
+        colors = 'badge-warning';
     } else if (status === 'Approved') {
-        colors = 'bg-success text-success  ';
+        colors = 'badge-success';
     } else if (status === 'Rejected') {
-        colors = 'bg-error text-error  ';
+        colors = 'badge-error';
     }
 
     return (
-        <span className={`inline-flex px-2.5 py-1 rounded text-[11px] font-bold ${colors}`}>
+        <span className={`badge ${colors}`}>
             {status === 'Pending Review' ? 'Pending' : status}
         </span>
     );
