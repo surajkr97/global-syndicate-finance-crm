@@ -60,7 +60,6 @@ from app.routers.finance.accounting import router as accounting_router
 from app.routers.finance.einvoice_settings import router as einvoice_settings_router
 from app.routers.ops import leaves, documents, bug_report, imports, inventory
 from app.routers.management import md, manager
-from app.routers.ai.company_assistant import router as company_ai_router
 from app.routers import teams
 from app.routers.billing import router as billing_router
 from app.routers.company.sandbox import router as sandbox_router
@@ -253,7 +252,6 @@ app.include_router(timeline.router, prefix="/api/timeline", tags=["Timeline"])
 app.include_router(bug_report.router, prefix="/api/bug-report", tags=["Bug Reports"])
 app.include_router(imports.router, prefix="/api/import", tags=["Import"])
 app.include_router(inventory.router, prefix="/api/inventory", tags=["Inventory"])
-app.include_router(company_ai_router, prefix="/api/ai", tags=["AI"])
 app.include_router(teams.router, prefix="/api/teams", tags=["Teams"])
 app.include_router(billing_router)  # Prefix is defined in the router itself
 app.include_router(sandbox_router, prefix="/api/sandbox", tags=["Sandbox"])

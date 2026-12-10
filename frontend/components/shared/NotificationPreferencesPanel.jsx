@@ -13,7 +13,6 @@ const CATEGORY_META = {
   leave: { label: 'Leave', description: 'Leave requests and approvals.' },
   approvals: { label: 'Approvals', description: 'Transfers and other approvals.' },
   admin: { label: 'Admin', description: 'Changes made by admins.' },
-  ai: { label: 'AI', description: 'What the assistant did for you.' },
 };
 
 function Switch({ checked, disabled, onChange, label }) {

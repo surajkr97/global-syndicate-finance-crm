@@ -380,9 +380,11 @@ def list_messages(
         lead_id=lead_id,
         client_id=client_id,
     )
+    settings = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
     return {
         "items": [_serialize_message(r) for r in rows],
         "total": len(rows),
+        "connected": bool(settings and settings.whatsapp_api_key and settings.whatsapp_source),
         "session_open": expires is not None,
         "session_expires_at": expires.isoformat() if expires else None,
     }

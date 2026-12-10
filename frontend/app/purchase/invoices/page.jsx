@@ -52,7 +52,7 @@ export default function PurchaseInvoicesPage() {
 
     useEffect(() => { fetchInvoices(); }, []);
 
-    const title = t('Purchase invoices');
+    const title = t('Invoices');
     const subtitle = t('Invoices waiting for your approval, and what has been paid');
 
     if (loading) return <div className="min-h-[calc(100vh-56px)] bg-page"><PageHead title={title} subtitle={subtitle} /><LoadingBlock /></div>;

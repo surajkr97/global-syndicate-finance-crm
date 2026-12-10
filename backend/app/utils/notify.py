@@ -19,7 +19,6 @@ NOTIFICATION_CATEGORIES = (
     "leave",
     "approvals",
     "admin",
-    "ai",
 )
 _ALLOWED_CATEGORIES = set(NOTIFICATION_CATEGORIES)
 

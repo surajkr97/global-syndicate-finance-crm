@@ -110,7 +110,7 @@ export default function CasesPage() {
         <div>
           <h1 className="page-title">Cases</h1>
           <p className="page-subtitle">
-            Thin customer requests on a client — not a helpdesk product.
+            Requests and queries from your clients, and where each one stands.
           </p>
         </div>
       </header>

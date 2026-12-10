@@ -214,3 +214,12 @@ def test_session_send_expired_window_is_400(client, db):
     db.commit()
     resp = client.post("/api/whatsapp/session-send", json={"lead_id": lead_id, "body": "Too late"})
     assert resp.status_code == 400
+
+
+def test_messages_say_whether_whatsapp_is_connected(client, db):
+    company, _ = _admin(client, db, "WIC")
+    lead_id = client.post("/api/leads", json={"name": "Asha", "phone": "9876500000"}).json()["id"]
+    assert client.get("/api/whatsapp/messages", params={"lead_id": lead_id}).json()["connected"] is False
+
+    _connect(db, company.id)
+    assert client.get("/api/whatsapp/messages", params={"lead_id": lead_id}).json()["connected"] is True

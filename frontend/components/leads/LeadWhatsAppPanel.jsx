@@ -13,6 +13,7 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
   const [templateId, setTemplateId] = useState('');
   const [sending, setSending] = useState(false);
   const [sessionOpen, setSessionOpen] = useState(false);
+  const [connected, setConnected] = useState(null);
   const [sessionBody, setSessionBody] = useState('');
   const [sessionSending, setSessionSending] = useState(false);
   const [error, setError] = useState(null);
@@ -22,6 +23,7 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
     setTemplates(tpl.data.items || []);
     const msgs = await api.get('/whatsapp/messages', { params: { lead_id: leadId } });
     setSessionOpen(Boolean(msgs.data.session_open));
+    setConnected(msgs.data.connected !== false);
     if (hideHistory) {
       setItems([]);
       return;
@@ -77,6 +79,12 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
   return (
     <div className="panel px-5 py-4">
       <h2 className="text-[16px] font-semibold text-primary mb-3">{t('WhatsApp')}</h2>
+      {connected === false && (
+        <p className="mb-4 rounded-md border border-border bg-surface-elevated px-3 py-2 text-[13px] text-secondary">
+          {t('WhatsApp is not connected yet, so replies cannot be sent from the CRM. An admin or MD can connect it in Settings → WhatsApp.')}
+        </p>
+      )}
+      {connected && (
       <form onSubmit={handleSend} className="space-y-2 mb-4">
         <p className="text-[13px] text-muted">
           To: {leadPhone || 'this lead has no phone'}
@@ -105,7 +113,8 @@ export default function LeadWhatsAppPanel({ leadId, leadPhone, hideHistory, onCh
           {sending ? 'Sending…' : 'Send template'}
         </button>
       </form>
-      {sessionOpen && (
+      )}
+      {connected && sessionOpen && (
         <form onSubmit={handleSessionSend} className="space-y-2 mb-4">
           <label className="block">
             <span className="sr-only">Session reply</span>

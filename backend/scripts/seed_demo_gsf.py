@@ -69,7 +69,7 @@ USERS = {
     "K": ("Karan Singh", "karan.singh@gsf.demo", "+919820011005", "sales"),
     "pur": ("Anita Desai", "anita.desai@gsf.demo", "+919820011006", "purchase"),
 }
-ADMIN_EMAIL = "suraj@perioxia.com"
+ADMIN_EMAIL = os.environ.get("DEMO_ADMIN_EMAIL", "suraj@perioxia.com")
 ADMIN_PHONE = "+919820011000"
 
 

@@ -9,7 +9,6 @@ import pytest
 from app.models import Lead
 from app.models.sales.note import Note
 from app.models.sales.whatsapp import WhatsAppMessage
-from app.routers.ai.assistant_crm_actions import ai_list_leads
 
 TOMORROW = "2030-01-01"
 STARTS = "2030-01-01T10:00:00"
@@ -263,11 +262,6 @@ def test_purchase_has_no_lead_access(api, db):
     }).status_code == 403
     assert "SECRET" not in api.call("purchase", "GET", "/api/tasks/list").text
     assert "SECRET" not in api.call("purchase", "GET", "/api/follow-ups").text
-
-
-def test_ai_assistant_gives_purchase_no_leads(api, db, org):
-    api.new_lead()
-    assert ai_list_leads(db, org.purchase, 20, None, None).get("leads", []) == []
 
 
 def test_trash_only_lists_what_the_user_can_restore(api):

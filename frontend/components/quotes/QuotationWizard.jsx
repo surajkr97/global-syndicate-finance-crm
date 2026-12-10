@@ -36,7 +36,7 @@ export default function QuotationWizard({
   const [fee, setFee] = useState('');
   const [feeInclusive, setFeeInclusive] = useState(true);
   const [billingInterval, setBillingInterval] = useState('monthly');
-  const [validityDays, setValidityDays] = useState('5');
+  const [validityDays, setValidityDays] = useState('');
   const [executiveSummary, setExecutiveSummary] = useState('');
   const [scopeText, setScopeText] = useState('');
 
@@ -46,18 +46,14 @@ export default function QuotationWizard({
       setLoading(true);
       setError('');
       try {
-        const [clientsRes, plansRes, settingsRes] = await Promise.all([
+        const [clientsRes, plansRes] = await Promise.all([
           api.get('/clients', { params: { limit: 200 } }),
           api.get('/quote-plans', { params: { active_only: true } }),
-          api.get('/admin/settings').catch(() => null),
         ]);
         if (cancelled) return;
         const clientItems = clientsRes.data?.items || clientsRes.data || [];
         setClients(Array.isArray(clientItems) ? clientItems : []);
         setPlans(Array.isArray(plansRes.data?.items) ? plansRes.data.items : []);
-        if (settingsRes?.data?.quote_validity_days) {
-          setValidityDays(String(settingsRes.data.quote_validity_days));
-        }
       } catch (err) {
         if (!cancelled) setError(apiDetail(err, 'The quotation form could not be loaded. Try again.'));
       } finally {
@@ -112,7 +108,7 @@ export default function QuotationWizard({
         fee: String(Number(fee)),
         fee_inclusive: feeInclusive,
         billing_interval: billingInterval,
-        validity_days: Number(validityDays) || 5,
+        validity_days: Number(validityDays) || null,
         executive_summary: executiveSummary.trim() || null,
         scope_text: scopeText.trim() || null,
         title: planName.trim() || null,
@@ -202,7 +198,7 @@ export default function QuotationWizard({
           </label>
           <label className="block">
             <span className={label}>{t('Valid for (days)')}</span>
-            <input type="number" min={1} value={validityDays} onChange={(e) => setValidityDays(e.target.value)} className="input tabular-nums" />
+            <input type="number" min={1} value={validityDays} onChange={(e) => setValidityDays(e.target.value)} className="input tabular-nums" placeholder={t('Company default')} />
           </label>
         </div>
       </fieldset>
@@ -225,7 +221,7 @@ export default function QuotationWizard({
         </label>
         <label className="block">
           <span className={label}>{t('What is included (one point per line)')}</span>
-          <textarea value={scopeText} onChange={(e) => setScopeText(e.target.value)} rows={6} className="input" placeholder={"Visibility audit\nOngoing optimization\nMonthly summary"} />
+          <textarea value={scopeText} onChange={(e) => setScopeText(e.target.value)} rows={6} className="input" placeholder={t('Eligibility check and loan options\nDocument collection and filing\nBank follow-up until disbursal')} />
         </label>
       </fieldset>
 

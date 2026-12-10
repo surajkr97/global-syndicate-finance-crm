@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import api from '../../../services/api';
+import { useNotification } from '../../../contexts/NotificationContext';
 import { ChevronRight, X } from 'lucide-react';
 import PerformanceView from '../../../components/shared/PerformanceView';
 import { useT } from '../../../contexts/LocaleContext';
@@ -11,6 +12,7 @@ import StatementStrip from '../../../components/dashboard/StatementStrip';
 import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
 
 export default function TeamListPage() {
+    const { showToast } = useNotification();
     const t = useT();
     const [activeTab, setActiveTab] = useState('overview'); // 'overview' or 'roster'
     const [team, setTeam] = useState([]);
@@ -104,7 +106,7 @@ export default function TeamListPage() {
                 target_team_id: parseInt(targetTeam),
                 reason: transferReason
             });
-            alert(t('Transfer request sent to the admin for approval.'));
+            showToast(t('Transfer request sent to the admin for approval.'), 'success');
             setIsTransferModalOpen(false);
             setTargetTeam('');
             setTransferReason('');

@@ -51,17 +51,6 @@ class Settings(BaseSettings):
     AUTH_COOKIE_SAMESITE: str = "lax"  # "lax" | "strict" | "none"
     AUTH_COOKIE_SECURE: Optional[bool] = None  # defaults to True in production
 
-    # AI (Gemini)
-    GEMINI_API_KEY: Optional[str] = None
-    GEMINI_MODEL: str = "gemini-2.5-flash"
-    AI_RATE_LIMIT_PER_MINUTE: int = 20
-    AI_MAX_ACTIONS_PER_REQUEST: int = 5
-
-    # AI (OpenAI)
-    # User indicated they set OPENAI_KEY in the environment.
-    OPENAI_KEY: Optional[str] = None
-    OPENAI_MODEL: str = "gpt-5.3-codex"
-
     # Billing (Razorpay)
     RAZORPAY_KEY_ID: str = ""
     RAZORPAY_KEY_SECRET: str = ""
