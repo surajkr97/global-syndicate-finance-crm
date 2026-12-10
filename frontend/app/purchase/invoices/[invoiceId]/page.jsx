@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../../services/api';
+import { useNotification } from '../../../../contexts/NotificationContext';
 import InvoiceGstSummary from '../../../../components/invoices/InvoiceGstSummary';
 import ShareLinkControls from '../../../../components/portal/ShareLinkControls';
 import {
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 
 export default function InvoiceDetailPage() {
+    const { showToast } = useNotification();
     const router = useRouter();
     const params = useParams();
     const [loading, setLoading] = useState(true);
@@ -115,7 +117,7 @@ export default function InvoiceDetailPage() {
         setActionLoading(true);
         try {
             await api.post(`/purchase/invoices/${invoice.db_id}/send`);
-            alert('Invoice sent');
+            showToast('Invoice sent', 'success');
             router.refresh();
         } catch { alert('Failed'); }
         finally { setActionLoading(false); }
@@ -131,7 +133,7 @@ export default function InvoiceDetailPage() {
             });
             await api.post(`/purchase/invoices/${invoice.db_id}/mark-paid?${params.toString()}`);
             setShowPaymentModal(false);
-            alert('Marked as paid & recorded in ledger');
+            showToast('Marked as paid and recorded in the ledger', 'success');
             router.refresh();
             window.location.reload();
         } catch { alert('Failed to mark as paid'); }

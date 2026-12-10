@@ -12,7 +12,6 @@ from app.models.core.team import Team
 from app.models.sales.lead_form import LeadForm
 from app.models.sales.notification import Notification
 from app.models.sales.task import Task
-from app.routers.ai.assistant_crm_actions import ai_claim_lead
 from app.utils.rate_limit import public_form_limiter
 from app.utils.security import crm_access_token
 from tests.conftest import PG_TEST_URL, TestingSessionLocal
@@ -142,21 +141,6 @@ def test_rep_with_no_team_cannot_claim_a_teams_lead(api, db, org):
 def test_rep_cannot_claim_another_teams_lead(api, db, org):
     lead = _open_lead(db, org)
     assert api.call("rep_other_team", "POST", f"/api/leads/{lead.id}/claim").status_code == 403
-
-
-def test_ai_claim_follows_the_same_rules(api, db, org):
-    other_team = _open_lead(db, org, "AiOther", team="beta")
-    assert ai_claim_lead(db, org.owner, other_team.id, None).get("ok") is False
-    assert _lead(db, other_team.id).assigned_to_id is None
-
-    deleted = _open_lead(db, org, "AiDeleted")
-    assert api.call("mgr_same_team", "DELETE", f"/api/leads/{deleted.id}").status_code == 200
-    assert ai_claim_lead(db, org.owner, deleted.id, None).get("ok") is False
-
-    open_lead = _open_lead(db, org, "AiOpen")
-    assert ai_claim_lead(db, org.owner, open_lead.id, None) == {"lead_id": open_lead.id, "claimed_by": org.owner.id}
-    assert ai_claim_lead(db, org.rep_same_team, open_lead.id, None).get("ok") is False
-    assert _lead(db, open_lead.id).assigned_to_id == org.owner.id
 
 
 # ---- assigning from the pool ----

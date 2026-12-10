@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/services/api';
+import { useNotification } from '@/contexts/NotificationContext';
 import {
     Search,
     Plus,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 
 export default function AdminUsersPage() {
+    const { showToast } = useNotification();
     const router = useRouter();
     const [loading, setLoading] = useState(true);
     const [users, setUsers] = useState([]);
@@ -109,7 +111,7 @@ export default function AdminUsersPage() {
                 if (teamId && !isNaN(teamId)) params.team_id = teamId;
             }
 
-            await api.post('/admin/invites', params);
+            const created = await api.post('/admin/invites', params);
 
             setShowInviteModal(false);
             setInviteEmail('');
@@ -119,7 +121,12 @@ export default function AdminUsersPage() {
             setInviteTeam('');
             setInviteManager('');
             fetchUsers();
-            alert('Invite sent successfully!');
+            showToast(
+                created.data?.email_sent
+                    ? 'Invite sent'
+                    : 'Invite created, but the email could not be sent. Check Settings → Email.',
+                created.data?.email_sent ? 'success' : 'info'
+            );
         } catch (err) {
             console.error('Failed to create invite:', err);
             const detail = err.response?.data?.detail;
@@ -148,7 +155,8 @@ export default function AdminUsersPage() {
 
     if (loading) return <UsersSkeleton />;
 
-    const roles = ['All', 'sales', 'manager', 'md', 'admin'];
+    const roles = ['All', 'sales', 'manager', 'md', 'purchase', 'admin'];
+    const roleLabels = { sales: 'Sales', manager: 'Manager', md: 'MD', purchase: 'Purchase', admin: 'Admin' };
     const statuses = ['All', 'Active', 'Disabled', 'Pending Approval'];
     const teamOptions = ['All', ...teams.map(t => t.name)];
 
@@ -201,7 +209,7 @@ export default function AdminUsersPage() {
                     className="input w-auto"
                 >
                     {roles.map(role => (
-                        <option key={role} value={role}>{role === 'All' ? 'All roles' : role}</option>
+                        <option key={role} value={role}>{role === 'All' ? 'All roles' : roleLabels[role]}</option>
                     ))}
                 </select>
 
@@ -349,7 +357,7 @@ export default function AdminUsersPage() {
                                     value={inviteName}
                                     onChange={(e) => setInviteName(e.target.value)}
                                     className="input w-full"
-                                    placeholder="John Smith"
+                                    placeholder="Rahul Sharma"
                                 />
                             </div>
                             <div>
@@ -359,7 +367,7 @@ export default function AdminUsersPage() {
                                     value={invitePhone}
                                     onChange={(e) => setInvitePhone(e.target.value)}
                                     className="input w-full"
-                                    placeholder="+1 555-0100"
+                                    placeholder="98765 43210"
                                 />
                             </div>
                             <div>

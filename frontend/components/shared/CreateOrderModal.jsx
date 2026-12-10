@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import api from '../../services/api';
+import { useNotification } from '../../contexts/NotificationContext';
 import { useT } from '../../contexts/LocaleContext';
 import {
     X,
@@ -13,6 +14,7 @@ import {
 const EMPTY_ITEM = { description: '', quantity: 1, unit_price: 0, stock_item_id: null, hsn: '', product_id: null, tax_rate: null };
 
 export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId, clientName, endpoint = '/invoices' }) {
+    const { showToast } = useNotification();
     const t = useT();
     const [clients, setClients] = useState([]);
     const [selectedClientId, setSelectedClientId] = useState(clientId || '');
@@ -222,7 +224,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                 due_days: dueDays,
                 notes: notes || null
             });
-            alert(t('Order created successfully!'));
+            showToast(t('Order created'), 'success');
             setItems([{ ...EMPTY_ITEM }]);
             setNotes('');
             setTax(0);
@@ -247,8 +249,8 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                             <Receipt size={22} />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('Create Draft Record')}</h3>
-                            <p className="text-xs text-slate-500 dark:text-slate-400">{t('Initiate a new entry')}</p>
+                            <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t('New order')}</h3>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">{t('Client, items and price')}</p>
                         </div>
                     </div>
                     <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
@@ -259,7 +261,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                 <div className="flex-1 overflow-y-auto p-6 space-y-6">
                     {!clientId && (
                         <div>
-                            <label className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Client Selection')}</label>
+                            <label className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Client')}</label>
                             <select
                                 value={selectedClientId}
                                 onChange={(e) => setSelectedClientId(e.target.value)}
@@ -300,7 +302,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
 
                     <div>
                         <div className="flex items-center justify-between mb-2 ml-1">
-                            <label className="text-[11px] font-bold text-slate-400 ">{t('Order Items')}</label>
+                            <label className="text-[11px] font-bold text-slate-400 ">{t('Items')}</label>
                             <button type="button" onClick={addItem} className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline font-bold">
                                 <Plus size={12} /> {t('Add Row')}
                             </button>
@@ -420,7 +422,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
 
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label htmlFor="order-tax" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Tax Offset (₹)')}</label>
+                            <label htmlFor="order-tax" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Tax (₹)')}</label>
                             <input
                                 id="order-tax"
                                 type="number"
@@ -454,7 +456,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                     </div>
 
                     <div>
-                        <label htmlFor="order-notes" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Order Memo')}</label>
+                        <label htmlFor="order-notes" className="block text-[11px] font-bold text-slate-400 mb-1.5 ml-1">{t('Notes')}</label>
                         <textarea
                             id="order-notes"
                             value={notes}
@@ -471,15 +473,15 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                             <span className="text-slate-300 tabular-nums">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-400 font-medium">
-                            <span>{t('Admin/Tax (+)')}</span>
+                            <span>{t('Tax (+)')}</span>
                             <span className="text-emerald-500 tabular-nums">+₹{displayedTax.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between text-xs text-slate-400 font-medium">
-                            <span>{t('Incentive/Disc (-)')}</span>
+                            <span>{t('Discount (-)')}</span>
                             <span className="text-red-400 tabular-nums">-₹{discount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                         <div className="flex justify-between font-bold text-white pt-2.5 border-t border-slate-800">
-                            <span className="text-sm ">{t('Final Order Value')}</span>
+                            <span className="text-sm ">{t('Total')}</span>
                             <span className="text-lg tabular-nums">₹{total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                         </div>
                     </div>
@@ -491,7 +493,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                         onClick={onClose}
                         className="flex-1 px-4 py-2.5 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 rounded-lg font-semibold text-sm hover:bg-slate-50 dark:hover:bg-slate-600 transition-all shadow-sm"
                     >
-                        {t('Keep Browsing')}
+                        {t('Cancel')}
                     </button>
                     <button
                         type="button"
@@ -499,7 +501,7 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                         disabled={submitting}
                         className="flex-1 px-4 py-2.5 bg-blue-600 text-white rounded-lg font-bold text-sm hover:bg-blue-700 transition-all shadow-md shadow-blue-500/20 disabled:opacity-50 flex items-center justify-center gap-2"
                     >
-                        {submitting ? t('Submitting...') : t('Save Draft')}
+                        {submitting ? t('Submitting...') : t('Save draft')}
                     </button>
                 </div>
             </div>

@@ -140,7 +140,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                                 value={formData.name}
                                 onChange={handleChange}
                                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                                placeholder="e.g. John Doe"
+                                placeholder="e.g. Rahul Sharma"
                             />
                         </div>
                         <div className="space-y-1.5">
@@ -151,7 +151,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                                 value={formData.company}
                                 onChange={handleChange}
                                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                                placeholder="e.g. Acme Corp"
+                                placeholder="e.g. Sharma Traders"
                             />
                         </div>
                     </div>
@@ -204,7 +204,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                                 value={formData.email}
                                 onChange={handleChange}
                                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                                placeholder="john@example.com"
+                                placeholder="rahul@example.com"
                             />
                         </div>
                         <div className="space-y-1.5">
@@ -215,7 +215,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                                 value={formData.phone}
                                 onChange={handleChange}
                                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                                placeholder="+1 (555) 000-0000"
+                                placeholder="98765 43210"
                             />
                         </div>
                     </div>
@@ -245,7 +245,7 @@ export default function LeadModal({ isOpen, onClose, onRefresh, onCreated }) {
                                 value={formData.service_type}
                                 onChange={handleChange}
                                 className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
-                                placeholder="e.g. Cloud Migration"
+                                placeholder="e.g. Home loan"
                             />
                         </div>
                     </div>

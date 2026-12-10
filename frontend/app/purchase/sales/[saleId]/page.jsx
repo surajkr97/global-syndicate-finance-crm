@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../../services/api';
+import { useNotification } from '../../../../contexts/NotificationContext';
 import {
     ArrowLeft,
     CheckCircle,
@@ -22,6 +23,7 @@ import {
 export default function SalesReviewDetailPage() {
     const router = useRouter();
     const params = useParams();
+    const { showToast } = useNotification();
     const [loading, setLoading] = useState(true);
     const [sale, setSale] = useState(null);
     const [rejectionReason, setRejectionReason] = useState('');
@@ -96,10 +98,10 @@ export default function SalesReviewDetailPage() {
         setActionLoading(true);
         try {
             await api.post(`/purchase/sales/${params.saleId}/approve`);
-            alert('Sale approved successfully');
+            showToast('Sale approved', 'success');
             router.push('/purchase/sales');
         } catch (err) {
-            alert('Failed to approve sale');
+            showToast(err?.response?.data?.detail || 'Could not approve the sale', 'error');
         } finally {
             setActionLoading(false);
             setShowApproveModal(false);
@@ -107,14 +109,14 @@ export default function SalesReviewDetailPage() {
     };
 
     const handleReject = async () => {
-        if (!rejectionReason.trim()) { alert('Please enter a reason'); return; }
+        if (!rejectionReason.trim()) { showToast('Enter a reason for rejecting', 'error'); return; }
         setActionLoading(true);
         try {
             await api.post(`/purchase/sales/${params.saleId}/reject?reason=${encodeURIComponent(rejectionReason)}`);
-            alert('Sale rejected');
+            showToast('Sale rejected', 'success');
             router.push('/purchase/sales');
         } catch (err) {
-            alert('Failed to reject sale');
+            showToast(err?.response?.data?.detail || 'Could not reject the sale', 'error');
         } finally {
             setActionLoading(false);
             setShowRejectModal(false);

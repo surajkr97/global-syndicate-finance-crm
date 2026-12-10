@@ -109,7 +109,7 @@ def get_dashboard(
         "stats": [
             {"id": 1, "label": "Total Staff", "value": str(total_users), "route": "/admin/users"},
             {"id": 2, "label": "Pending Invites", "value": str(pending_users), "route": "/admin/users"},
-            {"id": 3, "label": "Active Teams", "value": str(teams_count), "route": "/admin/teams-hierarchy"},
+            {"id": 3, "label": "Active Teams", "value": str(teams_count), "route": "/admin/teams"},
             {"id": 4, "label": "Transfer Requests", "value": str(pending_transfers), "route": "/admin/approvals"}
         ],
         "action_required": [],

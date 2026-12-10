@@ -108,7 +108,7 @@ export default function Dashboard() {
         ].filter(Boolean).join(', ');
 
     const figures = [
-        { key: 'revenue', label: t('Revenue invoiced'), value: inr(metrics.totalRevenue), href: '/sales/invoices' },
+        { key: 'revenue', label: t('Revenue invoiced'), value: inr(metrics.totalRevenue) },
         { key: 'paid', label: t('Paid'), value: inr(metrics.paidRevenue) },
         { key: 'outstanding', label: t('Still to collect'), value: inr(metrics.outstandingRevenue) },
         { key: 'leads', label: t('Total leads'), value: metrics.totalLeads, href: '/sales/leads' },
@@ -120,16 +120,16 @@ export default function Dashboard() {
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             <div className="page-header">
                 <div>
-                    <h1 className="page-title">Sales</h1>
+                    <h1 className="page-title">{t('Sales')}</h1>
                     <p className="page-subtitle">{t('What needs attention today')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link href="/sales/leads" className="btn btn-secondary">
-                        View leads
+                        {t('View leads')}
                     </Link>
                     <Link href="/sales/leads?action=new" className="btn btn-primary">
                         <Plus size={14} strokeWidth={2.25} />
-                        New lead
+                        {t('New lead')}
                     </Link>
                 </div>
             </div>
@@ -150,7 +150,7 @@ export default function Dashboard() {
                                 <p className="mx-auto mt-1 max-w-sm text-[14px] text-muted">
                                     {t('Nothing is overdue or due today. Open your leads to plan the next calls.')}
                                 </p>
-                                <Link href="/sales/leads" className="btn btn-secondary mt-4">View leads</Link>
+                                <Link href="/sales/leads" className="btn btn-secondary mt-4">{t('View leads')}</Link>
                             </div>
                         ) : (
                             <ul className="divide-y divide-border-subtle">
@@ -161,7 +161,7 @@ export default function Dashboard() {
                                             className="group flex min-h-[60px] items-center gap-4 px-5 py-3 transition-colors hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
                                         >
                                             <span className={`badge w-[84px] shrink-0 justify-center ${task.statusReason === 'OVERDUE' ? 'badge-error' : 'badge-warning'}`}>
-                                                {task.statusReason === 'OVERDUE' ? 'Overdue' : 'Due today'}
+                                                {task.statusReason === 'OVERDUE' ? t('Overdue') : t('Due today')}
                                             </span>
                                             <h3 className="min-w-0 flex-1 truncate text-[15px] font-medium text-primary">
                                                 {task.title}

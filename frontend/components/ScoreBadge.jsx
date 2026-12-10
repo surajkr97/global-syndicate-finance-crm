@@ -34,14 +34,13 @@ export default function ScoreBadge({ entity, id, score: seedScore }) {
     return () => { active = false; };
   }, [entity, id]);
 
-  if (loading && data == null) {
-    return <span className="text-xs text-slate-400">Score…</span>;
-  }
-  if ((error || !data) && seedScore == null) return null;
+  if (loading || error || !data) return null;
 
-  const matched = (data?.breakdown || []).filter((b) => b.matched);
-  const score = data?.score ?? seedScore ?? 0;
-  const hasRules = (data?.breakdown || []).length > 0;
+  const matched = (data.breakdown || []).filter((b) => b.matched);
+  const score = data.score ?? seedScore ?? 0;
+  const hasRules = (data.breakdown || []).length > 0;
+  // A company with no scoring rules would see "Score 0" on everything; show the badge once rules exist.
+  if (!hasRules) return null;
 
   return (
     <div className="inline-flex flex-col items-start">
@@ -53,13 +52,11 @@ export default function ScoreBadge({ entity, id, score: seedScore }) {
       >
         <Target size={12} className="text-slate-500" />
         Score {score}
-        {hasRules && (open ? <ChevronDown size={12} /> : <ChevronRight size={12} />)}
+        {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
       </button>
       {open && (
         <div className="mt-2 w-64 p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs space-y-1">
-          {!hasRules ? (
-            <p className="text-slate-400">No scoring rules configured.</p>
-          ) : matched.length === 0 ? (
+          {matched.length === 0 ? (
             <p className="text-slate-400">No rules matched.</p>
           ) : (
             matched.map((b) => (

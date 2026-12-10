@@ -19,6 +19,7 @@ import { formatDistanceToTaskDue } from '../../lib/taskDue';
 import { clientsHomePath, leadsHomePath } from '../../lib/leadsPaths';
 import { announceLeadsChanged } from '../../lib/useLiveRefresh';
 import api from '../../services/api';
+import { useNotification } from '../../contexts/NotificationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
 import Menu from '../ui/Menu';
@@ -36,6 +37,7 @@ import ActivityFeed from '../activity/ActivityFeed';
 import ScoreBadge from '../ScoreBadge';
 
 export default function LeadDetailPage() {
+    const { showToast } = useNotification();
   const router = useRouter();
   const pathname = usePathname();
   const { id } = useParams();
@@ -149,7 +151,7 @@ export default function LeadDetailPage() {
     if (!window.confirm("Convert this lead to a formal client?")) return;
     try {
       await api.post(`/leads/${id}/convert`);
-      alert("Converted successfully!");
+      showToast('Lead converted to a client', 'success');
       router.push(`${clientsHomePath(pathname)}`);
     } catch (err) {
       alert(err.response?.data?.detail || "Conversion failed");

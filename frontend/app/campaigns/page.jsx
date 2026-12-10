@@ -135,7 +135,7 @@ export default function CampaignsPage() {
         <div>
           <h1 className="page-title">Email campaigns</h1>
           <p className="page-subtitle">
-            One message to leads or clients, sent through the CRM mailbox or SMTP. Max 50 recipients. Not Mailchimp.
+            Send one email to a group of leads or clients, up to 50 at a time.
           </p>
         </div>
       </header>

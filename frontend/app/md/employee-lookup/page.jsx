@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { Search, Shuffle, X } from 'lucide-react';
 import api from '@/services/api';
+import { useNotification } from '@/contexts/NotificationContext';
 import { useT } from '../../../contexts/LocaleContext';
 import EmployeeProfile from '../../../components/insights/EmployeeProfile';
 import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
 
 export default function MDEmployeeLookupPage() {
+    const { showToast } = useNotification();
     const t = useT();
     const [employeeId, setEmployeeId] = useState('');
     const [data, setData] = useState(null);
@@ -60,7 +62,7 @@ export default function MDEmployeeLookupPage() {
                 target_team_id: parseInt(targetTeam),
                 reason: transferReason
             });
-            alert(t('Transfer request sent for approval.'));
+            showToast(t('Transfer request sent for approval.'), 'success');
             setIsTransferModalOpen(false);
             setTargetTeam('');
             setTransferReason('');

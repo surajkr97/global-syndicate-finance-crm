@@ -5,6 +5,7 @@ the next role sees the write, and the wrong role is refused.
 """
 
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -438,3 +439,12 @@ def test_qa_settings_shared_modules_and_public(client, org):
     assert health.json()["database"] == "up"
     forgot = client.post("/api/auth/forgot-password", json={"email": "nobody@qacrm.com"})
     assert forgot.status_code == 200, forgot.text
+
+
+def test_admin_dashboard_tiles_link_to_real_pages(client, org):
+    frontend_app = Path(__file__).resolve().parents[3] / "frontend" / "app"
+    _as(client, org.admin.email)
+    stats = _ok(client.get("/api/admin/dashboard/stats"), "admin dashboard").json()["stats"]
+    for stat in stats:
+        page_dir = frontend_app / stat["route"].lstrip("/")
+        assert (page_dir / "page.jsx").exists(), f"{stat['label']} links to {stat['route']}, which has no page"
