@@ -100,7 +100,7 @@ export default function PurchaseMonitoringPage() {
             {/* Header: Purchase Oversight Command */}
             <div className="page-header">
                 <div>
-                    <h1 className="page-title">Purchase monitoring</h1>
+                    <h1 className="page-title">Payment alerts</h1>
                     <p className="page-subtitle">Overdue invoices and payment alerts</p>
                 </div>
                             </div>

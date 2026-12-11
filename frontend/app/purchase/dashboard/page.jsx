@@ -72,7 +72,7 @@ export default function PurchaseDashboard() {
             <div className="page-header">
                 <div>
                     <h1 className="page-title">Purchase</h1>
-                    <p className="page-subtitle">Approvals, stock, and invoices</p>
+                    <p className="page-subtitle">Approvals, invoices and payments</p>
                 </div>
                 <button type="button" className="btn btn-secondary">
                     <Calendar size={14} />

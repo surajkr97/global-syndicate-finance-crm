@@ -1223,6 +1223,19 @@ const hi = {
   "No calls in this period. Widen the dates or clear the filters. Calls appear here as soon as someone rings your business number.": "इस अवधि में कोई कॉल नहीं। तारीखें बढ़ाएँ या फ़िल्टर हटाएँ। जैसे ही कोई आपके बिज़नेस नंबर पर कॉल करेगा, कॉल यहाँ दिखेंगी।",
   "We could not save these details. Check the account ID and token, then try again.": "ये जानकारी सेव नहीं हो सकी। अकाउंट आईडी और टोकन जाँचें, फिर कोशिश करें।",
   "Unable to load deals. Please try again.": "डील लोड नहीं हो सकीं। फिर से कोशिश करें।",
+  // --- Services and payment alerts (GSF menu trim) ---
+  Services: "सेवाएँ",
+  "Payment alerts": "भुगतान अलर्ट",
+  "Add a service": "सेवा जोड़ें",
+  "No services yet": "अभी कोई सेवा नहीं",
+  "Loading services": "सेवाएँ लोड हो रही हैं",
+  "All services": "सभी सेवाएँ",
+  "Custom item": "अलग आइटम",
+  "Pick a service to fill price, SAC and tax": "कीमत, SAC और टैक्स भरने के लिए सेवा चुनें",
+  "The services and fees you sell, used on quotations and orders.": "आपकी सेवाएँ और फीस, जो कोटेशन और ऑर्डर में इस्तेमाल होती हैं।",
+  "Add a service or subscription above.": "ऊपर सेवा या सदस्यता जोड़ें।",
+  "Ask an admin to add services.": "सेवाएँ जोड़ने के लिए एडमिन से कहें।",
+  "No services match these filters.": "इन फ़िल्टर से कोई सेवा नहीं मिली।",
 };
 
 module.exports = hi;

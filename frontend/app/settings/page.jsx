@@ -36,7 +36,6 @@ const SECTIONS = [
       { href: "/settings/telephony", title: "Telephony", text: "Set up the inbound call menu and click-to-call.", admin: true },
       { href: "/settings/whatsapp", title: "WhatsApp", text: "Gupshup connection and approved message templates.", admin: true },
       { href: "/campaigns", title: "Email campaigns", text: "Send one message to a list of leads or clients.", admin: true },
-      { href: "/mass-email", title: "Mass email", text: "Send a one-time email to up to 25 people at once, 100 a day.", admin: true },
       { href: "/cases", title: "Cases", text: "Customer requests, including the support form on your website.", admin: true },
     ],
   },
@@ -51,8 +50,6 @@ const SECTIONS = [
     title: "Company and integrations",
     rows: [
       { href: "/settings/api-keys", title: "API keys", text: "Keys that let other software read or write CRM data.", admin: true },
-      { href: "/settings/webhooks", title: "Webhooks", text: "Send a signed message to another system when a lead, deal or invoice changes.", admin: true },
-      { href: "/settings/sso", title: "Single sign-on", text: "Let staff sign in with the company identity provider (SAML).", admin: true },
       { href: "/settings/modules", title: "Custom modules", text: "Record types your company defines, with their own fields.", admin: true },
       { href: "/settings/marketplace", title: "Apps", text: "Built-in apps. Install one to pin its feature to your menu.", admin: true },
     ],

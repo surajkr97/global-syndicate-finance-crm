@@ -85,6 +85,8 @@ const ICON_MAP = {
     PhoneCall,
 };
 
+const HIDDEN_LEDGERS = new Set(['stock_register']);
+
 const ROLE_NAVIGATION = {
     sales: [
         { category: 'Workspace' },
@@ -103,8 +105,7 @@ const ROLE_NAVIGATION = {
         { name: 'Quotations', href: '/sales/quotes', icon: 'FileText' },
         { category: 'Catalog' },
         { name: 'My Orders', href: '/sales/orders', icon: 'Receipt' },
-        { name: 'Stock', href: '/sales/stock', icon: 'Package' },
-        { name: 'Products', href: '/sales/products', icon: 'ShoppingBag' },
+        { name: 'Services', href: '/sales/products', icon: 'ShoppingBag' },
         { category: 'Insights' },
         { name: 'Performance', href: '/sales/performance', icon: 'BarChart' },
         { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
@@ -136,11 +137,9 @@ const ROLE_NAVIGATION = {
         { name: 'Accounts', href: '/manager/accounts', icon: 'Building2' },
         { name: 'Deals', href: '/manager/deals', icon: 'Target' },
         { category: 'Catalog' },
-        { name: 'Stock', href: '/manager/stock', icon: 'Package' },
-        { name: 'Products', href: '/manager/products', icon: 'ShoppingBag' },
+        { name: 'Services', href: '/manager/products', icon: 'ShoppingBag' },
         { category: 'Insights' },
         { name: 'Reports', href: '/manager/reports', icon: 'PieChart' },
-        { name: 'Saved reports', href: '/reports', icon: 'BarChart3' },
         { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
@@ -162,8 +161,7 @@ const ROLE_NAVIGATION = {
         { name: 'Approvals', href: '/admin/approvals', icon: 'UserCheck' },
         { name: 'Calls', href: '/admin/calls', icon: 'PhoneCall' },
         { name: 'Audit Logs', href: '/admin/audit', icon: 'FileText' },
-        { name: 'Products', href: '/admin/products', icon: 'ShoppingBag' },
-        { name: 'Saved reports', href: '/reports', icon: 'BarChart3' },
+        { name: 'Services', href: '/admin/products', icon: 'ShoppingBag' },
         { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
@@ -175,11 +173,8 @@ const ROLE_NAVIGATION = {
                 { name: 'Telephony', href: '/settings/telephony' },
                 { name: 'Lead sheet', href: '/settings/lead-sheet' },
                 { name: 'Calendar', href: '/settings/calendar' },
-                { name: 'Webhooks', href: '/settings/webhooks' },
-                { name: 'SAML SSO', href: '/settings/sso' },
                 { name: 'Privacy', href: '/settings/privacy' },
                 { name: 'Territories', href: '/settings/territories' },
-                { name: 'Sandbox', href: '/settings/sandbox' },
             ],
         },
     ],
@@ -199,11 +194,9 @@ const ROLE_NAVIGATION = {
         { name: 'Accounts', href: '/md/accounts', icon: 'Building2' },
         { name: 'Deals', href: '/md/deals', icon: 'Target' },
         { category: 'Catalog' },
-        { name: 'Stock', href: '/md/stock', icon: 'Package' },
-        { name: 'Products', href: '/md/products', icon: 'ShoppingBag' },
+        { name: 'Services', href: '/md/products', icon: 'ShoppingBag' },
         { name: 'Invoices', href: '/md/invoices', icon: 'Receipt' },
         { category: 'Insights' },
-        { name: 'Saved reports', href: '/reports', icon: 'BarChart3' },
         { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
@@ -215,21 +208,17 @@ const ROLE_NAVIGATION = {
                 { name: 'Telephony', href: '/settings/telephony' },
                 { name: 'Lead sheet', href: '/settings/lead-sheet' },
                 { name: 'Calendar', href: '/settings/calendar' },
-                { name: 'Webhooks', href: '/settings/webhooks' },
-                { name: 'SAML SSO', href: '/settings/sso' },
                 { name: 'Privacy', href: '/settings/privacy' },
                 { name: 'Territories', href: '/settings/territories' },
-                { name: 'Sandbox', href: '/settings/sandbox' },
             ],
         },
     ],
     purchase: [
         { name: 'Dashboard', href: '/purchase/dashboard', icon: 'LayoutDashboard' },
         { name: 'Sales Approvals', href: '/purchase/sales', icon: 'ShoppingCart' },
-        { name: 'Stock', href: '/purchase/stock', icon: 'Package' },
-        { name: 'Products', href: '/purchase/products', icon: 'ShoppingBag' },
+        { name: 'Services', href: '/purchase/products', icon: 'ShoppingBag' },
         { name: 'Invoice Management', href: '/purchase/invoices', icon: 'Receipt' },
-        { name: 'Purchase Monitoring', href: '/purchase/monitoring', icon: 'BarChart3' },
+        { name: 'Payment alerts', href: '/purchase/monitoring', icon: 'BarChart3' },
     ],
 };
 
@@ -391,12 +380,12 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             navData.splice(dashboardIdx + 1, 0, { name: 'Chat', href: '/chat', icon: 'MessagesSquare' });
         }
 
-        if (!ledgerLoading && authorizedLedgers.length > 0) {
+        if (!ledgerLoading && authorizedLedgers.some((l) => !HIDDEN_LEDGERS.has(l.slug))) {
             navData.push({
                 name: 'Financial Ledgers',
                 href: '/financial-ledgers',
                 icon: 'BookOpen',
-                children: authorizedLedgers.map((l) => ({
+                children: authorizedLedgers.filter((l) => !HIDDEN_LEDGERS.has(l.slug)).map((l) => ({
                     name: l.name,
                     href: `/financial-ledgers/${(l.slug || '').replace(/_/g, '-')}`
                 }))
@@ -417,7 +406,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         navData.push({ category: 'Outreach' });
         navData.push({ name: 'Campaigns', href: '/campaigns', icon: 'Mail' });
-        navData.push({ name: 'Mass email', href: '/mass-email', icon: 'Mail' });
         navData.push({ name: 'Cases', href: '/cases', icon: 'Bug' });
         navData.push({ category: 'Support' });
         navData.push({ name: 'Report Bug', href: '/report-bug', icon: 'Bug' });

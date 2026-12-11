@@ -57,7 +57,7 @@ test.describe('Local dev stack (external servers)', () => {
       await page.goto('/manager/tasks');
       await expect(page.getByRole('heading', { name: 'Team tasks' })).toBeVisible({ timeout: 20000 });
     } else if (path.startsWith('/purchase/')) {
-      await page.goto('/purchase/stock');
+      await page.goto('/purchase/monitoring');
       await expect(page.getByText(/unable to load|please retry/i)).toHaveCount(0);
     }
 
