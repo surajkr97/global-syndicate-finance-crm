@@ -4,7 +4,6 @@ import { useT } from '../../contexts/LocaleContext';
 import PageHead from '../../components/insights/PageHead';
 
 const LEDGERS = [
-    'Stock Register',
     'Payments Made',
     'Payments Received',
     'Daily Expenses',

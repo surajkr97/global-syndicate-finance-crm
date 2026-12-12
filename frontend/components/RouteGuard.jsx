@@ -26,7 +26,7 @@ const ROLE_DASHBOARDS = {
 
 /** Pages that anyone can access (logged in or not) */
 const PUBLIC_PATHS = ['/', '/login', '/accept-invite', '/forgot-password', '/reset-password', '/settings/security', '/privacy'];
-const SHARED_PATHS = ['/profile', '/settings', '/finance', '/financial-ledgers', '/report-bug', '/reports', '/campaigns', '/modules', '/cases', '/mass-email', '/chat'];
+const SHARED_PATHS = ['/profile', '/settings', '/finance', '/financial-ledgers', '/report-bug', '/reports', '/campaigns', '/modules', '/cases', '/chat'];
 
 function isPublicPath(pathname) {
     if (pathname === '/f' || pathname.startsWith('/f/')) return true;

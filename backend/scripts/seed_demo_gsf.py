@@ -31,7 +31,6 @@ from app.models.core.team_membership import TeamMembership  # noqa: E402
 from app.models.core.user import User  # noqa: E402
 from app.models.finance.invoice import Invoice  # noqa: E402
 from app.models.hr.leave_request import LeaveRequest  # noqa: E402
-from app.models.ops.stock_item import StockItem  # noqa: E402
 from app.models.sales.account import Account  # noqa: E402
 from app.models.sales.audit import AuditLog  # noqa: E402
 from app.models.sales.call_log import CallLog  # noqa: E402
@@ -309,15 +308,8 @@ PRODUCTS = [
     ("Mutual Fund Advisory (Annual)", "GSF-MF-ADV", "subscription", "yearly", 18000, "Per year"),
     ("Term Insurance Advisory", "GSF-TI-ADV", "service", None, 7500, "Per policy"),
     ("Wealth Management Retainer", "GSF-WM-RET", "subscription", "yearly", 75000, "Per year"),
+    ("Loan Documentation Charges", "GSF-DOC", "service", None, 450, "Per file"),
 ]
-
-STOCK = [
-    ("Loan Document Kit", "GSF-DOC-KIT", "Stationery", "kit", 140, 40, 180),
-    ("Cheque Book Stationery", "GSF-CHQ-STN", "Stationery", "pack", 22, 25, 95),
-    ("Franking Stamp Paper (Rs 100)", "GSF-STAMP-100", "Legal", "sheet", 60, 30, 100),
-    ("Branded Welcome Folder", "GSF-FOLDER", "Marketing", "piece", 210, 50, 45),
-]
-
 
 def gstin(state, rnd):
     letters = "ABCDEFGHJKLMNPRSTUVWXY"
@@ -405,20 +397,11 @@ def main():
         api.login(key, email)
     api.login("admin", ADMIN_EMAIL)
 
-    # ---------------------------------------------------------- products and stock
+    # ---------------------------------------------------------- services
     for name, sku, kind, interval, price, unit in PRODUCTS:
         api.call("pur", "POST", "/api/products", json={
             "name": name, "sku": sku, "kind": kind, "billing_interval": interval, "unit": unit,
             "unit_price": price, "tax_rate": 18, "hsn": "997159"})
-    stock_ids = {}
-    for name, sku, cat, unit, qty, reorder, price in STOCK:
-        row = api.call("pur", "POST", "/api/inventory", json={
-            "name": name, "sku": sku, "category": cat, "unit": unit, "quantity": qty,
-            "reorder_level": reorder, "unit_price": price})
-        stock_ids[sku] = row["id"]
-    api.call("pur", "POST", "/api/products", json={
-        "name": "Loan Document Kit", "sku": "GSF-KIT", "kind": "goods", "unit": "kit", "unit_price": 450,
-        "tax_rate": 18, "hsn": "4820", "stock_item_id": stock_ids["GSF-DOC-KIT"]})
     products = {p["name"]: p["id"] for p in api.call("pur", "GET", "/api/products", params={"limit": 100})["items"]}
 
     # ---------------------------------------------------------- leads
@@ -616,7 +599,7 @@ def main():
 
     C = {c["biz"]: c for c in client_rows}
     HL, BL, LAP, PL = "Home Loan Processing Fee", "Business Loan Advisory", "Loan Against Property Processing", "Personal Loan Processing Fee"
-    MF, TI, WM, KIT = "Mutual Fund Advisory (Annual)", "Term Insurance Advisory", "Wealth Management Retainer", "Loan Document Kit"
+    MF, TI, WM, KIT = "Mutual Fund Advisory (Annual)", "Term Insurance Advisory", "Wealth Management Retainer", "Loan Documentation Charges"
     chains = [
         chain(C["Bansal Jewellers"], [(MF, 1)], "paid", 75, "Mutual fund advisory - annual", "SIP and advisory Rs 12 lakh - Bansal Jewellers"),
         chain(C["Iyer & Sons Textiles"], [(WM, 1)], "paid", 58, "Wealth management retainer FY 2026-27", "PMS onboarding Rs 30 lakh - Iyer & Sons"),
@@ -1022,7 +1005,6 @@ def main():
         "meetings": db.query(Meeting).filter(Meeting.company_id == cid).count(),
         "calls": db.query(CallLog).filter(CallLog.company_id == cid).count(),
         "whatsapp messages": db.query(WhatsAppMessage).filter(WhatsAppMessage.company_id == cid).count(),
-        "stock items": db.query(StockItem).filter(StockItem.company_id == cid).count(),
         "audit entries": db.query(AuditLog).filter(AuditLog.company_id == cid).count(),
         "notes": db.query(Note).filter(Note.company_id == cid).count(),
         "deals (won)": db.query(Deal).filter(Deal.company_id == cid, Deal.closed_at.isnot(None)).count(),

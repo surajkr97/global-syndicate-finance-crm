@@ -11,7 +11,7 @@ import {
     Receipt
 } from 'lucide-react';
 
-const EMPTY_ITEM = { description: '', quantity: 1, unit_price: 0, stock_item_id: null, hsn: '', product_id: null, tax_rate: null };
+const EMPTY_ITEM = { description: '', quantity: 1, unit_price: 0, hsn: '', product_id: null, tax_rate: null };
 
 export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId, clientName, endpoint = '/invoices' }) {
     const { showToast } = useNotification();
@@ -19,12 +19,10 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
     const [clients, setClients] = useState([]);
     const [selectedClientId, setSelectedClientId] = useState(clientId || '');
     const [items, setItems] = useState([{ ...EMPTY_ITEM }]);
-    const [inventory, setInventory] = useState([]);
     const [products, setProducts] = useState([]);
     const [priceBooks, setPriceBooks] = useState([]);
     const [priceBookId, setPriceBookId] = useState('');
     const [bookPrices, setBookPrices] = useState({});
-    const [inventoryLoading, setInventoryLoading] = useState(false);
     const [tax, setTax] = useState(0);
     const [taxTouched, setTaxTouched] = useState(false);
     const [discount, setDiscount] = useState(0);
@@ -47,13 +45,10 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
 
     useEffect(() => {
         if (!isOpen) return;
-        setInventoryLoading(true);
         Promise.all([
-            api.get('/inventory', { params: { limit: 500, in_stock_only: true } }),
             api.get('/products', { params: { active_only: true } }),
             api.get('/price-books', { params: { active_only: true } }),
-        ]).then(([invRes, prodRes, booksRes]) => {
-            setInventory(invRes.data?.items || []);
+        ]).then(([prodRes, booksRes]) => {
             setProducts(prodRes.data?.items || []);
             const books = booksRes.data?.items || [];
             setPriceBooks(books);
@@ -64,12 +59,9 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                 setPriceBookId('');
             }
         }).catch(() => {
-            setInventory([]);
             setProducts([]);
             setPriceBooks([]);
             setPriceBookId('');
-        }).finally(() => {
-            setInventoryLoading(false);
         });
     }, [isOpen]);
 
@@ -88,11 +80,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
             })
             .catch(() => setBookPrices({}));
     }, [isOpen, priceBookId]);
-
-    const stockById = useMemo(
-        () => Object.fromEntries(inventory.map((item) => [item.id, item])),
-        [inventory]
-    );
 
     const productById = useMemo(
         () => Object.fromEntries(products.map((item) => [item.id, item])),
@@ -120,31 +107,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [bookPrices, priceBookId, isOpen]);
 
-    const getReservedQty = (stockItemId, excludeIndex = -1) => {
-        return items.reduce((sum, item, index) => {
-            if (index === excludeIndex) return sum;
-            if (item.stock_item_id !== stockItemId) return sum;
-            return sum + (Number(item.quantity) || 0);
-        }, 0);
-    };
-
-    const validateStockLimits = () => {
-        for (let idx = 0; idx < items.length; idx += 1) {
-            const item = items[idx];
-            if (!item.stock_item_id) continue;
-            const stock = stockById[item.stock_item_id];
-            if (!stock) return t('Selected stock item on row {n} is not available.').replace('{n}', String(idx + 1));
-            const requested = (Number(item.quantity) || 0) + getReservedQty(item.stock_item_id, idx);
-            if (requested > Number(stock.quantity || 0)) {
-                return t('Insufficient stock for "{name}". Available: {available}, requested total: {requested}.')
-                    .replace('{name}', stock.name)
-                    .replace('{available}', String(stock.quantity))
-                    .replace('{requested}', String(requested));
-            }
-        }
-        return null;
-    };
-
     const addItem = () => setItems([...items, { ...EMPTY_ITEM }]);
     const removeItem = (idx) => setItems(items.filter((_, i) => i !== idx));
 
@@ -157,7 +119,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
         } else if (field === 'product_id') {
             const productId = value ? parseInt(value, 10) : null;
             updated[idx].product_id = Number.isFinite(productId) ? productId : null;
-            updated[idx].stock_item_id = null;
             if (updated[idx].product_id) {
                 const selected = productById[updated[idx].product_id];
                 if (selected) {
@@ -168,18 +129,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                 }
             } else {
                 updated[idx].tax_rate = null;
-            }
-        } else if (field === 'stock_item_id') {
-            const stockId = value ? parseInt(value, 10) : null;
-            updated[idx].stock_item_id = Number.isFinite(stockId) ? stockId : null;
-            if (updated[idx].stock_item_id) {
-                updated[idx].product_id = null;
-                updated[idx].tax_rate = null;
-                const selectedStock = stockById[updated[idx].stock_item_id];
-                if (selectedStock) {
-                    updated[idx].description = selectedStock.name || updated[idx].description;
-                    updated[idx].unit_price = Number(selectedStock.unit_price || 0);
-                }
             }
         } else {
             updated[idx][field] = value;
@@ -203,9 +152,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
         if (!targetClientId) { alert(t('Please select a client')); return; }
         if (items.some(i => !i.description.trim())) { alert(t('All items need a description')); return; }
 
-        const stockError = validateStockLimits();
-        if (stockError) { alert(stockError); return; }
-
         setSubmitting(true);
         try {
             await api.post(endpoint, {
@@ -215,7 +161,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                     description: i.description,
                     quantity: parseInt(i.quantity, 10) || 1,
                     unit_price: parseFloat(i.unit_price) || 0,
-                    stock_item_id: i.stock_item_id || null,
                     product_id: i.product_id || null,
                     hsn: (i.hsn || '').trim() || null,
                 })),
@@ -312,14 +257,14 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                             {items.map((item, idx) => (
                                 <div key={idx} className="grid grid-cols-12 gap-2 items-start group border border-slate-100 dark:border-slate-800 rounded-lg p-2.5">
                                     <div className="col-span-12 md:col-span-3">
-                                        <label className="sr-only" htmlFor={`order-product-${idx}`}>{t('Product')}</label>
+                                        <label className="sr-only" htmlFor={`order-product-${idx}`}>{t('Service')}</label>
                                         <select
                                             id={`order-product-${idx}`}
                                             value={item.product_id || ''}
                                             onChange={(e) => updateItem(idx, 'product_id', e.target.value)}
                                             className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
                                         >
-                                            <option value="">{t('No catalog product')}</option>
+                                            <option value="">{t('Custom item')}</option>
                                             {products.map(product => (
                                                 <option key={product.id} value={product.id}>
                                                     {product.name}{product.sku ? ` (${product.sku})` : ''} · {(product.kind || 'goods')} — {product.tax_rate}%
@@ -327,31 +272,11 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                                             ))}
                                         </select>
                                         <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                                            {t('Catalog product (fills price / HSN / tax)')}
+                                            {t('Pick a service to fill price, SAC and tax')}
                                         </p>
                                     </div>
 
-                                    <div className="col-span-12 md:col-span-3">
-                                        <label className="sr-only" htmlFor={`order-stock-${idx}`}>{t('Stock')}</label>
-                                        <select
-                                            id={`order-stock-${idx}`}
-                                            value={item.stock_item_id || ''}
-                                            onChange={(e) => updateItem(idx, 'stock_item_id', e.target.value)}
-                                            className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200"
-                                        >
-                                            <option value="">{t('Custom item (manual)')}</option>
-                                            {inventory.map(stock => (
-                                                <option key={stock.id} value={stock.id}>
-                                                    {stock.name} {stock.sku ? `(${stock.sku})` : ''} - {stock.quantity} {stock.unit}
-                                                </option>
-                                            ))}
-                                        </select>
-                                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
-                                            {inventoryLoading ? t('Loading stock...') : t('Select stock to auto-fill name and price')}
-                                        </p>
-                                    </div>
-
-                                    <div className="col-span-12 md:col-span-2">
+                                    <div className="col-span-12 md:col-span-5">
                                         <label className="sr-only" htmlFor={`order-desc-${idx}`}>{t('Description')}</label>
                                         <input
                                             id={`order-desc-${idx}`}
@@ -361,11 +286,6 @@ export default function CreateOrderModal({ isOpen, onClose, onCreated, clientId,
                                             placeholder={t('Item detail...')}
                                             className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none"
                                         />
-                                        {item.stock_item_id && stockById[item.stock_item_id] && (
-                                            <p className="text-[11px] mt-1.5 font-semibold text-slate-500 dark:text-slate-400">
-                                                {t('Available')}: {stockById[item.stock_item_id].quantity} {stockById[item.stock_item_id].unit}
-                                            </p>
-                                        )}
                                     </div>
 
                                     <div className="col-span-4 md:col-span-1">

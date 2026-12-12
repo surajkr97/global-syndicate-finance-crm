@@ -8,7 +8,6 @@ const CATEGORY_META = {
   general: { label: 'General', description: 'Account and system notices. Always on.' },
   tasks: { label: 'Tasks', description: 'New, due and finished tasks.' },
   leads: { label: 'Leads', description: 'Leads given to you and status changes.' },
-  inventory: { label: 'Inventory', description: 'Low stock and stock movements.' },
   finance: { label: 'Finance', description: 'Invoices and ledger entries.' },
   leave: { label: 'Leave', description: 'Leave requests and approvals.' },
   approvals: { label: 'Approvals', description: 'Transfers and other approvals.' },
@@ -93,7 +92,7 @@ export default function NotificationPreferencesPanel() {
     <div className="space-y-2">
       {error && <p role="alert" className="text-[13px] text-error">{t(error)}</p>}
       <ul className="panel divide-y divide-border-subtle">
-        {prefs.available_categories.map((category) => {
+        {prefs.available_categories.filter((category) => category !== 'inventory').map((category) => {
           const meta = CATEGORY_META[category] || { label: category, description: '' };
           const label = t(meta.label);
           return (

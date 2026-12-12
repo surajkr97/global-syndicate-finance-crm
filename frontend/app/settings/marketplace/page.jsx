@@ -33,7 +33,7 @@ export default function MarketplaceSettingsPage() {
     setError('');
     try {
       const res = await api.get('/marketplace/apps');
-      setApps(res.data.apps || []);
+      setApps((res.data.apps || []).filter((app) => app.slug !== 'webhooks'));
     } catch (err) {
       setError(formatError(err, 'Could not load marketplace.'));
     } finally {

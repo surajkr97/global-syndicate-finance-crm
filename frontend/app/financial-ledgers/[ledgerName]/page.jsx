@@ -10,18 +10,21 @@ function slugFromParam(ledgerName) {
     return ledgerName.replace(/-/g, '_');
 }
 
+const HIDDEN_LEDGERS = new Set(['stock_register']);
+
 export default function FinancialLedgerPage() {
     const params = useParams();
     const router = useRouter();
     const ledgerNameParam = params?.ledgerName;
     const slug = slugFromParam(ledgerNameParam);
+    const hidden = HIDDEN_LEDGERS.has(slug);
 
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
     const fetchData = useCallback(async () => {
-        if (!slug) return;
+        if (!slug || hidden) return;
         setLoading(true);
         setError(null);
         try {
@@ -33,13 +36,13 @@ export default function FinancialLedgerPage() {
         } finally {
             setLoading(false);
         }
-    }, [slug]);
+    }, [slug, hidden]);
 
     useEffect(() => {
         fetchData();
     }, [fetchData]);
 
-    if (!ledgerNameParam) {
+    if (!ledgerNameParam || hidden) {
         return (
             <div className="p-6 text-sm text-slate-600 dark:text-slate-400">
                 Invalid ledger.

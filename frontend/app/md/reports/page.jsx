@@ -1,9 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import api from '@/services/api';
-import { useAuth } from '@/contexts/AuthContext';
 import { useT } from '@/contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
 import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
@@ -32,14 +30,9 @@ const INV_STATUS_BADGE = {
 
 export default function CustomReportsPage() {
   const t = useT();
-  const { user } = useAuth();
-  const canSave = user?.role === 'admin' || user?.role === 'md';
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
-  const [saveName, setSaveName] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [saveMessage, setSaveMessage] = useState(null);
 
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
@@ -77,33 +70,6 @@ export default function CustomReportsPage() {
     setEndDate('');
     setSource('All');
     setServiceType('All');
-  };
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    if (!canSave) return;
-    setSaving(true);
-    setSaveMessage(null);
-    try {
-      await api.post('/reports', {
-        name: saveName.trim(),
-        report_type: 'leads_invoices',
-        filters: {
-          start_date: startDate || null,
-          end_date: endDate || null,
-          source: source === 'All' ? null : source,
-          service_type: serviceType === 'All' ? null : serviceType,
-          group_by: 'source',
-        },
-      });
-      setSaveName('');
-      setSaveMessage('Saved. Open Saved reports to run it again or pin it.');
-    } catch (err) {
-      const detail = err.response?.data?.detail;
-      setSaveMessage(typeof detail === 'string' ? detail : 'The report could not be saved.');
-    } finally {
-      setSaving(false);
-    }
   };
 
   const kpis = data?.kpis || {};
@@ -144,7 +110,7 @@ export default function CustomReportsPage() {
             <div>
               <label className="mb-1 block text-[13px] text-muted" htmlFor="md-report-product">{t('Product line')}</label>
               <select id="md-report-product" value={serviceType} onChange={(e) => setServiceType(e.target.value)} className="input">
-                <option value="All">{t('All products')}</option>
+                <option value="All">{t('All services')}</option>
                 <option value="Solar Installation">Solar Installation</option>
                 <option value="Battery Storage">Battery Storage</option>
                 <option value="Maintenance">Maintenance</option>
@@ -153,20 +119,10 @@ export default function CustomReportsPage() {
               </select>
             </div>
           </div>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border-subtle pt-4">
-            {canSave ? (
-              <form onSubmit={handleSave} className="flex flex-wrap items-center gap-2">
-                <label className="sr-only" htmlFor="md-save-name">{t('Report name')}</label>
-                <input id="md-save-name" required value={saveName} onChange={(e) => setSaveName(e.target.value)} placeholder={t('Name this report')} className="input w-64" />
-                <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-60">
-                  {saving ? t('Saving') : t('Save report')}
-                </button>
-                <Link href="/reports" className="text-[14px] text-accent hover:underline">{t('Saved reports')}</Link>
-              </form>
-            ) : <span />}
+          <div className="mt-4 flex flex-wrap items-center justify-end gap-3 border-t border-border-subtle pt-4">
+
             <button type="button" onClick={handleClearFilters} className="btn btn-secondary">{t('Clear filters')}</button>
           </div>
-          {saveMessage && <p className="mt-3 text-[14px] text-muted" role="status">{t(saveMessage)}</p>}
         </section>
 
         {error && (
@@ -182,7 +138,7 @@ export default function CustomReportsPage() {
           <>
             <StatementStrip
               title={t('Summary')}
-              asOf={`${source === 'All' ? t('All sources') : source}, ${serviceType === 'All' ? t('All products') : serviceType}`}
+              asOf={`${source === 'All' ? t('All sources') : source}, ${serviceType === 'All' ? t('All services') : serviceType}`}
               items={[
                 { key: 'rev', label: t('Revenue'), hint: `${t('From')} ${kpis.totalInvoices || 0} ${t('invoices')}`, value: inr(Math.round(kpis.totalRevenue || 0)) },
                 { key: 'leads', label: t('Leads'), value: totalLeads },
