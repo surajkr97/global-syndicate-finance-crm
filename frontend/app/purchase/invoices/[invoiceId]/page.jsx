@@ -142,7 +142,7 @@ export default function InvoiceDetailPage() {
 
     if (loading) return <DetailSkeleton />;
 
-    const isPending = invoice.status === 'Pending' || invoice.status === 'Sent';
+    const isPending = ['Pending', 'Sent', 'Overdue'].includes(invoice.status);
     const isDraft = invoice.status === 'Draft';
 
     return (

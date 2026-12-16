@@ -19,6 +19,7 @@ from app.models.finance.ledger import LedgerEntry
 from app.utils.notify import send_notification, notify_role_users
 from app.services.finance.gst import compute_gst
 from app.services.sales.product_lines import rename_stock_out, return_stock
+from app.utils.row_lock import lock_for_update
 
 router = APIRouter()
 
@@ -207,11 +208,14 @@ def approve_sale(
     if not invoice:
         raise HTTPException(status_code=404, detail="Sale not found")
     ensure_company_access(invoice, current_user)
+    lock_for_update(db, invoice)
     _ensure_waiting_for_approval(invoice)
     
     if invoice.invoice_number and invoice.invoice_number.startswith("DRAFT-"):
         from app.models.core.company_settings import CompanySettings
         settings = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
+        if settings is not None:
+            lock_for_update(db, settings)  # one numbering at a time, so two approvals never pick the same number
         prefix = (settings.invoice_prefix or "INV").strip() if settings and settings.invoice_prefix else "INV"
         prefix = prefix or "INV"
         
@@ -262,6 +266,7 @@ def reject_sale(
     if not invoice:
         raise HTTPException(status_code=404, detail="Sale not found")
     ensure_company_access(invoice, current_user)
+    lock_for_update(db, invoice)
     _ensure_waiting_for_approval(invoice)
     
     invoice.status = InvoiceStatus.CANCELLED  # Rejected invoices are marked as cancelled
@@ -536,10 +541,17 @@ def mark_invoice_paid(
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
     ensure_company_access(invoice, current_user)
-    
-    # Update invoice status
+    lock_for_update(db, invoice)
+    status = invoice.status.value if hasattr(invoice.status, "value") else str(invoice.status)
+    if status not in (InvoiceStatus.PENDING.value, InvoiceStatus.OVERDUE.value):
+        raise HTTPException(status_code=400, detail=f"Only pending or overdue invoices can be marked paid; this one is {status.lower()}")
+    try:
+        paid_on = datetime.strptime(payment_date, "%Y-%m-%d").date()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="payment_date must be YYYY-MM-DD")
+
     invoice.status = InvoiceStatus.PAID
-    invoice.paid_date = datetime.strptime(payment_date, "%Y-%m-%d").date()
+    invoice.paid_date = paid_on
     invoice.payment_method = payment_method
     invoice.payment_reference = reference
     
