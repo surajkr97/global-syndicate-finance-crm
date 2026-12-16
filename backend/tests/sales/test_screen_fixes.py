@@ -73,3 +73,23 @@ def test_md_funnel_first_stage_counts_new_and_active(api, db, org):
     assert (stages["New"], stages["Contacted"]) == (2, 1)
     funnel = {f["name"]: f["value"] for f in api.call("md", "GET", "/api/md/leads").json()["funnel"]}
     assert (funnel["New"], funnel["Contacted"]) == (2, 1)
+
+
+def test_team_page_and_reports_count_tasks_the_same_way(api, db, org):
+    from app.models.core.enums import TaskStatus
+    from app.models.sales.task import Task
+
+    now = datetime.utcnow()
+    for title, status, due in (("Done", TaskStatus.COMPLETED, now - timedelta(days=3)),
+                               ("Late", TaskStatus.PENDING, now - timedelta(days=2)),
+                               ("Next week", TaskStatus.PENDING, now + timedelta(days=7))):
+        db.add(Task(company_id=org.company.id, title=title, status=status, due_date=due,
+                    assigned_to_id=org.owner.id, assigned_by_id=org.owner.id))
+    db.commit()
+
+    members = api.call("mgr_same_team", "GET", "/api/manager/monitoring").json()["team_members"]
+    owner = next(m for m in members if m["id"] == org.owner.id)
+    assert (owner["completed_tasks"], owner["pending_tasks"], owner["overdue_tasks"]) == (1, 2, 1)
+
+    reports = api.call("mgr_same_team", "GET", "/api/leads/dashboard").json()["task_metrics"]
+    assert (reports["completed"], reports["in_progress"], reports["overdue"]) == (1, 2, 1)
