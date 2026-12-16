@@ -6,6 +6,7 @@ from app.models.core.enums import QuoteStatus
 from app.models.sales.quote import Quote
 from app.services.sales.sales_order_lifecycle import create_sales_order_from_quote
 from app.services.sales.workflow import run_workflows
+from app.utils.row_lock import lock_for_update
 
 
 def _status(quote: Quote) -> str:
@@ -14,6 +15,7 @@ def _status(quote: Quote) -> str:
 
 
 def accept_quote(db: Session, quote: Quote) -> Quote:
+    lock_for_update(db, quote)
     if _status(quote) != QuoteStatus.DRAFT.value:
         raise HTTPException(status_code=400, detail="Only draft quotes can be accepted")
     from app.services.sales.approvals import assert_quote_approved_for_accept, ApprovalRequired
@@ -30,6 +32,7 @@ def accept_quote(db: Session, quote: Quote) -> Quote:
 
 
 def reject_quote(db: Session, quote: Quote) -> Quote:
+    lock_for_update(db, quote)
     if _status(quote) != QuoteStatus.DRAFT.value:
         raise HTTPException(status_code=400, detail="Only draft quotes can be rejected")
     quote.status = QuoteStatus.REJECTED

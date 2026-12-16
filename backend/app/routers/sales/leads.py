@@ -63,6 +63,7 @@ from app.schemas.sales import (
 )
 from app.schemas.admin import MessageResponse
 from app.models.core.enums import UserRole, WORKING_LEAD_STATUSES
+from app.utils.row_lock import lock_for_update
 
 router = APIRouter()
 
@@ -113,6 +114,7 @@ def _ensure_client_for_converted_lead(db: Session, lead: Lead, current_user: Use
     """
     if _lead_status_value(lead) != LeadStatus.CONVERTED.value:
         return False
+    lock_for_update(db, lead)
 
     normalized_email = normalize_email(lead.email)
     normalized_phone = normalize_phone(lead.phone)
