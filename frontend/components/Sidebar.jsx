@@ -93,7 +93,7 @@ const ROLE_NAVIGATION = {
         { name: 'Dashboard', href: '/sales/dashboard', icon: 'LayoutDashboard' },
         { name: 'Tasks', href: '/sales/tasks', icon: 'CheckSquare' },
         { name: 'Follow-ups', href: '/sales/follow-ups', icon: 'Calendar' },
-        { name: 'Conversations', href: '/sales/conversations', icon: 'MessageCircle' },
+        { name: 'Email', href: '/sales/email', icon: 'Mail' },
         { name: 'Calls', href: '/sales/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/sales/appointments', icon: 'Calendar' },
         { category: 'Pipeline' },
@@ -127,7 +127,7 @@ const ROLE_NAVIGATION = {
         { name: 'Dashboard', href: '/manager/dashboard', icon: 'LayoutDashboard' },
         { name: 'Team', href: '/manager/team', icon: 'UsersRound' },
         { name: 'Tasks', href: '/manager/tasks', icon: 'CheckSquare' },
-        { name: 'Conversations', href: '/manager/conversations', icon: 'MessageCircle' },
+        { name: 'Email', href: '/manager/email', icon: 'Mail' },
         { name: 'Calls', href: '/manager/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/manager/appointments', icon: 'Calendar' },
         { category: 'Pipeline' },
@@ -157,6 +157,7 @@ const ROLE_NAVIGATION = {
     admin: [
         { name: 'Dashboard', href: '/admin/dashboard', icon: 'LayoutDashboard' },
         { name: 'User Management', href: '/admin/users', icon: 'UsersRound' },
+        { name: 'Email', href: '/admin/email', icon: 'Mail' },
         { name: 'Team Management', href: '/admin/teams', icon: 'GitBranch' },
         { name: 'Approvals', href: '/admin/approvals', icon: 'UserCheck' },
         { name: 'Calls', href: '/admin/calls', icon: 'PhoneCall' },
@@ -185,7 +186,7 @@ const ROLE_NAVIGATION = {
         { name: 'Teams', href: '/md/teams', icon: 'Users' },
         { name: 'Employee Lookup', href: '/md/employee-lookup', icon: 'UserSearch' },
         { name: 'Appointments', href: '/md/appointments', icon: 'Calendar' },
-        { name: 'Conversations', href: '/md/conversations', icon: 'MessageCircle' },
+        { name: 'Email', href: '/md/email', icon: 'Mail' },
         { name: 'Calls', href: '/md/calls', icon: 'PhoneCall' },
         { category: 'Pipeline' },
         { name: 'Leads', href: '/md/leads', icon: 'Target' },
@@ -219,6 +220,7 @@ const ROLE_NAVIGATION = {
         { name: 'Services', href: '/purchase/products', icon: 'ShoppingBag' },
         { name: 'Invoice Management', href: '/purchase/invoices', icon: 'Receipt' },
         { name: 'Payment alerts', href: '/purchase/monitoring', icon: 'BarChart3' },
+        { name: 'Email', href: '/purchase/email', icon: 'Mail' },
     ],
 };
 
@@ -263,7 +265,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     const [customModules, setCustomModules] = useState([]);
     const [unassignedCount, setUnassignedCount] = useState(0);
     const [overdueCount, setOverdueCount] = useState(0);
-    const [unansweredCount, setUnansweredCount] = useState(0);
 
     const fetchLedgers = useCallback(async () => {
         setLedgerError(null);
@@ -334,27 +335,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             })
             .catch(() => {
                 if (!cancelled) setOverdueCount(0);
-            });
-        return () => {
-            cancelled = true;
-        };
-    }, [loading, user?.role, user?.id]);
-
-    useEffect(() => {
-        if (loading || !user) return;
-        const role = user?.role || 'sales';
-        const hasConversations = (ROLE_NAVIGATION[role] || []).some((item) => item.name === 'Conversations');
-        if (!hasConversations) {
-            setUnansweredCount(0);
-            return undefined;
-        }
-        let cancelled = false;
-        api.get('/whatsapp/threads', { params: { unanswered: true, limit: 1 } })
-            .then((res) => {
-                if (!cancelled) setUnansweredCount(Number(res.data?.total) || 0);
-            })
-            .catch(() => {
-                if (!cancelled) setUnansweredCount(0);
             });
         return () => {
             cancelled = true;
@@ -495,9 +475,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                                             ? unassignedCount
                                             : item.name === 'Appointments' && overdueCount > 0
                                                 ? overdueCount
-                                                : item.name === 'Conversations' && unansweredCount > 0
-                                                    ? unansweredCount
-                                                    : null
+                                                : null
                                     }
                                 />
                             );

@@ -34,7 +34,6 @@ const SECTIONS = [
     title: "Calls and messages",
     rows: [
       { href: "/settings/telephony", title: "Telephony", text: "Set up the inbound call menu and click-to-call.", admin: true },
-      { href: "/settings/whatsapp", title: "WhatsApp", text: "Gupshup connection and approved message templates.", admin: true },
       { href: "/campaigns", title: "Email campaigns", text: "Send one message to a list of leads or clients.", admin: true },
       { href: "/cases", title: "Cases", text: "Customer requests, including the support form on your website.", admin: true },
     ],

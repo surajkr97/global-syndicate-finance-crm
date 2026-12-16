@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
 import api from '../../services/api';
+import { parseServerTime } from '../../lib/serverTime.cjs';
 
 export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, contactEmail, hideHistory, onChanged }) {
   const toAddress = contactEmail || leadEmail;
@@ -143,11 +144,8 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
               <span>
                 {row.created_at
                   ? (() => {
-                      try {
-                        return formatDistanceToNow(parseISO(row.created_at), { addSuffix: true });
-                      } catch {
-                        return row.created_at;
-                      }
+                      const date = parseServerTime(row.created_at);
+                      return date ? formatDistanceToNow(date, { addSuffix: true }) : row.created_at;
                     })()
                   : ''}
               </span>

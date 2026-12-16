@@ -160,7 +160,7 @@ def scope_activity_rows(
     query = hide_deleted_lead_rows(query, model.lead_id)
     role = user_role(user)
     if role == "purchase":
-        return query.filter(false())
+        return query.filter(owner_column == user.id)
     if role not in ("sales", "manager"):
         return query
     if role == "manager" and active_team_id is None:

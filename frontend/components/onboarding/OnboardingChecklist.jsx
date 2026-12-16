@@ -9,16 +9,16 @@ import { leadsHomePath } from '../../lib/leadsPaths';
 import { useT } from '../../contexts/LocaleContext';
 import { useAuth } from '../../contexts/AuthContext';
 
-const SMB_KEYS = new Set(['sample_data', 'import_csv', 'invite_teammate', 'connect_whatsapp']);
+const SMB_KEYS = new Set(['sample_data', 'import_csv', 'invite_teammate']);
 const DEMOTED_KEYS = new Set(['connect_email', 'create_form', 'send_quote']);
 
 const HREF = {
   import_csv: (path) => leadsHomePath(path),
   invite_teammate: () => '/admin/users',
-  connect_whatsapp: () => '/settings/whatsapp',
+  connect_email: () => '/settings/email',
 };
 
-const TITLE = 'Get to your first claimed lead and WhatsApp reply';
+const TITLE = 'Get to your first claimed lead';
 const SUBTITLE = 'A short setup so nothing sits unread. Skip any time.';
 
 export default function OnboardingChecklist() {
@@ -76,9 +76,7 @@ export default function OnboardingChecklist() {
     if (step.done || step.key === 'sample_data') return null;
     if (step.key === 'import_csv') return HREF.import_csv(pathname);
     if (step.key === 'invite_teammate' && role === 'admin') return HREF.invite_teammate();
-    if (step.key === 'connect_whatsapp' && (role === 'admin' || role === 'md')) {
-      return HREF.connect_whatsapp();
-    }
+    if (step.key === 'connect_email') return HREF.connect_email();
     return null;
   };
 

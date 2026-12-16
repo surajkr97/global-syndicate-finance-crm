@@ -237,8 +237,7 @@ const hi = {
   Body: "संदेश",
 
   // --- Onboarding checklist ---
-  "Get to your first claimed lead and WhatsApp reply":
-    "पहली दावा की गई लीड और व्हाट्सऐप जवाब तक पहुँचें",
+  "Get to your first claimed lead": "पहली दावा की गई लीड तक पहुँचें",
   "A short setup so nothing sits unread. Skip any time.":
     "छोटी सेटअप ताकि कुछ भी अपठित न रहे। कभी भी छोड़ें।",
   "Invite a teammate": "टीम में किसी को आमंत्रित करें",
@@ -1236,6 +1235,20 @@ const hi = {
   "Add a service or subscription above.": "ऊपर सेवा या सदस्यता जोड़ें।",
   "Ask an admin to add services.": "सेवाएँ जोड़ने के लिए एडमिन से कहें।",
   "No services match these filters.": "इन फ़िल्टर से कोई सेवा नहीं मिली।",
+  // --- Email page ---
+  "Write to anyone by their email address": "किसी को भी उनके ईमेल पते पर लिखें",
+  "New email": "नया ईमेल",
+  "Sending from": "इससे भेजा जा रहा है",
+  "Sending from the company email address.": "कंपनी के ईमेल पते से भेजा जा रहा है।",
+  "Connect Gmail or Outlook": "Gmail या Outlook जोड़ें",
+  Message: "संदेश",
+  "The email could not be delivered. Check the address and try again.": "ईमेल नहीं पहुँच सका। पता जाँचें और फिर से कोशिश करें।",
+  "Email sent.": "ईमेल भेज दिया गया।",
+  "Could not send the email. Try again.": "ईमेल नहीं भेजा जा सका। फिर से कोशिश करें।",
+  "This email address is not valid.": "यह ईमेल पता सही नहीं है।",
+  "Could not load sent emails.": "भेजे गए ईमेल लोड नहीं हो सके।",
+  "No emails sent yet.": "अभी तक कोई ईमेल नहीं भेजा गया।",
+  "Not delivered": "नहीं पहुँचा",
 };
 
 module.exports = hi;

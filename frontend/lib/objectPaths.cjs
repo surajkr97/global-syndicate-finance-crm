@@ -25,10 +25,8 @@ function appointmentsHomePath(pathname = "") {
   return `${prefix}/appointments`;
 }
 
-function conversationsHomePath(pathname = "") {
-  const prefix = rolePrefix(pathname);
-  if (prefix === "/purchase" || prefix === "/admin") return "/sales/conversations";
-  return `${prefix}/conversations`;
+function emailHomePath(pathname = "") {
+  return `${rolePrefix(pathname)}/email`;
 }
 
 function clientsHomePath(pathname = "") {
@@ -62,7 +60,7 @@ module.exports = {
   leadsHomePath,
   unassignedLeadsPath,
   appointmentsHomePath,
-  conversationsHomePath,
+  emailHomePath,
   clientsHomePath,
   dealsHomePath,
   invoicesHomePath,
