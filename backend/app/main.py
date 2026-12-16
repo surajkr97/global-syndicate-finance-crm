@@ -137,11 +137,24 @@ app = FastAPI(
 
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 from sqlalchemy.exc import DataError
+from app.database import NonFiniteNumber
+from decimal import InvalidOperation
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.TRUSTED_HOSTS.split(","))
 
 from app.middleware.security import SecurityHeadersMiddleware
 from app.tenancy import bind_tenant, path_uses_rls_bypass, reset_tenant
 app.add_middleware(SecurityHeadersMiddleware)
+
+@app.exception_handler(NonFiniteNumber)
+async def non_finite_handler(request: Request, exc: NonFiniteNumber):
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(InvalidOperation)
+async def bad_number_handler(request: Request, exc: InvalidOperation):
+    """Decimal maths on a NaN or infinite input."""
+    return JSONResponse(status_code=400, content={"detail": "A number sent is not valid"})
+
 
 @app.exception_handler(DataError)
 async def bad_data_handler(request: Request, exc: DataError):

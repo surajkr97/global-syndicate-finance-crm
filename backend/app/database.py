@@ -1,4 +1,7 @@
-from sqlalchemy import create_engine, event, text
+import math
+from decimal import Decimal
+
+from sqlalchemy import Float, Numeric, create_engine, event, inspect, text
 from sqlalchemy.orm import Session, sessionmaker, declarative_base
 from app.config import settings
 
@@ -50,3 +53,19 @@ def get_db():
     finally:
         db.close()
 
+
+
+class NonFiniteNumber(ValueError):
+    """A NaN or infinite value was about to be saved in a numeric column."""
+
+
+@event.listens_for(Session, "before_flush")
+def _refuse_non_finite_numbers(session, flush_context, instances) -> None:
+    """PostgreSQL stores NaN in NUMERIC and then every total built on it is NaN and the row cannot be sent as JSON."""
+    for obj in list(session.new) + list(session.dirty):
+        for column in inspect(obj).mapper.columns:
+            if not isinstance(column.type, (Numeric, Float)):
+                continue
+            value = getattr(obj, column.key, None)
+            if isinstance(value, Decimal) and not value.is_finite() or isinstance(value, float) and not math.isfinite(value):
+                raise NonFiniteNumber(f"{column.key} must be a finite number")
