@@ -136,11 +136,31 @@ app = FastAPI(
 )
 
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+from sqlalchemy.exc import DataError
+from app.database import NonFiniteNumber
+from decimal import InvalidOperation
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.TRUSTED_HOSTS.split(","))
 
 from app.middleware.security import SecurityHeadersMiddleware
 from app.tenancy import bind_tenant, path_uses_rls_bypass, reset_tenant
 app.add_middleware(SecurityHeadersMiddleware)
+
+@app.exception_handler(NonFiniteNumber)
+async def non_finite_handler(request: Request, exc: NonFiniteNumber):
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(InvalidOperation)
+async def bad_number_handler(request: Request, exc: InvalidOperation):
+    """Decimal maths on a NaN or infinite input."""
+    return JSONResponse(status_code=400, content={"detail": "A number sent is not valid"})
+
+
+@app.exception_handler(DataError)
+async def bad_data_handler(request: Request, exc: DataError):
+    """The database refused a value (a NUL byte, text over a column's length, a number out of range)."""
+    logger.warning("Rejected data on %s %s: %s", request.method, request.url.path, exc.orig)
+    return JSONResponse(status_code=400, content={"detail": "Some of the data sent is not valid"})
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
@@ -177,6 +197,10 @@ async def rls_request_context(request: Request, call_next):
         return await call_next(request)
     finally:
         reset_tenant()
+
+from app.database import engine as _engine
+from app.middleware.request_slots import RequestSlots, slots_for
+app.add_middleware(RequestSlots, limit=slots_for(_engine))
 
 # Include API routers
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])

@@ -16,6 +16,7 @@ from app.models.sales.follow_up import FollowUp
 from app.models.sales.lead import Lead
 from app.schemas.sales import FollowUpCreate, FollowUpListResponse
 from app.schemas.admin import MessageResponse
+from app.utils.business_day import business_today
 
 router = APIRouter()
 
@@ -143,7 +144,7 @@ def get_todays_follow_ups(
     active_team_id: Optional[int] = Depends(get_active_team_id),
 ):
     """Get follow-ups scheduled for today"""
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     fu_query = apply_company_scope(db.query(FollowUp), FollowUp, current_user)
     fu_query = _apply_follow_up_role_scope(fu_query, db, current_user, active_team_id)
     follow_ups = fu_query.filter(
@@ -180,7 +181,7 @@ def get_overdue_follow_ups(
     active_team_id: Optional[int] = Depends(get_active_team_id),
 ):
     """Get overdue follow-ups"""
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     fu_query = apply_company_scope(db.query(FollowUp), FollowUp, current_user)
     fu_query = _apply_follow_up_role_scope(fu_query, db, current_user, active_team_id)
     follow_ups = fu_query.filter(

@@ -10,6 +10,7 @@ from app.models.sales.lead import Lead
 from app.models.sales.client import Client
 from app.models.ops.document import Document
 from app.services.sales.lead_access import ensure_can_work_lead
+from app.services.sales.record_access import ensure_not_read_only
 from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.utils.audit import log_activity
 from pydantic import BaseModel
@@ -64,7 +65,8 @@ def upload_document(
     """Upload a document and attach it to a Lead or Client."""
     if not lead_id and not client_id:
         raise HTTPException(status_code=400, detail="Must provide either lead_id or client_id")
-    if not file.filename:
+    original_name = os.path.basename((file.filename or "").replace("\\", "/")).strip()
+    if not original_name:
         raise HTTPException(status_code=400, detail="Filename is required")
 
     # Verify access to the parent entity
@@ -85,6 +87,7 @@ def upload_document(
         if not entity:
             raise HTTPException(status_code=404, detail="Client not found or access denied")
             
+        ensure_not_read_only(current_user)
         # Scoping: Sales must own the client
         if current_user.role == "sales" and entity.assigned_to_id != current_user.id:
             raise HTTPException(status_code=403, detail="You can only upload documents to your own clients")
@@ -96,7 +99,7 @@ def upload_document(
         entity_type = "client"
 
     # Validate file type and size before writing to disk.
-    file_ext = os.path.splitext(file.filename)[1].lower()
+    file_ext = os.path.splitext(original_name)[1].lower()
     if file_ext not in ALLOWED_DOCUMENT_EXTENSIONS:
         allowed = ", ".join(sorted(ALLOWED_DOCUMENT_EXTENSIONS))
         raise HTTPException(status_code=400, detail=f"Unsupported file type. Allowed extensions: {allowed}")
@@ -114,7 +117,7 @@ def upload_document(
 
     # Save to DB
     new_doc = Document(
-        filename=file.filename,
+        filename=original_name,
         stored_filename=stored_filename,
         file_path=file_path,
         lead_id=lead_id,
@@ -129,7 +132,7 @@ def upload_document(
     db.refresh(new_doc)
 
     log_activity(db, user=current_user, action='uploaded_document', entity_type=entity_type, 
-                 entity_id=getattr(entity, 'id', 0), entity_name=entity_name, after=file.filename)
+                 entity_id=getattr(entity, 'id', 0), entity_name=entity_name, after=original_name)
     db.commit()
 
     return {

@@ -8,6 +8,7 @@ from app.models.sales.notification import Notification
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_client, create_company
+from app.models.finance.ledger import LedgerEntry
 
 
 @pytest.fixture(autouse=True)
@@ -260,3 +261,15 @@ def test_rejecting_an_order_from_a_quote_gives_its_stock_back(client, db, shop):
     assert _stock(client)["FAN"] == 96
     assert client.post(f"/api/purchase/sales/{invoice_id}/reject", params={"reason": "x"}).status_code == 200
     assert _stock(client)["FAN"] == 100
+
+
+def test_an_invoice_is_marked_paid_once(client, db, shop):
+    order = _order(client, shop)
+    _as(client, shop["buyer"])
+    paid = {"payment_date": "2026-11-16"}
+    assert client.post(f"/api/purchase/invoices/{order['id']}/mark-paid", params=paid).status_code == 400
+    client.post(f"/api/purchase/sales/{order['id']}/approve")
+    assert client.post(f"/api/purchase/invoices/{order['id']}/mark-paid", params={"payment_date": "16/11/2026"}).status_code == 400
+    assert client.post(f"/api/purchase/invoices/{order['id']}/mark-paid", params=paid).status_code == 200
+    assert client.post(f"/api/purchase/invoices/{order['id']}/mark-paid", params=paid).status_code == 400
+    assert db.query(LedgerEntry).filter(LedgerEntry.ledger_slug == "payments_received").count() == 1

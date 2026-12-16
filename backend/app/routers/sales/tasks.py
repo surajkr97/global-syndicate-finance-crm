@@ -371,7 +371,9 @@ def get_priority_tasks(
             )
         team_member_ids = [m[0] for m in team_members]
         task_query = task_query.filter((Task.assigned_to_id.in_(team_member_ids)) | (Task.assigned_by_id == current_user.id))
-        
+    elif _user_role_str(current_user) == "purchase":
+        task_query = task_query.filter((Task.assigned_to_id == current_user.id) | (Task.assigned_by_id == current_user.id))
+
     # Overdue tasks
     overdue = task_query.filter(
         Task.due_date < today_start,

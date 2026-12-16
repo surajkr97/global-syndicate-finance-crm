@@ -23,6 +23,7 @@ from app.services.sales.lead_fields import clean_lead_fields
 from app.services.sales.product_lines import record_stock_out
 from app.utils.helpers import normalize_email, normalize_phone
 from app.utils.api_principal import get_api_principal, require_api_write
+from app.utils.business_day import business_today
 
 router = APIRouter()
 
@@ -576,7 +577,7 @@ def create_invoice(
     tax = gst.tax
     discount_val = round(body.discount, 2) if body.discount else 0.0
     total = subtotal + tax - discount_val
-    issued = body.issued_date or datetime.now(timezone.utc).date()
+    issued = body.issued_date or business_today()
     due = body.due_date
     if not due and body.due_days is not None:
         due = issued + timedelta(days=body.due_days)

@@ -19,6 +19,8 @@ from app.models.finance.ledger import LedgerEntry
 from app.utils.notify import send_notification, notify_role_users
 from app.services.finance.gst import compute_gst
 from app.services.sales.product_lines import rename_stock_out, return_stock
+from app.utils.row_lock import lock_for_update
+from app.utils.business_day import business_today
 
 router = APIRouter()
 
@@ -207,11 +209,14 @@ def approve_sale(
     if not invoice:
         raise HTTPException(status_code=404, detail="Sale not found")
     ensure_company_access(invoice, current_user)
+    lock_for_update(db, invoice)
     _ensure_waiting_for_approval(invoice)
     
     if invoice.invoice_number and invoice.invoice_number.startswith("DRAFT-"):
         from app.models.core.company_settings import CompanySettings
         settings = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
+        if settings is not None:
+            lock_for_update(db, settings)  # one numbering at a time, so two approvals never pick the same number
         prefix = (settings.invoice_prefix or "INV").strip() if settings and settings.invoice_prefix else "INV"
         prefix = prefix or "INV"
         
@@ -262,6 +267,7 @@ def reject_sale(
     if not invoice:
         raise HTTPException(status_code=404, detail="Sale not found")
     ensure_company_access(invoice, current_user)
+    lock_for_update(db, invoice)
     _ensure_waiting_for_approval(invoice)
     
     invoice.status = InvoiceStatus.CANCELLED  # Rejected invoices are marked as cancelled
@@ -400,7 +406,7 @@ def create_invoice(
     discount_amount = Decimal(str(body.discount))
     total = subtotal + tax_amount - discount_amount
     
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     due_date = today + timedelta(days=body.due_days)
     
     invoice = Invoice(
@@ -516,7 +522,7 @@ def send_invoice(
     ensure_company_access(invoice, current_user)
     
     invoice.status = InvoiceStatus.PENDING
-    invoice.issued_date = datetime.now(timezone.utc).date()
+    invoice.issued_date = business_today()
     db.commit()
     
     return {"message": f"Invoice {invoice_id} sent to client"}
@@ -536,10 +542,17 @@ def mark_invoice_paid(
     if not invoice:
         raise HTTPException(status_code=404, detail="Invoice not found")
     ensure_company_access(invoice, current_user)
-    
-    # Update invoice status
+    lock_for_update(db, invoice)
+    status = invoice.status.value if hasattr(invoice.status, "value") else str(invoice.status)
+    if status not in (InvoiceStatus.PENDING.value, InvoiceStatus.OVERDUE.value):
+        raise HTTPException(status_code=400, detail=f"Only pending or overdue invoices can be marked paid; this one is {status.lower()}")
+    try:
+        paid_on = datetime.strptime(payment_date, "%Y-%m-%d").date()
+    except ValueError:
+        raise HTTPException(status_code=400, detail="payment_date must be YYYY-MM-DD")
+
     invoice.status = InvoiceStatus.PAID
-    invoice.paid_date = datetime.strptime(payment_date, "%Y-%m-%d").date()
+    invoice.paid_date = paid_on
     invoice.payment_method = payment_method
     invoice.payment_reference = reference
     
@@ -595,6 +608,10 @@ def send_payment_reminder(
 # Purchase Monitoring
 # ===============================
 
+def _invoices(count: int) -> str:
+    return f"{count} invoice" if count == 1 else f"{count} invoices"
+
+
 @router.get("/monitoring")
 def get_purchase_monitoring(
     db: Session = Depends(get_db),
@@ -618,15 +635,15 @@ def get_purchase_monitoring(
     if overdue_count > 0:
         alerts.append({
             "id": 1, "type": "invoice", "severity": "High",
-            "title": f"{overdue_count} invoices overdue",
-            "message": f"{overdue_count} invoices overdue totaling ₹{float(overdue_amount):,.0f}",
+            "title": f"{_invoices(overdue_count)} overdue",
+            "message": f"{_invoices(overdue_count)} overdue totaling ₹{float(overdue_amount):,.0f}",
             "category": "Finance", "detected": "Now",
             "evidence": [f"₹{float(overdue_amount):,.0f} outstanding"]
         })
     if pending_count > 3:
         alerts.append({
             "id": 2, "type": "invoice", "severity": "Medium",
-            "title": f"{pending_count} invoices pending settlement",
+            "title": f"{_invoices(pending_count)} pending settlement",
             "message": f"High volume of pending invoices ({pending_count})",
             "category": "Operations", "detected": "Now",
             "evidence": [f"{pending_count} pending invoices"]
@@ -634,8 +651,8 @@ def get_purchase_monitoring(
     if draft_count > 0:
         alerts.append({
             "id": 3, "type": "invoice", "severity": "Low",
-            "title": f"{draft_count} draft invoices need attention",
-            "message": f"{draft_count} invoices still in draft status",
+            "title": f"{draft_count} draft {'invoice needs' if draft_count == 1 else 'invoices need'} attention",
+            "message": f"{_invoices(draft_count)} still in draft status",
             "category": "Workflow", "detected": "Now",
             "evidence": [f"{draft_count} unsent drafts"]
         })

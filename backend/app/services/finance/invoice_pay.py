@@ -11,6 +11,7 @@ from app.models.core.enums import InvoiceStatus
 from app.models.finance.invoice import Invoice
 from app.models.finance.ledger import LedgerEntry
 from app.models.sales.client import Client
+from app.utils.business_day import business_today
 
 _PAYABLE = {InvoiceStatus.DRAFT.value, InvoiceStatus.PENDING.value, InvoiceStatus.OVERDUE.value}
 
@@ -66,7 +67,7 @@ def ensure_payment_url(db: Session, invoice: Invoice, *, require_payable: bool =
 def mark_invoice_paid(db: Session, invoice: Invoice, *, method: str = "razorpay", reference: str | None = None) -> Invoice:
     if _status(invoice) == InvoiceStatus.PAID.value:
         return invoice
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     invoice.status = InvoiceStatus.PAID
     invoice.paid_date = today
     invoice.payment_method = method

@@ -1,4 +1,5 @@
 from app.models.core.company_settings import CompanySettings
+from app.models.finance.invoice import Invoice
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_client, create_company
@@ -70,3 +71,17 @@ def test_foreign_invoice_pdf_is_404(client, db):
     login_user(client, spy.email)
     assert client.get(f"/api/invoices/{inv['id']}/pdf").status_code == 404
     assert client.post(f"/api/invoices/{inv['id']}/einvoice").status_code == 404
+
+
+def test_pdf_names_the_buyer_and_keeps_every_item(client, db):
+    _, inv = _setup(client, db, "PDL")
+    items = [{"description": f"Line {n:02d} — retainer", "quantity": 1, "unit_price": 10, "hsn": "9983"} for n in range(60)]
+    buyer_id = db.get(Invoice, inv["id"]).client_id
+    created = client.post("/api/invoices", json={"client_id": buyer_id, "items": items})
+    assert created.status_code == 201, created.text
+    body = client.get(f"/api/invoices/{created.json()['id']}/pdf").content
+    assert b"Bill to: Buyer Co" in body
+    assert b"Invoice date:" in body
+    assert b"Line 00 - retainer" in body and b"Line 59 - retainer" in body
+    assert b"/Count 2" in body or b"/Count 3" in body
+    assert b"?" not in body.split(b"stream", 1)[1].split(b"endstream", 1)[0]

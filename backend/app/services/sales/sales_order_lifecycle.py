@@ -13,6 +13,7 @@ from app.models.sales.quote import Quote
 from app.models.sales.sales_order import SalesOrder, SalesOrderItem
 from app.services.sales.product_lines import ResolvedSaleLine, deduct_stock
 from app.utils.notify import notify_role_users
+from app.utils.row_lock import lock_for_update
 
 
 def _actor(order: SalesOrder):
@@ -95,6 +96,7 @@ def create_sales_order_from_quote(db: Session, quote: Quote) -> SalesOrder:
 
 
 def convert_sales_order_to_invoice(db: Session, order: SalesOrder) -> SalesOrder:
+    lock_for_update(db, order)
     status = order.status.value if hasattr(order.status, "value") else str(order.status)
     if status != SalesOrderStatus.OPEN.value:
         raise HTTPException(status_code=400, detail="Only open sales orders can be invoiced")
