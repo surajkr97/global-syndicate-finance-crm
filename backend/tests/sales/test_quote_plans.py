@@ -78,3 +78,17 @@ def test_quote_plan_is_company_scoped(client, db):
     login_user(client, "admin@otq2.com")
     assert client.get(f"/api/quote-plans").json()["total"] == 0
     assert client.patch(f"/api/quote-plans/{plan_id}", json={"name": "Hijack"}).status_code == 404
+
+
+def test_quotes_and_plans_are_one_time_unless_set_to_monthly(client, db):
+    """GSF's fees are charged once per file, so nothing says "a month" unless someone picks Monthly."""
+    _company, _admin, customer = _setup(client, db)
+    plan = client.post("/api/quote-plans", json={"name": "Processing", "default_fee": "35000.00"})
+    assert plan.status_code == 201, plan.text
+    assert plan.json()["billing_interval"] == "one_time"
+
+    quote = client.post("/api/quotes", json={"client_id": customer.id, "project": "LAP processing", "fee": "35000.00"})
+    assert quote.status_code == 201, quote.text
+    assert quote.json()["billing_interval"] == "one_time"
+    pdf = client.get(f"/api/quotes/{quote.json()['id']}/pdf")
+    assert pdf.status_code == 200 and b"/ month" not in pdf.content

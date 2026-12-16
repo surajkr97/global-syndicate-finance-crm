@@ -20,7 +20,7 @@ function apiDetail(err, fallback) {
 const emptyForm = {
   name: '',
   tagline: '',
-  billing_interval: 'monthly',
+  billing_interval: 'one_time',
   default_fee: '',
   fee_inclusive: true,
   scope_text: '',
@@ -154,8 +154,8 @@ export default function QuotePlansSettingsPage() {
                   onChange={(e) => setForm((f) => ({ ...f, billing_interval: e.target.value }))}
                   className="input w-full"
                 >
-                  <option value="monthly">Monthly</option>
                   <option value="one_time">One time</option>
+                  <option value="monthly">Monthly</option>
                 </select>
               </label>
               <label className="flex items-center gap-2 md:col-span-2">
