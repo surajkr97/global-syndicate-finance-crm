@@ -109,6 +109,18 @@ def _issue_refresh_token(db: Session, user: User) -> str:
     return raw
 
 
+def _end_all_sessions(db: Session, user: User) -> None:
+    """Revoke every refresh token and bump token_version so outstanding access tokens stop working."""
+    db.query(RefreshToken).filter(
+        RefreshToken.user_id == user.id, RefreshToken.revoked == False  # noqa: E712
+    ).update({"revoked": True})
+    user.token_version = int(user.token_version or 0) + 1
+
+
+def _as_utc(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
 def _extract_refresh_token(request: Request, body_token: Optional[str]) -> Optional[str]:
     return (body_token or "").strip() or request.cookies.get("refresh_token")
 
@@ -248,7 +260,7 @@ def login_otp(request: Request, response: Response, payload: OTPLoginRequest, db
         raise HTTPException(status_code=400, detail="OTP not requested or expired")
 
     now = datetime.now(timezone.utc)
-    if now > record.expires_at:
+    if now > _as_utc(record.expires_at):
         db.query(OTPCode).filter(OTPCode.email == payload.email.lower()).delete()
         db.commit()
         raise HTTPException(status_code=400, detail="OTP expired")
@@ -433,6 +445,7 @@ def get_me(
 @router.post("/change-password", response_model=MessageResponse)
 def change_password(
     payload: ChangePasswordRequest,
+    response: Response,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -452,7 +465,11 @@ def change_password(
 
     current_user.hashed_password = get_password_hash(payload.new_password)
     current_user.last_active_at = datetime.now(timezone.utc)
+    _end_all_sessions(db, current_user)
+    refresh_token = _issue_refresh_token(db, current_user)
     db.commit()
+    _set_auth_cookie(response, crm_access_token(current_user))
+    _set_refresh_cookie(response, refresh_token)
 
     return {"message": "Password updated successfully"}
 
@@ -669,7 +686,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
         raise HTTPException(status_code=400, detail="No reset code found. Please request a new one.")
 
     now = datetime.now(timezone.utc)
-    if record.expires_at and now > record.expires_at:
+    if record.expires_at and now > _as_utc(record.expires_at):
         db.delete(record)
         db.commit()
         raise HTTPException(status_code=400, detail="Reset code has expired. Please request a new one.")
@@ -681,6 +698,7 @@ def reset_password(request: Request, payload: ResetPasswordRequest, db: Session 
         raise HTTPException(status_code=400, detail="Password must be at least 8 characters")
 
     user.hashed_password = get_password_hash(payload.new_password)
+    _end_all_sessions(db, user)
     db.delete(record)
     db.commit()
 
