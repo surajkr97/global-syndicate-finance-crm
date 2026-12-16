@@ -136,11 +136,18 @@ app = FastAPI(
 )
 
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
+from sqlalchemy.exc import DataError
 app.add_middleware(ProxyHeadersMiddleware, trusted_hosts=settings.TRUSTED_HOSTS.split(","))
 
 from app.middleware.security import SecurityHeadersMiddleware
 from app.tenancy import bind_tenant, path_uses_rls_bypass, reset_tenant
 app.add_middleware(SecurityHeadersMiddleware)
+
+@app.exception_handler(DataError)
+async def bad_data_handler(request: Request, exc: DataError):
+    """The database refused a value (a NUL byte, text over a column's length, a number out of range)."""
+    logger.warning("Rejected data on %s %s: %s", request.method, request.url.path, exc.orig)
+    return JSONResponse(status_code=400, content={"detail": "Some of the data sent is not valid"})
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
