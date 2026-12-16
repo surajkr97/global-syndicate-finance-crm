@@ -607,6 +607,10 @@ def send_payment_reminder(
 # Purchase Monitoring
 # ===============================
 
+def _invoices(count: int) -> str:
+    return f"{count} invoice" if count == 1 else f"{count} invoices"
+
+
 @router.get("/monitoring")
 def get_purchase_monitoring(
     db: Session = Depends(get_db),
@@ -630,15 +634,15 @@ def get_purchase_monitoring(
     if overdue_count > 0:
         alerts.append({
             "id": 1, "type": "invoice", "severity": "High",
-            "title": f"{overdue_count} invoices overdue",
-            "message": f"{overdue_count} invoices overdue totaling ₹{float(overdue_amount):,.0f}",
+            "title": f"{_invoices(overdue_count)} overdue",
+            "message": f"{_invoices(overdue_count)} overdue totaling ₹{float(overdue_amount):,.0f}",
             "category": "Finance", "detected": "Now",
             "evidence": [f"₹{float(overdue_amount):,.0f} outstanding"]
         })
     if pending_count > 3:
         alerts.append({
             "id": 2, "type": "invoice", "severity": "Medium",
-            "title": f"{pending_count} invoices pending settlement",
+            "title": f"{_invoices(pending_count)} pending settlement",
             "message": f"High volume of pending invoices ({pending_count})",
             "category": "Operations", "detected": "Now",
             "evidence": [f"{pending_count} pending invoices"]
@@ -646,8 +650,8 @@ def get_purchase_monitoring(
     if draft_count > 0:
         alerts.append({
             "id": 3, "type": "invoice", "severity": "Low",
-            "title": f"{draft_count} draft invoices need attention",
-            "message": f"{draft_count} invoices still in draft status",
+            "title": f"{draft_count} draft {'invoice needs' if draft_count == 1 else 'invoices need'} attention",
+            "message": f"{_invoices(draft_count)} still in draft status",
             "category": "Workflow", "detected": "Now",
             "evidence": [f"{draft_count} unsent drafts"]
         })
