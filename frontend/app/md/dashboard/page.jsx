@@ -97,10 +97,10 @@ export default function MDDashboard() {
     const clients = kpi(/client/i);
     const leads = kpi(/lead/i);
     const stripItems = [
-        revenue && { key: 'revenue', label: t('Revenue'), value: inr(revenue.value), hint: t('Total invoiced'), href: revenue.route || revenue.link },
+        revenue && { key: 'revenue', label: t('Revenue'), value: inr(revenue.value), hint: t('Money received'), href: revenue.route || revenue.link },
         paid && { key: 'paid', label: t('Invoices paid'), value: paid.value, href: paid.route || paid.link },
         pending && { key: 'pending', label: t('Unpaid invoices'), value: pending.value, href: pending.route || pending.link },
-        win && { key: 'win', label: t('Win rate'), value: win.value, hint: t('Of leads closed'), href: win.route || win.link },
+        win && { key: 'win', label: t('Win rate'), value: win.value, hint: t('Won out of closed leads'), href: win.route || win.link },
         clients && { key: 'clients', label: t('Active clients'), value: clients.value, href: clients.route || clients.link },
     ].filter(Boolean);
 

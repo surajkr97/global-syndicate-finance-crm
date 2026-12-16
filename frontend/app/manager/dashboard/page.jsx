@@ -101,7 +101,7 @@ export default function ManagerDashboard() {
         },
         { key: 'leads', label: t('Team leads'), value: String(metrics.totalLeads), href: '/manager/leads' },
         { key: 'closed', label: t('Closed deals'), value: String(metrics.closedLeads), href: '/manager/deals' },
-        { key: 'win', label: t('Win rate'), value: `${metrics.conversionRate}%`, hint: t('Closed out of all leads'), href: '/manager/reports' },
+        { key: 'win', label: t('Conversion rate'), value: `${metrics.conversionRate}%`, hint: t('Won out of all leads'), href: '/manager/reports' },
     ];
 
     const overdueCount = priorityTasks.filter((task) => task.statusReason === 'OVERDUE').length;

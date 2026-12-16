@@ -113,7 +113,7 @@ export default function Dashboard() {
         { key: 'outstanding', label: t('Still to collect'), value: inr(metrics.outstandingRevenue) },
         { key: 'leads', label: t('Total leads'), value: metrics.totalLeads, href: '/sales/leads' },
         { key: 'closed', label: t('Closed'), value: metrics.closedLeads, href: '/sales/deals' },
-        { key: 'win', label: t('Win rate'), value: `${metrics.conversionRate}%`, hint: t('Closed out of all leads') },
+        { key: 'win', label: t('Conversion rate'), value: `${metrics.conversionRate}%`, hint: t('Won out of all leads') },
     ];
 
     return (
