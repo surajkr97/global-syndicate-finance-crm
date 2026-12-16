@@ -13,8 +13,13 @@ def _money(value) -> str:
     return f"INR {Decimal(str(value or 0)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)}"
 
 
+# The built-in Helvetica has no glyphs for these; without a swap they print as "?".
+_PLAIN = str.maketrans({"\u2014": "-", "\u2013": "-", "\u2022": "-", "\u2018": "'", "\u2019": "'",
+                        "\u201c": '"', "\u201d": '"', "\u2026": "...", "\u20b9": "INR ", "\u00a0": " "})
+
+
 def _escape(text: str) -> str:
-    raw = (text or "").encode("latin-1", "replace").decode("latin-1")
+    raw = (text or "").translate(_PLAIN).encode("latin-1", "replace").decode("latin-1")
     return raw.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
 
