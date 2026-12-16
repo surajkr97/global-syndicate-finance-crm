@@ -198,6 +198,10 @@ async def rls_request_context(request: Request, call_next):
     finally:
         reset_tenant()
 
+from app.database import engine as _engine
+from app.middleware.request_slots import RequestSlots, slots_for
+app.add_middleware(RequestSlots, limit=slots_for(_engine))
+
 # Include API routers
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 app.include_router(auth_mfa.router, prefix="/api/auth")
