@@ -18,7 +18,7 @@ _BILLING = {"monthly", "one_time"}
 class QuotePlanIn(BaseModel):
     name: str
     tagline: Optional[str] = None
-    billing_interval: str = "monthly"
+    billing_interval: str = "one_time"
     default_fee: Decimal = Decimal("0")
     fee_inclusive: bool = True
     scope_text: Optional[str] = None

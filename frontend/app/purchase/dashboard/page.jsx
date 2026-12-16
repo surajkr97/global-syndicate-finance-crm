@@ -8,6 +8,7 @@ import { useT } from '../../../contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
 import { useChartColors } from '../../../components/dashboard/chartTheme';
+import { inr } from '../../../components/dashboard/format';
 
 export default function PurchaseDashboard() {
     const t = useT();
@@ -107,9 +108,9 @@ export default function PurchaseDashboard() {
                                             />
                                             <div className="min-w-0 flex-1">
                                                 <div className="truncate text-[15px] font-medium text-primary">{item.client}</div>
-                                                <div className="mt-0.5 truncate text-[13px] text-muted">{item.type}, {item.date}</div>
+                                                <div className="mt-0.5 truncate text-[13px] text-muted">{[item.salesperson, item.date].filter(Boolean).join(', ')}</div>
                                             </div>
-                                            <span className="shrink-0 text-[15px] font-medium tabular-nums text-primary">{item.amount}</span>
+                                            <span className="shrink-0 text-[15px] font-medium tabular-nums text-primary">{inr(item.amount)}</span>
                                             <ChevronRight size={14} className="shrink-0 text-border-strong group-hover:text-accent" aria-hidden="true" />
                                         </Link>
                                     </li>

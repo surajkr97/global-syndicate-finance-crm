@@ -35,7 +35,7 @@ export default function QuotationWizard({
   const [website, setWebsite] = useState('');
   const [fee, setFee] = useState('');
   const [feeInclusive, setFeeInclusive] = useState(true);
-  const [billingInterval, setBillingInterval] = useState('monthly');
+  const [billingInterval, setBillingInterval] = useState('one_time');
   const [validityDays, setValidityDays] = useState('');
   const [executiveSummary, setExecutiveSummary] = useState('');
   const [scopeText, setScopeText] = useState('');
@@ -76,7 +76,7 @@ export default function QuotationWizard({
     setPlanName(selectedPlan.name || '');
     setFee(String(selectedPlan.default_fee || ''));
     setFeeInclusive(Boolean(selectedPlan.fee_inclusive));
-    setBillingInterval(selectedPlan.billing_interval || 'monthly');
+    setBillingInterval(selectedPlan.billing_interval || 'one_time');
     setScopeText(selectedPlan.scope_text || '');
     if (!project) setProject(selectedPlan.tagline || selectedPlan.name || '');
   }, [selectedPlan]);
@@ -181,8 +181,8 @@ export default function QuotationWizard({
           <label className="block">
             <span className={label}>{t('Billing')}</span>
             <select value={billingInterval} onChange={(e) => setBillingInterval(e.target.value)} className="input">
-              <option value="monthly">{t('Monthly')}</option>
               <option value="one_time">{t('One time')}</option>
+              <option value="monthly">{t('Monthly')}</option>
             </select>
           </label>
           <label className="block">

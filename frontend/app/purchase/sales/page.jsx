@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '../../../services/api';
+import { inr } from '../../../components/dashboard/format';
 import {
     Search,
     ChevronRight,
@@ -151,7 +152,7 @@ export default function PurchaseSalesPage() {
                                 >
                                     <td className="py-3.5 px-5 text-[12px] font-bold text-primary whitespace-nowrap">{sale.saleId}</td>
                                     <td className="py-3.5 px-5 text-[13px] font-bold text-secondary whitespace-nowrap">{sale.client}</td>
-                                    <td className="py-3.5 px-5 text-[14px] font-semibold text-primary tabular-nums whitespace-nowrap">{sale.amount}</td>
+                                    <td className="py-3.5 px-5 text-[14px] font-semibold text-primary tabular-nums whitespace-nowrap">{inr(sale.amount)}</td>
                                     <td className="py-3.5 px-5 whitespace-nowrap">
                                         <span className={`text-[11px] font-bold ${parseFloat(sale.discount?.replace('%', '') || 0) > 10 ? 'text-error' : 'text-muted'
                                             }`}>

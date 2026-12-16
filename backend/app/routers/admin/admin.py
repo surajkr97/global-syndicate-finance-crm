@@ -10,6 +10,7 @@ import string
 
 from app.database import get_db
 from app.utils.dependencies import require_admin, apply_company_scope, ensure_company_access
+from app.utils.business_day import in_india
 from app.utils.security import get_password_hash
 from app.utils.validators import validate_manager_constraints_for_user, ensure_one_manager_per_team
 from app.models.core.user import User
@@ -102,7 +103,7 @@ def get_dashboard(
             "id": log.id,
             "action": log.action,
             "entity": log.entity_type,
-            "time": log.timestamp.strftime("%Y-%m-%d %H:%M") if hasattr(log.timestamp, 'strftime') else None
+            "time": in_india(log.timestamp).strftime("%Y-%m-%d %H:%M") if hasattr(log.timestamp, 'strftime') else None
         })
     
     return {
@@ -182,8 +183,8 @@ def list_users(
             "team": team_map.get(user.team_id).name if user.team_id in team_map else None,
             "team_id": user.team_id,
             "status": status_str.title(),
-            "joined_at": user.created_at.strftime("%Y-%m-%d") if hasattr(user.created_at, 'strftime') else None,
-            "last_active": user.last_active_at.strftime("%Y-%m-%d %H:%M") if hasattr(user.last_active_at, 'strftime') else None
+            "joined_at": in_india(user.created_at).strftime("%Y-%m-%d") if hasattr(user.created_at, 'strftime') else None,
+            "last_active": in_india(user.last_active_at).strftime("%Y-%m-%d %H:%M") if hasattr(user.last_active_at, 'strftime') else None
         })
     
     return {"users": result, "total": total, "skip": skip, "limit": limit}
@@ -450,7 +451,7 @@ def list_teams(
             "name": team.name,
             "member_count": count_map.get(team.id, 0),
             "manager": {"id": manager.id, "name": manager.full_name} if manager else None,
-            "created_at": team.created_at.strftime("%Y-%m-%d") if hasattr(team.created_at, 'strftime') else None
+            "created_at": in_india(team.created_at).strftime("%Y-%m-%d") if hasattr(team.created_at, 'strftime') else None
         })
     
     return {"teams": result, "total": total, "skip": skip, "limit": limit}
@@ -703,7 +704,7 @@ def get_pending_approvals(
                 "name": u.full_name,
                 "email": u.email,
                 "role": u.role,
-                "requested_at": u.created_at.strftime("%Y-%m-%d") if u.created_at else None
+                "requested_at": in_india(u.created_at).strftime("%Y-%m-%d") if u.created_at else None
             }
             for u in pending
         ],

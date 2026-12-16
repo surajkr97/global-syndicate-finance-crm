@@ -265,7 +265,7 @@ def create_quote(payload: QuoteCreate, db: Session = Depends(get_db), current_us
     billing_interval = (
         payload.billing_interval
         or (plan.billing_interval if plan else None)
-        or "monthly"
+        or "one_time"
     )
     if billing_interval not in ("monthly", "one_time"):
         raise HTTPException(status_code=400, detail="billing_interval must be monthly or one_time")

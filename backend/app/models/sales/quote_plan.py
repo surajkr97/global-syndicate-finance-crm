@@ -13,7 +13,7 @@ class QuotePlan(Base):
     company_id = Column(Integer, ForeignKey("companies.id"), nullable=False, index=True)
     name = Column(String(200), nullable=False)
     tagline = Column(String(255), nullable=True)
-    billing_interval = Column(String(20), nullable=False, default="monthly")
+    billing_interval = Column(String(20), nullable=False, default="one_time")
     default_fee = Column(Numeric(12, 2), nullable=False, default=0)
     fee_inclusive = Column(Boolean, nullable=False, default=True)
     scope_text = Column(Text, nullable=True)

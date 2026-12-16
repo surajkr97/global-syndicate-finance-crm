@@ -164,7 +164,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
             <StatCard label="Client" value={m.closed_leads || 0} icon={Target} />
             <StatCard label="Lost" value={m.lost_leads || 0} icon={TrendingDown} />
             <StatCard label="Stalled" value={m.stalled_leads || 0} icon={Clock} subtitle="No activity 14d+" />
-            <StatCard label="Win rate" value={m.conversion_rate || 0} icon={TrendingUp} suffix="%" />
+            <StatCard label="Conversion rate" value={m.conversion_rate || 0} icon={TrendingUp} suffix="%" />
           </div>
         </section>
 

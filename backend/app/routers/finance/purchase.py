@@ -1,3 +1,5 @@
+import re
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Body
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -20,7 +22,7 @@ from app.utils.notify import send_notification, notify_role_users
 from app.services.finance.gst import compute_gst
 from app.services.sales.product_lines import rename_stock_out, return_stock
 from app.utils.row_lock import lock_for_update
-from app.utils.business_day import business_today
+from app.utils.business_day import business_date, business_today
 
 router = APIRouter()
 
@@ -93,7 +95,7 @@ def get_purchase_dashboard(
             "id": inv.id,
             "client": client.name if client else "Unknown",
             "amount": float(inv.total or 0),
-            "date": inv.issued_date.strftime("%Y-%m-%d") if inv.issued_date else None,
+            "date": _sale_date(inv),
             "salesperson": creator.full_name if creator else "Unknown"
         })
     
@@ -153,7 +155,7 @@ def list_sales_for_approval(
             "client": client.name if client else "Unknown",
             "amount": float(inv.total or 0),
             "status": inv.status,
-            "date": inv.issued_date.strftime("%Y-%m-%d") if inv.issued_date else None,
+            "date": _sale_date(inv),
             "salesperson": creator.full_name if creator else "Unknown"
         })
     
@@ -197,6 +199,21 @@ def get_sale_detail(
     }
 
 
+def _sale_date(inv: Invoice) -> Optional[str]:
+    """The invoice date once issued; until then, the day the sale was raised."""
+    day = inv.issued_date or business_date(inv.created_at)
+    return day.strftime("%Y-%m-%d") if day else None
+
+
+def _payment_days(settings: Optional[CompanySettings]) -> int:
+    """Days to pay from the company's terms, e.g. "Net 30 days"; "due on receipt" is 0; 30 when unset."""
+    terms = (settings.payment_terms or "") if settings else ""
+    match = re.search(r"\d+", terms)
+    if match:
+        return int(match.group())
+    return 0 if "receipt" in terms.lower() else 30
+
+
 @router.post("/sales/{sale_id}/approve")
 def approve_sale(
     sale_id: int,
@@ -212,9 +229,8 @@ def approve_sale(
     lock_for_update(db, invoice)
     _ensure_waiting_for_approval(invoice)
     
+    settings = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
     if invoice.invoice_number and invoice.invoice_number.startswith("DRAFT-"):
-        from app.models.core.company_settings import CompanySettings
-        settings = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
         if settings is not None:
             lock_for_update(db, settings)  # one numbering at a time, so two approvals never pick the same number
         prefix = (settings.invoice_prefix or "INV").strip() if settings and settings.invoice_prefix else "INV"
@@ -231,6 +247,10 @@ def approve_sale(
         rename_stock_out(db, invoice.company_id, invoice.id, new_number)
 
     invoice.status = InvoiceStatus.PENDING  # Move from Draft to Pending (sent to client)
+    if invoice.issued_date is None:
+        invoice.issued_date = business_today()
+    if invoice.due_date is None:
+        invoice.due_date = invoice.issued_date + timedelta(days=_payment_days(settings))
 
     # Notify invoice creator (usually sales/manager) that purchase approved it for sending.
     if invoice.created_by_id:
@@ -523,6 +543,9 @@ def send_invoice(
     
     invoice.status = InvoiceStatus.PENDING
     invoice.issued_date = business_today()
+    if invoice.due_date is None:
+        settings = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
+        invoice.due_date = invoice.issued_date + timedelta(days=_payment_days(settings))
     db.commit()
     
     return {"message": f"Invoice {invoice_id} sent to client"}

@@ -273,3 +273,49 @@ def test_an_invoice_is_marked_paid_once(client, db, shop):
     assert client.post(f"/api/purchase/invoices/{order['id']}/mark-paid", params=paid).status_code == 200
     assert client.post(f"/api/purchase/invoices/{order['id']}/mark-paid", params=paid).status_code == 400
     assert db.query(LedgerEntry).filter(LedgerEntry.ledger_slug == "payments_received").count() == 1
+
+
+def _undated(db, invoice_id):
+    from app.models.finance.invoice import Invoice
+    db.rollback()
+    invoice = db.get(Invoice, invoice_id)
+    invoice.issued_date = None
+    invoice.due_date = None
+    db.commit()
+
+
+@pytest.mark.parametrize("terms, days", [("Net 15 days", 15), ("Due on receipt", 0), (None, 30)])
+def test_approving_dates_an_undated_invoice_by_the_payment_terms(client, db, shop, terms, days):
+    from datetime import timedelta
+    from app.models.core.company_settings import CompanySettings
+    from app.models.finance.invoice import Invoice
+    from app.utils.business_day import business_today
+
+    db.add(CompanySettings(company_id=shop["company"].id, payment_terms=terms))
+    db.commit()
+    order = _order(client, shop)
+    _undated(db, order["id"])
+    _as(client, shop["buyer"])
+
+    waiting = {row["id"]: row for row in client.get("/api/purchase/sales").json()["sales"]}
+    assert waiting[order["id"]]["date"] == business_today().isoformat()  # the day it was raised, not "N/A"
+
+    assert client.post(f"/api/purchase/sales/{order['id']}/approve").status_code == 200
+    db.rollback()
+    invoice = db.get(Invoice, order["id"])
+    assert invoice.issued_date == business_today()
+    assert invoice.due_date == business_today() + timedelta(days=days)
+
+
+def test_approving_keeps_dates_the_rep_already_set(client, db, shop):
+    from app.models.finance.invoice import Invoice
+
+    order = _order(client, shop)
+    db.rollback()
+    before = db.get(Invoice, order["id"])
+    issued, due = before.issued_date, before.due_date
+    _as(client, shop["buyer"])
+    assert client.post(f"/api/purchase/sales/{order['id']}/approve").status_code == 200
+    db.rollback()
+    after = db.get(Invoice, order["id"])
+    assert (after.issued_date, after.due_date) == (issued, due)

@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 from app.database import get_db
 from app.services.sales.recycle import hide_deleted_lead_rows
+from app.utils.business_day import INDIA
 from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.models.core.user import User
 from app.models.sales.lead import Lead
@@ -267,13 +268,18 @@ def get_team_monitoring(
     team_member_ids = [m.id for m in team_members]
     from sqlalchemy import case
     now_naive_utc = _utc_now_naive()
-    task_stats = apply_company_scope(db.query(
+    today_start = datetime(now_naive_utc.year, now_naive_utc.month, now_naive_utc.day)  # same cut-off as Reports and Tasks
+    task_stats = hide_deleted_lead_rows(apply_company_scope(db.query(
         Task.assigned_to_id,
         func.sum(case((Task.status == "Pending", 1), else_=0)).label("pending_count"),
-        func.sum(case(((Task.due_date < now_naive_utc) & (Task.status != "Completed"), 1), else_=0)).label("overdue_count")
-    ), Task, current_user).filter(Task.assigned_to_id.in_(team_member_ids)).group_by(Task.assigned_to_id).all()
-    
-    task_map = {row.assigned_to_id: {"pending": row.pending_count or 0, "overdue": row.overdue_count or 0} for row in task_stats}
+        func.sum(case((Task.status == "Completed", 1), else_=0)).label("completed_count"),
+        func.sum(case(((Task.due_date < today_start) & (Task.status != "Completed"), 1), else_=0)).label("overdue_count")
+    ), Task, current_user), Task.lead_id).filter(Task.assigned_to_id.in_(team_member_ids)).group_by(Task.assigned_to_id).all()
+
+    task_map = {
+        row.assigned_to_id: {"pending": row.pending_count or 0, "completed": row.completed_count or 0, "overdue": row.overdue_count or 0}
+        for row in task_stats
+    }
     
     members_data = []
     online_count = 0
@@ -289,7 +295,7 @@ def get_team_monitoring(
             is_online = False
             member_last_active = None
         
-        member_tasks = task_map.get(member.id, {"pending": 0, "overdue": 0})
+        member_tasks = task_map.get(member.id, {"pending": 0, "completed": 0, "overdue": 0})
         pending = member_tasks["pending"]
         overdue = member_tasks["overdue"]
         
@@ -299,7 +305,7 @@ def get_team_monitoring(
             last_active = "Just now"
         elif member_last_active:
             status = "away" if (now - member_last_active).total_seconds() < 3600 else "offline"
-            last_active = member_last_active.strftime("%I:%M %p")
+            last_active = member_last_active.astimezone(INDIA).strftime("%I:%M %p")
         else:
             status = "offline"
             last_active = "Never"
@@ -311,6 +317,7 @@ def get_team_monitoring(
             "status": status,
             "last_active": last_active,
             "pending_tasks": pending,
+            "completed_tasks": member_tasks["completed"],
             "overdue_tasks": overdue
         })
     
