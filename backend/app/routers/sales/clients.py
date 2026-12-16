@@ -20,7 +20,7 @@ from app.models.sales.audit import AuditLog
 from app.models.sales.lead import Lead
 from app.schemas.sales import ClientCreate, ClientUpdate, ClientListResponse, NoteCreate, note_text
 from app.services.predictions.churn_service import churn_for_client
-from app.services.sales.record_access import ensure_can_view_client
+from app.services.sales.record_access import ensure_can_view_client, ensure_not_read_only
 from app.schemas.admin import MessageResponse
 from app.utils.helpers import normalize_email, normalize_phone
 from app.services.finance.gst import normalize_gstin
@@ -232,6 +232,7 @@ def create_client(
     """Create a new client"""
     if current_user.company_id is None:
         raise HTTPException(status_code=403, detail="User must be assigned to a company")
+    ensure_not_read_only(current_user)
     
     # Prevent duplicate conversion from same lead
     if body.converted_from_lead_id:
@@ -372,6 +373,7 @@ def update_client(
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     ensure_company_access(client, current_user)
+    ensure_not_read_only(current_user)
     
     # Role-based scoping
     if current_user.role == "sales" and client.assigned_to_id != current_user.id:
@@ -458,6 +460,7 @@ def delete_client(
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     ensure_company_access(client, current_user)
+    ensure_not_read_only(current_user)
     
     # Role-based delete permission
     if current_user.role == "sales" and client.assigned_to_id != current_user.id:
@@ -530,6 +533,7 @@ def add_client_note(
     if not client:
         raise HTTPException(status_code=404, detail="Client not found")
     ensure_company_access(client, current_user)
+    ensure_not_read_only(current_user)
     
     # Role-based scoping
     if current_user.role == "sales" and client.assigned_to_id != current_user.id:

@@ -51,6 +51,12 @@ def can_view_client(client: Client, user: User, active_team_id: Optional[int]) -
     return True
 
 
+def ensure_not_read_only(user: User) -> None:
+    """Purchase reviews clients and deals for approvals but does not change them."""
+    if user_role(user) == "purchase":
+        raise HTTPException(status_code=403, detail="Your role can view this record but not change it")
+
+
 def ensure_can_view_client(client: Client, user: User, active_team_id: Optional[int]) -> None:
     if not can_view_client(client, user, active_team_id):
         raise HTTPException(status_code=403, detail="You do not have access to this client")
