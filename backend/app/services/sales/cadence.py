@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.models.core.company_settings import CompanySettings
 from app.models.sales.follow_up import FollowUp
 from app.models.sales.lead import Lead
+from app.utils.business_day import business_today
 
 DEFAULT_CADENCE_STEPS = (
     (1, "sms", "Day 1 SMS check-in"),
@@ -14,7 +15,7 @@ DEFAULT_CADENCE_STEPS = (
 
 
 def enroll_lead_in_default_cadence(db: Session, lead: Lead) -> None:
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     steps = list(DEFAULT_CADENCE_STEPS)
     settings = db.query(CompanySettings).filter(CompanySettings.company_id == lead.company_id).first()
     if settings and getattr(settings, "whatsapp_cadence_template_id", None):

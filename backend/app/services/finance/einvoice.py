@@ -11,6 +11,7 @@ from app.models.core.company_settings import CompanySettings
 from app.models.finance.invoice import Invoice, InvoiceItem
 from app.services.finance.einvoice_settings import decrypt_creds, live_configured
 from app.services.finance.einvoice_transport import EinvoicePushError, auth_token, generate_live_irn
+from app.utils.business_day import business_today
 
 
 def _money(value) -> float:
@@ -18,7 +19,7 @@ def _money(value) -> float:
 
 
 def irp_payload(invoice: Invoice, items: list[InvoiceItem]) -> dict:
-    issued = invoice.issued_date.isoformat() if invoice.issued_date else datetime.now(timezone.utc).date().isoformat()
+    issued = invoice.issued_date.isoformat() if invoice.issued_date else business_today().isoformat()
     return {
         "Version": "1.1",
         "TranDtls": {"TaxSch": "GST", "SupTyp": "B2B"},

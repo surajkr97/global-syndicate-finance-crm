@@ -26,6 +26,7 @@ from app.services.finance.einvoice import generate_irn
 from app.services.portal.share_links import apply_share, revoke_share
 from app.services.sales.price_books import validate_price_book_id
 from app.services.sales.product_lines import deduct_stock, resolve_sale_lines
+from app.utils.business_day import business_today
 
 router = APIRouter()
 
@@ -190,7 +191,7 @@ def create_invoice(
 
     # Handle due_days -> due_date
     from datetime import timedelta
-    issued = body.issued_date or datetime.now(timezone.utc).date()
+    issued = body.issued_date or business_today()
     due = body.due_date
     if not due and body.due_days is not None:
         due = issued + timedelta(days=body.due_days)

@@ -20,6 +20,7 @@ from app.utils.notify import send_notification, notify_role_users
 from app.services.finance.gst import compute_gst
 from app.services.sales.product_lines import rename_stock_out, return_stock
 from app.utils.row_lock import lock_for_update
+from app.utils.business_day import business_today
 
 router = APIRouter()
 
@@ -405,7 +406,7 @@ def create_invoice(
     discount_amount = Decimal(str(body.discount))
     total = subtotal + tax_amount - discount_amount
     
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     due_date = today + timedelta(days=body.due_days)
     
     invoice = Invoice(
@@ -521,7 +522,7 @@ def send_invoice(
     ensure_company_access(invoice, current_user)
     
     invoice.status = InvoiceStatus.PENDING
-    invoice.issued_date = datetime.now(timezone.utc).date()
+    invoice.issued_date = business_today()
     db.commit()
     
     return {"message": f"Invoice {invoice_id} sent to client"}
