@@ -33,7 +33,7 @@ STEPS = (
     ("send_quote", "Create a quote on a deal"),
 )
 
-_SMB_STEP_KEYS = ("sample_data", "import_csv", "invite_teammate", "connect_whatsapp")
+_SMB_STEP_KEYS = ("sample_data", "import_csv", "invite_teammate")
 
 
 def _settings(db: Session, company_id: int) -> CompanySettings:

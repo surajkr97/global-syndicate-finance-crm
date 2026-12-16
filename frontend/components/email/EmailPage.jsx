@@ -1,0 +1,171 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Loader2, Send } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
+import api from '../../services/api';
+import { useT } from '../../contexts/LocaleContext';
+import { parseServerTime } from '../../lib/serverTime.cjs';
+
+const EMPTY = { to_email: '', subject: '', body: '' };
+
+function sentAgo(value) {
+  const date = parseServerTime(value);
+  return date ? formatDistanceToNow(date, { addSuffix: true }) : '';
+}
+
+export default function EmailPage() {
+  const t = useT();
+  const [form, setForm] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [openId, setOpenId] = useState(null);
+  const [mailbox, setMailbox] = useState(null);
+
+  const load = async () => {
+    setLoadError('');
+    try {
+      const res = await api.get('/emails');
+      setItems(res.data.items || []);
+    } catch {
+      setLoadError(t('Could not load sent emails.'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    load();
+    api.get('/mailbox').then((res) => setMailbox(res.data)).catch(() => setMailbox(null));
+  }, []);
+
+  const set = (key) => (e) => {
+    setForm({ ...form, [key]: e.target.value });
+    setNotice('');
+  };
+
+  const send = async (e) => {
+    e.preventDefault();
+    setSending(true);
+    setSendError('');
+    setNotice('');
+    try {
+      const res = await api.post('/emails', {
+        to_email: form.to_email.trim(),
+        subject: form.subject.trim(),
+        body: form.body,
+      });
+      if (res.data?.status === 'failed') {
+        setSendError(t('The email could not be delivered. Check the address and try again.'));
+      } else {
+        setForm(EMPTY);
+        setNotice(t('Email sent.'));
+      }
+      await load();
+    } catch (err) {
+      const detail = err?.response?.data?.detail;
+      const badAddress = Array.isArray(detail) && detail.some((d) => d?.loc?.includes('to_email'));
+      if (badAddress) setSendError(t('This email address is not valid.'));
+      else setSendError(typeof detail === 'string' ? detail : t('Could not send the email. Try again.'));
+    } finally {
+      setSending(false);
+    }
+  };
+
+  return (
+    <div className="min-h-[calc(100vh-56px)] bg-page">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">{t('Email')}</h1>
+          <p className="page-subtitle">{t('Write to anyone by their email address')}</p>
+        </div>
+      </div>
+
+      <div className="page-body grid grid-cols-1 lg:grid-cols-[minmax(0,32rem)_1fr] gap-4 items-start">
+        <form onSubmit={send} className="panel px-5 py-4 space-y-3">
+          <h2 className="text-[16px] font-semibold text-primary">{t('New email')}</h2>
+          <p className="text-[13px] text-muted">
+            {mailbox?.connected
+              ? `${t('Sending from')} ${mailbox.email}`
+              : t('Sending from the company email address.')}
+            {!mailbox?.connected && (
+              <>
+                {' '}
+                <Link href="/settings/email" className="underline">{t('Connect Gmail or Outlook')}</Link>
+              </>
+            )}
+          </p>
+          <label className="block">
+            <span className="block text-[13px] font-medium text-secondary mb-1">{t('To')}</span>
+            <input type="email" required autoComplete="email" className="input w-full"
+              placeholder="name@example.com" value={form.to_email} onChange={set('to_email')} />
+          </label>
+          <label className="block">
+            <span className="block text-[13px] font-medium text-secondary mb-1">{t('Subject')}</span>
+            <input type="text" required maxLength={200} className="input w-full"
+              value={form.subject} onChange={set('subject')} />
+          </label>
+          <label className="block">
+            <span className="block text-[13px] font-medium text-secondary mb-1">{t('Message')}</span>
+            <textarea required rows={8} maxLength={20000} className="input w-full"
+              value={form.body} onChange={set('body')} />
+          </label>
+          {sendError && <p role="alert" className="text-[13px] text-error">{sendError}</p>}
+          {notice && <p role="status" className="text-[13px] text-success">{notice}</p>}
+          <button type="submit" disabled={sending} className="btn btn-primary inline-flex items-center gap-2">
+            {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
+            {sending ? t('Sending') : t('Send')}
+          </button>
+        </form>
+
+        <section className="panel">
+          <h2 className="px-5 pt-4 pb-2 text-[16px] font-semibold text-primary">{t('Sent')}</h2>
+          {loading && (
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-6 w-6 animate-spin text-accent" aria-label={t('Loading')} />
+            </div>
+          )}
+          {!loading && loadError && (
+            <div className="flex flex-col items-center gap-3 py-10">
+              <p className="text-[14px] text-error">{loadError}</p>
+              <button type="button" onClick={load} className="btn btn-secondary">{t('Retry')}</button>
+            </div>
+          )}
+          {!loading && !loadError && items.length === 0 && (
+            <p className="px-5 py-10 text-center text-[14px] text-muted">{t('No emails sent yet.')}</p>
+          )}
+          {!loading && !loadError && items.length > 0 && (
+            <ul className="divide-y divide-border-subtle">
+              {items.map((row) => (
+                <li key={row.id}>
+                  <button type="button" onClick={() => setOpenId(openId === row.id ? null : row.id)}
+                    aria-expanded={openId === row.id}
+                    className="w-full text-left px-5 py-3 hover:bg-surface-elevated focus-visible:outline-none focus-visible:bg-surface-elevated">
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="text-[14px] font-medium text-primary truncate">{row.subject}</p>
+                      <span className="text-[13px] text-muted shrink-0">{sentAgo(row.created_at)}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 mt-0.5">
+                      <p className="text-[13px] text-muted truncate">{t('To')} {row.to_email}</p>
+                      <span className={`badge ${row.status === 'failed' ? 'badge-error' : 'badge-success'} shrink-0`}>
+                        {row.status === 'failed' ? t('Not delivered') : t('Sent')}
+                      </span>
+                    </div>
+                  </button>
+                  {openId === row.id && (
+                    <p className="px-5 pb-4 text-[14px] text-secondary whitespace-pre-wrap break-words">{row.body}</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}

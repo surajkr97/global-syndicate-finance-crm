@@ -4,7 +4,7 @@ const {
   leadsHomePath,
   unassignedLeadsPath,
   appointmentsHomePath,
-  conversationsHomePath,
+  emailHomePath,
   clientsHomePath,
   dealsHomePath,
   invoicesHomePath,
@@ -35,12 +35,12 @@ test("appointments stay on the role prefix except purchase/admin", () => {
   assert.equal(appointmentsHomePath("/admin/users"), "/sales/appointments");
 });
 
-test("conversations stay on the role prefix except purchase/admin", () => {
-  assert.equal(conversationsHomePath("/sales/leads"), "/sales/conversations");
-  assert.equal(conversationsHomePath("/manager/dashboard"), "/manager/conversations");
-  assert.equal(conversationsHomePath("/md/clients/9"), "/md/conversations");
-  assert.equal(conversationsHomePath("/purchase/invoices"), "/sales/conversations");
-  assert.equal(conversationsHomePath("/admin/users"), "/sales/conversations");
+test("email stays on every role's own prefix", () => {
+  assert.equal(emailHomePath("/sales/leads"), "/sales/email");
+  assert.equal(emailHomePath("/manager/dashboard"), "/manager/email");
+  assert.equal(emailHomePath("/md/clients/9"), "/md/email");
+  assert.equal(emailHomePath("/purchase/invoices"), "/purchase/email");
+  assert.equal(emailHomePath("/admin/users"), "/admin/email");
 });
 
 test("clients stay on the role prefix except purchase/admin", () => {

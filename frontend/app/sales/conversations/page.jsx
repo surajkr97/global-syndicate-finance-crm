@@ -1,2 +1,5 @@
-'use client';
-export { default } from '../../../components/conversations/ConversationsPage';
+import { redirect } from 'next/navigation';
+
+export default function ConversationsMoved() {
+    redirect('/sales/email');
+}

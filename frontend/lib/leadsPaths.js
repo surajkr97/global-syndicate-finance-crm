@@ -3,7 +3,7 @@ export {
   leadsHomePath,
   unassignedLeadsPath,
   appointmentsHomePath,
-  conversationsHomePath,
+  emailHomePath,
   clientsHomePath,
   dealsHomePath,
   invoicesHomePath,
