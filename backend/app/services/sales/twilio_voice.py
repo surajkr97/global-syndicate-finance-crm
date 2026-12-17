@@ -297,20 +297,25 @@ def _say_twiml(message: str) -> str:
     return f'<?xml version="1.0" encoding="UTF-8"?><Response><Say>{escape(message)}</Say><Hangup/></Response>'
 
 
+# Twilio reads statusCallback on the <Number>/<Client> nouns, never on <Dial>.
+_LEG_EVENTS = "initiated ringing answered completed"
+
+
+def _report_leg(status_callback: str) -> dict:
+    return {
+        "status_callback": status_callback,
+        "status_callback_event": _LEG_EVENTS,
+        "status_callback_method": "POST",
+    }
+
+
 def outbound_dial_twiml(*, to_phone: str, caller_id: str, status_callback: str) -> str:
-    to_e = escape(to_e164(to_phone) or to_phone)
-    from_e = escape(to_e164(caller_id) or caller_id)
-    cb = escape(status_callback)
-    return (
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        "<Response>"
-        f'<Dial callerId="{from_e}" answerOnBridge="true" '
-        f'statusCallback="{cb}" statusCallbackEvent="initiated ringing answered completed" '
-        'statusCallbackMethod="POST">'
-        f"<Number>{to_e}</Number>"
-        "</Dial>"
-        "</Response>"
-    )
+    from twilio.twiml.voice_response import VoiceResponse
+
+    response = VoiceResponse()
+    dial = response.dial(caller_id=to_e164(caller_id) or caller_id, answer_on_bridge=True)
+    dial.number(to_e164(to_phone) or to_phone, **_report_leg(status_callback))
+    return str(response)
 
 
 def inbound_dial_twiml(
@@ -319,22 +324,16 @@ def inbound_dial_twiml(
     row: CompanySettings,
     status_callback: str,
 ) -> str:
-    identity = escape(client_identity(agent.id))
-    cb = escape(status_callback)
-    parts = [
-        '<?xml version="1.0" encoding="UTF-8"?>',
-        "<Response>",
-        f'<Dial timeout="30" answerOnBridge="true" '
-        f'statusCallback="{cb}" statusCallbackEvent="initiated ringing answered completed" '
-        'statusCallbackMethod="POST">',
-        f"<Client>{identity}</Client>",
-    ]
+    from twilio.twiml.voice_response import VoiceResponse
+
+    response = VoiceResponse()
+    dial = response.dial(timeout=30, answer_on_bridge=True)
+    dial.client(client_identity(agent.id), **_report_leg(status_callback))
     if ring_mobile_for(agent, row):
         mobile = to_e164(agent.phone)
         if mobile:
-            parts.append(f"<Number>{escape(mobile)}</Number>")
-    parts.extend(["</Dial>", "</Response>"])
-    return "".join(parts)
+            dial.number(mobile, **_report_leg(status_callback))
+    return str(response)
 
 
 def no_agent_twiml() -> str:
@@ -380,6 +379,11 @@ def apply_twilio_status(
         pass
 
     status = (call_status or "").strip().lower()
+    if status and _STATUS_RANK.get(status, 0) < _STATUS_RANK.get((row.outcome or "").lower(), 0):
+        # Legs report out of order, and a ringing-together leg that lost reports "canceled"
+        # after the answered leg: never let a later, lesser status undo a better one.
+        db.commit()
+        return
     if status:
         row.outcome = status[:255]
         now = naive_utc_now()
@@ -401,6 +405,11 @@ def apply_twilio_status(
 
 
 _AGENT_MISSED = {"busy", "failed", "no-answer", "canceled", "cancelled"}
+_STATUS_RANK = {
+    "initiated": 1, "queued": 1, "ringing": 2, "in-progress": 3, "answered": 3,
+    "busy": 4, "failed": 4, "no-answer": 4, "canceled": 4, "cancelled": 4,
+    "completed": 5,
+}
 
 
 def _apply_agent_leg_status(row: CallLog, status: str) -> None:

@@ -1,5 +1,6 @@
 """Phone-first Twilio calls: ring the agent's mobile, then the customer (no live Twilio)."""
 from unittest.mock import MagicMock, patch
+from xml.etree import ElementTree
 
 import pytest
 
@@ -227,9 +228,14 @@ def test_bridge_dials_the_customer_from_the_company_number(mock_bridge, mock_sig
     res = _bridge(client, call_id)
     assert res.status_code == 200
     assert "application/xml" in res.headers["content-type"]
-    assert 'callerId="+16824284367"' in res.text
-    assert "<Number>+919123456789</Number>" in res.text
-    assert f"call_log_id={call_id}" in res.text
+    dial = ElementTree.fromstring(res.text).find("Dial")
+    assert dial.get("callerId") == "+16824284367"
+    assert dial.get("statusCallback") is None
+    number = dial.find("Number")
+    assert number.text == "+919123456789"
+    assert number.get("statusCallback").endswith(f"/api/telephony/twilio/status?call_log_id={call_id}")
+    assert number.get("statusCallbackEvent") == "initiated ringing answered completed"
+    assert number.get("statusCallbackMethod") == "POST"
 
 
 @patch(SIG_OK, return_value=False)
@@ -369,8 +375,12 @@ def test_inbound_from_an_unknown_number_creates_a_lead_and_rings_the_default_per
     _twilio(db, company, default_user_id=admin.id)
     res = _inbound(client, "+919000011111", "CAin1")
     assert res.status_code == 200, res.text
-    assert f"<Client>user:{admin.id}</Client>" in res.text
-    assert "<Number>+919876543210</Number>" in res.text
+    dial = ElementTree.fromstring(res.text).find("Dial")
+    client_leg, mobile_leg = dial.find("Client"), dial.find("Number")
+    assert client_leg.text == f"user:{admin.id}"
+    assert mobile_leg.text == "+919876543210"
+    for leg in (client_leg, mobile_leg):
+        assert "/api/telephony/twilio/status?call_log_id=" in leg.get("statusCallback")
     lead = db.query(Lead).filter(Lead.company_id == company.id, Lead.phone == "919000011111").one()
     assert lead.name == "Caller 919000011111"
     row = db.query(CallLog).filter(CallLog.provider_call_id == "CAin1").one()
@@ -432,3 +442,32 @@ def test_admin_user_page_reports_active_and_last_seen(client, db):
     assert body["is_active"] is True
     assert body["last_login"].startswith("2026-12-17T12:00:00+05:30")
     assert body["created_at"].endswith("+05:30")
+
+
+@patch(SIG_OK, return_value=True)
+def test_inbound_answered_on_mobile_is_not_undone_by_the_browser_leg(mock_sig, client, db):
+    company, admin = _user(client, db, "TDB")
+    _twilio(db, company, default_user_id=admin.id)
+    assert _inbound(client, "+919000033333", "CAin3").status_code == 200
+    call_id = db.query(CallLog).filter(CallLog.provider_call_id == "CAin3").one().id
+    _status(client, call_id, "ringing", call_sid="CAmob", parent="CAin3")
+    _status(client, call_id, "in-progress", call_sid="CAmob", parent="CAin3")
+    _status(client, call_id, "completed", call_sid="CAmob", parent="CAin3", duration=48)
+    _status(client, call_id, "canceled", call_sid="CAweb", parent="CAin3", duration=0)
+    _status(client, call_id, "ringing", call_sid="CAweb", parent="CAin3")
+    row = db.query(CallLog).filter(CallLog.id == call_id).one()
+    assert row.outcome == "completed"
+    assert row.duration_seconds == 48
+    assert row.provider_call_id == "CAin3"
+
+
+@patch(SIG_OK, return_value=True)
+def test_inbound_nobody_answering_ends_as_no_answer(mock_sig, client, db):
+    company, admin = _user(client, db, "TDC")
+    _twilio(db, company, default_user_id=admin.id)
+    assert _inbound(client, "+919000044444", "CAin4").status_code == 200
+    call_id = db.query(CallLog).filter(CallLog.provider_call_id == "CAin4").one().id
+    _status(client, call_id, "no-answer", call_sid="CAmob", parent="CAin4")
+    row = db.query(CallLog).filter(CallLog.id == call_id).one()
+    assert row.outcome == "no-answer"
+    assert row.ended_at is not None
