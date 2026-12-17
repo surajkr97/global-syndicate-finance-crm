@@ -241,7 +241,7 @@ def update_user(
     
     target_role = body.role if body.role is not None else user.role
     target_team = body.team_id if body.team_id is not None else user.team_id
-    target_team = target_team if target_team > 0 else None
+    target_team = target_team if target_team and target_team > 0 else None
     
     # 1-Manager-Per-Team Constraint
     validate_manager_constraints_for_user(db, user, target_role, target_team)
@@ -252,6 +252,12 @@ def update_user(
         user.team_id = body.team_id if body.team_id > 0 else None
     if body.status is not None:
         user.status = body.status
+    if body.phone is not None:
+        from app.utils.helpers import normalize_phone
+        digits = normalize_phone(body.phone)
+        if digits is not None and not 10 <= len(digits) <= 15:
+            raise HTTPException(status_code=400, detail="Enter a mobile number with 10 to 15 digits.")
+        user.phone = digits
     if body.twilio_phone_number is not None:
         from app.utils.helpers import normalize_phone
         user.twilio_phone_number = normalize_phone(body.twilio_phone_number)
