@@ -2,8 +2,12 @@
 
 import { Mic, MicOff, Phone, PhoneOff } from 'lucide-react';
 import { useSoftphone } from '../../contexts/SoftphoneContext';
+import { useT } from '../../contexts/LocaleContext';
+
+const CARD = 'fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 w-[min(420px,92vw)] bg-ink text-white rounded-xl shadow-pop p-4';
 
 export default function SoftphoneBar() {
+  const t = useT();
   const {
     enabled,
     status,
@@ -21,23 +25,18 @@ export default function SoftphoneBar() {
 
   if (status === 'incoming') {
     return (
-      <div className="fixed bottom-4 left-1/2 z-[80] -translate-x-1/2 w-[min(420px,92vw)] rounded-xl border border-emerald-200 bg-white dark:bg-slate-800 dark:border-emerald-800 shadow-lg px-4 py-3">
-        <p className="text-sm font-semibold text-slate-900 dark:text-white">Incoming call</p>
-        <p className="text-xs text-slate-500 mt-0.5 truncate">{remoteLabel}</p>
-        <div className="mt-3 flex gap-2">
-          <button
-            type="button"
-            onClick={acceptIncoming}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-600 text-white text-sm py-2 hover:bg-emerald-700"
-          >
-            <Phone size={14} /> Accept
+      <div className={CARD} role="alertdialog" aria-label={t('Incoming call')}>
+        <p className="flex items-center gap-2 text-[13px] font-medium !text-white/75">
+          <Phone size={14} aria-hidden="true" />
+          {t('Incoming call')}
+        </p>
+        <p className="mt-2 text-[18px] font-semibold leading-tight truncate !text-white tabular-nums">{remoteLabel}</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <button type="button" onClick={rejectIncoming} className="h-9 px-3.5 rounded-md text-[14px] font-medium text-white/80 hover:bg-white/10 hover:text-white transition-colors">
+            {t('Decline')}
           </button>
-          <button
-            type="button"
-            onClick={rejectIncoming}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-600 text-white text-sm py-2 hover:bg-red-700"
-          >
-            <PhoneOff size={14} /> Decline
+          <button type="button" onClick={acceptIncoming} className="inline-flex h-9 items-center gap-1.5 px-4 rounded-md bg-white text-ink hover:bg-white/90 text-[14px] font-semibold transition-colors">
+            <Phone size={14} aria-hidden="true" /> {t('Answer')}
           </button>
         </div>
       </div>
@@ -47,40 +46,32 @@ export default function SoftphoneBar() {
   if (status === 'idle') {
     if (!error) return null;
     return (
-      <div className="fixed bottom-4 right-4 z-[80] max-w-sm rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-xs px-3 py-2 shadow">
-        Softphone: {error}
+      <div className="fixed bottom-6 left-6 z-[70] max-w-sm rounded-lg border border-border bg-surface text-[13px] text-primary px-3 py-2 shadow-pop" role="status">
+        {t('Browser phone')}: {error}
       </div>
     );
   }
 
-  const label =
-    status === 'connecting' ? 'Connecting…'
-      : status === 'ringing' ? 'Ringing…'
-        : 'On call';
+  const label = status === 'connecting' ? t('Connecting…') : status === 'ringing' ? t('Ringing…') : t('On call');
 
   return (
-    <div className="fixed bottom-4 left-1/2 z-[80] -translate-x-1/2 w-[min(420px,92vw)] rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-800 shadow-lg px-4 py-3 flex items-center gap-3">
+    <div className={`${CARD} flex items-center gap-3`} role="status">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-slate-900 dark:text-white truncate">{remoteLabel || label}</p>
-        <p className="text-xs text-slate-500">{label}{status === 'open' ? ` · ${elapsedLabel}` : ''}</p>
-        {error && <p className="text-xs text-red-600 mt-0.5">{error}</p>}
+        <p className="text-[15px] font-semibold truncate !text-white tabular-nums">{remoteLabel || label}</p>
+        <p className="text-[13px] !text-white/70">{label}{status === 'open' ? ` · ${elapsedLabel}` : ''}</p>
       </div>
       {status === 'open' && (
         <button
           type="button"
           onClick={toggleMute}
-          className="p-2 rounded-lg border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200"
-          aria-label={muted ? 'Unmute' : 'Mute'}
+          className="h-9 w-9 inline-flex items-center justify-center rounded-md text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+          aria-label={muted ? t('Unmute') : t('Mute')}
         >
           {muted ? <MicOff size={16} /> : <Mic size={16} />}
         </button>
       )}
-      <button
-        type="button"
-        onClick={hangup}
-        className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 text-white text-sm px-3 py-2 hover:bg-red-700"
-      >
-        <PhoneOff size={14} /> End
+      <button type="button" onClick={hangup} className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-md bg-error text-white hover:opacity-90 text-[14px] font-semibold transition-opacity">
+        <PhoneOff size={14} aria-hidden="true" /> {t('End')}
       </button>
     </div>
   );

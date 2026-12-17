@@ -172,7 +172,7 @@ def _phone(value: Optional[str]) -> Optional[str]:
     return digits[:20] if digits else None
 
 
-def _create_caller_lead(db: Session, company_id: int, number: str) -> Lead:
+def create_caller_lead(db: Session, company_id: int, number: str) -> Lead:
     lead = Lead(
         company_id=company_id,
         name=f"Caller {number}",
@@ -235,7 +235,7 @@ def _upsert_call(db: Session, company_id: int, call_sid: str, params: Mapping[st
         lead = find_lead_by_phone(db, company_id=company_id, from_phone=call.from_phone)
         client = None if lead else find_client_by_phone(db, company_id=company_id, from_phone=call.from_phone)
         if lead is None and client is None:
-            lead = _create_caller_lead(db, company_id, call.from_phone)
+            lead = create_caller_lead(db, company_id, call.from_phone)
         call.lead_id = lead.id if lead else None
         call.client_id = client.id if client else None
     db.flush()

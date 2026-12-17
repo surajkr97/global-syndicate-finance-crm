@@ -18,7 +18,7 @@
     "test:e2e:local": "PW_USE_EXTERNAL=1 playwright test --project=local-chromium"
   },
   "dependencies": {
-    "@twilio/voice-sdk": "^2.18.5",
+    "@twilio/voice-sdk": "^2.19.1",
     "axios": "1.21.0",
     "date-fns": "2.30.0",
     "framer-motion": "12.23.26",

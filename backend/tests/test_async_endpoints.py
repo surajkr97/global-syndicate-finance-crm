@@ -27,6 +27,7 @@ REVIEWED = {
     "app.routers.chat.rest.chat_unread",
     "app.routers.sales.telephony.exotel_ivr_stage",
     "app.routers.sales.telephony.exotel_webhook",
+    "app.routers.sales.telephony.twilio_bridge_webhook",
     "app.routers.sales.telephony.twilio_inbound_webhook",
     "app.routers.sales.telephony.twilio_status_webhook",
     "app.routers.sales.telephony.twilio_voice_webhook",

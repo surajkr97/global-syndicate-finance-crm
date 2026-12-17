@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import api from '../../../../services/api';
+import { useT } from '../../../../contexts/LocaleContext';
 import {
     ArrowLeft,
     User,
@@ -23,6 +24,7 @@ import {
 export default function UserDetailPage() {
     const router = useRouter();
     const params = useParams();
+    const t = useT();
     const [loading, setLoading] = useState(true);
     const [user, setUser] = useState(null);
     const [error, setError] = useState(null);
@@ -32,6 +34,7 @@ export default function UserDetailPage() {
 
     // Form state
     const [selectedRole, setSelectedRole] = useState('');
+    const [mobile, setMobile] = useState('');
     const [twilioPhone, setTwilioPhone] = useState('');
     const [twilioRingMobile, setTwilioRingMobile] = useState(true);
     const [savingTwilio, setSavingTwilio] = useState(false);
@@ -44,6 +47,7 @@ export default function UserDetailPage() {
             const userData = res.data;
             setUser(userData);
             setSelectedRole(userData.role || '');
+            setMobile(userData.phone || '');
             setTwilioPhone(userData.twilio_phone_number || '');
             setTwilioRingMobile(userData.twilio_ring_mobile !== false && userData.twilio_ring_mobile !== 0);
         } catch (err) {
@@ -198,14 +202,25 @@ export default function UserDetailPage() {
                     </div>
 
                     <div className="panel p-5">
-                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Twilio softphone</h3>
+                        <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">{t('Calling')}</h3>
                         <div className="space-y-3">
                             <label className="block text-[13px] font-medium text-primary">
-                                Personal Twilio number
+                                {t('Mobile number')}
+                                <input
+                                    value={mobile}
+                                    onChange={(e) => setMobile(e.target.value)}
+                                    placeholder="+91 98765 43210"
+                                    inputMode="tel"
+                                    className="input mt-1 w-full"
+                                />
+                                <span className="mt-1 block text-[12px] font-normal text-muted">{t('Calls from the CRM ring this number.')}</span>
+                            </label>
+                            <label className="block text-[13px] font-medium text-primary">
+                                {t('Personal Twilio number')}
                                 <input
                                     value={twilioPhone}
                                     onChange={(e) => setTwilioPhone(e.target.value)}
-                                    placeholder="optional"
+                                    placeholder={t('Optional')}
                                     className="input mt-1 w-full"
                                 />
                             </label>
@@ -215,7 +230,7 @@ export default function UserDetailPage() {
                                     checked={twilioRingMobile}
                                     onChange={(e) => setTwilioRingMobile(e.target.checked)}
                                 />
-                                Also ring mobile for inbound
+                                {t('Also ring their mobile when a call comes in')}
                             </label>
                             <button
                                 type="button"
@@ -224,23 +239,26 @@ export default function UserDetailPage() {
                                     setSavingTwilio(true);
                                     try {
                                         await api.put(`/admin/users/${params.userId}`, {
+                                            phone: mobile,
                                             twilio_phone_number: twilioPhone,
                                             twilio_ring_mobile: twilioRingMobile,
                                         });
-                                        setUser({
-                                            ...user,
+                                        setUser((prev) => ({
+                                            ...prev,
+                                            phone: mobile.trim() || null,
                                             twilio_phone_number: twilioPhone || null,
                                             twilio_ring_mobile: twilioRingMobile,
-                                        });
+                                        }));
                                     } catch (err) {
-                                        alert(err?.response?.data?.detail || 'Failed to save Twilio settings.');
+                                        const detail = err?.response?.data?.detail;
+                                        alert(typeof detail === 'string' ? t(detail) : t('Could not save the calling settings.'));
                                     } finally {
                                         setSavingTwilio(false);
                                     }
                                 }}
                                 className="btn btn-primary w-full disabled:opacity-50"
                             >
-                                {savingTwilio ? 'Saving…' : 'Save softphone'}
+                                {savingTwilio ? t('Saving…') : t('Save')}
                             </button>
                         </div>
                     </div>

@@ -32,6 +32,7 @@ import LeadEmailPanel from './LeadEmailPanel';
 import LeadTagsPanel from './LeadTagsPanel';
 import LeadDuplicatesPanel from './LeadDuplicatesPanel';
 import MeetingCallPanel from '../activity/MeetingCallPanel';
+import CallButton from '../telephony/CallButton';
 import ActivityFeed from '../activity/ActivityFeed';
 import ScoreBadge from '../ScoreBadge';
 
@@ -369,6 +370,9 @@ export default function LeadDetailPage() {
                     onClick: () => (status === 'Convert to Client' ? handleConvert() : handleUpdateStatus(status)),
                   }))}
                 />
+              )}
+              {canWork && (
+                <CallButton leadId={Number(id)} phone={lead.phone} onPlaced={() => fetchLeadData()} />
               )}
               {canWork && (
                 <button type="button" onClick={() => setIsEditModalOpen(true)} className="btn btn-secondary">

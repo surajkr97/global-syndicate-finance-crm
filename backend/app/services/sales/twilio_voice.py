@@ -99,6 +99,7 @@ def serialize_twilio(row: Optional[CompanySettings]) -> dict:
         "phone_number": (row.twilio_phone_number if row else None) or None,
         "default_user_id": (row.twilio_default_user_id if row else None),
         "ring_mobile_default": ring_default,
+        "urls": {"voice": voice_url(), "inbound": inbound_url(), "status": status_url()},
     }
 
 
@@ -116,6 +117,36 @@ def inbound_url() -> str:
 
 def status_url() -> str:
     return f"{webhook_base()}/api/telephony/twilio/status"
+
+
+def bridge_url(call_log_id: int) -> str:
+    return f"{webhook_base()}/api/telephony/twilio/bridge?call_log_id={int(call_log_id)}"
+
+
+AGENT_LEG = "agent"
+AGENT_RING_SECONDS = 30
+
+
+def place_bridge_call(row: CompanySettings, *, agent_phone: str, call_log_id: int) -> str:
+    """Ring the agent's phone; once they answer, the bridge webhook dials the customer."""
+    from twilio.rest import Client as TwilioClient
+
+    client = TwilioClient(
+        row.twilio_api_key_sid.strip(),
+        api_key_secret(row),
+        row.twilio_account_sid.strip(),
+    )
+    call = client.calls.create(
+        to=agent_phone,
+        from_=to_e164(row.twilio_phone_number),
+        url=bridge_url(call_log_id),
+        method="POST",
+        status_callback=f"{status_url()}?call_log_id={int(call_log_id)}&leg={AGENT_LEG}",
+        status_callback_method="POST",
+        status_callback_event=["completed"],
+        timeout=AGENT_RING_SECONDS,
+    )
+    return call.sid
 
 
 def mint_access_token(row: CompanySettings, *, user_id: int, ttl_seconds: int = 3600) -> str:
@@ -318,15 +349,28 @@ def apply_twilio_status(
     call_status: Optional[str],
     call_duration: Optional[str],
     call_log_id: Optional[int] = None,
+    company_id: Optional[int] = None,
+    leg: Optional[str] = None,
 ) -> None:
+    def calls():
+        query = db.query(CallLog)
+        if company_id is not None:
+            query = query.filter(CallLog.company_id == company_id)
+        return query
+
     row: Optional[CallLog] = None
     if call_log_id is not None:
-        row = db.query(CallLog).filter(CallLog.id == int(call_log_id)).first()
+        row = calls().filter(CallLog.id == int(call_log_id)).first()
     if row is None and call_sid:
-        row = db.query(CallLog).filter(CallLog.provider_call_id == str(call_sid)).first()
+        row = calls().filter(CallLog.provider_call_id == str(call_sid)).first()
     if row is None and parent_call_sid:
-        row = db.query(CallLog).filter(CallLog.provider_call_id == str(parent_call_sid)).first()
+        row = calls().filter(CallLog.provider_call_id == str(parent_call_sid)).first()
     if row is None:
+        return
+
+    if leg == AGENT_LEG:
+        _apply_agent_leg_status(row, (call_status or "").strip().lower())
+        db.commit()
         return
 
     if call_sid and not row.provider_call_id:
@@ -354,3 +398,22 @@ def apply_twilio_status(
         except (TypeError, ValueError):
             pass
     db.commit()
+
+
+_AGENT_MISSED = {"busy", "failed", "no-answer", "canceled", "cancelled"}
+
+
+def _apply_agent_leg_status(row: CallLog, status: str) -> None:
+    """The agent's own phone leg of a phone-first call. The customer leg reports itself."""
+    now = naive_utc_now()
+    if status in _AGENT_MISSED:
+        row.outcome = f"agent-{status}"[:255]
+        row.ended_at = now
+        if row.started_at is None:
+            row.started_at = now
+    elif status == "completed" and row.ended_at is None:
+        row.ended_at = now
+        if row.outcome == "initiated":
+            row.outcome = "failed"
+        if row.started_at is None:
+            row.started_at = now

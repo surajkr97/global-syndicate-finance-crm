@@ -9,6 +9,7 @@ import { CallProvider } from '../contexts/CallContext';
 import { SoftphoneProvider } from '../contexts/SoftphoneContext';
 import CallOverlay from '../components/chat/CallOverlay';
 import LiveCallBanner from '../components/telephony/LiveCallBanner';
+import SoftphoneBar from '../components/telephony/SoftphoneBar';
 import Layout from '../components/Layout';
 import RouteGuard from '../components/RouteGuard';
 import ErrorBoundary from '../components/ErrorBoundary';
@@ -50,6 +51,7 @@ export default function RootLayout({ children }) {
                                             </ErrorBoundary>
                                             <CallOverlay />
                                             <LiveCallBanner />
+                                            <SoftphoneBar />
                                         </SoftphoneProvider>
                                     </CallProvider>
                                 </ChatProvider>
