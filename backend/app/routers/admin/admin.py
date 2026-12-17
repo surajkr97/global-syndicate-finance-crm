@@ -221,7 +221,9 @@ def get_user(
         "team": team.name if team else None,
         "team_id": user.team_id,
         "status": user.status,
-        "created_at": user.created_at.isoformat() if user.created_at else None
+        "is_active": bool(user.is_active),
+        "created_at": in_india(user.created_at).isoformat() if user.created_at else None,
+        "last_login": in_india(user.last_active_at).isoformat() if user.last_active_at else None,
     }
 
 

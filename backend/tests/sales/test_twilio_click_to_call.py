@@ -421,3 +421,14 @@ def test_admin_cannot_set_another_companys_user_phone(client, db):
     assert res.status_code == 404
     db.refresh(outsider)
     assert outsider.phone == "919000000000"
+
+
+def test_admin_user_page_reports_active_and_last_seen(client, db):
+    from datetime import datetime, timezone
+    company, admin = _user(client, db, "TDA")
+    admin.last_active_at = datetime(2026, 12, 17, 6, 30, tzinfo=timezone.utc)
+    db.commit()
+    body = client.get(f"/api/admin/users/{admin.id}").json()
+    assert body["is_active"] is True
+    assert body["last_login"].startswith("2026-12-17T12:00:00+05:30")
+    assert body["created_at"].endswith("+05:30")
