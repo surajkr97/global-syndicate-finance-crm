@@ -54,6 +54,7 @@ class CompanySettings(Base):
     twilio_phone_number = Column(String(20), nullable=True)
     twilio_default_user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     twilio_ring_mobile_default = Column(Integer, default=1)
+    call_recording_enabled = Column(Integer, nullable=True)
     onboarding_dismissed = Column(Integer, default=0)
     retention_days = Column(Integer, nullable=True)
 

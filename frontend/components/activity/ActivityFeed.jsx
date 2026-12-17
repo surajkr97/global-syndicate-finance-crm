@@ -6,6 +6,7 @@ import { formatDistanceToNow, parseISO } from 'date-fns';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import { CallStatusBadge, CallDepartmentBadge, CallDirectionIcon, formatDuration } from '../calls/CallBadges';
+import CallRecordingPlayer from '../calls/CallRecordingPlayer';
 
 const KIND_LABEL = {
   email: 'Email',
@@ -64,6 +65,7 @@ function CallRecord({ call, t }) {
         )}
       </div>
       {line && <p className="mt-1.5 text-[13px] text-secondary pl-[30px]">{line}</p>}
+      {call.has_recording && <div className="mt-2 pl-[30px]"><CallRecordingPlayer call={call} /></div>}
     </div>
   );
 }
@@ -148,8 +150,11 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                     <p className="text-[13px] text-muted">{t(KIND_LABEL[item.kind] || item.kind)}</p>
                     {isRecord ? (
                       <CallRecord call={call} t={t} />
-                    ) : item.body && (
-                      <p className="mt-1 text-[14px] text-secondary whitespace-pre-wrap">{item.body}</p>
+                    ) : (
+                      <>
+                        {item.body && <p className="mt-1 text-[14px] text-secondary whitespace-pre-wrap">{item.body}</p>}
+                        {call?.has_recording && <div className="mt-2"><CallRecordingPlayer call={call} /></div>}
+                      </>
                     )}
                   </div>
                 </li>

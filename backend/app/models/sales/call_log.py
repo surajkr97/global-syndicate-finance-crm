@@ -30,6 +30,8 @@ class CallLog(Base):
     department = Column(String(20), nullable=True)
     started_at = Column(DateTime, nullable=True)
     ended_at = Column(DateTime, nullable=True)
+    recording_sid = Column(String(64), nullable=True)
+    recording_duration_seconds = Column(Integer, nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
     company = relationship("Company")

@@ -1295,6 +1295,16 @@ const hi = {
   "Could not save the calling settings.": "कॉलिंग सेटिंग्स सेव नहीं हो सकीं।",
   "Enter a mobile number with 10 to 15 digits.": "10 से 15 अंकों वाला मोबाइल नंबर डालें।",
   "Last active": "आख़िरी बार सक्रिय",
+  "Play recording": "रिकॉर्डिंग चलाएँ",
+  "Play": "चलाएँ",
+  "Call recording": "कॉल रिकॉर्डिंग",
+  "Could not load the recording. Try again.": "रिकॉर्डिंग लोड नहीं हो सकी। फिर से कोशिश करें।",
+  "Record calls": "कॉल रिकॉर्ड करें",
+  "Customers first hear: \"This call may be recorded for quality and training purposes.\" Recordings stay in your Twilio account; people who can see a call can play it.": "ग्राहक पहले सुनते हैं: \"यह कॉल गुणवत्ता और प्रशिक्षण के लिए रिकॉर्ड की जा सकती है।\" रिकॉर्डिंग आपके Twilio खाते में रहती हैं; जो लोग कॉल देख सकते हैं, वे उसे चला सकते हैं।",
+  "This call has no recording": "इस कॉल की कोई रिकॉर्डिंग नहीं है",
+  "Twilio no longer has this recording": "यह रिकॉर्डिंग अब Twilio में नहीं है",
+  "Connect Twilio again to play this recording": "यह रिकॉर्डिंग चलाने के लिए Twilio फिर से जोड़ें",
+  "Could not load the recording from Twilio. Try again.": "Twilio से रिकॉर्डिंग लोड नहीं हो सकी। फिर से कोशिश करें।",
 };
 
 module.exports = hi;

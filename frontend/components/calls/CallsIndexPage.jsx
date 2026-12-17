@@ -1,16 +1,17 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { format } from 'date-fns';
-import { ChevronLeft, ChevronRight, Phone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Phone, Play } from 'lucide-react';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import { leadsHomePath, clientsHomePath } from '../../lib/objectPaths.cjs';
 import Skeleton from '../shared/Skeleton';
 import Segmented from '../ui/Segmented';
 import { CallStatusBadge, CallDepartmentBadge, CallDirectionIcon, formatDuration } from './CallBadges';
+import CallRecordingPlayer from './CallRecordingPlayer';
 
 const PAGE_SIZE = 50;
 
@@ -109,6 +110,7 @@ export default function CallsIndexPage() {
   const [total, setTotal] = useState(0);
   const [counts, setCounts] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [playingId, setPlayingId] = useState(null);
   const [error, setError] = useState('');
 
   const baseParams = useCallback(() => {
@@ -298,7 +300,8 @@ export default function CallsIndexPage() {
                     const number = c.direction === 'outbound' ? c.to_phone : c.from_phone;
                     const named = (c.lead_id && c.lead_name) || (c.client_id && c.client_name);
                     return (
-                      <tr key={c.id} className="hover:bg-surface-elevated align-middle min-h-[52px]">
+                      <Fragment key={c.id}>
+                      <tr className="hover:bg-surface-elevated align-middle min-h-[52px]">
                         <td className="pl-5 pr-3 py-2 whitespace-nowrap text-secondary tabular-nums">
                           {when ? format(new Date(when.endsWith('Z') || /[+-]\d\d:?\d\d$/.test(when) ? when : `${when}Z`), 'd MMM, h:mm a') : '–'}
                         </td>
@@ -319,9 +322,31 @@ export default function CallsIndexPage() {
                           {!c.status && <span className="text-muted capitalize">{t(c.direction === 'outbound' ? 'Outbound' : 'Inbound')}</span>}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-secondary">{c.agent_name || <span className="text-muted">–</span>}</td>
-                        <td className="px-3 py-2 text-right tabular-nums text-secondary">{formatDuration(c.duration_seconds)}</td>
+                        <td className="px-3 py-2 text-right tabular-nums text-secondary">
+                          <div>{formatDuration(c.duration_seconds)}</div>
+                          {c.has_recording && (
+                            <button
+                              type="button"
+                              onClick={() => setPlayingId((id) => (id === c.id ? null : c.id))}
+                              aria-expanded={playingId === c.id}
+                              aria-label={t('Play recording')}
+                              className="btn btn-ghost h-7 px-2 mt-1 text-[13px] gap-1"
+                            >
+                              <Play size={13} aria-hidden="true" />
+                              {t('Play')}
+                            </button>
+                          )}
+                        </td>
                         <td className="pl-3 pr-5 py-2"><NotesCell call={c} onSaved={onSaved} /></td>
                       </tr>
+                      {playingId === c.id && (
+                        <tr className="bg-surface-elevated">
+                          <td colSpan={7} className="pl-5 pr-5 py-2.5">
+                            <CallRecordingPlayer call={c} autoLoad />
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     );
                   })}
                 </tbody>
