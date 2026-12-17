@@ -112,6 +112,14 @@ export function SoftphoneProvider({ children }) {
       const device = new Device(tok.data.token, { logLevel: 1 });
       deviceRef.current = device;
 
+      device.on('tokenWillExpire', async () => {
+        try {
+          const next = await api.post('/telephony/twilio/token');
+          if (deviceRef.current === device) device.updateToken(next.data.token);
+        } catch (_) {
+          if (deviceRef.current === device) registerDevice();
+        }
+      });
       device.on('registered', () => setReady(true));
       device.on('unregistered', () => setReady(false));
       device.on('error', (err) => {
