@@ -289,13 +289,13 @@ export default function UserDetailPage() {
                             <div>
                                 <span className="text-slate-500">Created</span>
                                 <p className="font-medium text-slate-800 dark:text-slate-200">
-                                    {user.created_at ? new Date(user.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'}
+                                    {user.created_at ? new Date(user.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '—'}
                                 </p>
                             </div>
                             <div>
-                                <span className="text-slate-500">Last Login</span>
+                                <span className="text-slate-500">{t('Last active')}</span>
                                 <p className="font-medium text-slate-800 dark:text-slate-200">
-                                    {user.last_login ? new Date(user.last_login).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—'}
+                                    {user.last_login ? new Date(user.last_login).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }) : '—'}
                                 </p>
                             </div>
                             <div>

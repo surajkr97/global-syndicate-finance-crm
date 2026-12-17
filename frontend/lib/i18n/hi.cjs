@@ -1294,6 +1294,7 @@ const hi = {
   "Optional": "वैकल्पिक",
   "Could not save the calling settings.": "कॉलिंग सेटिंग्स सेव नहीं हो सकीं।",
   "Enter a mobile number with 10 to 15 digits.": "10 से 15 अंकों वाला मोबाइल नंबर डालें।",
+  "Last active": "आख़िरी बार सक्रिय",
 };
 
 module.exports = hi;

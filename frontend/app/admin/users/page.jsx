@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import api from '@/services/api';
 import { useNotification } from '@/contexts/NotificationContext';
 import {
@@ -248,7 +249,9 @@ export default function AdminUsersPage() {
                                     className="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors group"
                                 >
                                     <td className="px-4 py-2.5 text-xs tabular-nums text-slate-600 dark:text-slate-400">{user.id}</td>
-                                    <td className="px-4 py-2.5 font-medium text-slate-800 dark:text-slate-200">{user.name}</td>
+                                    <td className="px-4 py-2.5 font-medium text-slate-800 dark:text-slate-200">
+                                        <Link href={`/admin/users/${user.rawId}`} className="text-accent hover:underline">{user.name}</Link>
+                                    </td>
                                     <td className="px-4 py-2.5">
                                         <div className="text-slate-700 dark:text-slate-300 text-xs">{user.email}</div>
                                         <div className="text-[11px] text-slate-400">{user.phone}</div>
