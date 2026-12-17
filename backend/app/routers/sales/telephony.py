@@ -51,6 +51,7 @@ class ConnectionWrite(BaseModel):
     twilio_phone_number: Optional[str] = None
     twilio_default_user_id: Optional[int] = None
     twilio_ring_mobile_default: Optional[bool] = None
+    call_recording_enabled: Optional[bool] = None
 
 
 class ClickToCallWrite(BaseModel):
@@ -188,6 +189,8 @@ def put_connection(
             row.twilio_default_user_id = agent.id
     if payload.twilio_ring_mobile_default is not None:
         row.twilio_ring_mobile_default = 1 if payload.twilio_ring_mobile_default else 0
+    if payload.call_recording_enabled is not None:
+        row.call_recording_enabled = 1 if payload.call_recording_enabled else 0
     if payload.twilio_auth_token:
         twilio_voice.save_auth_token(row, payload.twilio_auth_token.strip())
     if payload.twilio_api_key_secret:
@@ -556,6 +559,7 @@ def _twilio_voice_db(db: Session, params: dict, *, signature: Optional[str], url
             to_phone=dial_to,
             caller_id=from_phone,
             status_callback=f"{twilio_voice.status_url()}?call_log_id={call.id}",
+            recording_callback=twilio_voice.recording_callback_for(row, call.id),
         )
         return Response(content=xml, media_type="application/xml")
 
@@ -631,6 +635,7 @@ def _twilio_inbound_db(db: Session, params: dict, *, signature: Optional[str], u
         agent=agent,
         row=row,
         status_callback=f"{twilio_voice.status_url()}?call_log_id={call.id}",
+        recording_callback=twilio_voice.recording_callback_for(row, call.id),
     )
     return Response(content=xml, media_type="application/xml")
 
@@ -717,8 +722,36 @@ def _twilio_bridge_db(
         to_phone=twilio_voice.to_e164(call.to_phone) or call.to_phone,
         caller_id=twilio_voice.to_e164(row.twilio_phone_number) or row.twilio_phone_number,
         status_callback=f"{twilio_voice.status_url()}?call_log_id={call.id}",
+        recording_callback=twilio_voice.recording_callback_for(row, call.id),
     )
     return Response(content=xml, media_type="application/xml")
+
+
+def _twilio_recording_db(
+    db: Session,
+    params: dict,
+    *,
+    signature: Optional[str],
+    urls: list[str],
+    call_log_id: Optional[str],
+) -> None:
+    bind_tenant(bypass=True, db=db)
+    row = _company_settings_for_account(db, params.get("AccountSid"))
+    if row is None or not twilio_voice.twilio_configured(row):
+        return None
+    bind_tenant(company_id=row.company_id, db=db)
+    if not _voice_sig_ok(row, signature=signature, urls=urls, params=params):
+        logging.getLogger("app").warning("twilio recording signature mismatch")
+        return None
+    twilio_voice.apply_recording(
+        db,
+        company_id=row.company_id,
+        call_log_id=_int_or_none(call_log_id),
+        recording_sid=params.get("RecordingSid"),
+        recording_status=params.get("RecordingStatus"),
+        recording_duration=params.get("RecordingDuration"),
+    )
+    return None
 
 
 @router.post("/twilio/voice")
@@ -776,6 +809,27 @@ async def twilio_bridge_webhook(request: Request, db: Session = Depends(get_db))
         urls=_signature_urls(request),
         call_log_id=request.query_params.get("call_log_id"),
     )
+
+
+@router.post("/twilio/recording", status_code=204)
+async def twilio_recording_webhook(request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    params = _form_dict(form)
+    await _db(
+        _twilio_recording_db,
+        db,
+        params,
+        signature=request.headers.get("X-Twilio-Signature"),
+        urls=_signature_urls(request),
+        call_log_id=request.query_params.get("call_log_id"),
+    )
+    return None
+
+
+@router.post("/twilio/notice")
+def twilio_recording_notice():
+    """Played to the customer when they answer a recorded call. Fixed text, no data."""
+    return Response(content=twilio_voice.notice_twiml(), media_type="application/xml")
 
 
 @router.api_route("/exotel/ivr/{token}/{stage}", methods=["GET", "POST"])

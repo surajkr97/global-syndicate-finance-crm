@@ -1,6 +1,7 @@
 """Twilio Voice softphone: tokens, TwiML, inbound routing, status updates."""
 from __future__ import annotations
 
+import re
 from typing import Optional
 from xml.sax.saxutils import escape
 
@@ -99,8 +100,13 @@ def serialize_twilio(row: Optional[CompanySettings]) -> dict:
         "phone_number": (row.twilio_phone_number if row else None) or None,
         "default_user_id": (row.twilio_default_user_id if row else None),
         "ring_mobile_default": ring_default,
+        "recording_enabled": recording_enabled(row),
         "urls": {"voice": voice_url(), "inbound": inbound_url(), "status": status_url()},
     }
+
+
+def recording_enabled(row: Optional[CompanySettings]) -> bool:
+    return bool(row is not None and row.call_recording_enabled)
 
 
 def webhook_base() -> str:
@@ -121,6 +127,18 @@ def status_url() -> str:
 
 def bridge_url(call_log_id: int) -> str:
     return f"{webhook_base()}/api/telephony/twilio/bridge?call_log_id={int(call_log_id)}"
+
+
+def notice_url() -> str:
+    return f"{webhook_base()}/api/telephony/twilio/notice"
+
+
+def recording_callback_url(call_log_id: int) -> str:
+    return f"{webhook_base()}/api/telephony/twilio/recording?call_log_id={int(call_log_id)}"
+
+
+def recording_callback_for(row: CompanySettings, call_log_id: int) -> Optional[str]:
+    return recording_callback_url(call_log_id) if recording_enabled(row) else None
 
 
 AGENT_LEG = "agent"
@@ -309,12 +327,43 @@ def _report_leg(status_callback: str) -> dict:
     }
 
 
-def outbound_dial_twiml(*, to_phone: str, caller_id: str, status_callback: str) -> str:
+RECORDING_NOTICE = "This call may be recorded for quality and training purposes."
+
+
+def _record(recording_callback: Optional[str]) -> dict:
+    """<Dial> attributes that record both sides, mixed to one channel, once the call is answered."""
+    if not recording_callback:
+        return {}
+    return {
+        "record": "record-from-answer",
+        "recording_status_callback": recording_callback,
+        "recording_status_callback_event": "completed",
+        "recording_status_callback_method": "POST",
+    }
+
+
+def notice_twiml() -> str:
     from twilio.twiml.voice_response import VoiceResponse
 
     response = VoiceResponse()
-    dial = response.dial(caller_id=to_e164(caller_id) or caller_id, answer_on_bridge=True)
-    dial.number(to_e164(to_phone) or to_phone, **_report_leg(status_callback))
+    response.say(RECORDING_NOTICE)
+    return str(response)
+
+
+def outbound_dial_twiml(
+    *, to_phone: str, caller_id: str, status_callback: str, recording_callback: Optional[str] = None,
+) -> str:
+    from twilio.twiml.voice_response import VoiceResponse
+
+    response = VoiceResponse()
+    dial = response.dial(
+        caller_id=to_e164(caller_id) or caller_id, answer_on_bridge=True, **_record(recording_callback),
+    )
+    number = {**_report_leg(status_callback)}
+    if recording_callback:
+        # <Number url> runs on the customer's side once they answer, before the two are joined.
+        number.update(url=notice_url(), method="POST")
+    dial.number(to_e164(to_phone) or to_phone, **number)
     return str(response)
 
 
@@ -323,11 +372,14 @@ def inbound_dial_twiml(
     agent: User,
     row: CompanySettings,
     status_callback: str,
+    recording_callback: Optional[str] = None,
 ) -> str:
     from twilio.twiml.voice_response import VoiceResponse
 
     response = VoiceResponse()
-    dial = response.dial(timeout=30, answer_on_bridge=True)
+    if recording_callback:
+        response.say(RECORDING_NOTICE)
+    dial = response.dial(timeout=30, answer_on_bridge=True, **_record(recording_callback))
     dial.client(client_identity(agent.id), **_report_leg(status_callback))
     if ring_mobile_for(agent, row):
         mobile = to_e164(agent.phone)
@@ -426,3 +478,61 @@ def _apply_agent_leg_status(row: CallLog, status: str) -> None:
             row.outcome = "failed"
         if row.started_at is None:
             row.started_at = now
+
+
+RECORDING_SID = re.compile(r"^RE[0-9a-fA-F]{32}$")
+
+
+def apply_recording(
+    db: Session,
+    *,
+    company_id: int,
+    call_log_id: Optional[int],
+    recording_sid: Optional[str],
+    recording_status: Optional[str],
+    recording_duration: Optional[str],
+) -> bool:
+    if call_log_id is None or (recording_status or "").strip().lower() != "completed":
+        return False
+    sid = (recording_sid or "").strip()
+    if not RECORDING_SID.match(sid):
+        return False
+    row = (
+        db.query(CallLog)
+        .filter(CallLog.id == int(call_log_id), CallLog.company_id == company_id, CallLog.provider == "twilio")
+        .first()
+    )
+    if row is None:
+        return False
+    row.recording_sid = sid
+    try:
+        seconds = int(float(str(recording_duration).strip()))
+        row.recording_duration_seconds = seconds if seconds >= 0 else None
+    except (TypeError, ValueError):
+        row.recording_duration_seconds = None
+    db.commit()
+    return True
+
+
+class RecordingUnavailable(Exception):
+    """Twilio no longer has the recording, or will not hand it over with these keys."""
+
+
+def recording_media_url(row: CompanySettings, recording_sid: str) -> str:
+    if not RECORDING_SID.match(recording_sid or ""):
+        raise RecordingUnavailable("bad recording id")
+    account = row.twilio_account_sid.strip()
+    return f"https://api.twilio.com/2010-04-01/Accounts/{account}/Recordings/{recording_sid}.mp3"
+
+
+def fetch_recording(row: CompanySettings, recording_sid: str) -> bytes:
+    """The MP3, fetched with the API key: Twilio requires basic auth on every media URL."""
+    import httpx
+
+    url = recording_media_url(row, recording_sid)
+    with httpx.Client(timeout=30.0, follow_redirects=True) as client:
+        res = client.get(url, auth=(row.twilio_api_key_sid.strip(), api_key_secret(row)))
+    if res.status_code in (401, 403, 404):
+        raise RecordingUnavailable(f"twilio returned {res.status_code}")
+    res.raise_for_status()
+    return res.content

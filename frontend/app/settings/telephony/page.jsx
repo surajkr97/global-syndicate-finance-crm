@@ -133,7 +133,7 @@ function TwilioCard() {
   const [users, setUsers] = useState([]);
   const [form, setForm] = useState({
     accountSid: '', authToken: '', apiKeySid: '', apiKeySecret: '', twimlAppSid: '',
-    phoneNumber: '', defaultUserId: '', ringMobile: true,
+    phoneNumber: '', defaultUserId: '', ringMobile: true, recordCalls: false,
   });
 
   const apply = useCallback((tw) => {
@@ -148,6 +148,7 @@ function TwilioCard() {
       phoneNumber: tw?.phone_number ? `+${tw.phone_number}` : '',
       defaultUserId: tw?.default_user_id ? String(tw.default_user_id) : '',
       ringMobile: tw?.ring_mobile_default !== false,
+      recordCalls: Boolean(tw?.recording_enabled),
     });
   }, []);
 
@@ -182,6 +183,7 @@ function TwilioCard() {
       const payload = {
         twilio_default_user_id: form.defaultUserId ? Number(form.defaultUserId) : 0,
         twilio_ring_mobile_default: form.ringMobile,
+        call_recording_enabled: form.recordCalls,
       };
       const fields = {
         twilio_account_sid: form.accountSid,
@@ -276,6 +278,15 @@ function TwilioCard() {
           <input type="checkbox" checked={form.ringMobile} onChange={set('ringMobile')} />
           {t('Also ring their mobile when a call comes in')}
         </label>
+        <div>
+          <label className="flex items-center gap-2 text-[13px] text-primary">
+            <input type="checkbox" checked={form.recordCalls} onChange={set('recordCalls')} />
+            {t('Record calls')}
+          </label>
+          <p className="mt-1 pl-6 text-[13px] text-muted">
+            {t('Customers first hear: "This call may be recorded for quality and training purposes." Recordings stay in your Twilio account; people who can see a call can play it.')}
+          </p>
+        </div>
         {urls && (
           <div className="space-y-3 pt-2">
             <p className="text-[13px] text-muted">{t('Paste these links into Twilio, with the method set to HTTP POST.')}</p>
