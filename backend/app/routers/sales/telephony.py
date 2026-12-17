@@ -1,4 +1,5 @@
 """Exotel click-to-call and Twilio Voice softphone."""
+import logging
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
@@ -27,6 +28,8 @@ from app.services.sales.telephony import (
     webhook_url,
 )
 from app.services.sales import exotel_ivr, twilio_voice
+from app.services.sales.phone_match import find_client_by_phone, find_lead_by_phone
+from app.tenancy import bind_tenant
 from app.utils.audit import log_activity
 from app.utils.dependencies import apply_company_scope, get_active_team_id, get_current_user, require_admin_or_md
 from app.utils.helpers import normalize_phone
@@ -340,7 +343,9 @@ def click_to_call(
 ):
     company_id = _company_id(current_user)
     row = db.query(CompanySettings).filter(CompanySettings.company_id == company_id).first()
-    if not telephony_configured(row):
+    # Twilio, while connected, takes over from Exotel; disconnecting it hands calls back.
+    use_twilio = twilio_voice.twilio_configured(row)
+    if not use_twilio and not telephony_configured(row):
         raise HTTPException(status_code=400, detail="Telephony is not configured")
 
     require_parent_in_company(
@@ -361,9 +366,12 @@ def click_to_call(
     to_phone = resolve_to_phone(
         db, company_id=company_id, lead=lead, client=client, deal=deal, to_phone=payload.to_phone,
     )
-    from_phone = normalize_phone(payload.from_phone) or normalize_phone(current_user.phone)
     if not to_phone:
         raise HTTPException(status_code=400, detail="Destination phone is required")
+    if use_twilio:
+        return _twilio_click_to_call(db, row, current_user, payload, to_phone)
+
+    from_phone = normalize_phone(payload.from_phone) or normalize_phone(current_user.phone)
     if not from_phone:
         raise HTTPException(status_code=400, detail="Agent phone is required (set your user phone)")
 
@@ -402,6 +410,77 @@ def click_to_call(
     return serialize_call(call)
 
 
+def _twilio_click_to_call(
+    db: Session,
+    row: CompanySettings,
+    current_user: User,
+    payload: ClickToCallWrite,
+    to_phone: str,
+) -> dict:
+    # Only the caller's own phone may be rung, so the company number can't be used to dial anyone else.
+    agent_phone = twilio_voice.to_e164(current_user.phone)
+    if not agent_phone:
+        raise HTTPException(
+            status_code=400,
+            detail="Add your mobile number to your profile first. Calls ring that phone.",
+        )
+    call = CallLog(
+        company_id=row.company_id,
+        direction="outbound",
+        duration_seconds=None,
+        outcome="initiated",
+        notes=None,
+        logged_at=naive_utc_now(),
+        lead_id=payload.lead_id,
+        client_id=payload.client_id,
+        deal_id=payload.deal_id,
+        created_by_id=current_user.id,
+        provider="twilio",
+        provider_call_id=None,
+        from_phone=normalize_phone(current_user.phone),
+        to_phone=to_phone,
+    )
+    db.add(call)
+    db.flush()
+    try:
+        sid = twilio_voice.place_bridge_call(row, agent_phone=agent_phone, call_log_id=call.id)
+    except Exception:
+        db.rollback()
+        logging.getLogger("app").exception("twilio click-to-call failed")
+        raise HTTPException(
+            status_code=502,
+            detail="Twilio could not place the call. Check the Twilio settings and account balance.",
+        )
+    call.provider_call_id = str(sid)[:64] if sid else None
+    mark_lead_contacted(db, payload.lead_id)
+    log_activity(
+        db, user=current_user, action="created", entity_type="call",
+        entity_id=call.id, entity_name="outbound",
+    )
+    db.commit()
+    db.refresh(call)
+    return serialize_call(call)
+
+
+@router.delete("/twilio")
+def disconnect_twilio(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin_or_md),
+):
+    company_id = _company_id(current_user)
+    row = db.query(CompanySettings).filter(CompanySettings.company_id == company_id).first()
+    if row is not None:
+        row.twilio_account_sid = None
+        row.twilio_auth_token_encrypted = None
+        row.twilio_api_key_sid = None
+        row.twilio_api_key_secret_encrypted = None
+        row.twilio_twiml_app_sid = None
+        row.twilio_phone_number = None
+        db.commit()
+        db.refresh(row)
+    return serialize_connection(row, has_agent_phone=bool(normalize_phone(current_user.phone)))
+
+
 @router.post("/exotel/webhook", status_code=204)
 async def exotel_webhook(request: Request, db: Session = Depends(get_db)):
     call_sid = status_val = duration = None
@@ -432,11 +511,13 @@ def _company_settings_for_account(db: Session, account_sid: Optional[str]) -> Op
 
 
 def _twilio_voice_db(db: Session, params: dict, *, signature: Optional[str], urls: list[str]) -> Response:
+    bind_tenant(bypass=True, db=db)
     account_sid = params.get("AccountSid")
     row = _company_settings_for_account(db, account_sid)
     if row is None or not twilio_voice.twilio_configured(row):
         # Always return TwiML — JSON/403 makes Twilio Client fail with 31005.
         return Response(content=twilio_voice.no_agent_twiml(), media_type="application/xml", status_code=200)
+    bind_tenant(company_id=row.company_id, db=db)
 
     if not _voice_sig_ok(row, signature=signature, urls=urls, params=params):
         import logging
@@ -494,11 +575,13 @@ def _twilio_inbound_db(db: Session, params: dict, *, signature: Optional[str], u
     from_phone = params.get("From") or params.get("Caller")
     account_sid = params.get("AccountSid")
 
+    bind_tenant(bypass=True, db=db)
     row = twilio_voice.find_settings_by_twilio_number(db, to_phone)
     if row is None:
         row = _company_settings_for_account(db, account_sid)
     if row is None or not twilio_voice.twilio_configured(row):
         return Response(content=twilio_voice.no_agent_twiml(), media_type="application/xml")
+    bind_tenant(company_id=row.company_id, db=db)
 
     if not _voice_sig_ok(row, signature=signature, urls=urls, params=params):
         import logging
@@ -508,6 +591,12 @@ def _twilio_inbound_db(db: Session, params: dict, *, signature: Optional[str], u
             media_type="application/xml",
             status_code=200,
         )
+
+    caller = normalize_phone(from_phone)
+    if caller and find_lead_by_phone(db, company_id=row.company_id, from_phone=caller) is None \
+            and find_client_by_phone(db, company_id=row.company_id, from_phone=caller) is None:
+        exotel_ivr.create_caller_lead(db, row.company_id, caller[:20])
+        db.flush()
 
     try:
         agent, lead, client = twilio_voice.pick_inbound_agent(
@@ -553,15 +642,19 @@ def _twilio_status_db(
     signature: Optional[str],
     urls: list[str],
     call_log_id: Optional[str],
+    leg: Optional[str] = None,
 ) -> None:
+    call_log_id = _int_or_none(call_log_id)
+    bind_tenant(bypass=True, db=db)
     account_sid = params.get("AccountSid")
     row = _company_settings_for_account(db, account_sid)
     if row is None and call_log_id:
-        call = db.query(CallLog).filter(CallLog.id == int(call_log_id)).first()
+        call = db.query(CallLog).filter(CallLog.id == call_log_id).first()
         if call is not None:
             row = db.query(CompanySettings).filter(CompanySettings.company_id == call.company_id).first()
     if row is None or not twilio_voice.twilio_configured(row):
         return None
+    bind_tenant(company_id=row.company_id, db=db)
 
     if not _voice_sig_ok(row, signature=signature, urls=urls, params=params):
         # Status callbacks should not 403 — Twilio retries and Client surfaces 31005.
@@ -575,9 +668,57 @@ def _twilio_status_db(
         parent_call_sid=params.get("ParentCallSid"),
         call_status=params.get("CallStatus") or params.get("DialCallStatus"),
         call_duration=params.get("CallDuration") or params.get("DialCallDuration"),
-        call_log_id=int(call_log_id) if call_log_id else None,
+        call_log_id=call_log_id,
+        company_id=row.company_id,
+        leg=leg,
     )
     return None
+
+
+def _int_or_none(value) -> Optional[int]:
+    try:
+        return int(value) if value not in (None, "") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _twilio_bridge_db(
+    db: Session,
+    params: dict,
+    *,
+    signature: Optional[str],
+    urls: list[str],
+    call_log_id: Optional[str],
+) -> Response:
+    """The agent answered a phone-first call: now dial the customer from the company number."""
+    failed = Response(
+        content=twilio_voice.gateway_error_twiml("We could not connect this call."),
+        media_type="application/xml",
+    )
+    bind_tenant(bypass=True, db=db)
+    row = _company_settings_for_account(db, params.get("AccountSid"))
+    if row is None or not twilio_voice.twilio_configured(row):
+        return failed
+    bind_tenant(company_id=row.company_id, db=db)
+    if not _voice_sig_ok(row, signature=signature, urls=urls, params=params):
+        logging.getLogger("app").warning("twilio bridge signature mismatch")
+        return failed
+    call_id = _int_or_none(call_log_id)
+    call = None
+    if call_id is not None:
+        call = (
+            db.query(CallLog)
+            .filter(CallLog.id == call_id, CallLog.company_id == row.company_id, CallLog.provider == "twilio")
+            .first()
+        )
+    if call is None or not call.to_phone:
+        return failed
+    xml = twilio_voice.outbound_dial_twiml(
+        to_phone=twilio_voice.to_e164(call.to_phone) or call.to_phone,
+        caller_id=twilio_voice.to_e164(row.twilio_phone_number) or row.twilio_phone_number,
+        status_callback=f"{twilio_voice.status_url()}?call_log_id={call.id}",
+    )
+    return Response(content=xml, media_type="application/xml")
 
 
 @router.post("/twilio/voice")
@@ -618,8 +759,23 @@ async def twilio_status_webhook(request: Request, db: Session = Depends(get_db))
         signature=request.headers.get("X-Twilio-Signature"),
         urls=_signature_urls(request),
         call_log_id=call_log_id,
+        leg=request.query_params.get("leg"),
     )
     return None
+
+
+@router.post("/twilio/bridge")
+async def twilio_bridge_webhook(request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    params = _form_dict(form)
+    return await _db(
+        _twilio_bridge_db,
+        db,
+        params,
+        signature=request.headers.get("X-Twilio-Signature"),
+        urls=_signature_urls(request),
+        call_log_id=request.query_params.get("call_log_id"),
+    )
 
 
 @router.api_route("/exotel/ivr/{token}/{stage}", methods=["GET", "POST"])

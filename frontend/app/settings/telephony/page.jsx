@@ -116,6 +116,185 @@ function IvrCard() {
   );
 }
 
+const TWILIO_LINKS = [
+  { key: 'voice', label: 'TwiML App: Voice request URL' },
+  { key: 'inbound', label: 'Phone number: A call comes in' },
+  { key: 'status', label: 'Phone number: Call status changes' },
+];
+
+function TwilioCard() {
+  const t = useT();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [configured, setConfigured] = useState(false);
+  const [urls, setUrls] = useState(null);
+  const [users, setUsers] = useState([]);
+  const [form, setForm] = useState({
+    accountSid: '', authToken: '', apiKeySid: '', apiKeySecret: '', twimlAppSid: '',
+    phoneNumber: '', defaultUserId: '', ringMobile: true,
+  });
+
+  const apply = useCallback((tw) => {
+    setConfigured(Boolean(tw?.configured));
+    setUrls(tw?.urls || null);
+    setForm({
+      accountSid: tw?.account_sid || '',
+      authToken: '',
+      apiKeySid: tw?.api_key_sid || '',
+      apiKeySecret: '',
+      twimlAppSid: tw?.twiml_app_sid || '',
+      phoneNumber: tw?.phone_number ? `+${tw.phone_number}` : '',
+      defaultUserId: tw?.default_user_id ? String(tw.default_user_id) : '',
+      ringMobile: tw?.ring_mobile_default !== false,
+    });
+  }, []);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const [connRes, usersRes] = await Promise.all([api.get('/telephony/connection'), api.get('/users')]);
+      apply(connRes.data?.twilio);
+      setUsers((usersRes.data?.items || []).filter((u) => u.is_active !== false));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('We could not load the Twilio settings. Refresh the page to try again.'));
+    } finally {
+      setLoading(false);
+    }
+  }, [apply, t]);
+
+  useEffect(() => { load(); }, [load]);
+
+  const set = (key) => (e) => {
+    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
+  };
+
+  const save = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      // Blank fields keep what is saved: the IDs are only shown once everything is filled in.
+      const payload = {
+        twilio_default_user_id: form.defaultUserId ? Number(form.defaultUserId) : 0,
+        twilio_ring_mobile_default: form.ringMobile,
+      };
+      const fields = {
+        twilio_account_sid: form.accountSid,
+        twilio_auth_token: form.authToken,
+        twilio_api_key_sid: form.apiKeySid,
+        twilio_api_key_secret: form.apiKeySecret,
+        twilio_twiml_app_sid: form.twimlAppSid,
+        twilio_phone_number: form.phoneNumber,
+      };
+      Object.entries(fields).forEach(([key, value]) => {
+        if (value.trim()) payload[key] = value.trim();
+      });
+      const data = (await api.put('/telephony/connection', payload)).data;
+      apply(data?.twilio);
+      setNotice(data?.twilio?.configured ? t('Saved. Calls now go through Twilio.') : t('Saved. Fill in every field to connect Twilio.'));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('We could not save the Twilio settings. Check them and try again.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const disconnect = async () => {
+    if (!window.confirm(t('Disconnect Twilio? The saved Twilio keys are deleted and calls go back to Exotel.'))) return;
+    setSaving(true);
+    setError('');
+    setNotice('');
+    try {
+      const data = (await api.delete('/telephony/twilio')).data;
+      apply(data?.twilio);
+      setNotice(t('Twilio disconnected. Calls go through Exotel again.'));
+    } catch (err) {
+      setError(err.response?.data?.detail || t('We could not disconnect Twilio. Try again.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) return <p className="text-[13px] text-muted">{t('Loading…')}</p>;
+
+  return (
+    <form onSubmit={save}>
+      <SettingsSection
+        as="div"
+        title={t('Twilio')}
+        help={t('While Twilio is connected, the Call button uses it instead of Exotel, and calls to the Twilio number ring the chosen person in the browser and on their mobile. Disconnect it to go back to Exotel.')}
+        footer={(
+          <>
+            <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">
+              {saving ? t('Saving…') : t('Save changes')}
+            </button>
+            {configured && (
+              <button type="button" onClick={disconnect} disabled={saving} className="btn btn-secondary disabled:opacity-50">
+                {t('Disconnect Twilio')}
+              </button>
+            )}
+            <span className={`text-[13px] ${configured ? 'text-success' : 'text-muted'}`}>
+              {configured ? t('Connected.') : t('Not connected yet.')}
+            </span>
+          </>
+        )}
+      >
+        <FormError>{error}</FormError>
+        {notice && <p className="text-[13px] text-success" role="status">{notice}</p>}
+        <Field label={t('Account SID')}>
+          <input value={form.accountSid} onChange={set('accountSid')} className="input font-mono" autoComplete="off" />
+        </Field>
+        <Field label={t('Auth token')} help={configured ? t('Leave empty to keep the saved token.') : undefined}>
+          <input type="password" value={form.authToken} onChange={set('authToken')} className="input" autoComplete="new-password" />
+        </Field>
+        <Field label={t('API key SID')}>
+          <input value={form.apiKeySid} onChange={set('apiKeySid')} className="input font-mono" autoComplete="off" />
+        </Field>
+        <Field label={t('API key secret')} help={configured ? t('Leave empty to keep the saved secret.') : undefined}>
+          <input type="password" value={form.apiKeySecret} onChange={set('apiKeySecret')} className="input" autoComplete="new-password" />
+        </Field>
+        <Field label={t('TwiML App SID')}>
+          <input value={form.twimlAppSid} onChange={set('twimlAppSid')} className="input font-mono" autoComplete="off" />
+        </Field>
+        <Field label={t('Twilio phone number')} help={t('Include the country code, for example +1 682 428 4367.')}>
+          <input value={form.phoneNumber} onChange={set('phoneNumber')} className="input" autoComplete="off" />
+        </Field>
+        <Field label={t('Who answers calls from unknown numbers')} help={t('Callers who match a lead or client ring that record’s owner instead.')}>
+          <select value={form.defaultUserId} onChange={set('defaultUserId')} className="input">
+            <option value="">{t('No one')}</option>
+            {users.map((u) => (
+              <option key={u.id} value={u.id}>{u.full_name || u.email}</option>
+            ))}
+          </select>
+        </Field>
+        <label className="flex items-center gap-2 text-[13px] text-primary">
+          <input type="checkbox" checked={form.ringMobile} onChange={set('ringMobile')} />
+          {t('Also ring their mobile when a call comes in')}
+        </label>
+        {urls && (
+          <div className="space-y-3 pt-2">
+            <p className="text-[13px] text-muted">{t('Paste these links into Twilio, with the method set to HTTP POST.')}</p>
+            {TWILIO_LINKS.map(({ key, label }) => (
+              <div key={key}>
+                <p className="text-[13px] font-medium text-primary mb-1">{t(label)}</p>
+                <div className="flex items-start gap-2">
+                  <input readOnly value={urls[key] || ''} className="input font-mono text-[12px]" onFocus={(e) => e.target.select()} aria-label={t(label)} />
+                  <CopyButton value={urls[key] || ''} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </SettingsSection>
+    </form>
+  );
+}
+
 export default function TelephonySettingsPage() {
   const { user } = useAuth();
   const t = useT();
@@ -200,7 +379,7 @@ export default function TelephonySettingsPage() {
               <form onSubmit={saveConnection}>
                 <SettingsSection
                   as="div"
-                  title={t('Click-to-call')}
+                  title={t('Exotel')}
                   help={t('We dial the agent’s phone, then the customer. Set your user phone so you can be called.')}
                   footer={(
                     <>
@@ -231,6 +410,7 @@ export default function TelephonySettingsPage() {
                 </SettingsSection>
               </form>
             )}
+            <TwilioCard />
           </>
         )}
       </div>
