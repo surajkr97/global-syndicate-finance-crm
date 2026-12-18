@@ -10,7 +10,6 @@ from app.database import get_db
 from app.main import app
 
 REVIEWED = {
-    "app.routers.billing.razorpay_webhook",
     "app.routers.chat.files.chat_download_file",
     "app.routers.chat.files.chat_upload_file",
     "app.routers.chat.rest.chat_attachment_links",

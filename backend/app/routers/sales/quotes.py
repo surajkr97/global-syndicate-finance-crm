@@ -10,7 +10,6 @@ from app.database import get_db
 from app.models.core.company_settings import CompanySettings
 from app.models.core.enums import QuoteStatus
 from app.models.core.user import User
-from app.models.finance.invoice import Invoice
 from app.models.sales.client import Client
 from app.models.sales.deal import Deal
 from app.models.sales.quote import Quote, QuoteItem
@@ -80,7 +79,7 @@ def _exclusive_from_inclusive(total_inclusive: Decimal, rate_percent) -> Decimal
     return _quantize(Decimal(str(total_inclusive)) / (Decimal("1") + rate / Decimal("100")))
 
 
-def _serialize(quote: Quote, payment_url=None) -> dict:
+def _serialize(quote: Quote) -> dict:
     return {
         "id": quote.id,
         "quote_number": quote.quote_number,
@@ -102,7 +101,6 @@ def _serialize(quote: Quote, payment_url=None) -> dict:
         "invoice_id": quote.invoice_id,
         "sales_order_id": quote.sales_order_id,
         "approval_status": quote.approval_status,
-        "payment_url": payment_url,
         "share_active": bool(quote.share_token_hash),
         "share_created_at": quote.share_created_at.isoformat() if quote.share_created_at else None,
         "plan_id": quote.plan_id,
@@ -132,11 +130,6 @@ def _serialize(quote: Quote, payment_url=None) -> dict:
     }
 
 
-def _payment_url(db: Session, quote: Quote):
-    if not quote.invoice_id:
-        return None
-    invoice = db.query(Invoice).filter(Invoice.id == quote.invoice_id).first()
-    return invoice.payment_url if invoice else None
 
 
 def _get_quote(db: Session, current_user: User, quote_id: int, active_team_id: Optional[int]) -> Quote:
@@ -353,14 +346,14 @@ def list_quotes(
     if client_id is not None:
         query = query.filter(Quote.client_id == client_id)
     quotes = query.order_by(Quote.created_at.desc()).all()
-    return {"items": [_serialize(q, payment_url=_payment_url(db, q)) for q in quotes], "total": len(quotes)}
+    return {"items": [_serialize(q) for q in quotes], "total": len(quotes)}
 
 
 @router.get("/{quote_id:int}")
 def get_quote(quote_id: int, db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
               active_team_id: Optional[int] = Depends(get_active_team_id)):
     quote = _get_quote(db, current_user, quote_id, active_team_id)
-    return _serialize(quote, payment_url=_payment_url(db, quote))
+    return _serialize(quote)
 
 
 @router.get("/{quote_id:int}/pdf")

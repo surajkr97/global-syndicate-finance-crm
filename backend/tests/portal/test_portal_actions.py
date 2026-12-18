@@ -71,7 +71,7 @@ def test_portal_quote_unknown_token_404(client, db):
     assert client.post("/api/portal/quotes/not-real/accept").status_code == 404
 
 
-def test_portal_pay_invoice_stub_and_complete(client, db):
+def test_portal_invoice_has_no_payment(client, db):
     company = create_company(db, name="Pay Co", company_code="PPI")
     admin = create_active_user(db, email="admin@ppi.com", role="admin", company_id=company.id)
     buyer = create_client(db, company_id=company.id, name="Buyer", assigned_to_id=admin.id)
@@ -82,24 +82,15 @@ def test_portal_pay_invoice_stub_and_complete(client, db):
     }).json()
     iid = inv["id"]
     token = client.post(f"/api/invoices/{iid}/share").json()["token"]
+    assert client.post(f"/api/invoices/{iid}/payment-link").status_code in (404, 405)
     _clear_auth(client)
     public = client.get(f"/api/portal/invoices/{token}")
     assert public.status_code == 200
-    assert public.json()["payable"] is True
-    pay = client.post(f"/api/portal/invoices/{token}/pay")
-    assert pay.status_code == 200, pay.text
-    url = pay.json()["payment_url"]
-    assert url.startswith("/p/pay/")
-    pay_token = url.rsplit("/", 1)[-1]
-    done = client.post(f"/api/portal/pay-stub/{pay_token}")
-    assert done.status_code == 200, done.text
+    assert "payable" not in public.json()
+    assert "payment_url" not in public.json()
+    assert client.post(f"/api/portal/invoices/{token}/pay").status_code in (404, 405)
+    assert client.post("/api/portal/pay-stub/anything").status_code in (404, 405)
+    assert client.post("/api/billing/webhook", content=b"{}").status_code in (404, 405)
     db.expire_all()
     row = db.query(Invoice).filter(Invoice.id == iid).one()
-    assert row.status == InvoiceStatus.PAID
-    assert client.get(f"/api/portal/invoices/{token}").json()["payable"] is False
-
-
-def test_portal_pay_unknown_404(client, db):
-    _quote_token(client, db)
-    _clear_auth(client)
-    assert client.post("/api/portal/invoices/nope/pay").status_code == 404
+    assert row.status != InvoiceStatus.PAID

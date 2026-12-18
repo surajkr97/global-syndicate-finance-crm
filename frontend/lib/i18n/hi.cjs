@@ -696,7 +696,6 @@ const hi = {
   "Show raw data": "कच्चा डेटा दिखाएँ",
   "Go to sign in": "साइन इन पर जाएँ",
   "Print or save as PDF": "प्रिंट करें या PDF सहेजें",
-  "Pay now": "अभी भुगतान करें",
   "Amount due": "देय राशि",
   "Total paid": "कुल भुगतान",
   "Billed to": "बिल प्राप्तकर्ता",

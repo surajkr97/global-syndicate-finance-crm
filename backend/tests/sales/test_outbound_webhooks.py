@@ -6,7 +6,6 @@ import pytest
 from app.models.core.enums import InvoiceStatus
 from app.models.finance.invoice import Invoice
 from app.models.sales.webhook_endpoint import WebhookDelivery
-from app.services.finance.invoice_pay import mark_invoice_paid
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_client, create_company, schedule_next_activity
@@ -149,9 +148,14 @@ def test_deal_stage_and_invoice_paid(client, db, monkeypatch):
     db.add(inv)
     db.commit()
     db.refresh(inv)
-    mark_invoice_paid(db, inv)
-    db.commit()
+    paid = client.post(
+        f"/api/purchase/invoices/{inv.id}/mark-paid",
+        params={"payment_date": "2026-12-18", "payment_method": "upi", "reference": "UTR1"},
+    )
+    assert paid.status_code == 200, paid.text
     assert "invoice.paid" in events
+    db.refresh(inv)
+    assert inv.status == InvoiceStatus.PAID
 
 
 def test_foreign_endpoint_is_404(client, db):

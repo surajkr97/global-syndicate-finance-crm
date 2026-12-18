@@ -84,25 +84,6 @@ def test_quote_is_company_scoped(client, db):
     assert client.post(f"/api/quotes/{qid}/accept").status_code == 404
 
 
-def test_payment_link_after_accept(client, db):
-    _company, _admin, customer, deal = _setup(client, db)
-    qid = client.post("/api/quotes", json={
-        "deal_id": deal["id"],
-        "client_id": customer.id,
-        "items": [{"description": "Work", "quantity": 2, "unit_price": "100.00"}],
-    }).json()["id"]
-    invoice_id = client.post(
-        f"/api/sales-orders/{client.post(f'/api/quotes/{qid}/accept').json()['sales_order_id']}/invoice"
-    ).json()["invoice_id"]
-    link = client.post(f"/api/invoices/{invoice_id}/payment-link")
-    assert link.status_code == 200, link.text
-    url = link.json()["payment_url"]
-    assert url
-    db.refresh(db.query(Invoice).filter(Invoice.id == invoice_id).one())
-    stored = db.query(Invoice).filter(Invoice.id == invoice_id).one()
-    assert stored.payment_url == url
-
-
 def test_list_quotes_by_deal(client, db):
     _company, _admin, customer, deal = _setup(client, db)
     client.post("/api/quotes", json={

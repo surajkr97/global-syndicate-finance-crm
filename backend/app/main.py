@@ -61,7 +61,6 @@ from app.routers.finance.einvoice_settings import router as einvoice_settings_ro
 from app.routers.ops import leaves, documents, bug_report, imports, inventory
 from app.routers.management import md, manager
 from app.routers import teams
-from app.routers.billing import router as billing_router
 from app.routers.company.sandbox import router as sandbox_router
 from app.routers.chat.rest import router as chat_router
 from app.routers.chat.ws import router as chat_ws_router
@@ -277,7 +276,6 @@ app.include_router(bug_report.router, prefix="/api/bug-report", tags=["Bug Repor
 app.include_router(imports.router, prefix="/api/import", tags=["Import"])
 app.include_router(inventory.router, prefix="/api/inventory", tags=["Inventory"])
 app.include_router(teams.router, prefix="/api/teams", tags=["Teams"])
-app.include_router(billing_router)  # Prefix is defined in the router itself
 app.include_router(sandbox_router, prefix="/api/sandbox", tags=["Sandbox"])
 app.include_router(chat_router, prefix="/api/chat", tags=["Chat"], include_in_schema=settings.CHAT_ENABLED)
 app.include_router(chat_ws_router, prefix="/api/chat")

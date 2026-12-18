@@ -51,10 +51,6 @@ class Settings(BaseSettings):
     AUTH_COOKIE_SAMESITE: str = "lax"  # "lax" | "strict" | "none"
     AUTH_COOKIE_SECURE: Optional[bool] = None  # defaults to True in production
 
-    # Billing (Razorpay)
-    RAZORPAY_KEY_ID: str = ""
-    RAZORPAY_KEY_SECRET: str = ""
-    RAZORPAY_WEBHOOK_SECRET: str = ""
 
     # Public API base for OAuth redirect_uri (no trailing slash)
     PUBLIC_API_URL: str = "http://localhost:8000"
