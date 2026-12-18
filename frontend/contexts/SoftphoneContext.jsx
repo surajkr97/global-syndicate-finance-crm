@@ -6,6 +6,10 @@ import api from '../services/api';
 
 const SoftphoneContext = createContext(null);
 
+const TOKEN_EXPIRED = new Set([20104, 31205]);
+const TOKEN_REFRESH_MS = 5 * 60 * 1000;
+const RECOVER_GAP_MS = 60 * 1000;
+
 function formatElapsed(seconds) {
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
@@ -17,6 +21,7 @@ export function SoftphoneProvider({ children }) {
   const deviceRef = useRef(null);
   const callRef = useRef(null);
   const timerRef = useRef(null);
+  const recoveredAtRef = useRef(0);
 
   const [ready, setReady] = useState(false);
   const [enabled, setEnabled] = useState(false);
@@ -109,7 +114,7 @@ export function SoftphoneProvider({ children }) {
       if (deviceRef.current) {
         try { deviceRef.current.destroy(); } catch (_) { /* ignore */ }
       }
-      const device = new Device(tok.data.token, { logLevel: 1 });
+      const device = new Device(tok.data.token, { logLevel: 1, tokenRefreshMs: TOKEN_REFRESH_MS });
       deviceRef.current = device;
 
       device.on('tokenWillExpire', async () => {
@@ -124,6 +129,16 @@ export function SoftphoneProvider({ children }) {
       device.on('unregistered', () => setReady(false));
       device.on('error', (err) => {
         const code = err?.code || err?.twilioError?.code;
+        if (TOKEN_EXPIRED.has(code)) {
+          if (deviceRef.current !== device || callRef.current) return;
+          if (Date.now() - recoveredAtRef.current > RECOVER_GAP_MS) {
+            recoveredAtRef.current = Date.now();
+            registerDevice();
+          } else {
+            setError('The browser phone signed out. Reload the page to sign it in again.');
+          }
+          return;
+        }
         if (code === 31005) {
           setError('Softphone gateway error (31005). Check TwiML Voice URL, Twilio caller ID, and trial verified numbers.');
         } else {
@@ -167,6 +182,21 @@ export function SoftphoneProvider({ children }) {
       destroyDevice();
     };
   }, [user?.id, user?.role, registerDevice, destroyDevice]);
+
+  useEffect(() => {
+    if (status !== 'idle') return undefined;
+    const wake = () => {
+      if (document.visibilityState !== 'visible' || callRef.current) return;
+      if (deviceRef.current?.state === 'unregistered') registerDevice();
+    };
+    wake();
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('online', wake);
+    return () => {
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('online', wake);
+    };
+  }, [status, registerDevice]);
 
   const placeCall = useCallback(async ({ leadId, clientId, dealId, toPhone, label } = {}) => {
     if (!deviceRef.current || !ready) {
