@@ -1285,6 +1285,7 @@ const hi = {
   "Agent phone is required (set your user phone)": "आपका फ़ोन नंबर ज़रूरी है (अपनी प्रोफ़ाइल में जोड़ें)",
   "Answer": "उठाएँ",
   "Browser phone": "ब्राउज़र फ़ोन",
+  "The browser phone signed out. Reload the page to sign it in again.": "ब्राउज़र फ़ोन साइन आउट हो गया। फिर से साइन इन करने के लिए पेज को रीलोड करें।",
   "Ringing…": "घंटी बज रही है…",
   "On call": "कॉल पर",
   "End": "काटें",

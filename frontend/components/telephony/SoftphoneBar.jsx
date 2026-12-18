@@ -47,7 +47,7 @@ export default function SoftphoneBar() {
     if (!error) return null;
     return (
       <div className="fixed bottom-6 left-6 z-[70] max-w-sm rounded-lg border border-border bg-surface text-[13px] text-primary px-3 py-2 shadow-pop" role="status">
-        {t('Browser phone')}: {error}
+        {t('Browser phone')}: {t(error)}
       </div>
     );
   }
