@@ -6,7 +6,6 @@ from app.models.core.company import Company
 from app.models.finance.invoice import Invoice
 from app.models.sales.client import Client
 from app.models.sales.quote import Quote
-from app.services.finance.invoice_pay import complete_stub_pay, ensure_payment_url
 from app.services.portal.share_links import hash_share_token, portal_invoice_dto, portal_quote_dto
 from app.services.sales.quote_lifecycle import accept_quote, reject_quote
 from app.utils.rate_limit import portal_limiter
@@ -66,16 +65,3 @@ def public_reject_quote(token: str, request: Request, db: Session = Depends(get_
     return _quote_dto(db, quote)
 
 
-@router.post("/invoices/{token}/pay")
-def public_pay_invoice(token: str, request: Request, db: Session = Depends(get_db)):
-    portal_limiter.check(request, "portal", max_attempts=30, window_seconds=60)
-    invoice = _portal_invoice(db, token)
-    url = ensure_payment_url(db, invoice, require_payable=True)
-    return {"payment_url": url}
-
-
-@router.post("/pay-stub/{pay_token}")
-def public_complete_stub_pay(pay_token: str, request: Request, db: Session = Depends(get_db)):
-    portal_limiter.check(request, "portal", max_attempts=20, window_seconds=60)
-    invoice = complete_stub_pay(db, pay_token)
-    return {"status": "paid", "invoice_number": invoice.invoice_number}

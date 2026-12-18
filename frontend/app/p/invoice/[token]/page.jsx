@@ -14,40 +14,6 @@ function fmt(v) {
   return `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`;
 }
 
-function PayButton({ token }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(null);
-
-  const pay = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/portal/invoices/${token}/pay`, { method: 'POST' });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setError(typeof data.detail === 'string' ? data.detail : 'We could not open the payment page. Try again in a minute.');
-        return;
-      }
-      if (data.payment_url) {
-        window.location.assign(data.payment_url);
-      }
-    } catch {
-      setError('We could not open the payment page. Check your connection and try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="pub-noprint space-y-2">
-      {error && <p role="alert" className="text-sm text-error">{error}</p>}
-      <button type="button" onClick={pay} disabled={busy} className="btn btn-primary w-full sm:w-auto sm:min-w-44 disabled:opacity-50">
-        {busy ? 'Opening payment...' : 'Pay now'}
-      </button>
-    </div>
-  );
-}
-
 export default function PublicInvoicePage() {
   const { token } = useParams();
   const [status, setStatus] = useState('loading');
@@ -82,7 +48,6 @@ export default function PublicInvoicePage() {
             buyerGstin: data.buyer_gstin || '',
             placeOfSupply: data.place_of_supply || '',
             notes: data.notes || '',
-            payable: Boolean(data.payable),
             items: (data.items || []).map((i) => ({
               description: i.description,
               qty: i.quantity || 1,
@@ -140,10 +105,9 @@ export default function PublicInvoicePage() {
 
           <Totals doc={doc} totalLabel={paid ? 'Total paid' : 'Amount due'} />
 
-          {(doc.notes || doc.payable) && (
-            <div className="border-t border-border px-6 py-5 space-y-4">
-              {doc.notes && <p className="pub-muted text-sm text-secondary whitespace-pre-line">{doc.notes}</p>}
-              {doc.payable && <PayButton token={token} />}
+          {doc.notes && (
+            <div className="border-t border-border px-6 py-5">
+              <p className="pub-muted text-sm text-secondary whitespace-pre-line">{doc.notes}</p>
             </div>
           )}
         </Sheet>

@@ -605,9 +605,15 @@ def mark_invoice_paid(
         created_by=current_user.id
     )
     db.add(ledger_entry)
-    
     db.commit()
-    
+
+    from app.services.sales.outbound_webhooks import emit_event
+    emit_event(db, invoice.company_id, "invoice.paid", {
+        "id": invoice.id,
+        "invoice_number": invoice.invoice_number,
+        "total": str(invoice.total or 0),
+    })
+
     return {"message": f"Invoice {invoice_id} marked as paid and recorded in ledger"}
 
 

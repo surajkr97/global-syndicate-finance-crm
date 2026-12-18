@@ -363,7 +363,6 @@ export default function DealDetailPage() {
                       {q.sales_order_id && !q.invoice_id ? `, ${t('Sales order')} #${q.sales_order_id}` : ''}
                       {q.invoice_id ? `, ${t('Invoice')} #${q.invoice_id}` : ''}
                     </p>
-                    {q.payment_url && <p className="mt-1 break-all text-[13px] text-accent">{q.payment_url}</p>}
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       <button type="button" disabled={quoteBusy} onClick={() => downloadQuotePdf(q)} className="btn btn-secondary h-8 disabled:opacity-50">{t('Download PDF')}</button>
                       <ShareLinkControls kind="quote" id={q.id} shareActive={q.share_active} onChange={fetchDeal} />

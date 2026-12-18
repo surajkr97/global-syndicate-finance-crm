@@ -20,7 +20,6 @@ from app.utils.notify import notify_role_users
 from app.models.finance.accounting import AccountingSyncItem
 from app.services.accounting.service import AccountingNotConnected, sync_invoice
 from app.services.finance.gst import compute_gst
-from app.services.finance.invoice_pay import ensure_payment_url
 from app.services.finance.invoice_pdf import build_invoice_pdf
 from app.services.finance.einvoice import generate_irn
 from app.services.portal.share_links import apply_share, revoke_share
@@ -565,13 +564,3 @@ def create_einvoice(
     }
 
 
-@router.post("/{invoice_id}/payment-link")
-def create_payment_link(
-    invoice_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-    active_team_id: Optional[int] = Depends(get_active_team_id),
-):
-    invoice = _get_invoice_scoped(db, current_user, invoice_id, active_team_id)
-    url = ensure_payment_url(db, invoice, require_payable=False)
-    return {"payment_url": url, "invoice_id": invoice.id}

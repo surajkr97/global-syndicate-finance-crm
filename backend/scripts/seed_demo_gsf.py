@@ -587,7 +587,6 @@ def main():
             return info
         api.call("pur", "POST", f"/api/purchase/sales/{inv}/approve")
         if state in ("sent", "overdue"):
-            api.call(owner, "POST", f"/api/invoices/{inv}/payment-link")
             return info
         if state == "paid":
             pay_day = (NOW - timedelta(days=max(created_days_ago - rng.randint(2, 6), 0))).date().isoformat()
