@@ -88,7 +88,7 @@ def test_rep_cannot_create_a_lead_for_someone_else(api, org):
     assert _create(api, "owner", name="Pushed", assigned_to_id=org.rep_same_team.id).status_code == 403
 
 
-def test_website_lead_is_auto_assigned_and_the_rep_is_told(client, api, db, org):
+def test_website_lead_waits_in_the_team_pool_until_claimed(client, api, db, org):
     db.add(LeadForm(company_id=org.company.id, slug="claimform", name="f", is_active=True,
                     default_team_id=org.alpha.id, headline="h"))
     db.commit()
@@ -96,9 +96,14 @@ def test_website_lead_is_auto_assigned_and_the_rep_is_told(client, api, db, org)
     sent = client.post("/api/public/forms/claimform/submit", json={"name": "FromWeb", "phone": "919000000001"})
     assert sent.status_code == 201, sent.text
     lead = db.query(Lead).filter(Lead.name == "FromWeb").one()
-    assert lead.assigned_to_id in (org.owner.id, org.rep_same_team.id)
-    owner = org.owner if lead.assigned_to_id == org.owner.id else org.rep_same_team
-    assert _notified(db, owner, "FromWeb") == 1
+    assert lead.assigned_to_id is None
+    assert _in_list(api, "rep_same_team", lead.id, unassigned="true")
+    assert _in_list(api, "mgr_same_team", lead.id, unassigned="true")
+    assert not _in_list(api, "rep_other_team", lead.id)
+
+    assert api.call("rep_same_team", "POST", f"/api/leads/{lead.id}/claim").status_code == 200
+    db.refresh(lead)
+    assert lead.assigned_to_id == org.rep_same_team.id
 
 
 # ---- imports ----

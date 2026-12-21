@@ -35,7 +35,7 @@ def _form(db, company, team, slug="wf-form"):
         name="Website",
         headline="Get a quote",
         is_active=True,
-        default_team_id=team.id,
+        default_team_id=team.id if team else None,
         default_source="Website",
     )
     db.add(form)
@@ -51,12 +51,12 @@ def _sales_on_team(db, email, company, team):
     return user
 
 
-def test_public_lead_is_round_robin_assigned_and_gets_a_task(client, db):
+def test_public_lead_with_team_waits_in_pool_and_gets_a_task(client, db):
     company = create_company(db, name="WF Co", company_code="WFC")
     team = _team(db, company)
     _form(db, company, team)
-    a = _sales_on_team(db, "a@wfc.com", company, team)
-    b = _sales_on_team(db, "b@wfc.com", company, team)
+    _sales_on_team(db, "a@wfc.com", company, team)
+    _sales_on_team(db, "b@wfc.com", company, team)
 
     first = client.post("/api/public/forms/wf-form/submit", json={"name": "Ravi", "phone": "1"})
     assert first.status_code == 201, first.text
@@ -64,21 +64,38 @@ def test_public_lead_is_round_robin_assigned_and_gets_a_task(client, db):
     assert second.status_code == 201, second.text
 
     leads = db.query(Lead).filter(Lead.company_id == company.id).order_by(Lead.id.asc()).all()
-    assert {leads[0].assigned_to_id, leads[1].assigned_to_id} == {a.id, b.id}
-    assert leads[0].assigned_to_id != leads[1].assigned_to_id
+    assert [lead.assigned_to_id for lead in leads] == [None, None]
+    assert {lead.team_id for lead in leads} == {team.id}
 
     tasks = db.query(Task).filter(Task.company_id == company.id).all()
     assert len(tasks) == 2
     assert {t.lead_id for t in tasks} == {leads[0].id, leads[1].id}
 
 
+def test_public_lead_without_team_is_round_robin_assigned(client, db):
+    company = create_company(db, name="RR Co", company_code="RRC")
+    team = _team(db, company)
+    _form(db, company, None, slug="rr-form")
+    a = _sales_on_team(db, "a@rrc.com", company, team)
+    b = _sales_on_team(db, "b@rrc.com", company, team)
+
+    for name, phone in (("Ravi", "1"), ("Meera", "2")):
+        resp = client.post("/api/public/forms/rr-form/submit", json={"name": name, "phone": phone})
+        assert resp.status_code == 201, resp.text
+
+    leads = db.query(Lead).filter(Lead.company_id == company.id).order_by(Lead.id.asc()).all()
+    assert {leads[0].assigned_to_id, leads[1].assigned_to_id} == {a.id, b.id}
+
+
 def test_inactive_assign_rule_leaves_lead_unassigned(client, db):
     company = create_company(db, name="Off Co", company_code="OFF")
     team = _team(db, company)
-    _form(db, company, team, slug="off-form")
+    _form(db, company, None, slug="off-form")
     _sales_on_team(db, "s@off.com", company, team)
 
     assert client.post("/api/public/forms/off-form/submit", json={"name": "One", "phone": "1"}).status_code == 201
+    one = db.query(Lead).filter(Lead.company_id == company.id, Lead.name == "One").one()
+    assert one.assigned_to_id is not None
     for rule in db.query(WorkflowRule).filter(WorkflowRule.company_id == company.id).all():
         if rule.action == "assign_round_robin":
             rule.is_active = False
@@ -113,7 +130,7 @@ def test_quote_accepted_notifies_admin(client, db):
 def test_stage_change_notifies_assignee(client, db):
     company = create_company(db, name="St Co", company_code="STC")
     team = _team(db, company)
-    _form(db, company, team, slug="st-form")
+    _form(db, company, None, slug="st-form")
     sales = _sales_on_team(db, "sa@stc.com", company, team)
     admin = create_active_user(db, email="admin@stc.com", role="admin", company_id=company.id)
 
