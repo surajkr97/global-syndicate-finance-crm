@@ -222,7 +222,9 @@ def test_website_form_cleans_phone_and_email(client, db, web_form):
 def test_repeat_website_submit_adds_a_note_and_tells_the_owner(client, db, org, web_form):
     assert _submit(client, name="Repeat", phone="9777777777").status_code == 201
     lead = db.query(Lead).filter(Lead.name == "Repeat").one()
-    owner_id = lead.assigned_to_id
+    assert lead.assigned_to_id is None
+    lead.assigned_to_id = owner_id = org.owner.id
+    db.commit()
     again = _submit(client, name="Repeat Again", phone="+91 97777 77777", notes="Still interested")
     assert again.status_code == 201
     db.expire_all()

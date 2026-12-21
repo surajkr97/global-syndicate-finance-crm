@@ -147,7 +147,8 @@ def ingest_public_lead(
     assign_lead_by_territory(db, lead)
     db.flush()
     enroll_lead_in_default_cadence(db, lead)
-    run_workflows(db, "lead_created", lead=lead)
+    # Like a manual lead: with a team it waits in that team's Unassigned Pool for a claim.
+    run_workflows(db, "lead_created", lead=lead, auto_assign=lead.team_id is None)
     db.commit()
     from app.services.sales.outbound_webhooks import emit_event
     emit_event(db, form.company_id, "lead.created", {"id": lead.id, "name": lead.name})
