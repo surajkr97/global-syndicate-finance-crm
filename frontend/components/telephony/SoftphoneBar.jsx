@@ -1,13 +1,17 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
 import { Mic, MicOff, Phone, PhoneOff } from 'lucide-react';
 import { useSoftphone } from '../../contexts/SoftphoneContext';
 import { useT } from '../../contexts/LocaleContext';
+
+const CUSTOMER_PAGES = ['/f', '/w', '/p', '/c', '/book'];
 
 const CARD = 'fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 w-[min(420px,92vw)] bg-ink text-white rounded-xl shadow-pop p-4';
 
 export default function SoftphoneBar() {
   const t = useT();
+  const pathname = usePathname();
   const {
     enabled,
     status,
@@ -44,7 +48,7 @@ export default function SoftphoneBar() {
   }
 
   if (status === 'idle') {
-    if (!error) return null;
+    if (!error || CUSTOMER_PAGES.some((p) => pathname === p || pathname?.startsWith(`${p}/`))) return null;
     return (
       <div className="fixed bottom-6 left-6 z-[70] max-w-sm rounded-lg border border-border bg-surface text-[13px] text-primary px-3 py-2 shadow-pop" role="status">
         {t('Browser phone')}: {t(error)}

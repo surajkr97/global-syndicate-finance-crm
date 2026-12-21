@@ -1284,6 +1284,7 @@ const hi = {
   "Agent phone is required (set your user phone)": "आपका फ़ोन नंबर ज़रूरी है (अपनी प्रोफ़ाइल में जोड़ें)",
   "Answer": "उठाएँ",
   "Browser phone": "ब्राउज़र फ़ोन",
+  "Call failed (31005): the connection to Twilio dropped. Check your internet and try again. If it keeps failing, an admin should check Settings → Telephony.": "कॉल विफल (31005): Twilio से कनेक्शन टूट गया। अपना इंटरनेट जाँचें और फिर से कोशिश करें। अगर बार-बार विफल हो, तो एडमिन Settings → Telephony जाँचें।",
   "The browser phone signed out. Reload the page to sign it in again.": "ब्राउज़र फ़ोन साइन आउट हो गया। फिर से साइन इन करने के लिए पेज को रीलोड करें।",
   "Ringing…": "घंटी बज रही है…",
   "On call": "कॉल पर",
