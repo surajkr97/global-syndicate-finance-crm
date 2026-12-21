@@ -9,6 +9,7 @@ const SoftphoneContext = createContext(null);
 const TOKEN_EXPIRED = new Set([20104, 31205]);
 const TOKEN_REFRESH_MS = 5 * 60 * 1000;
 const RECOVER_GAP_MS = 60 * 1000;
+const CONNECTION_DROPPED = new Set([31005, 31009, 53000, 53001]);
 
 function formatElapsed(seconds) {
   const m = Math.floor(seconds / 60);
@@ -90,7 +91,7 @@ export function SoftphoneProvider({ children }) {
       const code = err?.code || err?.twilioError?.code;
       const raw = err?.message || 'Call error';
       const msg = code === 31005
-        ? 'Call failed (31005): Twilio rejected the call. Confirm TwiML App Voice URL is https://<your-crm-domain>/api/telephony/twilio/voice, Dial caller ID is your Twilio number (not a personal mobile), and on trial accounts the destination number is verified in Twilio.'
+        ? 'Call failed (31005): the connection to Twilio dropped. Check your internet and try again. If it keeps failing, an admin should check Settings → Telephony.'
         : raw;
       setError(msg);
       resetCallUi();
@@ -125,7 +126,10 @@ export function SoftphoneProvider({ children }) {
           if (deviceRef.current === device) registerDevice();
         }
       });
-      device.on('registered', () => setReady(true));
+      device.on('registered', () => {
+        setReady(true);
+        setError('');
+      });
       device.on('unregistered', () => setReady(false));
       device.on('error', (err) => {
         const code = err?.code || err?.twilioError?.code;
@@ -139,11 +143,16 @@ export function SoftphoneProvider({ children }) {
           }
           return;
         }
-        if (code === 31005) {
-          setError('Softphone gateway error (31005). Check TwiML Voice URL, Twilio caller ID, and trial verified numbers.');
-        } else {
-          setError(err?.message || 'Softphone error');
+        if (CONNECTION_DROPPED.has(code)) {
+          // The SDK reconnects its own signalling socket; an active call reports through its own error event.
+          if (deviceRef.current !== device || callRef.current) return;
+          if (device.state === 'unregistered' && Date.now() - recoveredAtRef.current > RECOVER_GAP_MS) {
+            recoveredAtRef.current = Date.now();
+            registerDevice();
+          }
+          return;
         }
+        setError(err?.message || 'Softphone error');
       });
       device.on('incoming', (call) => {
         callRef.current = call;
