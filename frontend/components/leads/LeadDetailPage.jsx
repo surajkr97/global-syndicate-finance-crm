@@ -67,10 +67,8 @@ export default function LeadDetailPage() {
   const applyLeadPayload = (data) => {
     const isManager = pathname.startsWith('/manager');
     const isMd = pathname.startsWith('/md');
-    const salesCreated = data.created_by_role === 'sales';
-    const ownerHasLeft = data.assignee_active === false;
     const isConvertedStatus = ['Converted'].includes(data.status);
-    const canReassign = !isConvertedStatus && (isMd || (isManager && (!salesCreated || ownerHasLeft)));
+    const canReassign = !isConvertedStatus && (isMd || isManager);
     data.permissions = {
       canEdit: !['Converted', 'Lost', 'Lost Client'].includes(data.status),
       canConvert: !['Converted', 'Lost', 'Lost Client'].includes(data.status),

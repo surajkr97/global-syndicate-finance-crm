@@ -1306,6 +1306,21 @@ const hi = {
   "Twilio no longer has this recording": "यह रिकॉर्डिंग अब Twilio में नहीं है",
   "Connect Twilio again to play this recording": "यह रिकॉर्डिंग चलाने के लिए Twilio फिर से जोड़ें",
   "Could not load the recording from Twilio. Try again.": "Twilio से रिकॉर्डिंग लोड नहीं हो सकी। फिर से कोशिश करें।",
+  // --- Bulk lead assignment ---
+  Select: "चुनें",
+  "Select all on this page": "इस पेज की सभी चुनें",
+  "Clear selection": "चयन हटाएँ",
+  "{n} selected": "{n} चुनी गईं",
+  "{n} leads assigned.": "{n} लीड सौंपी गईं।",
+  "1 lead assigned.": "1 लीड सौंपी गई।",
+  "{n} not moved": "{n} नहीं सौंपी गईं",
+  "Could not assign leads.": "लीड सौंपी नहीं जा सकीं।",
+  "Could not load teammates.": "टीम के लोग लोड नहीं हो सके।",
+  "Lead not found": "लीड नहीं मिली",
+  "Not on your team": "आपकी टीम की नहीं है",
+  "Already a client": "पहले से ग्राहक है",
+  "Already with this person": "पहले से इसी व्यक्ति के पास है",
+  "Someone else took it first": "किसी और ने पहले ले ली",
 };
 
 module.exports = hi;

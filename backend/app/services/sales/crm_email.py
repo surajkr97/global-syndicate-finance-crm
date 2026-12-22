@@ -2,6 +2,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.models.core.user import User
 from app.models.sales.email_log import EmailLog
 from app.models.sales.mailbox import MailboxConnection
 from app.services.sales.lead_activity import mark_lead_contacted
@@ -74,7 +75,10 @@ def deliver_and_log(
         except Exception:
             ok = False
     else:
-        ok = send_email(to_email, subject, outbound_html)
+        # The shared sender has no inbox, so a customer's reply must go to the person who wrote.
+        sender = db.get(User, sent_by_id) if sent_by_id is not None else None
+        reply_to = sender.email if sender is not None and sender.company_id == company_id else None
+        ok = send_email(to_email, subject, outbound_html, reply_to=reply_to)
 
     row = EmailLog(
         company_id=company_id,

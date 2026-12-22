@@ -9,6 +9,7 @@ import { leadsHomePath } from '../../lib/leadsPaths';
 import { announceLeadsChanged, useLiveRefresh } from '../../lib/useLiveRefresh';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
+import BulkAssignBar, { SelectBox } from './BulkAssignBar';
 
 function apiDetail(err, fallback) {
   const detail = err?.response?.data?.detail;
@@ -52,6 +53,7 @@ export default function UnassignedPoolPage() {
   const [noticeKind, setNoticeKind] = useState('success');
   const [busyId, setBusyId] = useState(null);
   const [assignees, setAssignees] = useState({});
+  const [selected, setSelected] = useState([]);
 
   const load = useCallback(async ({ silent } = {}) => {
     if (!silent) setLoading(true);
@@ -96,6 +98,10 @@ export default function UnassignedPoolPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  useEffect(() => {
+    setSelected([]);
+  }, [page]);
 
   useLiveRefresh(() => load({ silent: true }));
 
@@ -159,7 +165,7 @@ export default function UnassignedPoolPage() {
         </dl>
       </div>
 
-      <div className="page-body space-y-4">
+      <div className={`page-body space-y-4 ${selected.length ? 'pb-24' : ''}`}>
         {notice && (
           <p role="status" className={`text-[14px] ${noticeKind === 'error' ? 'text-error' : 'text-success'}`}>
             {notice}
@@ -194,9 +200,25 @@ export default function UnassignedPoolPage() {
           <p className="py-16 text-center text-muted text-[14px]">{t('Pool is clear. New leads without an owner will show up here.')}</p>
         )}
 
+        {canAssign && (
+          <BulkAssignBar
+            selectedIds={selected}
+            onClear={() => setSelected([])}
+            onDone={() => { setSelected([]); load({ silent: true }); }}
+          />
+        )}
+
         {!loading && !error && items.length > 0 && (
           <div className="panel">
-            <div className="hidden lg:flex items-center gap-4 px-5 h-10 bg-surface-elevated border-b border-border text-[13px] text-muted">
+            <div className={`hidden lg:flex items-center gap-4 ${canAssign ? 'pl-3' : 'pl-5'} pr-5 h-10 bg-surface-elevated border-b border-border text-[13px] text-muted`}>
+              {canAssign && (
+                <SelectBox
+                  checked={items.every((lead) => selected.includes(lead.id))}
+                  indeterminate={selected.length > 0 && !items.every((lead) => selected.includes(lead.id))}
+                  onChange={(on) => setSelected(on ? items.map((lead) => lead.id) : [])}
+                  label={t('Select all on this page')}
+                />
+              )}
               <div className="w-[24%]">{t('Name')}</div>
               <div className="w-[16%]">{t('Phone')}</div>
               <div className="w-[16%]">{t('Source')}</div>
@@ -207,7 +229,14 @@ export default function UnassignedPoolPage() {
               {items.map((lead) => {
                 const team = teamLabel(lead);
                 return (
-                  <li key={lead.id} className="flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 px-5 py-2.5 min-h-[56px]">
+                  <li key={lead.id} className={`flex flex-col lg:flex-row lg:items-center gap-2 lg:gap-4 ${canAssign ? 'pl-3' : 'pl-5'} pr-5 py-2.5 min-h-[56px] ${selected.includes(lead.id) ? 'bg-surface-elevated' : ''}`}>
+                    {canAssign && (
+                      <SelectBox
+                        checked={selected.includes(lead.id)}
+                        onChange={(on) => setSelected((prev) => (on ? [...prev, lead.id] : prev.filter((x) => x !== lead.id)))}
+                        label={`${t('Select')} ${lead.name}`}
+                      />
+                    )}
                     <div className="w-full lg:w-[24%] min-w-0">
                       <Link href={`${leadsHome}/${lead.id}`} className="text-[14px] font-medium text-primary hover:text-accent truncate block">
                         {lead.name}

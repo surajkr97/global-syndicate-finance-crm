@@ -24,9 +24,13 @@ def user_role(user: User) -> str:
     return "" if role is None else str(getattr(role, "value", role))
 
 
-def lead_page_path(user: User, lead_id: int) -> str:
+def leads_list_path(user: User) -> str:
     role = user_role(user)
-    return f"/{role if role in ('sales', 'manager', 'md') else 'md'}/leads/{lead_id}"
+    return f"/{role if role in ('sales', 'manager', 'md') else 'md'}/leads"
+
+
+def lead_page_path(user: User, lead_id: int) -> str:
+    return f"{leads_list_path(user)}/{lead_id}"
 
 
 def member_team_ids(db: Session, user: User) -> list[int]:

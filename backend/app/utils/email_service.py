@@ -31,7 +31,7 @@ def _from_header(from_email: str) -> str:
     return formataddr((settings.APP_NAME, from_email))
 
 
-def send_email(to_email: str, subject: str, html_content: str) -> bool:
+def send_email(to_email: str, subject: str, html_content: str, reply_to: Optional[str] = None) -> bool:
     """Send an email via SMTP. Returns True on success, False on failure.
 
     Never raises — logs errors and returns False so the calling endpoint
@@ -47,6 +47,8 @@ def send_email(to_email: str, subject: str, html_content: str) -> bool:
     msg["Subject"] = subject
     msg["From"] = _from_header(from_email)
     msg["To"] = to_email
+    if reply_to:
+        msg["Reply-To"] = reply_to
     msg.attach(MIMEText(html_content, "html"))
 
     try:
