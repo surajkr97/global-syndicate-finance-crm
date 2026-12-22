@@ -18,6 +18,7 @@ class Deal(Base):
     probability = Column(Integer, nullable=True)  # None -> falls back to stage.default_probability
     expected_close = Column(Date, nullable=True)
     closed_at = Column(DateTime, nullable=True)
+    lost_reason = Column(String(255), nullable=True)
 
     lead_id = Column(Integer, ForeignKey("leads.id"), nullable=True)
     client_id = Column(Integer, ForeignKey("clients.id"), nullable=True)

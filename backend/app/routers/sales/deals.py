@@ -19,7 +19,11 @@ from app.models.sales.deal import Deal
 from app.models.sales.lead import Lead
 from app.models.sales.client import Client
 from app.models.sales.pipeline import Pipeline, PipelineStage
-from app.services.sales.pipeline_seed import attach_default_stages, ensure_default_pipeline
+from app.services.sales.pipeline_seed import (
+    DECISION_APPROVE_REJECT,
+    attach_default_stages,
+    ensure_default_pipeline,
+)
 from app.services.sales.custom_fields import get_values_map, set_values
 from app.services.sales.lead_access import ensure_can_work_lead_id
 from app.services.sales.record_access import ensure_not_read_only
@@ -48,13 +52,14 @@ from app.services.sales.blueprint import (
     parse_required_fields,
 )
 from app.schemas.sales.deal import (
-    DealCreate, DealUpdate, DealStageUpdate, StageCreate, StageUpdate,
-    PipelineCreate, PipelineUpdate,
+    DealCreate, DealDecision, DealUpdate, DealStageUpdate, StageCreate, StageUpdate,
+    PipelineCreate, PipelineUpdate, StageOrder,
 )
 
 router = APIRouter()
 
 _VALID_STAGE_TYPES = {t.value for t in DealStageType}
+_VALID_DECISIONS = {DECISION_APPROVE_REJECT}
 
 
 def _role(user: User) -> str:
@@ -194,10 +199,12 @@ def _serialize_deal(deal: Deal, stage: PipelineStage, db: Session | None = None)
         "stage_id": deal.stage_id,
         "stage_name": stage.name if stage else None,
         "stage_type": stage.stage_type.value if stage else None,
+        "stage_decision": stage.decision if stage else None,
         "probability": deal.probability,
         "effective_probability": _effective_probability(deal, stage) if stage else None,
         "expected_close": deal.expected_close.isoformat() if deal.expected_close else None,
         "closed_at": deal.closed_at.isoformat() if deal.closed_at else None,
+        "lost_reason": deal.lost_reason,
         "lead_id": deal.lead_id,
         "client_id": deal.client_id,
         "assigned_to_id": deal.assigned_to_id,
@@ -239,7 +246,7 @@ def create_deal(payload: DealCreate, db: Session = Depends(get_db),
         if stage_id is None:
             first_stage = apply_company_scope(db.query(PipelineStage), PipelineStage, current_user).filter(
                 PipelineStage.pipeline_id == pipeline_id
-            ).order_by(PipelineStage.position).first()
+            ).order_by(PipelineStage.is_active.desc(), PipelineStage.position).first()
             if first_stage is None:
                 raise HTTPException(status_code=400, detail="pipeline has no stages")
             stage_id = first_stage.id
@@ -282,6 +289,7 @@ def list_deals(db: Session = Depends(get_db), current_user: User = Depends(get_c
                active_team_id: Optional[int] = Depends(get_active_team_id),
                pipeline_id: Optional[int] = Query(None), stage_id: Optional[int] = Query(None),
                assigned_to_id: Optional[int] = Query(None),
+               lead_id: Optional[int] = Query(None),
                view: Optional[str] = Query(None),
                sort: Optional[str] = Query(None),
                min_score: Optional[int] = Query(None),
@@ -294,6 +302,8 @@ def list_deals(db: Session = Depends(get_db), current_user: User = Depends(get_c
         query = query.filter(Deal.stage_id == stage_id)
     if assigned_to_id is not None:
         query = query.filter(Deal.assigned_to_id == assigned_to_id)
+    if lead_id is not None:
+        query = query.filter(Deal.lead_id == lead_id)
     query = apply_deal_view(
         query, view, current_user.id, db=db, company_id=current_user.company_id,
     )
@@ -417,17 +427,19 @@ def delete_deal(deal_id: int, db: Session = Depends(get_db),
     return {"message": "Deal deleted"}
 
 
-@router.patch("/{deal_id:int}/stage")
-def move_deal_stage(deal_id: int, payload: DealStageUpdate, db: Session = Depends(get_db),
-                    current_user: User = Depends(get_current_user),
-                    active_team_id: Optional[int] = Depends(get_active_team_id)):
+def _load_deal_for_move(db: Session, current_user: User, active_team_id: Optional[int], deal_id: int) -> Deal:
     deal = apply_company_scope(db.query(Deal), Deal, current_user).filter(Deal.id == deal_id).first()
     if deal is None:
         raise HTTPException(status_code=404, detail="Deal not found")
     ensure_company_access(deal, current_user)
     _ensure_deal_row_access(deal, current_user, active_team_id)
     ensure_not_read_only(current_user)
-    stage = _get_stage(db, current_user, payload.stage_id)
+    return deal
+
+
+def _move_deal(db: Session, current_user: User, deal: Deal, stage: PipelineStage,
+               lost_reason: Optional[str] = None) -> dict:
+    """Move a deal to a stage of its pipeline, with the blueprint, next-step and approval checks."""
     if stage is None or stage.pipeline_id != deal.pipeline_id:
         raise HTTPException(status_code=400, detail="stage does not belong to deal's pipeline")
 
@@ -469,6 +481,10 @@ def move_deal_stage(deal_id: int, payload: DealStageUpdate, db: Session = Depend
         deal.closed_at = deal.closed_at or datetime.utcnow()
     else:
         deal.closed_at = None
+    if stage.stage_type == DealStageType.LOST:
+        deal.lost_reason = (lost_reason or "").strip()[:255] or None
+    else:
+        deal.lost_reason = None
     log_activity(db, user=current_user, action="stage_changed", entity_type="deal",
                  entity_id=deal.id, entity_name=deal.title,
                  before=json.dumps({"stage_id": before_stage}), after=json.dumps({"stage_id": stage.id}))
@@ -484,6 +500,54 @@ def move_deal_stage(deal_id: int, payload: DealStageUpdate, db: Session = Depend
         "previous_stage_id": before_stage,
     })
     return _serialize_deal(deal, stage, db)
+
+
+@router.patch("/{deal_id:int}/stage")
+def move_deal_stage(deal_id: int, payload: DealStageUpdate, db: Session = Depends(get_db),
+                    current_user: User = Depends(get_current_user),
+                    active_team_id: Optional[int] = Depends(get_active_team_id)):
+    deal = _load_deal_for_move(db, current_user, active_team_id, deal_id)
+    stage = _get_stage(db, current_user, payload.stage_id)
+    return _move_deal(db, current_user, deal, stage, payload.lost_reason)
+
+
+def _pipeline_stages(db: Session, current_user: User, pipeline_id: int) -> list[PipelineStage]:
+    return apply_company_scope(db.query(PipelineStage), PipelineStage, current_user).filter(
+        PipelineStage.pipeline_id == pipeline_id
+    ).order_by(PipelineStage.position, PipelineStage.id).all()
+
+
+@router.post("/{deal_id:int}/decision")
+def decide_deal_stage(deal_id: int, payload: DealDecision, db: Session = Depends(get_db),
+                      current_user: User = Depends(get_current_user),
+                      active_team_id: Optional[int] = Depends(get_active_team_id)):
+    """Record the result of a decision stage such as Due Diligence.
+
+    Approved moves the deal to the next active open stage; rejected closes it as lost."""
+    deal = _load_deal_for_move(db, current_user, active_team_id, deal_id)
+    current = _get_stage(db, current_user, deal.stage_id)
+    if current is None or current.decision != DECISION_APPROVE_REJECT:
+        raise HTTPException(status_code=400, detail="This stage has no approve or reject step")
+    stages = _pipeline_stages(db, current_user, deal.pipeline_id)
+    if payload.result == "approved":
+        target = next(
+            (s for s in stages
+             if s.is_active and s.stage_type == DealStageType.OPEN and s.position > current.position),
+            None,
+        )
+        if target is None:
+            raise HTTPException(status_code=400, detail="There is no next stage to move to")
+        lost_reason = None
+    else:
+        lost = [s for s in stages if s.stage_type == DealStageType.LOST]
+        target = next((s for s in lost if s.is_active), lost[0] if lost else None)
+        if target is None:
+            raise HTTPException(status_code=400, detail="This pipeline has no Lost stage")
+        lost_reason = f"{current.name} rejected"
+    log_activity(db, user=current_user, action="decided", entity_type="deal",
+                 entity_id=deal.id, entity_name=deal.title,
+                 before=current.name, after="Approved" if payload.result == "approved" else "Rejected")
+    return _move_deal(db, current_user, deal, target, lost_reason)
 
 
 @router.post("/{deal_id:int}/approve")
@@ -555,6 +619,8 @@ def deal_board(db: Session = Depends(get_db), current_user: User = Depends(requi
     stage_blocks = []
     for s in stages:
         s_deals = by_stage.get(s.id, [])
+        if not s.is_active and not s_deals:
+            continue
         stage_total = sum((d.amount or Decimal("0")) for d in s_deals) or Decimal("0")
         weighted = Decimal("0")
         for d in s_deals:
@@ -571,6 +637,8 @@ def deal_board(db: Session = Depends(get_db), current_user: User = Depends(requi
             "stage_total": str(stage_total.quantize(Decimal("0.01"))),
             "weighted_value": str(weighted.quantize(Decimal("0.01"))),
             "required_fields": parse_required_fields(s.required_fields),
+            "decision": s.decision,
+            "is_active": bool(s.is_active),
             "deals": [_serialize_deal(d, s, db) for d in s_deals],
         })
 
@@ -623,7 +691,13 @@ def _serialize_stage(s: PipelineStage) -> dict:
         "stage_type": s.stage_type.value if hasattr(s.stage_type, "value") else s.stage_type,
         "default_probability": s.default_probability, "is_active": s.is_active,
         "required_fields": parse_required_fields(s.required_fields),
+        "decision": s.decision,
     }
+
+
+def _check_decision(value: Optional[str]) -> None:
+    if value is not None and value not in _VALID_DECISIONS:
+        raise HTTPException(status_code=400, detail="decision must be approve_reject or empty")
 
 
 @router.get("/pipelines")
@@ -744,14 +818,17 @@ def create_stage(payload: StageCreate, db: Session = Depends(get_db),
         raise HTTPException(status_code=400, detail="default_probability must be 0..100")
     if payload.stage_type is not None and payload.stage_type not in _VALID_STAGE_TYPES:
         raise HTTPException(status_code=400, detail="stage_type must be one of: open, won, lost")
+    if not (payload.name or "").strip():
+        raise HTTPException(status_code=400, detail="name is required")
+    _check_decision(payload.decision)
     required_fields = None
     if payload.required_fields is not None:
         required_fields = _store_required_fields(payload.required_fields)
     stage = PipelineStage(
-        company_id=current_user.company_id, pipeline_id=pipeline.id, name=payload.name,
+        company_id=current_user.company_id, pipeline_id=pipeline.id, name=payload.name.strip(),
         position=payload.position, stage_type=payload.stage_type,
         default_probability=payload.default_probability,
-        required_fields=required_fields,
+        required_fields=required_fields, decision=payload.decision,
     )
     db.add(stage)
     db.commit()
@@ -773,6 +850,14 @@ def update_stage(stage_id: int, payload: StageUpdate, db: Session = Depends(get_
         raise HTTPException(status_code=400, detail="default_probability must be 0..100")
     if "stage_type" in data and data["stage_type"] is not None and data["stage_type"] not in _VALID_STAGE_TYPES:
         raise HTTPException(status_code=400, detail="stage_type must be one of: open, won, lost")
+    if "name" in data:
+        if not (data["name"] or "").strip():
+            raise HTTPException(status_code=400, detail="name is required")
+        data["name"] = data["name"].strip()
+    if "decision" in data:
+        _check_decision(data["decision"])
+    if data.get("is_active") is None:
+        data.pop("is_active", None)
     if "required_fields" in data:
         stage.required_fields = _store_required_fields(data.pop("required_fields") or [])
     for field, value in data.items():
@@ -780,3 +865,20 @@ def update_stage(stage_id: int, payload: StageUpdate, db: Session = Depends(get_
     db.commit()
     db.refresh(stage)
     return _serialize_stage(stage)
+
+
+@router.put("/pipelines/{pipeline_id:int}/stage-order")
+def reorder_stages(pipeline_id: int, payload: StageOrder, db: Session = Depends(get_db),
+                   current_user: User = Depends(get_current_user)):
+    _require_admin_or_md(current_user)
+    if _get_pipeline(db, current_user, pipeline_id) is None:
+        raise HTTPException(status_code=404, detail="Pipeline not found")
+    stages = {s.id: s for s in _pipeline_stages(db, current_user, pipeline_id)}
+    if sorted(payload.stage_ids) != sorted(stages):
+        raise HTTPException(status_code=400, detail="List every stage of this pipeline exactly once")
+    for position, stage_id in enumerate(payload.stage_ids, start=1):
+        stages[stage_id].position = position
+    log_activity(db, user=current_user, action="updated", entity_type="pipeline",
+                 entity_id=pipeline_id, entity_name="Stage order")
+    db.commit()
+    return {"items": [_serialize_stage(s) for s in _pipeline_stages(db, current_user, pipeline_id)]}

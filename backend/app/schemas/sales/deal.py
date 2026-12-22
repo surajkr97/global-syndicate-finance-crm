@@ -1,7 +1,7 @@
 from datetime import date
 from decimal import Decimal
-from typing import Optional
-from pydantic import BaseModel
+from typing import Literal, Optional
+from pydantic import BaseModel, Field
 
 
 class DealCreate(BaseModel):
@@ -35,6 +35,11 @@ class DealUpdate(BaseModel):
 
 class DealStageUpdate(BaseModel):
     stage_id: int
+    lost_reason: Optional[str] = Field(None, max_length=255)
+
+
+class DealDecision(BaseModel):
+    result: Literal["approved", "rejected"]
 
 
 class StageCreate(BaseModel):
@@ -44,6 +49,7 @@ class StageCreate(BaseModel):
     stage_type: str = "open"
     default_probability: int = 0
     required_fields: Optional[list[str]] = None
+    decision: Optional[str] = None
 
 
 class StageUpdate(BaseModel):
@@ -52,6 +58,12 @@ class StageUpdate(BaseModel):
     stage_type: Optional[str] = None
     default_probability: Optional[int] = None
     required_fields: Optional[list[str]] = None
+    decision: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class StageOrder(BaseModel):
+    stage_ids: list[int] = Field(min_length=1, max_length=100)
 
 
 class PipelineCreate(BaseModel):

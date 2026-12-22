@@ -16,6 +16,7 @@ import QuotationWizard from '../quotes/QuotationWizard';
 import Link from 'next/link';
 import { useT } from '../../contexts/LocaleContext';
 import { inr } from '../dashboard/format';
+import { leadsHomePath } from '../../lib/leadsPaths';
 
 export default function DealDetailPage() {
   const t = useT();
@@ -177,6 +178,21 @@ export default function DealDetailPage() {
     }
   };
 
+  const decide = async (result) => {
+    if (result === 'rejected' && !window.confirm(t('Mark as rejected? The file closes as Lost.'))) return;
+    setQuoteBusy(true);
+    try {
+      await api.post(`/deals/${id}/decision`, { result });
+      showToast(result === 'approved' ? t('Approved. Moved to the next stage.') : t('Rejected. The file is closed as Lost.'), 'success');
+      await fetchDeal();
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      showToast(typeof detail === 'string' ? detail : t('Could not save the result'), 'error');
+    } finally {
+      setQuoteBusy(false);
+    }
+  };
+
   const approveDeal = async () => {
     setQuoteBusy(true);
     try {
@@ -257,7 +273,9 @@ export default function DealDetailPage() {
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ letterSpacing: '-0.015em' }}>{deal.title}</h1>
-                <span className="badge badge-info">{stageName}</span>
+                {deal.stage_type === 'won' && <span className="badge badge-success">{t('Closed')} · {t('Won')}</span>}
+                {deal.stage_type === 'lost' && <span className="badge badge-neutral">{t('Closed')} · {t('Lost')}</span>}
+                {deal.stage_type !== 'won' && deal.stage_type !== 'lost' && <span className="badge badge-info">{stageName}</span>}
                 <ScoreBadge entity="deals" id={id} />
                 <PredictionBadge id={id} />
                 {deal.approval_status === 'pending' && <span className="badge badge-warning">{t('Waiting for approval')}</span>}
@@ -269,7 +287,26 @@ export default function DealDetailPage() {
                 <span className="tabular-nums">{deal.effective_probability != null ? `${deal.effective_probability}%` : '—'}</span>
                 <span className="text-muted"> {t('chance of closing')}</span>
               </p>
+              {deal.lost_reason && (
+                <p className="mt-1 text-[14px] text-secondary">{t('Lost because')}: {deal.lost_reason}</p>
+              )}
+              {deal.lead_id && (
+                <Link href={`${leadsHomePath(pathname)}/${deal.lead_id}`} className="mt-1 inline-block text-[14px] text-accent hover:underline">
+                  {t('Open the lead')}
+                </Link>
+              )}
             </div>
+            {deal.stage_decision && deal.stage_type === 'open' && (
+              <div className="flex items-center gap-2">
+                <span className="text-[14px] text-secondary">{stageName}:</span>
+                <button type="button" onClick={() => decide('approved')} disabled={quoteBusy} className="btn btn-primary disabled:opacity-50">
+                  {t('Approved')}
+                </button>
+                <button type="button" onClick={() => decide('rejected')} disabled={quoteBusy} className="btn btn-secondary text-error disabled:opacity-50">
+                  {t('Rejected')}
+                </button>
+              </div>
+            )}
             {deal.approval_status === 'pending' && canApprove && (
               <button type="button" onClick={approveDeal} disabled={quoteBusy} className="btn btn-primary disabled:opacity-50">
                 {t('Approve deal amount')}

@@ -42,8 +42,9 @@ def start_of_utc_day(day: datetime | None = None) -> datetime:
 
 
 def requires_next_activity(current: PipelineStage, target: PipelineStage) -> bool:
+    """Moving forward needs a scheduled next step; closing a deal ends it, so it needs none."""
     if target.stage_type in (DealStageType.WON, DealStageType.LOST):
-        return True
+        return False
     cur_pos = current.position or 0
     tgt_pos = target.position or 0
     return tgt_pos > cur_pos

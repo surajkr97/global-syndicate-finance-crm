@@ -31,7 +31,7 @@ def test_create_second_pipeline_seeds_stages_and_isolates_board(client, db):
     assert second["id"] != default_id
 
     stages = client.get("/api/deals/stages", params={"pipeline_id": second["id"]}).json()["items"]
-    assert [s["name"] for s in stages] == ["Qualification", "Proposal", "Negotiation", "Won", "Lost"]
+    assert [s["name"] for s in stages] == ["Documents Received", "File Submitted", "Due Diligence", "Meeting", "MOU Signing", "E-Verification", "Loan Authorisation Letter (LAL)", "Legal Visit", "Sanction Letter", "Legal Formalities", "Won", "Lost"]
 
     board_default = client.get("/api/deals/board", params={"pipeline_id": default_id}).json()
     board_second = client.get("/api/deals/board", params={"pipeline_id": second["id"]}).json()

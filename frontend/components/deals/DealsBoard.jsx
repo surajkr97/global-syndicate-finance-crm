@@ -12,6 +12,7 @@ import Skeleton from '../shared/Skeleton';
 import { Plus, Upload, Undo2 } from 'lucide-react';
 import Segmented from '../ui/Segmented';
 import CsvImportModal, { useImportUndo } from '../shared/CsvImportModal';
+import StageEditor from './StageEditor';
 
 function formatMoney(value) {
   const n = Number(value);
@@ -40,6 +41,22 @@ function parseMoveErrorDetail(detail, fallback = 'Request failed') {
   return fallback;
 }
 
+// Won and Lost are separate stages underneath (reports count them apart) but one "Closed" column on screen.
+function boardColumns(stages) {
+  const open = [];
+  const closed = { key: 'closed', closed: true, deals: [], total: 0 };
+  for (const stage of stages) {
+    const deals = (stage.deals || []).map((deal) => ({ ...deal, stage_type: stage.stage_type }));
+    if (stage.stage_type === 'open') {
+      open.push({ ...stage, key: `stage-${stage.stage_id}`, deals });
+    } else {
+      closed.deals.push(...deals);
+      closed.total += Number(stage.stage_total) || 0;
+    }
+  }
+  return stages.some((s) => s.stage_type !== 'open') ? [...open, closed] : open;
+}
+
 export default function DealsBoard() {
   const [board, setBoard] = useState(null);
   const [stages, setStages] = useState([]);
@@ -55,6 +72,7 @@ export default function DealsBoard() {
   const [savingFilter, setSavingFilter] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [moreRight, setMoreRight] = useState(false);
+  const [editingStages, setEditingStages] = useState(false);
   const boardRef = useRef(null);
 
   const basePath = dealsHomePath(usePathname());
@@ -216,9 +234,19 @@ export default function DealsBoard() {
   };
 
   const handleMoveStage = async (dealId, newStageId) => {
+    const target = stages.find((s) => s.id === newStageId);
+    const payload = { stage_id: newStageId };
+    if (target?.stage_type === 'lost') {
+      const reason = window.prompt(t('Why was this file lost? (optional)'), '');
+      if (reason === null) {
+        await fetchBoard(pipelineId, view);
+        return;
+      }
+      payload.lost_reason = reason;
+    }
     setMovingId(dealId);
     try {
-      await api.patch(`/deals/${dealId}/stage`, { stage_id: newStageId });
+      await api.patch(`/deals/${dealId}/stage`, payload);
       await fetchBoard(pipelineId, view);
     } catch (err) {
       console.error('Failed to move deal', err);
@@ -228,6 +256,30 @@ export default function DealsBoard() {
       setMovingId(null);
     }
   };
+
+  const handleDecision = async (deal, result) => {
+    if (result === 'rejected' && !window.confirm(t('Mark as rejected? The file closes as Lost.'))) return;
+    setMovingId(deal.id);
+    try {
+      await api.post(`/deals/${deal.id}/decision`, { result });
+      showToast(result === 'approved' ? t('Approved. Moved to the next stage.') : t('Rejected. The file is closed as Lost.'), 'success');
+      await fetchBoard(pipelineId, view);
+    } catch (err) {
+      showToast(parseMoveErrorDetail(err.response?.data?.detail), 'error');
+    } finally {
+      setMovingId(null);
+    }
+  };
+
+  const stageLabel = (stage) => {
+    if (stage.stage_type === 'won') return `${t('Closed')} · ${t('Won')}`;
+    if (stage.stage_type === 'lost') return `${t('Closed')} · ${t('Lost')}`;
+    return stage.name;
+  };
+
+  const moveOptions = (currentId) => stages
+    .filter((s) => s.is_active !== false || s.id === currentId)
+    .sort((a, b) => (a.stage_type === 'open' ? 0 : 1) - (b.stage_type === 'open' ? 0 : 1) || a.position - b.position);
 
   const updateEdge = useCallback(() => {
     const el = boardRef.current;
@@ -241,6 +293,7 @@ export default function DealsBoard() {
   }, [updateEdge, board]);
 
   const totalDeals = (board?.stages || []).reduce((sum, s) => sum + (s.deals?.length || 0), 0);
+  const columns = boardColumns(board?.stages || []);
   const selected = pipelines.find((p) => p.id === pipelineId);
 
   if (loading && !board) {
@@ -369,6 +422,11 @@ export default function DealsBoard() {
               {t('Enforce blueprint')}
             </label>
           )}
+          {canConfigure && pipelineId != null && (
+            <button type="button" onClick={() => setEditingStages(true)} className="btn btn-ghost">
+              {t('Edit stages')}
+            </button>
+          )}
           {canConfigure && (
             <button type="button" onClick={handleNewPipeline} className="btn btn-ghost">
               {t('New pipeline')}
@@ -387,15 +445,21 @@ export default function DealsBoard() {
         )}
         <div className="relative">
         <div ref={boardRef} onScroll={updateEdge} className="grid grid-flow-col auto-cols-[minmax(11.5rem,1fr)] gap-3 overflow-x-auto overscroll-x-contain pb-4 items-start">
-          {(board?.stages || []).map((stage) => (
-            <section key={stage.stage_id} aria-label={stage.name} className="min-w-0 flex flex-col rounded-[10px] bg-surface-elevated">
+          {columns.map((stage) => (
+            <section key={stage.key} aria-label={stage.closed ? t('Closed') : stage.name} className="min-w-0 flex flex-col rounded-[10px] bg-surface-elevated">
               <div className="px-3.5 pt-3 pb-3">
                 <h2 className="flex items-baseline gap-2 text-[14px] font-medium text-secondary">
-                  <span className="truncate">{stage.name}</span>
-                  <span className="text-[13px] font-normal text-muted tabular-nums">{stage.deals?.length || 0}</span>
+                  <span className="truncate">{stage.closed ? t('Closed') : stage.name}</span>
+                  <span className="text-[13px] font-normal text-muted tabular-nums">{stage.deals.length}</span>
                 </h2>
-                <p className="mt-1 text-[18px] leading-tight text-primary tabular-nums">{formatMoney(stage.stage_total)}</p>
-                <p className="text-[13px] text-muted tabular-nums">{t('Weighted')} {formatMoney(stage.weighted_value)}</p>
+                <p className="mt-1 text-[18px] leading-tight text-primary tabular-nums">{formatMoney(stage.closed ? stage.total : stage.stage_total)}</p>
+                {stage.closed ? (
+                  <p className="text-[13px] text-muted">{t('Won')} / {t('Lost')}</p>
+                ) : (
+                  <p className="text-[13px] text-muted tabular-nums">{t('Weighted')} {formatMoney(stage.weighted_value)}</p>
+                )}
+                {stage.decision && <p className="mt-1 text-[13px] text-muted">{t('Ends in Approved or Rejected')}</p>}
+                {!stage.closed && stage.is_active === false && <p className="mt-1 text-[13px] text-muted">{t('Hidden stage')}</p>}
                 {stage.required_fields?.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
                     {stage.required_fields.map((field) => (
@@ -403,7 +467,7 @@ export default function DealsBoard() {
                     ))}
                   </div>
                 )}
-                {canConfigure && selected?.blueprint_enabled && (
+                {!stage.closed && canConfigure && selected?.blueprint_enabled && (
                   <label className="mt-2 block">
                     <span className="text-[13px] text-muted">{t('Required to leave')}</span>
                     <select
@@ -424,7 +488,7 @@ export default function DealsBoard() {
                 )}
               </div>
               <div className="px-1.5 pb-1.5 space-y-1.5 min-h-[72px]">
-                {(stage.deals || []).length === 0 ? (
+                {stage.deals.length === 0 ? (
                   <p className="text-[13px] text-muted text-center py-5">{t('No deals in this stage')}</p>
                 ) : (
                   stage.deals.map((deal) => (
@@ -433,23 +497,38 @@ export default function DealsBoard() {
                         <p className="text-[14px] text-primary leading-snug line-clamp-2">{deal.title}</p>
                         <p className="mt-1.5 text-[17px] leading-none font-medium text-primary tabular-nums">{formatMoney(deal.amount)}</p>
                         <div className="mt-2 flex items-center justify-between gap-2 min-h-[22px]">
-                          <span className="text-[13px] text-muted tabular-nums">
-                            {deal.effective_probability != null ? `${deal.effective_probability}% ${t('likely')}` : ''}
-                          </span>
+                          {deal.stage_type === 'won' && <span className="badge badge-success">{t('Won')}</span>}
+                          {deal.stage_type === 'lost' && <span className="badge badge-neutral">{t('Lost')}</span>}
+                          {deal.stage_type === 'open' && (
+                            <span className="text-[13px] text-muted tabular-nums">
+                              {deal.effective_probability != null ? `${deal.effective_probability}% ${t('likely')}` : ''}
+                            </span>
+                          )}
                           {deal.missing_next_activity && (
                             <span className="badge badge-warning shrink-0">{t('No next step')}</span>
                           )}
                         </div>
+                        {deal.lost_reason && <p className="mt-1.5 text-[13px] text-secondary line-clamp-2">{deal.lost_reason}</p>}
                       </Link>
+                      {stage.decision && (
+                        <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                          <button type="button" disabled={movingId === deal.id} onClick={() => handleDecision(deal, 'approved')} className="btn btn-secondary h-8 px-2 text-[13px] disabled:opacity-50">
+                            {t('Approved')}
+                          </button>
+                          <button type="button" disabled={movingId === deal.id} onClick={() => handleDecision(deal, 'rejected')} className="btn btn-ghost h-8 px-2 text-[13px] text-error disabled:opacity-50">
+                            {t('Rejected')}
+                          </button>
+                        </div>
+                      )}
                       <select
-                        value={stage.stage_id}
+                        value={deal.stage_id}
                         disabled={movingId === deal.id}
                         onChange={(e) => handleMoveStage(deal.id, Number(e.target.value))}
-                        aria-label={t('Move to stage')}
+                        aria-label={`${t('Move to stage')}: ${deal.title}`}
                         className="mt-2.5 w-full h-8 text-[13px] bg-surface-elevated border border-transparent rounded-md pl-2.5 text-secondary hover:border-border focus:outline-none focus:border-accent disabled:opacity-50"
                       >
-                        {stages.map((s) => (
-                          <option key={s.id} value={s.id}>{s.name}</option>
+                        {moveOptions(deal.stage_id).map((s) => (
+                          <option key={s.id} value={s.id}>{stageLabel(s)}</option>
                         ))}
                       </select>
                     </div>
@@ -465,6 +544,14 @@ export default function DealsBoard() {
           />
         </div>
       </div>
+      {editingStages && (
+        <StageEditor
+          pipelineId={pipelineId}
+          stages={stages}
+          onClose={() => setEditingStages(false)}
+          onChanged={() => fetchBoard(pipelineId, view)}
+        />
+      )}
       <CsvImportModal
         entity="deals"
         isOpen={importOpen}

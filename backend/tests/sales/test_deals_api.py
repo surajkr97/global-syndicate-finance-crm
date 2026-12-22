@@ -25,7 +25,7 @@ def test_create_deal_autoseeds_pipeline_and_returns_first_stage(client, db):
     assert resp.status_code == 201, resp.text
     body = resp.json()
     assert body["title"] == "Acme roof"
-    assert body["stage_name"] == "Qualification"
+    assert body["stage_name"] == "Documents Received"
     assert body["effective_probability"] == 10  # from stage default
     # pipeline got auto-seeded
     assert db.query(Pipeline).filter(Pipeline.company_id == company.id).count() == 1

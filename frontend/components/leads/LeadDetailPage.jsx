@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { format, formatDistanceToNow, parseISO } from 'date-fns';
 import { formatDistanceToTaskDue } from '../../lib/taskDue';
-import { clientsHomePath, leadsHomePath } from '../../lib/leadsPaths';
+import { clientsHomePath, dealsHomePath, leadsHomePath } from '../../lib/leadsPaths';
 import { announceLeadsChanged } from '../../lib/useLiveRefresh';
 import api from '../../services/api';
 import { useNotification } from '../../contexts/NotificationContext';
@@ -35,6 +35,7 @@ import MeetingCallPanel from '../activity/MeetingCallPanel';
 import CallButton from '../telephony/CallButton';
 import ActivityFeed from '../activity/ActivityFeed';
 import ScoreBadge from '../ScoreBadge';
+import OpenFileDialog from './OpenFileDialog';
 
 export default function LeadDetailPage() {
     const { showToast } = useNotification();
@@ -59,6 +60,8 @@ export default function LeadDetailPage() {
   const canPrivacy = user?.role === 'admin' || user?.role === 'md';
   const [activityTick, setActivityTick] = useState(0);
   const [loadError, setLoadError] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [openingFile, setOpeningFile] = useState(false);
 
   useEffect(() => {
     fetchLeadData({ silent: false });
@@ -90,6 +93,9 @@ export default function LeadDetailPage() {
     try {
       const res = await api.get(`/leads/${id}`);
       applyLeadPayload(res.data);
+      api.get('/deals', { params: { lead_id: id } })
+        .then((dealsRes) => setFiles(dealsRes.data.items || []))
+        .catch(() => setFiles([]));
       api.get('/custom-fields', { params: { entity_type: 'lead' } })
         .then((defsRes) => setFieldDefs(defsRes.data.items || []))
         .catch(() => setFieldDefs([]));
@@ -263,6 +269,10 @@ export default function LeadDetailPage() {
   const isLost = ['Lost', 'Lost Client'].includes(statusStr);
   // A rep works only on leads they own; the API refuses the rest, so don't offer those buttons.
   const canWork = !isSalesPage || Number(lead.assigned_to_id) === Number(user?.id);
+  const openFile = files.find((f) => f.stage_type === 'open');
+  const shownFile = openFile || files[0];
+  const fileStage = (f) => (f.stage_type === 'won' ? `${t('Closed')} · ${t('Won')}` : f.stage_type === 'lost' ? `${t('Closed')} · ${t('Lost')}` : f.stage_name);
+  const canOpenFile = canWork && !openFile && !isLost && !['purchase', 'admin'].includes(String(user?.role || '').toLowerCase());
 
   const openTasks = (lead.tasks || []).filter((task) => task.status !== 'Completed');
   const followUp = lead.next_task ? (() => { try { return format(parseISO(lead.next_task), 'd MMM yyyy'); } catch { return lead.next_task; } })() : null;
@@ -349,6 +359,16 @@ export default function LeadDetailPage() {
               {canWork && isLost && (
                 <button type="button" onClick={() => handleUpdateStatus('Active')} className="btn btn-primary">
                   {t('Reopen Lead')}
+                </button>
+              )}
+              {shownFile && (
+                <Link href={`${dealsHomePath(pathname)}/${shownFile.id}`} className="btn btn-secondary">
+                  {t('Loan file')}: {fileStage(shownFile)}
+                </Link>
+              )}
+              {canOpenFile && (
+                <button type="button" onClick={() => setOpeningFile(true)} className="btn btn-primary">
+                  {t('Open file')}
                 </button>
               )}
               {canWork && lead.permissions?.canConvert && (
@@ -600,7 +620,19 @@ export default function LeadDetailPage() {
 
       </div>
     </div>
-  <TaskModal
+      {openingFile && (
+        <OpenFileDialog
+          lead={lead}
+          onClose={() => setOpeningFile(false)}
+          onOpened={(deal) => {
+            setOpeningFile(false);
+            showToast(t('Loan file opened at Documents Received'), 'success');
+            setFiles((prev) => [deal, ...prev]);
+            setActivityTick((n) => n + 1);
+          }}
+        />
+      )}
+      <TaskModal
     isOpen={isTaskModalOpen}
     onClose={() => setIsTaskModalOpen(false)}
     onRefresh={fetchLeadData}
