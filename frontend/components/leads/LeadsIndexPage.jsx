@@ -10,6 +10,7 @@ import { leadsHomePath, unassignedLeadsPath } from '../../lib/leadsPaths';
 import { announceLeadsChanged, useLiveRefresh } from '../../lib/useLiveRefresh';
 import LeadModal from './LeadModal';
 import LeadImportModal from './LeadImportModal';
+import BulkAssignBar, { SelectBox, canBulkAssign } from './BulkAssignBar';
 import { useImportUndo } from '../shared/CsvImportModal';
 import { useNotification } from '../../contexts/NotificationContext';
 import { useAuth } from '../../contexts/AuthContext';
@@ -56,6 +57,7 @@ export default function Leads() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [error, setError] = useState(null);
   const [now, setNow] = useState(null);
+  const [selected, setSelected] = useState([]);
   const latestRequest = useRef(0);
   
   const searchParams = useSearchParams();
@@ -86,6 +88,10 @@ export default function Leads() {
   useEffect(() => {
     fetchLeads();
   }, [activeTab, page, search, user?.id, user?.role]);
+
+  useEffect(() => {
+    setSelected([]);
+  }, [activeTab, page, search]);
 
   useEffect(() => {
     api.get('/lead-forms')
@@ -264,6 +270,11 @@ export default function Leads() {
   }
 
   const showOwner = user?.role !== 'sales';
+  const bulk = canBulkAssign(user?.role);
+  const pageIds = leads.map((lead) => lead.id);
+  const allOnPage = pageIds.length > 0 && pageIds.every((id) => selected.includes(id));
+  const toggleLead = (id, on) => setSelected((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)));
+  const toggleAll = (on) => setSelected(on ? pageIds : []);
   const gridCols = showOwner
     ? 'lg:grid-cols-[minmax(0,2.2fr)_110px_minmax(0,1.6fr)_minmax(0,1fr)_20px]'
     : 'lg:grid-cols-[minmax(0,2.2fr)_110px_minmax(0,1.6fr)_20px]';
@@ -322,7 +333,7 @@ export default function Leads() {
         </div>
       </div>
 
-      <div className="page-body flex-1 w-full">
+      <div className={`page-body flex-1 w-full ${selected.length ? 'pb-24' : ''}`}>
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b border-border">
           <Tabs
             className="flex-1 min-w-[15rem]"
@@ -339,13 +350,33 @@ export default function Leads() {
           />
         </div>
 
+        {bulk && (
+          <BulkAssignBar
+            selectedIds={selected}
+            onClear={() => setSelected([])}
+            onDone={() => { setSelected([]); fetchLeads({ silent: true }); }}
+          />
+        )}
+
         <div className="panel mt-4">
-          <div className={`hidden lg:grid ${gridCols} items-center gap-4 px-5 h-10 border-b border-border bg-surface-elevated text-[13px] text-muted`}>
-            <div>{t('Lead')}</div>
-            <div>{t('Status')}</div>
-            <div>{t('Next step')}</div>
-            {showOwner && <div>{t('Owner')}</div>}
-            <div />
+          <div className="hidden lg:flex items-center h-10 border-b border-border bg-surface-elevated text-[13px] text-muted">
+            {bulk && (
+              <div className="pl-3">
+                <SelectBox
+                  checked={allOnPage}
+                  indeterminate={!allOnPage && selected.length > 0}
+                  onChange={toggleAll}
+                  label={t('Select all on this page')}
+                />
+              </div>
+            )}
+            <div className={`flex-1 grid ${gridCols} items-center gap-4 ${bulk ? 'pl-2 pr-5' : 'px-5'}`}>
+              <div>{t('Lead')}</div>
+              <div>{t('Status')}</div>
+              <div>{t('Next step')}</div>
+              {showOwner && <div>{t('Owner')}</div>}
+              <div />
+            </div>
           </div>
           <div className="divide-y divide-border-subtle">
             {leads.length === 0 ? (
@@ -356,44 +387,55 @@ export default function Leads() {
               leads.map((lead) => {
                 const signal = getEngagementSignal(lead);
                 const isMuted = ['Converted', 'Lost', 'Lost Client'].includes(lead.status);
+                const isSelected = bulk && selected.includes(lead.id);
 
                 return (
-                  <Link
-                    key={lead.id}
-                    href={`${basePath}/${lead.id}`}
-                    className={`group grid grid-cols-[minmax(0,1fr)_auto] ${gridCols} items-center gap-x-4 gap-y-1 px-5 py-2.5 min-h-[56px] hover:bg-surface-elevated focus-visible:bg-surface-elevated focus-visible:outline-none ${isMuted ? 'opacity-60' : ''}`}
-                  >
-                    <div className="min-w-0 col-start-1">
-                      <div className="flex items-center gap-2">
-                        <p className="text-[14px] font-medium text-primary truncate">{lead.name}</p>
-                        {!lead.assigned_to_id && (
-                          <span className="badge badge-warning shrink-0">{t('Open')}</span>
-                        )}
-                      </div>
-                      {lead.company && (
-                        <p className="text-[13px] text-muted truncate">{lead.company}</p>
-                      )}
-                    </div>
-                    <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto">
-                      <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
-                        {t(lead.status === 'Converted' ? 'Client' : lead.status)}
-                      </span>
-                    </div>
-                    <div className="col-span-2 lg:col-auto min-w-0">
-                      {signal.text && (
-                        <span className="flex items-center gap-2 text-[13px] text-secondary min-w-0">
-                          <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full shrink-0 ${TONE_DOT[signal.tone]}`} />
-                          <span className="truncate">{signal.text}</span>
-                        </span>
-                      )}
-                    </div>
-                    {showOwner && (
-                      <div className="hidden lg:block text-[13px] text-secondary truncate">
-                        {lead.assigned_to_name || <span className="text-muted">{t('Unassigned')}</span>}
+                  <div key={lead.id} className={`flex items-center ${isSelected ? 'bg-surface-elevated' : ''}`}>
+                    {bulk && (
+                      <div className="pl-3">
+                        <SelectBox
+                          checked={isSelected}
+                          onChange={(on) => toggleLead(lead.id, on)}
+                          label={`${t('Select')} ${lead.name}`}
+                        />
                       </div>
                     )}
-                    <ChevronRight size={16} aria-hidden="true" className="hidden lg:block text-muted group-hover:text-accent" />
-                  </Link>
+                    <Link
+                      href={`${basePath}/${lead.id}`}
+                      className={`group flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto] ${gridCols} items-center gap-x-4 gap-y-1 ${bulk ? 'pl-2 pr-5' : 'px-5'} py-2.5 min-h-[56px] hover:bg-surface-elevated focus-visible:bg-surface-elevated focus-visible:outline-none ${isMuted ? 'opacity-60' : ''}`}
+                    >
+                      <div className="min-w-0 col-start-1">
+                        <div className="flex items-center gap-2">
+                          <p className="text-[14px] font-medium text-primary truncate">{lead.name}</p>
+                          {!lead.assigned_to_id && (
+                            <span className="badge badge-warning shrink-0">{t('Open')}</span>
+                          )}
+                        </div>
+                        {lead.company && (
+                          <p className="text-[13px] text-muted truncate">{lead.company}</p>
+                        )}
+                      </div>
+                      <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto">
+                        <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
+                          {t(lead.status === 'Converted' ? 'Client' : lead.status)}
+                        </span>
+                      </div>
+                      <div className="col-span-2 lg:col-auto min-w-0">
+                        {signal.text && (
+                          <span className="flex items-center gap-2 text-[13px] text-secondary min-w-0">
+                            <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full shrink-0 ${TONE_DOT[signal.tone]}`} />
+                            <span className="truncate">{signal.text}</span>
+                          </span>
+                        )}
+                      </div>
+                      {showOwner && (
+                        <div className="hidden lg:block text-[13px] text-secondary truncate">
+                          {lead.assigned_to_name || <span className="text-muted">{t('Unassigned')}</span>}
+                        </div>
+                      )}
+                      <ChevronRight size={16} aria-hidden="true" className="hidden lg:block text-muted group-hover:text-accent" />
+                    </Link>
+                  </div>
                 );
               })
             )}

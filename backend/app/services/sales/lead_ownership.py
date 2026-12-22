@@ -10,7 +10,8 @@ from app.models.core.team_membership import TeamMembership
 from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.task import Task
-from app.services.sales.lead_access import lead_page_path, user_role
+from app.services.sales.lead_access import can_work_lead, lead_page_path, leads_list_path, user_role
+from app.utils.audit import log_activity
 from app.utils.dependencies import apply_company_scope
 from app.utils.notify import send_notification
 
@@ -54,17 +55,6 @@ def ensure_assignable(db: Session, actor: User, assignee_id: int) -> User:
 
 def lead_is_converted(lead: Lead) -> bool:
     return getattr(lead.status, "value", lead.status) == LeadStatus.CONVERTED.value
-
-
-def manager_may_move_lead(db: Session, lead: Lead) -> bool:
-    """A manager can't take a lead a rep created, unless that lead's owner has left."""
-    if not lead.assigned_to_id or not lead.created_by_id:
-        return True
-    creator = db.query(User).filter(User.id == lead.created_by_id).first()
-    if creator is None or user_role(creator) != "sales":
-        return True
-    owner = db.query(User).filter(User.id == lead.assigned_to_id).first()
-    return owner is None or not owner.is_active
 
 
 def notify_lead_assigned(db: Session, lead: Lead, owner_id: int, message: str, reassigned: bool = False) -> None:
@@ -112,11 +102,11 @@ def claim_open_lead(db: Session, lead: Lead, user: User) -> bool:
     return _take_open_lead(db, lead, user.id)
 
 
-def assign_open_lead(db: Session, lead: Lead, assignee: User, actor: User) -> bool:
+def assign_open_lead(db: Session, lead: Lead, assignee: User, actor: User, notify: bool = True) -> bool:
     if not _take_open_lead(db, lead, assignee.id):
         return False
     _keep_lead_on_owners_team(db, lead, assignee)
-    if assignee.id != actor.id:
+    if notify and assignee.id != actor.id:
         notify_lead_assigned(db, lead, assignee.id, f"{actor.full_name} assigned you a new lead.")
     return True
 
@@ -129,13 +119,15 @@ def _keep_lead_on_owners_team(db: Session, lead: Lead, owner: User) -> None:
         lead.team_id = home
 
 
-def move_lead_to_owner(db: Session, lead: Lead, new_owner: User, actor: User) -> None:
+def move_lead_to_owner(db: Session, lead: Lead, new_owner: User, actor: User, notify: bool = True) -> None:
     previous_id = lead.assigned_to_id
     if previous_id == new_owner.id:
         return
     lead.assigned_to_id = new_owner.id
     _keep_lead_on_owners_team(db, lead, new_owner)
     _hand_over_open_tasks(db, lead, previous_id, new_owner.id)
+    if not notify:
+        return
     if new_owner.id != actor.id:
         notify_lead_assigned(
             db, lead, new_owner.id, f"{actor.full_name} assigned you a new lead.", reassigned=bool(previous_id)
@@ -160,3 +152,80 @@ def return_lead_to_pool(db: Session, lead: Lead, actor: User) -> None:
 def _notify_previous_owner(db: Session, lead: Lead, owner_id: int, message: str) -> None:
     send_notification(db, owner_id, title=f"Lead Moved: {lead.name}", message=message, type="info", category="leads")
 
+
+BULK_ASSIGN_LIMIT = 200
+
+
+def bulk_assign_leads(
+    db: Session,
+    lead_ids: list[int],
+    assignee: User,
+    actor: User,
+    active_team_id: Optional[int],
+) -> dict:
+    """Give many leads to one person under the single-lead rules. A lead that can't move is skipped with the reason."""
+    wanted = list(dict.fromkeys(lead_ids))
+    leads = {
+        lead.id: lead
+        for lead in apply_company_scope(db.query(Lead), Lead, actor)
+        .filter(Lead.id.in_(wanted), Lead.deleted_at.is_(None))
+        .all()
+    }
+    owner_ids = {lead.assigned_to_id for lead in leads.values() if lead.assigned_to_id}
+    owner_names = {
+        user.id: user.full_name
+        for user in apply_company_scope(db.query(User), User, actor).filter(User.id.in_(owner_ids)).all()
+    } if owner_ids else {}
+    is_manager = user_role(actor) == "manager"
+
+    assigned: list[Lead] = []
+    skipped: list[dict] = []
+    moved_from: dict[int, int] = {}
+    for lead_id in wanted:
+        lead = leads.get(lead_id)
+        reason = None
+        if lead is None:
+            reason = "Lead not found"
+        elif not can_work_lead(lead, actor, active_team_id):
+            reason = "Not on your team"
+        elif is_manager and lead_is_converted(lead):
+            reason = "Already a client"
+        elif lead.assigned_to_id == assignee.id:
+            reason = "Already with this person"
+        if reason:
+            skipped.append({"id": lead_id, "name": lead.name if lead else None, "reason": reason})
+            continue
+
+        previous_id = lead.assigned_to_id
+        if previous_id is None:
+            if not assign_open_lead(db, lead, assignee, actor, notify=False):
+                skipped.append({"id": lead.id, "name": lead.name, "reason": "Someone else took it first"})
+                continue
+        else:
+            move_lead_to_owner(db, lead, assignee, actor, notify=False)
+            if previous_id != actor.id:
+                moved_from[previous_id] = moved_from.get(previous_id, 0) + 1
+        log_activity(
+            db, user=actor, action="reassigned", entity_type="lead", entity_id=lead.id, entity_name=lead.name,
+            before=owner_names.get(previous_id, "Unassigned"), after=assignee.full_name,
+        )
+        assigned.append(lead)
+
+    if assigned and assignee.id != actor.id:
+        if len(assigned) == 1:
+            notify_lead_assigned(db, assigned[0], assignee.id, f"{actor.full_name} assigned you a new lead.")
+        else:
+            send_notification(
+                db, assignee.id,
+                title=f"{len(assigned)} leads assigned to you",
+                message=f"{actor.full_name} assigned you {len(assigned)} leads.",
+                type="info", link=leads_list_path(assignee), category="leads",
+            )
+    for owner_id, count in moved_from.items():
+        send_notification(
+            db, owner_id,
+            title="Lead Moved" if count == 1 else f"{count} leads moved",
+            message=f"{actor.full_name} moved {count} of your leads to {assignee.full_name}.",
+            type="info", category="leads",
+        )
+    return {"assigned": len(assigned), "skipped": skipped}

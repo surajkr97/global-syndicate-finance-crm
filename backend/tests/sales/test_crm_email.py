@@ -37,6 +37,7 @@ def test_send_email_to_lead_is_logged(mock_send, client, db):
     assert body["status"] == "sent"
     assert body["to_email"] == "ravi@x.com"
     mock_send.assert_called_once()
+    assert mock_send.call_args.kwargs["reply_to"] == admin.email
 
     listed = client.get("/api/emails", params={"lead_id": lead_id})
     assert listed.status_code == 200
@@ -83,3 +84,15 @@ def test_email_log_is_company_scoped(mock_send, client, db):
     assert client.get(f"/api/emails/{email_id}").status_code == 404
     listed = client.get("/api/emails", params={"lead_id": lead_id})
     assert listed.json()["total"] == 0
+
+
+def test_smtp_email_carries_the_reply_to_header():
+    from app.utils import email_service
+
+    with patch.object(email_service, "_is_configured", return_value=True), \
+            patch.object(email_service.smtplib, "SMTP") as smtp:
+        assert email_service.send_email("c@x.com", "Hi", "<p>Hi</p>", reply_to="rep@gsf.test")
+        raw = smtp.return_value.sendmail.call_args.args[2]
+        assert "Reply-To: rep@gsf.test" in raw
+        assert email_service.send_email("c@x.com", "Hi", "<p>Hi</p>")
+        assert "Reply-To" not in smtp.return_value.sendmail.call_args.args[2]

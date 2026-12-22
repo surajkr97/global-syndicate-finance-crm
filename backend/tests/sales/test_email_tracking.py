@@ -40,7 +40,7 @@ def _send(client, *, body="Hello", to_email="buyer@x.com", subject="Site visit")
     """POST /api/emails with SMTP captured. Returns (payload, sent_html)."""
     captured = {}
 
-    def fake_send(to, subj, content):
+    def fake_send(to, subj, content, reply_to=None):
         captured["html"] = content
         return True
 

@@ -199,20 +199,21 @@ def test_reassign_to_another_team_moves_the_lead_to_that_team(api, db, org):
     assert api.call("mgr_same_team", "GET", f"/api/leads/{lead_id}").status_code == 403
 
 
-def test_manager_cannot_reassign_a_rep_created_lead_unless_the_rep_is_inactive(api, db, org):
+def test_manager_can_move_or_release_a_lead_a_rep_created(api, db, org):
     lead_id = api.new_lead()
     body = {"assigned_to_id": org.rep_same_team.id}
-    assert api.call("mgr_same_team", "PUT", f"/api/leads/{lead_id}", json=body).status_code == 403
-    org.owner.is_active = False
-    db.commit()
     assert api.call("mgr_same_team", "PUT", f"/api/leads/{lead_id}", json=body).status_code == 200
+    assert _lead(db, lead_id).assigned_to_id == org.rep_same_team.id
+    assert api.call("mgr_same_team", "POST", f"/api/leads/{lead_id}/release").status_code == 200
+    assert _lead(db, lead_id).assigned_to_id is None
+    assert api.call("mgr_other_team", "PUT", f"/api/leads/{lead_id}", json=body).status_code == 403
 
 
 def test_manager_route_for_reassign_follows_the_same_rules(api, db, org):
-    lead_id = api.new_lead()
-    path = f"/api/manager/leads/{lead_id}/reassign"
+    path = f"/api/manager/leads/{api.new_lead()}/reassign"
     params = {"new_assignee_id": org.rep_same_team.id}
-    assert api.call("mgr_same_team", "POST", path, params=params).status_code == 403
+    assert api.call("mgr_same_team", "POST", path, params=params).status_code == 200
+    assert api.call("mgr_other_team", "POST", path, params=params).status_code == 403
     made = _create(api, "mgr_same_team", name="MgrMade", assigned_to_id=org.owner.id).json()["id"]
     moved = api.call("mgr_same_team", "POST", f"/api/manager/leads/{made}/reassign", params=params)
     assert moved.status_code == 200, moved.text
@@ -279,7 +280,8 @@ def test_manager_can_send_a_wrong_claim_back_to_the_pool(api, db, org):
 
 def test_back_to_pool_limits(api, db, org):
     rep_made = api.new_lead()
-    assert api.call("mgr_same_team", "POST", f"/api/leads/{rep_made}/release").status_code == 403
+    assert api.call("owner", "POST", f"/api/leads/{rep_made}/release").status_code == 403
+    assert api.call("mgr_other_team", "POST", f"/api/leads/{rep_made}/release").status_code == 403
     assert api.call("md", "POST", f"/api/leads/{rep_made}/release").status_code == 200
     assert api.call("md", "POST", f"/api/leads/{rep_made}/release").status_code == 400
     converted = api.new_lead()

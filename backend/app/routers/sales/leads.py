@@ -26,11 +26,12 @@ from app.services.sales.lead_access import (
     scope_workable_leads,
 )
 from app.services.sales.lead_ownership import (
+    BULK_ASSIGN_LIMIT,
     assign_open_lead,
+    bulk_assign_leads,
     claim_open_lead,
     ensure_assignable,
     lead_is_converted,
-    manager_may_move_lead,
     move_lead_to_owner,
     notify_lead_assigned,
     return_lead_to_pool,
@@ -54,7 +55,7 @@ from app.services.sales.enrichment import apply_lead as enrich_lead
 from app.services.scoring.engine import score_entity
 from app.services.scoring.recompute import active_rules, recompute_one
 from app.utils.dependencies import require_admin_or_md
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from app.utils.helpers import normalize_email, normalize_phone, phone_variants
 from sqlalchemy import func as sa_func, or_
 from app.schemas.sales import (
@@ -964,12 +965,10 @@ def update_lead(
         if _user_role_str(current_user) == "sales":
             raise HTTPException(status_code=403, detail="Sales executives cannot reassign leads")
 
-        # Managers cannot reassign converted leads. Unassigned team leads may be assigned from the pool.
+        # Managers cannot reassign converted leads.
         if _user_role_str(current_user) == "manager":
             if lead_is_converted(lead):
                 raise HTTPException(status_code=403, detail="Cannot reassign a converted lead")
-            if not manager_may_move_lead(db, lead):
-                raise HTTPException(status_code=403, detail="Cannot reassign a lead created by a sales executive")
 
         assignee = ensure_assignable(db, current_user, lead_data.assigned_to_id)
         if _user_role_str(current_user) == "manager":
@@ -1074,6 +1073,33 @@ def update_lead_status(
     return {"message": "Status updated successfully", "status": lead.status}
 
 
+class BulkAssignRequest(BaseModel):
+    lead_ids: List[int] = Field(min_length=1, max_length=BULK_ASSIGN_LIMIT)
+    assigned_to_id: int
+
+
+@router.post("/bulk-assign")
+def bulk_assign(
+    body: BulkAssignRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    active_team_id: Optional[int] = Depends(get_active_team_id),
+):
+    """Give many leads to one person. Leads that can't move are returned with the reason."""
+    role = _user_role_str(current_user)
+    if role not in ("manager", "md", "admin"):
+        raise HTTPException(status_code=403, detail="Only a manager or MD can assign leads")
+    assignee = ensure_assignable(db, current_user, body.assigned_to_id)
+    if role == "manager":
+        if active_team_id is None:
+            raise HTTPException(status_code=400, detail="Active team required for manager actions")
+        if not user_on_team(db, assignee, active_team_id):
+            raise HTTPException(status_code=403, detail="Cannot assign lead outside your team")
+    result = bulk_assign_leads(db, body.lead_ids, assignee, current_user, active_team_id)
+    db.commit()
+    return result
+
+
 @router.post("/{lead_id:int}/claim")
 def claim_lead(
     lead_id: int,
@@ -1119,8 +1145,6 @@ def release_lead(
     if _user_role_str(current_user) == "sales":
         raise HTTPException(status_code=403, detail="Only a manager can send a lead back to the pool")
     ensure_can_work_lead(lead, current_user, active_team_id, "You cannot change this lead")
-    if _user_role_str(current_user) == "manager" and not manager_may_move_lead(db, lead):
-        raise HTTPException(status_code=403, detail="Cannot move a lead created by a sales executive")
     if lead.assigned_to_id is None:
         raise HTTPException(status_code=400, detail="This lead is already in the pool")
     if lead_is_converted(lead):

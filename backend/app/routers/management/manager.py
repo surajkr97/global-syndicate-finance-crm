@@ -14,7 +14,7 @@ from app.models.sales.task import Task
 from app.models.sales.client import Client
 from app.models.finance.invoice import Invoice
 from app.schemas.admin import MessageResponse
-from app.services.sales.lead_ownership import ensure_assignable, manager_may_move_lead, move_lead_to_owner
+from app.services.sales.lead_ownership import ensure_assignable, move_lead_to_owner
 from app.utils.notify import notify_role_users, send_notification
 from app.models.hr.transfer_request import TeamTransferRequest
 from app.schemas.management import TransferRequestCreate, TransferRequestResponse
@@ -441,12 +441,9 @@ def reassign_lead(
     if active_team_id is None or lead.team_id != active_team_id:
         raise HTTPException(status_code=403, detail="Lead does not belong to your team")
 
-    # Cannot reassign converted leads or leads created by a sales exec
     lead_status_val = lead.status.value if hasattr(lead.status, "value") else str(lead.status)
     if lead_status_val == "Converted":
         raise HTTPException(status_code=403, detail="Cannot reassign a converted lead")
-    if not manager_may_move_lead(db, lead):
-        raise HTTPException(status_code=403, detail="Cannot reassign a lead created by a sales executive")
 
     new_assignee = (
         apply_company_scope(db.query(User), User, current_user)
