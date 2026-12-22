@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useT } from '../../../contexts/LocaleContext';
 import api from '../../../services/api';
+import SheetColumnMatching from '../../../components/settings/SheetColumnMatching';
 
 function canMutate(user) {
   const role = user?.role;
@@ -16,6 +17,11 @@ function apiDetail(err, fallback) {
   const detail = err?.response?.data?.detail;
   if (typeof detail === 'string' && detail.trim()) return detail;
   return fallback;
+}
+
+function syncedText(iso) {
+  const when = new Date(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : `${iso}Z`);
+  return Number.isNaN(when.getTime()) ? iso : when.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 export default function LeadSheetPage() {
@@ -31,8 +37,10 @@ export default function LeadSheetPage() {
   const [lastSyncedAt, setLastSyncedAt] = useState('');
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
+  const [sheet, setSheet] = useState(null);
 
   const apply = (data) => {
+    setSheet(data || null);
     const next = data?.url || '';
     setUrl(next);
     setSavedUrl(next);
@@ -135,12 +143,12 @@ export default function LeadSheetPage() {
               {t('Share the sheet as Anyone with the link can view. The first row must be column names, including a name column.')}
             </p>
             <p className="text-xs text-muted">
-              {t('Sync now pulls the latest rows. The reminder job pulls them too. Google does not notify this CRM the moment a cell changes.')}
+              {t('Sync now pulls the latest rows. The CRM also checks the sheet every 15 minutes.')}
             </p>
             {lastResult && (
               <p className="text-sm text-primary">
                 {t('Last sync')}: {lastResult}
-                {lastSyncedAt ? ` · ${lastSyncedAt}` : ''}
+                {lastSyncedAt ? ` · ${syncedText(lastSyncedAt)}` : ''}
               </p>
             )}
             <div className="flex gap-2">
@@ -158,6 +166,10 @@ export default function LeadSheetPage() {
               </button>
             </div>
           </form>
+        )}
+
+        {allowed && !loading && !error && savedUrl && sheet && (
+          <SheetColumnMatching sheet={sheet} onSaved={apply} />
         )}
       </div>
     </div>

@@ -14,7 +14,7 @@ def _scripts() -> ScriptDirectory:
 def test_alembic_has_exactly_one_head():
     heads = _scripts().get_heads()
     assert len(heads) == 1, heads
-    assert heads == ["049_call_recording"]
+    assert heads == ["050_lead_sheet_mapping"]
 
 
 def test_catchup_revision_follows_015():
@@ -195,3 +195,9 @@ def test_call_recording_revision_follows_048():
     rev = _scripts().get_revision("049_call_recording")
     assert rev is not None
     assert rev.down_revision == "048_ivr_calls"
+
+
+def test_lead_sheet_mapping_revision_follows_049():
+    rev = _scripts().get_revision("050_lead_sheet_mapping")
+    assert rev is not None
+    assert rev.down_revision == "049_call_recording"

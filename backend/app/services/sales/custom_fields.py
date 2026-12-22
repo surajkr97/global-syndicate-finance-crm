@@ -150,3 +150,31 @@ def _normalize_value(field: CustomFieldDef, raw) -> str | None:
             raise HTTPException(status_code=400, detail=f"{field.field_key} must be one of: {', '.join(options)}")
         return text
     return text
+
+
+def _imported_date(text: str) -> str | None:
+    for fmt, part in (("%Y-%m-%d", text[:10]), ("%d/%m/%Y", text), ("%d-%m-%Y", text)):
+        try:
+            return datetime.strptime(part, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return None
+
+
+def store_imported_values(db: Session, company_id: int, defs: dict, entity_id: int, values: dict) -> None:
+    """Values from an imported row. One that doesn't fit its field is left out; the lead is still created."""
+    for key, raw in values.items():
+        field = defs.get(key)
+        text = str(raw or "").strip()
+        if field is None or not text:
+            continue
+        if field.field_type == "date":
+            text = _imported_date(text)
+        else:
+            try:
+                text = _normalize_value(field, text)
+            except HTTPException:
+                text = None
+        if text is None:
+            continue
+        db.add(CustomFieldValue(company_id=company_id, field_def_id=field.id, entity_id=entity_id, value=text[:2000]))

@@ -286,6 +286,9 @@ export default function LeadDetailPage() {
     [t('Company'), lead.company],
     [t('Interested in'), lead.service_type || t('General enquiry')],
     [t('Source'), lead.source || t('Direct')],
+    ...fieldDefs
+      .filter((f) => lead.custom_fields?.[f.field_key])
+      .map((f) => [f.name, f.field_type === 'date' ? dateText(lead.custom_fields[f.field_key]) : lead.custom_fields[f.field_key]]),
     [t('Owner'), lead.assigned_to_id ? lead.assignee : <span className="badge badge-warning">{t('Open to anyone')}</span>],
     [t('Next follow-up'), followUp],
     [t('Last contacted'), lastContact],
@@ -456,8 +459,8 @@ export default function LeadDetailPage() {
               <h2 className="text-[16px] font-semibold text-primary">{t('Lead details')}</h2>
             </div>
             <dl className="px-5 py-1">
-              {facts.map(([label, value]) => (
-                <div key={label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 py-2.5 border-b border-border-subtle last:border-b-0 text-[14px]">
+              {facts.map(([label, value], i) => (
+                <div key={`${i}-${label}`} className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 py-2.5 border-b border-border-subtle last:border-b-0 text-[14px]">
                   <dt className="text-muted">{label}</dt>
                   <dd className="text-primary break-words">{value}</dd>
                 </div>

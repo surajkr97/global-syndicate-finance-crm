@@ -259,8 +259,7 @@ const hi = {
   "Google Sheets link": "गूगल शीट लिंक",
   "Share the sheet as Anyone with the link can view. The first row must be column names, including a name column.":
     "शीट को लिंक वाले किसी भी व्यक्ति के लिए साझा करें। पहली पंक्ति में कॉलम नाम हों, जिसमें नाम कॉलम हो।",
-  "Sync now pulls the latest rows. The reminder job pulls them too. Google does not notify this CRM the moment a cell changes.":
-    "अभी सिंक नई पंक्तियाँ लाता है। रिमाइंडर जॉब भी लाता है। सेल बदलते ही गूगल इस CRM को सूचना नहीं भेजता।",
+  "Sync now pulls the latest rows. The CRM also checks the sheet every 15 minutes.": "अभी सिंक करें नई पंक्तियाँ लाता है। CRM हर 15 मिनट में शीट भी जाँचता है।",
   "Last sync": "पिछला सिंक",
   "Sync now": "अभी सिंक करें",
   "Lead sheet": "लीड शीट",
@@ -1321,6 +1320,31 @@ const hi = {
   "Already a client": "पहले से ग्राहक है",
   "Already with this person": "पहले से इसी व्यक्ति के पास है",
   "Someone else took it first": "किसी और ने पहले ले ली",
+  // --- Google Sheet column matching ---
+  "Column matching": "कॉलम मिलान",
+  "Choose where each sheet column goes. Skipped columns are not imported. A CRM field takes one column; picking it again moves it.": "चुनें कि शीट का हर कॉलम कहाँ जाए। छोड़े गए कॉलम आयात नहीं होते। एक CRM फ़ील्ड में एक ही कॉलम जाता है; दोबारा चुनने पर वह यहाँ आ जाता है।",
+  "{kept} of {total} columns kept": "{total} में से {kept} कॉलम रखे गए",
+  "Not saved yet. Until you save, the sync matches columns by their names only.": "अभी सेव नहीं हुआ। सेव करने तक सिंक केवल कॉलम के नाम से मिलान करता है।",
+  "New leads go to the Unassigned Pool of": "नई लीड इस टीम के असाइन-रहित पूल में जाएँगी:",
+  "Sheet column": "शीट कॉलम",
+  Example: "उदाहरण",
+  "Goes to": "कहाँ जाए",
+  "(no header)": "(बिना नाम)",
+  Skip: "छोड़ें",
+  "CRM fields": "CRM फ़ील्ड",
+  "Add to notes": "नोट्स में जोड़ें",
+  "Extra lead fields": "लीड के अतिरिक्त फ़ील्ड",
+  "+ New field…": "+ नया फ़ील्ड…",
+  "New field name": "नए फ़ील्ड का नाम",
+  "Field type": "फ़ील्ड का प्रकार",
+  Text: "टेक्स्ट",
+  "Create field": "फ़ील्ड बनाएँ",
+  "Save column matching": "कॉलम मिलान सेव करें",
+  "Column matching saved. The next sync uses it.": "कॉलम मिलान सेव हो गया। अगला सिंक इसी से होगा।",
+  "Could not save the column matching.": "कॉलम मिलान सेव नहीं हो सका।",
+  "Could not read the sheet.": "शीट पढ़ी नहीं जा सकी।",
+  "Could not create the field.": "फ़ील्ड नहीं बन सका।",
+  "Service type": "सेवा का प्रकार",
 };
 
 module.exports = hi;
