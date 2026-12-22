@@ -1,25 +1,83 @@
 'use client';
 
-import { Suspense, useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Mail, RefreshCw, Unplug } from 'lucide-react';
-import { useAuth } from '../../../contexts/AuthContext';
 import api from '../../../services/api';
+import { useAuth } from '../../../contexts/AuthContext';
+import { useT } from '../../../contexts/LocaleContext';
+import { SettingsSection, Field, FormError } from '../../../components/settings/SettingsParts';
 
-function errorCopy(code) {
-  if (code === 'denied') return 'Mailbox connection was cancelled or denied.';
-  if (code === 'provider') return 'That email provider is not available.';
-  return 'Could not connect mailbox.';
+function when(iso) {
+  return new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(new Date(iso));
 }
 
-function EmailSettingsInner() {
-  const searchParams = useSearchParams();
+function ConnectForm({ initialEmail, again, onConnected }) {
+  const t = useT();
+  const [form, setForm] = useState({ email: initialEmail || '', password: '' });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      const res = await api.post('/mailbox/hostinger', form);
+      setForm((f) => ({ ...f, password: '' }));
+      onConnected(res.data);
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Could not connect. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <SettingsSection
+        title={again ? t('Connect again') : t('Connect your Hostinger email')}
+        help={t('Use the address and password you use for Hostinger webmail. If you turned on two-step login in Hostinger, use an app password.')}
+        footer={(
+          <button type="submit" disabled={busy} className="btn btn-primary">
+            {busy ? t('Checking with Hostinger…') : t('Connect')}
+          </button>
+        )}
+      >
+        <Field label={t('Email address')}>
+          <input
+            type="email"
+            autoComplete="username"
+            className="input w-full sm:max-w-sm"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            required
+          />
+        </Field>
+        <Field label={t('Password')} help={t('Kept encrypted and never shown again.')}>
+          <input
+            type="password"
+            autoComplete="current-password"
+            className="input w-full sm:max-w-sm"
+            value={form.password}
+            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            required
+          />
+        </Field>
+        <FormError>{error ? t(error) : null}</FormError>
+      </SettingsSection>
+    </form>
+  );
+}
+
+export default function EmailSettingsPage() {
+  const t = useT();
   const { user } = useAuth();
+  const isSales = user?.role === 'sales';
+  const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -28,155 +86,111 @@ function EmailSettingsInner() {
     try {
       const res = await api.get('/mailbox');
       setStatus(res.data);
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Could not load mailbox status.');
+    } catch {
+      setError('Could not load your email settings.');
     } finally {
       setLoading(false);
     }
   }, []);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  useEffect(() => { load(); }, [load]);
 
-  useEffect(() => {
-    if (searchParams.get('mailbox') === 'success') {
-      setNotice('Mailbox connected.');
+  const checkNow = async () => {
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const res = await api.post('/mailbox/sync');
+      setNotice(`${t('New emails brought in:')} ${res.data.imported}`);
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Could not check the mailbox. Try again.');
+    } finally {
+      await load();
+      setBusy(false);
     }
-    const err = searchParams.get('mailbox_error');
-    if (err) setError(errorCopy(err));
-  }, [searchParams]);
-
-  const connect = (provider) => {
-    window.location.href = `/api/mailbox/oauth/${provider}/start`;
   };
 
   const disconnect = async () => {
     setBusy(true);
     setError('');
+    setNotice('');
     try {
       await api.delete('/mailbox');
-      setNotice('Mailbox disconnected.');
+      setNotice(t('Disconnected. Emails now go from the company address.'));
       await load();
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Could not disconnect.');
+    } catch {
+      setError('Could not disconnect. Try again.');
     } finally {
       setBusy(false);
     }
   };
 
-  const syncNow = async () => {
-    setBusy(true);
-    setError('');
-    try {
-      const res = await api.post('/mailbox/sync');
-      setNotice(`Imported ${res.data.imported} matching message(s).`);
-      await load();
-    } catch (err) {
-      setError(err.response?.data?.detail || 'Sync failed.');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const hostinger = status?.connected && status.provider === 'hostinger' ? status : null;
+  const broken = hostinger?.status === 'error';
 
   return (
-    <div className="min-h-full bg-page pb-10">
+    <div className="min-h-full bg-page">
       <header className="page-header">
         <div>
-          <p className="text-xs text-slate-400 mb-1">
-            <Link href="/settings" className="mb-1 inline-block text-[13px] text-muted hover:text-primary">Settings</Link>
-            {' / Email'}
+          <p className="mb-1 text-[13px] text-muted">
+            <Link href="/settings" className="hover:text-primary">{t('Settings')}</Link>
           </p>
-          <h1 className="page-title">Email</h1>
-          <p className="page-subtitle">
-            Connect Gmail or Outlook to send from CRM and log matching mail on leads, clients, and deals.
-          </p>
+          <h1 className="page-title">{t('Email account')}</h1>
+          <p className="page-subtitle">{t('Send from your own Hostinger email and keep emails with leads in the CRM')}</p>
         </div>
       </header>
 
-      <div className="page-body max-w-4xl space-y-6">
-        {error && <p className="text-sm text-error">{error}</p>}
-        {notice && <p className="text-sm text-success">{notice}</p>}
+      <div className="page-body max-w-5xl space-y-6">
+        {error && <FormError>{t(error)}</FormError>}
+        {notice && <p role="status" className="text-[13px] text-success">{notice}</p>}
 
         {loading ? (
-          <p className="text-sm text-slate-500">Loading…</p>
-        ) : (
-          <div className="panel p-5 space-y-4">
-            {status?.connected ? (
-              <>
-                <p className="text-sm text-slate-800 dark:text-slate-100">
-                  Connected as <span className="font-semibold">{status.email}</span>
-                  {status.provider ? ` (${status.provider})` : ''}
-                </p>
-                {status.status === 'error' && (
-                  <p className="text-xs text-error">Mailbox reported an error. Reconnect or sync again.</p>
-                )}
-                {status.last_synced_at && (
-                  <p className="text-xs text-slate-500">Last sync: {status.last_synced_at}</p>
-                )}
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={syncNow}
-                    disabled={busy}
-                    className="btn btn-primary disabled:opacity-50"
-                  >
-                    <RefreshCw size={12} />
-                    Sync now
-                  </button>
-                  <button
-                    type="button"
-                    onClick={disconnect}
-                    disabled={busy}
-                    className="btn btn-secondary disabled:opacity-50"
-                  >
-                    <Unplug size={12} />
-                    Disconnect
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-slate-600 dark:text-slate-300">
-                  No mailbox connected{user?.email ? ` for ${user.email}` : ''}. SMTP still works for outbound send.
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => connect('google')}
-                    disabled={!status?.providers?.google}
-                    className="btn btn-primary disabled:opacity-50"
-                  >
-                    <Mail size={12} />
-                    Connect Gmail
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => connect('microsoft')}
-                    disabled={!status?.providers?.microsoft}
-                    className="btn btn-secondary disabled:opacity-50"
-                  >
-                    Connect Outlook
-                  </button>
-                </div>
-                {!status?.providers?.google && !status?.providers?.microsoft && (
-                  <p className="text-xs text-slate-400">
-                    Email OAuth is not configured on this server. Ask an operator to set Google/Microsoft OAuth client credentials and add mailbox callback URLs.
-                  </p>
-                )}
-              </>
-            )}
+          <p className="text-[13px] text-muted" aria-busy="true">{t('Loading…')}</p>
+        ) : !isSales ? (
+          <div className="panel px-6 py-10 text-center text-[14px] text-muted">
+            {t('Only sales reps connect an email account. Emails from the CRM go from the company address.')}
           </div>
+        ) : (
+          <>
+            {hostinger && (
+              <SettingsSection
+                title={t('Your Hostinger email')}
+                help={t('Emails you send from the CRM go from this address. Every 10 minutes the CRM brings in emails with your leads and clients.')}
+                footer={(
+                  <>
+                    {!broken && (
+                      <button type="button" onClick={checkNow} disabled={busy} className="btn btn-primary">
+                        {busy ? t('Checking…') : t('Check now')}
+                      </button>
+                    )}
+                    <button type="button" onClick={disconnect} disabled={busy} className="btn btn-secondary">{t('Disconnect')}</button>
+                  </>
+                )}
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-[15px] font-medium text-primary">{hostinger.email}</span>
+                  <span className={`badge ${broken ? 'badge-error' : 'badge-success'}`}>{broken ? t('Needs reconnecting') : t('Connected')}</span>
+                </div>
+                {broken && <FormError>{t(hostinger.error || 'Hostinger no longer accepts this password. Connect the mailbox again.')}</FormError>}
+                <p className="text-[13px] text-muted">
+                  {hostinger.last_synced_at ? `${t('Last checked:')} ${when(hostinger.last_synced_at)}` : t('Not checked yet. Your emails with leads from the last 30 days will appear within 10 minutes.')}
+                </p>
+              </SettingsSection>
+            )}
+            {(!hostinger || broken) && (
+              <ConnectForm
+                initialEmail={hostinger?.email || user?.email}
+                again={broken}
+                onConnected={(data) => { setStatus(data); setNotice(t('Connected. Emails you send from the CRM now go from your address.')); }}
+              />
+            )}
+            {!hostinger && (
+              <p className="text-[13px] text-muted">{t('Until you connect, emails you send from the CRM go from the company address, and replies come to you.')}</p>
+            )}
+          </>
         )}
       </div>
     </div>
-  );
-}
-
-export default function EmailSettingsPage() {
-  return (
-    <Suspense fallback={<div className="p-8 text-sm text-slate-500">Loading…</div>}>
-      <EmailSettingsInner />
-    </Suspense>
   );
 }

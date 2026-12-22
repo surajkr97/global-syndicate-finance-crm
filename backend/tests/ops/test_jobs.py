@@ -41,6 +41,7 @@ def _record(monkeypatch, attr, result):
         ("reminders", "run_due_reminders", {"tasks": 0}),
         ("reports", "run_scheduled_reports", {"sent": 0}),
         ("webhooks", "retry_due_deliveries", 0),
+        ("mailboxes", "sync_company_mailboxes", 0),
     ],
 )
 def test_job_runs_per_active_company_with_tenant_bound(db, companies, monkeypatch, job, attr, result):
@@ -76,8 +77,8 @@ def test_all_runs_every_job(db, companies, monkeypatch):
     for name in list(jobs.JOBS):
         monkeypatch.setitem(jobs.JOBS, name, lambda db, cid, name=name: ran.append((name, cid)))
     assert jobs.main(["all"]) == 0
-    assert [n for n, c in ran if c == companies[0].id] == ["reminders", "reports", "webhooks", "scoring", "predictions"]
-    assert len(ran) == 10
+    assert [n for n, c in ran if c == companies[0].id] == ["reminders", "reports", "webhooks", "mailboxes", "scoring", "predictions"]
+    assert len(ran) == 12
 
 
 def test_failure_in_one_company_does_not_stop_the_next(db, companies, monkeypatch, caplog):
@@ -116,6 +117,7 @@ def utc(*args):
 def test_first_start_runs_interval_jobs_but_not_daily():
     assert jobs.due_jobs({"scoring": utc(2026, 1, 1, 12), "predictions": utc(2026, 1, 1, 12)}, utc(2026, 1, 1, 12)) == [
         "webhooks",
+        "mailboxes",
         "reminders",
         "reports",
     ]
@@ -125,6 +127,7 @@ def test_interval_jobs_follow_their_period():
     now = utc(2026, 1, 1, 12, 0)
     last = {
         "webhooks": utc(2026, 1, 1, 11, 56),
+        "mailboxes": utc(2026, 1, 1, 11, 55),
         "reminders": utc(2026, 1, 1, 11, 45),
         "reports": utc(2026, 1, 1, 11, 46),
         "scoring": now,
@@ -136,13 +139,13 @@ def test_interval_jobs_follow_their_period():
 
 def test_daily_jobs_run_once_after_21_utc():
     recent = utc(2026, 1, 1, 20, 59)
-    last = {"webhooks": recent, "reminders": recent, "reports": recent,
+    last = {"webhooks": recent, "mailboxes": recent, "reminders": recent, "reports": recent,
             "scoring": utc(2026, 1, 1, 12), "predictions": utc(2026, 1, 1, 12)}
     assert jobs.due_jobs(last, utc(2026, 1, 1, 20, 59)) == []
     assert jobs.due_jobs(last, utc(2026, 1, 1, 21, 0)) == ["scoring", "predictions"]
     last.update(scoring=utc(2026, 1, 1, 21, 0), predictions=utc(2026, 1, 1, 21, 0))
     assert jobs.due_jobs(last, utc(2026, 1, 1, 21, 0)) == []
-    assert jobs.due_jobs(last, utc(2026, 1, 2, 20, 59)) == ["webhooks", "reminders", "reports"]
+    assert jobs.due_jobs(last, utc(2026, 1, 2, 20, 59)) == ["webhooks", "mailboxes", "reminders", "reports"]
     assert "scoring" in jobs.due_jobs(last, utc(2026, 1, 2, 21, 0))
 
 

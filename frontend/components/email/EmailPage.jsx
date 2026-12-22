@@ -1,13 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Loader2, Send } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
+import { useAuth } from '../../contexts/AuthContext';
 import { parseServerTime } from '../../lib/serverTime.cjs';
 
 const EMPTY = { to_email: '', subject: '', body: '' };
+const BOXES = [
+  { key: 'inbound', label: 'Received', empty: 'No emails received yet.' },
+  { key: 'outbound', label: 'Sent', empty: 'No emails sent yet.' },
+];
 
 function sentAgo(value) {
   const date = parseServerTime(value);
@@ -16,6 +22,8 @@ function sentAgo(value) {
 
 export default function EmailPage() {
   const t = useT();
+  const { user } = useAuth();
+  const [box, setBox] = useState('outbound');
   const [form, setForm] = useState(EMPTY);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
@@ -26,22 +34,27 @@ export default function EmailPage() {
   const [openId, setOpenId] = useState(null);
   const [mailbox, setMailbox] = useState(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoadError('');
+    setLoading(true);
     try {
-      const res = await api.get('/emails');
+      const res = await api.get('/emails', { params: { direction: box } });
       setItems(res.data.items || []);
     } catch {
-      setLoadError(t('Could not load sent emails.'));
+      setLoadError(t('Could not load emails.'));
     } finally {
       setLoading(false);
     }
-  };
+  }, [box, t]);
+
+  useEffect(() => { load(); }, [load]);
 
   useEffect(() => {
-    load();
     api.get('/mailbox').then((res) => setMailbox(res.data)).catch(() => setMailbox(null));
   }, []);
+
+  const ownMailbox = mailbox?.connected && mailbox.status === 'active';
+  const current = BOXES.find((b) => b.key === box);
 
   const set = (key) => (e) => {
     setForm({ ...form, [key]: e.target.value });
@@ -65,7 +78,7 @@ export default function EmailPage() {
         setForm(EMPTY);
         setNotice(t('Email sent.'));
       }
-      await load();
+      if (box === 'outbound') await load();
     } catch (err) {
       const detail = err?.response?.data?.detail;
       const badAddress = Array.isArray(detail) && detail.some((d) => d?.loc?.includes('to_email'));
@@ -89,9 +102,17 @@ export default function EmailPage() {
         <form onSubmit={send} className="panel px-5 py-4 space-y-3">
           <h2 className="text-[16px] font-semibold text-primary">{t('New email')}</h2>
           <p className="text-[13px] text-muted">
-            {mailbox?.connected
+            {ownMailbox
               ? `${t('Sending from')} ${mailbox.email}`
               : t('Sending from the company email address.')}
+            {mailbox && !ownMailbox && user?.role === 'sales' && (
+              <>
+                {' '}
+                <Link href="/settings/email" className="text-accent hover:underline">
+                  {mailbox.connected ? t('Reconnect your Hostinger email') : t('Connect your Hostinger email')}
+                </Link>
+              </>
+            )}
           </p>
           <label className="block">
             <span className="block text-[13px] font-medium text-secondary mb-1">{t('To')}</span>
@@ -117,7 +138,15 @@ export default function EmailPage() {
         </form>
 
         <section className="panel">
-          <h2 className="px-5 pt-4 pb-2 text-[16px] font-semibold text-primary">{t('Sent')}</h2>
+          <div role="tablist" aria-label={t('Emails')} className="flex gap-1 px-5 pt-4 pb-2">
+            {BOXES.map((b) => (
+              <button key={b.key} type="button" role="tab" aria-selected={box === b.key}
+                onClick={() => { setBox(b.key); setOpenId(null); }}
+                className={`btn ${box === b.key ? 'btn-primary' : 'btn-secondary'}`}>
+                {t(b.label)}
+              </button>
+            ))}
+          </div>
           {loading && (
             <div className="flex justify-center py-10">
               <Loader2 className="h-6 w-6 animate-spin text-accent" aria-label={t('Loading')} />
@@ -130,7 +159,7 @@ export default function EmailPage() {
             </div>
           )}
           {!loading && !loadError && items.length === 0 && (
-            <p className="px-5 py-10 text-center text-[14px] text-muted">{t('No emails sent yet.')}</p>
+            <p className="px-5 py-10 text-center text-[14px] text-muted">{t(current.empty)}</p>
           )}
           {!loading && !loadError && items.length > 0 && (
             <ul className="divide-y divide-border-subtle">
@@ -144,10 +173,14 @@ export default function EmailPage() {
                       <span className="text-[13px] text-muted shrink-0">{sentAgo(row.created_at)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3 mt-0.5">
-                      <p className="text-[13px] text-muted truncate">{t('To')} {row.to_email}</p>
-                      <span className={`badge ${row.status === 'failed' ? 'badge-error' : 'badge-success'} shrink-0`}>
-                        {row.status === 'failed' ? t('Not delivered') : t('Sent')}
-                      </span>
+                      <p className="text-[13px] text-muted truncate">
+                        {row.direction === 'inbound' ? `${t('From')} ${row.from_email || ''}` : `${t('To')} ${row.to_email}`}
+                      </p>
+                      {row.direction !== 'inbound' && (
+                        <span className={`badge ${row.status === 'failed' ? 'badge-error' : 'badge-success'} shrink-0`}>
+                          {row.status === 'failed' ? t('Not delivered') : t('Sent')}
+                        </span>
+                      )}
                     </div>
                   </button>
                   {openId === row.id && (
