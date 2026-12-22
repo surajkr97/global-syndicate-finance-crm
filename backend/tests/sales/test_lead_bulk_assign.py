@@ -103,3 +103,15 @@ def test_md_can_move_leads_to_a_rep_on_another_team(api, db, org):
 def test_bulk_assign_needs_between_one_and_two_hundred_leads(api, org):
     assert _bulk(api, "md", [], org.owner).status_code == 422
     assert _bulk(api, "md", list(range(1, 202)), org.owner).status_code == 422
+
+
+def test_lead_timeline_says_who_had_the_lead_and_who_has_it_now(api, db, org):
+    lead_id = api.new_lead()
+    assert _bulk(api, "mgr_same_team", [lead_id], org.rep_same_team).status_code == 200
+    assert api.call("mgr_same_team", "POST", f"/api/leads/{lead_id}/release").status_code == 200
+    assert api.call("rep_same_team", "POST", f"/api/leads/{lead_id}/claim").status_code == 200
+    items = api.call("mgr_same_team", "GET", f"/api/timeline/lead/{lead_id}").json()["items"]
+    titles = [item["title"] for item in items if item["kind"] == "audit"]
+    assert f"Owner: {org.owner.full_name} → {org.rep_same_team.full_name}" in titles
+    assert f"Back to the pool from {org.rep_same_team.full_name}" in titles
+    assert f"Claimed by {org.rep_same_team.full_name}" in titles

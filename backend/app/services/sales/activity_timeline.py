@@ -172,6 +172,12 @@ def build_activity_feed(
         title = row.action
         if row.action == "status_changed":
             title = f"Status: {row.before_value} → {row.after_value}"
+        elif row.action == "reassigned":
+            title = f"Owner: {row.before_value or 'Unassigned'} → {row.after_value}"
+        elif row.action == "claimed":
+            title = f"Claimed by {row.after_value or row.admin_name}"
+        elif row.action == "released":
+            title = f"Back to the pool from {row.before_value}" if row.before_value else "Back to the pool"
         elif row.after_value and row.action == "updated":
             title = str(row.after_value)[:200]
         items.append(_item(
