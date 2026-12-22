@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+import re
 import zipfile
 from datetime import date, datetime
 from typing import Optional
@@ -10,6 +11,7 @@ from openpyxl import load_workbook
 from sqlalchemy.orm import Session
 
 from app.models.sales.lead import Lead
+from app.services.sales.custom_fields import list_defs, store_imported_values
 from app.services.sales.import_batch import record_batch
 from app.services.sales.lead_fields import clean_lead_fields
 from app.utils.audit import log_activity
@@ -118,16 +120,20 @@ def excel_to_csv(contents: bytes) -> bytes:
     return out.getvalue().encode("utf-8")
 
 
-def _read_csv(contents: bytes) -> tuple[list[str], list[dict]]:
+def _read_csv(contents: bytes, max_rows: Optional[int] = MAX_ROWS) -> tuple[list[str], list[dict]]:
     text = contents.decode("utf-8-sig")
     reader = csv.DictReader(io.StringIO(text))
     headers = [str(h) for h in (reader.fieldnames or [])]
     rows = []
     for row in reader:
         rows.append({k: (v if v is not None else "") for k, v in row.items() if k is not None})
-        if len(rows) >= MAX_ROWS:
+        if max_rows is not None and len(rows) >= max_rows:
             break
     return headers, rows
+
+
+def read_rows(contents: bytes, max_rows: Optional[int] = None) -> tuple[list[str], list[dict]]:
+    return _read_csv(contents, max_rows)
 
 
 def _cell(row: dict, header: Optional[str]) -> str:
@@ -136,13 +142,21 @@ def _cell(row: dict, header: Optional[str]) -> str:
     return str(row.get(header, "") or "").strip()
 
 
+_FB_PHONE_PREFIX = re.compile(r"^p:\s*", re.IGNORECASE)  # Facebook lead-ad exports write "p:+91..."
+_PLATFORMS = {"fb": "Facebook", "facebook": "Facebook", "ig": "Instagram", "instagram": "Instagram"}
+
+
 def _values(row: dict, mapping: dict) -> dict:
     values = {field: _cell(row, mapping.get(field)) for field in LEAD_FIELDS}
+    values["source"] = _PLATFORMS.get(values["source"].lower(), values["source"])
+    values["phone"] = _FB_PHONE_PREFIX.sub("", values["phone"])
+    custom = {key: _cell(row, header) for key, header in (mapping.get("custom") or {}).items()}
+    values["custom"] = {key: val for key, val in custom.items() if val}
     extras = []
     for col in mapping.get("notes_extra") or []:
         val = _cell(row, col)
         if val:
-            extras.append(f"{col}: {val}")
+            extras.append(f"{col.strip()}: {val}")
     if extras:
         joined = "\n".join(extras)
         base = values.get("notes") or ""
@@ -227,10 +241,18 @@ def classify_rows(db: Session, company_id: int, headers: list[str], raw_rows: li
     return classified
 
 
-def preview_import(db: Session, company_id: int, contents: bytes, mapping_raw: Optional[str]) -> dict:
-    headers, raw_rows = _read_csv(contents)
+def preview_import(
+    db: Session,
+    company_id: int,
+    contents: bytes,
+    mapping_raw: Optional[str],
+    *,
+    mapping: Optional[dict] = None,
+    max_rows: Optional[int] = MAX_ROWS,
+) -> dict:
+    headers, raw_rows = _read_csv(contents, max_rows)
     suggested = suggest_mapping(headers)
-    mapping = parse_mapping(mapping_raw) or suggested
+    mapping = mapping or parse_mapping(mapping_raw) or suggested
     if "name" not in mapping:
         raise ValueError("CSV mapping must include a name column")
     rows = classify_rows(db, company_id, headers, raw_rows, mapping)
@@ -285,6 +307,11 @@ def insert_new_leads(
         return []
     db.add_all(created)
     db.flush()
+    rows = new_leads_from_preview(preview)
+    if any(values.get("custom") for values in rows):
+        defs = {f.field_key: f for f in list_defs(db, user.company_id, "lead", active_only=True)}
+        for lead, values in zip(created, rows):
+            store_imported_values(db, user.company_id, defs, lead.id, values.get("custom") or {})
     record_batch(
         db,
         company_id=user.company_id,

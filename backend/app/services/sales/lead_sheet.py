@@ -6,6 +6,7 @@ only rows that classify as new (email, then phone).
 """
 from __future__ import annotations
 
+import json
 import logging
 import re
 from datetime import datetime
@@ -17,8 +18,10 @@ from sqlalchemy.orm import Session
 
 from app.models.core.company_settings import CompanySettings
 from app.models.core.enums import UserRole
+from app.models.core.team import Team
 from app.models.core.user import User
-from app.services.sales.lead_import import insert_new_leads, preview_import
+from app.services.sales.custom_fields import list_defs
+from app.services.sales.lead_import import LEAD_FIELDS, insert_new_leads, preview_import, read_rows, suggest_mapping
 
 logger = logging.getLogger("app")
 
@@ -85,14 +88,116 @@ def _settings(db: Session, company_id: int) -> CompanySettings:
     return row
 
 
+def saved_columns(row: CompanySettings | None) -> dict[str, str] | None:
+    """The saved {sheet column: target}, or None when the headers are matched automatically."""
+    if row is None or not row.lead_sheet_mapping:
+        return None
+    try:
+        data = json.loads(row.lead_sheet_mapping)
+    except (TypeError, ValueError):
+        return None
+    columns = data.get("columns") if isinstance(data, dict) else None
+    return {str(k): str(v) for k, v in columns.items()} if isinstance(columns, dict) else None
+
+
 def serialize_sheet(row: CompanySettings | None) -> dict:
     if row is None or not row.lead_sheet_url:
-        return {"url": None, "last_synced_at": None, "last_result": None}
+        return {"url": None, "last_synced_at": None, "last_result": None, "columns": None, "team_id": None}
     synced = row.lead_sheet_last_synced_at
     return {
         "url": row.lead_sheet_url,
         "last_synced_at": synced.isoformat() if synced else None,
         "last_result": row.lead_sheet_last_result,
+        "columns": saved_columns(row),
+        "team_id": row.lead_sheet_team_id,
+    }
+
+
+CUSTOM_PREFIX = "cf:"
+NOTES = "notes"
+
+
+def _lead_field_keys(db: Session, company_id: int) -> set[str]:
+    return {f.field_key for f in list_defs(db, company_id, "lead", active_only=True)}
+
+
+def import_mapping(columns: dict[str, str], headers: list[str]) -> dict:
+    """Turn {sheet column: target} into the import's {field: column} form. Columns the sheet lost are left out."""
+    present = set(headers)
+    mapping: dict = {"notes_extra": [], "custom": {}}
+    for header, target in columns.items():
+        if header not in present:
+            continue
+        if target == NOTES:
+            mapping["notes_extra"].append(header)
+        elif target.startswith(CUSTOM_PREFIX):
+            mapping["custom"][target[len(CUSTOM_PREFIX):]] = header
+        elif target in LEAD_FIELDS:
+            mapping[target] = header
+    if "name" not in mapping:
+        missing = next((h for h, t in columns.items() if t == "name"), None)
+        raise ValueError(
+            f'The sheet has no "{missing}" column any more. Fix the column matching in Settings → Lead sheet.'
+            if missing else "Choose which sheet column holds the name."
+        )
+    return mapping
+
+
+def _team_in_company(db: Session, company_id: int, team_id: int | None) -> int | None:
+    if team_id is None:
+        return None
+    found = db.query(Team.id).filter(Team.id == team_id, Team.company_id == company_id).first()
+    return found[0] if found else None
+
+
+def save_sheet_mapping(db: Session, company_id: int, columns: dict, team_id: int | None) -> CompanySettings:
+    row = _settings(db, company_id)
+    if not row.lead_sheet_url:
+        raise ValueError("Save the sheet link first.")
+    keys = _lead_field_keys(db, company_id)
+    cleaned: dict[str, str] = {}
+    used: set[str] = set()
+    for header, target in (columns or {}).items():
+        target = str(target or "").strip()
+        if not target or target == "skip":
+            continue
+        if target.startswith(CUSTOM_PREFIX):
+            if target[len(CUSTOM_PREFIX):] not in keys:
+                raise ValueError(f'Unknown lead field for "{header}".')
+        elif target != NOTES and target not in LEAD_FIELDS:
+            raise ValueError(f'Unknown target for "{header}".')
+        if target != NOTES:
+            if target in used:
+                raise ValueError("Each CRM field can take only one sheet column. Use Notes for the rest.")
+            used.add(target)
+        cleaned[str(header)[:200]] = target
+    if "name" not in used:
+        raise ValueError("Choose which sheet column holds the name.")
+    if team_id is not None and _team_in_company(db, company_id, team_id) is None:
+        raise ValueError("Team not found.")
+    row.lead_sheet_mapping = json.dumps({"columns": cleaned})
+    row.lead_sheet_team_id = team_id
+    return row
+
+
+def sheet_columns(db: Session, company_id: int) -> dict:
+    """The sheet's columns with two example values each, and the current matching for the matching screen."""
+    row = _settings(db, company_id)
+    if not row.lead_sheet_url:
+        raise ValueError("Save the sheet link first.")
+    headers, rows = read_rows(fetch_sheet_csv(row.lead_sheet_url), max_rows=50)
+    examples = {}
+    for header in headers:
+        seen = [str(r.get(header) or "").strip() for r in rows]
+        examples[header] = [value[:60] for value in seen if value][:2]
+    current = saved_columns(row)
+    if current is None:
+        current = {header: field for field, header in suggest_mapping(headers).items()}
+    return {
+        "headers": headers,
+        "examples": examples,
+        "columns": {h: current.get(h, "skip") for h in headers},
+        "saved": saved_columns(row) is not None,
     }
 
 
@@ -102,8 +207,12 @@ def save_sheet_url(db: Session, company_id: int, url: str | None) -> CompanySett
     if not cleaned:
         row.lead_sheet_url = None
         row.lead_sheet_last_result = None
+        row.lead_sheet_mapping = None
         return row
-    parse_sheet_url(cleaned)
+    new_id, _ = parse_sheet_url(cleaned)
+    old_id = parse_sheet_url(row.lead_sheet_url)[0] if row.lead_sheet_url else None
+    if new_id != old_id:
+        row.lead_sheet_mapping = None
     row.lead_sheet_url = cleaned[:500]
     return row
 
@@ -136,11 +245,13 @@ def sync_sheet(db: Session, *, user, team_id: int) -> dict:
         }
     try:
         contents = fetch_sheet_csv(row.lead_sheet_url)
-        preview = preview_import(db, user.company_id, contents, None)
+        columns = saved_columns(row)
+        mapping = import_mapping(columns, read_rows(contents, max_rows=1)[0]) if columns else None
+        preview = preview_import(db, user.company_id, contents, None, mapping=mapping, max_rows=None)
         created = insert_new_leads(
             db,
             user=user,
-            team_id=team_id,
+            team_id=_team_in_company(db, user.company_id, row.lead_sheet_team_id) or team_id,
             preview=preview,
             default_source="Google Sheet",
         )

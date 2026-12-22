@@ -81,6 +81,9 @@ class CompanySettings(Base):
     lead_sheet_url = Column(String(500), nullable=True)
     lead_sheet_last_synced_at = Column(DateTime, nullable=True)
     lead_sheet_last_result = Column(String(255), nullable=True)
+    # JSON {sheet column: target}; empty means match the headers automatically.
+    lead_sheet_mapping = Column(Text, nullable=True)
+    lead_sheet_team_id = Column(Integer, nullable=True)
 
     # Relationships
     company = relationship("Company", backref="settings")

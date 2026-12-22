@@ -30,7 +30,14 @@ from app.utils.audit import log_activity
 from app.utils.helpers import normalize_email, normalize_phone
 from app.services.sales.lead_access import user_role
 from app.services.sales.lead_import import excel_to_csv, insert_new_leads, preview_import as preview_leads
-from app.services.sales.lead_sheet import save_sheet_url, serialize_sheet, sync_sheet
+from app.services.sales.custom_fields import list_defs
+from app.services.sales.lead_sheet import (
+    save_sheet_mapping,
+    save_sheet_url,
+    serialize_sheet,
+    sheet_columns,
+    sync_sheet,
+)
 from app.services.sales.client_import import new_clients_from_preview, preview_import as preview_clients
 from app.services.sales.deal_import import new_deals_from_preview, preview_import as preview_deals
 from app.services.sales.import_batch import last_batch, record_batch, serialize_batch, undo_last_batch
@@ -110,6 +117,20 @@ class LeadCsvText(BaseModel):
 
 class LeadSheetWrite(BaseModel):
     url: str = ""
+
+
+class LeadSheetMapping(BaseModel):
+    columns: dict[str, str] = Field(max_length=200)
+    team_id: Optional[int] = None
+
+
+def _sheet_payload(db: Session, current_user: User, row: Optional[CompanySettings]) -> dict:
+    teams = apply_company_scope(db.query(Team), Team, current_user).order_by(Team.name.asc()).all()
+    fields = list_defs(db, current_user.company_id, "lead", active_only=True)
+    return serialize_sheet(row) | {
+        "teams": [{"id": team.id, "name": team.name} for team in teams],
+        "lead_fields": [{"key": f.field_key, "name": f.name, "type": f.field_type} for f in fields],
+    }
 
 
 def _commit_response(preview: dict, created_count: int) -> dict:
@@ -526,7 +547,7 @@ def get_lead_sheet(
     if current_user.company_id is None:
         raise HTTPException(status_code=403, detail="User must be assigned to a company")
     row = db.query(CompanySettings).filter(CompanySettings.company_id == current_user.company_id).first()
-    return serialize_sheet(row)
+    return _sheet_payload(db, current_user, row)
 
 
 @router.put("/sheets")
@@ -543,7 +564,40 @@ def put_lead_sheet(
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     db.commit()
     db.refresh(row)
-    return serialize_sheet(row)
+    return _sheet_payload(db, current_user, row)
+
+
+@router.get("/sheets/columns")
+def get_lead_sheet_columns(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin_or_md),
+):
+    """The sheet's header row with two example values per column, for matching columns to lead fields."""
+    if current_user.company_id is None:
+        raise HTTPException(status_code=403, detail="User must be assigned to a company")
+    try:
+        return sheet_columns(db, current_user.company_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.put("/sheets/mapping")
+def put_lead_sheet_mapping(
+    body: LeadSheetMapping,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin_or_md),
+):
+    if current_user.company_id is None:
+        raise HTTPException(status_code=403, detail="User must be assigned to a company")
+    try:
+        row = save_sheet_mapping(db, current_user.company_id, body.columns, body.team_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    log_activity(db, user=current_user, action="updated", entity_type="settings",
+                 entity_id=current_user.company_id, entity_name="Google Sheet column matching")
+    db.commit()
+    db.refresh(row)
+    return _sheet_payload(db, current_user, row)
 
 
 @router.post("/sheets/sync")
