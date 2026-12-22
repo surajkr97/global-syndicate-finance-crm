@@ -48,10 +48,12 @@ import {
     Building2,
     Layers,
     PhoneCall,
+    ClipboardList,
 } from 'lucide-react';
 
 const ICON_MAP = {
     LayoutDashboard,
+    ClipboardList,
     CheckSquare,
     Users,
     BarChart3,
@@ -129,6 +131,7 @@ const ROLE_NAVIGATION = {
         { name: 'Deals', href: '/manager/deals', icon: 'Target' },
         { category: 'Insights' },
         { name: 'Reports', href: '/manager/reports', icon: 'PieChart' },
+        { name: 'EOD reports', href: '/manager/eod', icon: 'ClipboardList' },
         { category: 'SETTINGS' },
         {
             name: 'Settings',
@@ -146,6 +149,7 @@ const ROLE_NAVIGATION = {
         { name: 'Team Management', href: '/admin/teams', icon: 'GitBranch' },
         { name: 'Approvals', href: '/admin/approvals', icon: 'UserCheck' },
         { name: 'Calls', href: '/admin/calls', icon: 'PhoneCall' },
+        { name: 'EOD reports', href: '/admin/eod', icon: 'ClipboardList' },
         { name: 'Audit Logs', href: '/admin/audit', icon: 'FileText' },
         { category: 'SETTINGS' },
         {
@@ -164,6 +168,7 @@ const ROLE_NAVIGATION = {
         { category: 'Workspace' },
         { name: 'Dashboard', href: '/md/dashboard', icon: 'LayoutDashboard' },
         { name: 'Teams', href: '/md/teams', icon: 'Users' },
+        { name: 'EOD reports', href: '/md/eod', icon: 'ClipboardList' },
         { name: 'Employee Lookup', href: '/md/employee-lookup', icon: 'UserSearch' },
         { name: 'Appointments', href: '/md/appointments', icon: 'Calendar' },
         { name: 'Calls', href: '/md/calls', icon: 'PhoneCall' },
