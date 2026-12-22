@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Loader2, Send } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import api from '../../services/api';
@@ -93,12 +92,6 @@ export default function EmailPage() {
             {mailbox?.connected
               ? `${t('Sending from')} ${mailbox.email}`
               : t('Sending from the company email address.')}
-            {!mailbox?.connected && (
-              <>
-                {' '}
-                <Link href="/settings/email" className="underline">{t('Connect Gmail or Outlook')}</Link>
-              </>
-            )}
           </p>
           <label className="block">
             <span className="block text-[13px] font-medium text-secondary mb-1">{t('To')}</span>

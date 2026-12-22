@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Calendar, Loader2, Phone } from 'lucide-react';
 import api from '../../services/api';
 import { CallStatusBadge, CallDepartmentBadge } from '../calls/CallBadges';
+import { useT } from '../../contexts/LocaleContext';
 
 function toLocalInput(date = new Date()) {
   const pad = (n) => String(n).padStart(2, '0');
@@ -20,6 +20,7 @@ function localInputToIso(value) {
 
 export default function MeetingCallPanel({ parentType, parentId, onChanged, hideHistory }) {
   const parentKey = `${parentType}_id`;
+  const t = useT();
   const [meetings, setMeetings] = useState([]);
   const [calls, setCalls] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,6 +30,10 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
   const [subject, setSubject] = useState('');
   const [startsAt, setStartsAt] = useState(toLocalInput());
   const [location, setLocation] = useState('');
+  const [meetingType, setMeetingType] = useState('virtual');
+  const [link, setLink] = useState('');
+  const [completingId, setCompletingId] = useState(null);
+  const [upcoming, setUpcoming] = useState([]);
 
   const [direction, setDirection] = useState('outbound');
   const [duration, setDuration] = useState('');
@@ -36,8 +41,19 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
   const [callNotes, setCallNotes] = useState('');
   const [calendar, setCalendar] = useState(null);
 
+  const loadUpcoming = async () => {
+    if (!parentId) return;
+    try {
+      const res = await api.get('/meetings', { params: { [parentKey]: parentId, status: 'scheduled' } });
+      setUpcoming([...(res.data.items || [])].sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at))));
+    } catch {
+      setUpcoming([]);
+    }
+  };
+
   const load = async () => {
     if (!parentId) return;
+    loadUpcoming();
     if (hideHistory) {
       setLoading(false);
       setMeetings([]);
@@ -85,11 +101,14 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
       await api.post('/meetings', {
         subject,
         starts_at: startsIso,
-        location: location || null,
+        meeting_type: meetingType,
+        conference_url: meetingType === 'virtual' ? link.trim() || null : null,
+        location: meetingType === 'physical' ? location.trim() || null : null,
         [parentKey]: Number(parentId),
       });
       setSubject('');
       setLocation('');
+      setLink('');
       setStartsAt(toLocalInput());
       await refresh();
     } catch (err) {
@@ -97,6 +116,20 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
       setError(typeof detail === 'string' ? detail : 'Could not schedule meeting');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const completeMeeting = async (meetingId) => {
+    setCompletingId(meetingId);
+    setError(null);
+    try {
+      await api.patch(`/meetings/${meetingId}`, { status: 'completed' });
+      await refresh();
+    } catch (err) {
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : t('Could not update appointment.'));
+    } finally {
+      setCompletingId(null);
     }
   };
 
@@ -133,6 +166,39 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
   return (
     <div className="panel px-5 py-4 space-y-5">
       <h2 className="text-[16px] font-semibold text-primary">Meetings & calls</h2>
+
+      {upcoming.length > 0 && (
+        <div className="space-y-2">
+          <p className="text-[14px] font-medium text-primary">{t('Upcoming meetings')}</p>
+          <ul className="space-y-2">
+            {upcoming.map((m) => (
+              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-md border border-border-subtle px-3 py-2 text-[14px]">
+                <span className="min-w-0 flex-1">
+                  <span className="font-medium text-primary">{m.subject}</span>
+                  <span className="block text-[13px] text-muted">
+                    {new Date(m.starts_at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}
+                    {m.meeting_type ? ` · ${t(m.meeting_type === 'virtual' ? 'Virtual' : 'Physical')}` : ''}
+                    {m.meeting_type === 'physical' && m.location ? ` · ${m.location}` : ''}
+                  </span>
+                </span>
+                {m.conference_url && (
+                  <a href={m.conference_url} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                    {t('Join')}
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={() => completeMeeting(m.id)}
+                  disabled={completingId === m.id}
+                  className="btn btn-secondary disabled:opacity-50"
+                >
+                  {t('Mark completed')}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {!hideHistory && loading && (
         <p className="text-[13px] text-muted flex items-center gap-2">
@@ -199,13 +265,6 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
 
       <form onSubmit={handleMeeting} className="space-y-2 pt-3 border-t border-border-subtle">
         <p className="text-[14px] font-medium text-primary">Schedule meeting</p>
-        {calendar && !calendar.connected && (
-          <p className="text-[13px] text-muted">
-            Saves in CRM only.{' '}
-            <Link href="/settings/calendar" className="underline">Connect Google or Outlook</Link>
-            {' '}to push site visits to your calendar.
-          </p>
-        )}
         {calendar?.connected && (
           <p className="text-[13px] text-muted">Also creating an event on {calendar.email}</p>
         )}
@@ -231,17 +290,47 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
             className={inputClass}
           />
         </label>
-        <label className="block">
-          <span className="sr-only">Location or meeting URL</span>
-          <input
-            type="text"
-            maxLength={255}
-            value={location}
-            onChange={(e) => setLocation(e.target.value)}
-            placeholder="Location or URL"
-            className={inputClass}
-          />
-        </label>
+        <fieldset className="flex gap-4">
+          <legend className="sr-only">{t('Meeting type')}</legend>
+          {['virtual', 'physical'].map((kind) => (
+            <label key={kind} className="inline-flex items-center gap-1.5 text-[14px] text-primary">
+              <input
+                type="radio"
+                name={`meeting-type-${parentType}-${parentId}`}
+                value={kind}
+                checked={meetingType === kind}
+                onChange={() => setMeetingType(kind)}
+                className="accent-[var(--color-accent)]"
+              />
+              {t(kind === 'virtual' ? 'Virtual' : 'Physical')}
+            </label>
+          ))}
+        </fieldset>
+        {meetingType === 'virtual' ? (
+          <label className="block">
+            <span className="sr-only">{t('Meeting link')}</span>
+            <input
+              type="url"
+              maxLength={500}
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              placeholder={t('Paste the Google Meet, Zoom or Teams link')}
+              className={inputClass}
+            />
+          </label>
+        ) : (
+          <label className="block">
+            <span className="sr-only">{t('Location')}</span>
+            <input
+              type="text"
+              maxLength={255}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder={t('Office or client address')}
+              className={inputClass}
+            />
+          </label>
+        )}
         <button
           type="submit"
           disabled={saving || !parentId}
@@ -268,10 +357,11 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
             </li>
           ))}
           {meetings.map((m) => (
-            <li key={`meeting-${m.id}`} className="text-[13px] text-secondary">
+            <li key={`meeting-${m.id}`} className="text-[13px] text-secondary flex flex-wrap items-center gap-1.5">
               <span className="font-medium">{m.subject}</span>
-              {` · ${m.status}`}
-              {m.calendar_synced ? ' · on calendar' : ''}
+              {m.meeting_type && <span className="badge badge-neutral">{t(m.meeting_type === 'virtual' ? 'Virtual' : 'Physical')}</span>}
+              <span>{t({ scheduled: 'Scheduled', completed: 'Completed', cancelled: 'Cancelled' }[m.status] || m.status)}</span>
+              {m.calendar_synced ? <span>· {t('on calendar')}</span> : null}
             </li>
           ))}
         </ul>

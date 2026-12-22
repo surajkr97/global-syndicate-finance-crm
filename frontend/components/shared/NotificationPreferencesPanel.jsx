@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import api from '@/services/api';
 import { useT } from '@/contexts/LocaleContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 const CATEGORY_META = {
   general: { label: 'General', description: 'Account and system notices. Always on.' },
@@ -38,6 +39,8 @@ function Switch({ checked, disabled, onChange, label }) {
 
 export default function NotificationPreferencesPanel() {
   const t = useT();
+  const { user } = useAuth();
+  const hidden = new Set(user?.role === 'purchase' ? ['inventory'] : ['inventory', 'finance']);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -92,7 +95,7 @@ export default function NotificationPreferencesPanel() {
     <div className="space-y-2">
       {error && <p role="alert" className="text-[13px] text-error">{t(error)}</p>}
       <ul className="panel divide-y divide-border-subtle">
-        {prefs.available_categories.filter((category) => category !== 'inventory').map((category) => {
+        {prefs.available_categories.filter((category) => !hidden.has(category)).map((category) => {
           const meta = CATEGORY_META[category] || { label: category, description: '' };
           const label = t(meta.label);
           return (

@@ -54,7 +54,7 @@ async function loginSales(page) {
 }
 
 test.describe('Charts (Recharts)', () => {
-  test('MD dashboard renders chart SVGs', async ({ page }) => {
+  test('MD dashboard renders the loan-file panels', async ({ page }) => {
     await loginMd(page);
     const dashResp = page.waitForResponse(
       (r) => r.url().includes('/api/md/dashboard') && r.request().method() === 'GET'
@@ -63,8 +63,9 @@ test.describe('Charts (Recharts)', () => {
     const resp = await dashResp;
     expect(resp.status(), `MD dashboard API status ${resp.status()}`).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: 'Director', exact: true })).toBeVisible({ timeout: 60000 });
-    await expect(page.locator('.recharts-surface').first()).toBeVisible({ timeout: 60000 });
-    expect(await page.locator('.recharts-surface').count()).toBeGreaterThanOrEqual(1);
+    for (const panel of ['Files by stage', 'Leads', 'How the team is moving']) {
+      await expect(page.getByRole('heading', { name: panel, exact: true })).toBeVisible({ timeout: 60000 });
+    }
   });
 
   test('MD sales page renders chart SVGs', async ({ page }) => {
@@ -92,7 +93,7 @@ test.describe('Charts (Recharts)', () => {
     const resp = await dashResp;
     expect(resp.status(), `Sales dashboard API status ${resp.status()}`).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: 'Reports', exact: true })).toBeVisible({ timeout: 60000 });
-    for (const panel of ['Pipeline', 'Sources']) {
+    for (const panel of ['Leads by status', 'Sources']) {
       await expect(page.getByRole('heading', { level: 3, name: panel, exact: true })).toBeVisible();
     }
     await expect(page.getByText(/unable to load|please retry/i)).toHaveCount(0);

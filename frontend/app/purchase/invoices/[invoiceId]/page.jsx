@@ -299,30 +299,6 @@ export default function InvoiceDetailPage() {
                         </div>
                     )}
 
-                    {/* Linked Sale */}
-                    {invoice.linkedSale && (
-                        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
-                            <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Linked Sale</h3>
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-2">
-                                    <Receipt size={16} className="text-success" />
-                                    <Link
-                                        href={`/purchase/sales/3`}
-                                        className="text-[13px] text-success  hover:underline"
-                                    >
-                                        {invoice.linkedSale.saleId}
-                                    </Link>
-                                </div>
-                                <div className="text-[13px] text-slate-600 dark:text-slate-400">
-                                    Amount: {invoice.linkedSale.amount}
-                                </div>
-                                <div className="text-[12px] text-slate-500">
-                                    Rep: {invoice.linkedSale.rep}
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
                     {/* Client Info */}
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-5">
                         <h3 className="text-[16px] font-semibold text-slate-900 dark:text-white mb-4">Client Information</h3>

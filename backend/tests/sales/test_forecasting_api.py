@@ -56,7 +56,7 @@ def test_upsert_quota_and_report_closed_and_weighted(client, db):
     schedule_next_activity(client, neg["id"])
     client.patch(
         f"/api/deals/{neg['id']}/stage",
-        json={"stage_id": stages["Negotiation"].id},
+        json={"stage_id": stages["Loan Authorisation Letter (LAL)"].id},
     )
 
     report = client.get("/api/forecasting/report", params={"year": 2026, "month": 8})

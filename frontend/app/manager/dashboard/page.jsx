@@ -1,9 +1,5 @@
 'use client';
 
-/**
- * MANAGER DASHBOARD — team overview (same console chrome as Admin)
- */
-
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -13,20 +9,13 @@ import { Plus, CheckCircle, ChevronRight } from 'lucide-react';
 import { useT } from '../../../contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
-import { inr } from '../../../components/dashboard/format';
 import MissedCallsTile from '../../../components/calls/MissedCallsTile';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
 
 export default function ManagerDashboard() {
     const t = useT();
-    const [metrics, setMetrics] = useState({
-        totalLeads: 0,
-        closedLeads: 0,
-        conversionRate: 0,
-        totalRevenue: 0,
-        paidRevenue: 0,
-        outstandingRevenue: 0,
-    });
+    const [teamLeads, setTeamLeads] = useState(0);
+    const [files, setFiles] = useState(null);
     const [priorityTasks, setPriorityTasks] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -39,27 +28,13 @@ export default function ManagerDashboard() {
     const fetchDashboardData = async () => {
         try {
             setError(null);
-            const [response, invoicesRes] = await Promise.all([
+            const [response, summary] = await Promise.all([
                 api.get('/manager/dashboard'),
-                api.get('/invoices').catch(() => ({ data: [] })),
+                api.get('/deals/summary'),
             ]);
-            const data = response.data;
-            const invoices = invoicesRes.data?.items ?? invoicesRes.data ?? [];
-
-            const totalRev = invoices.reduce((s, i) => s + (i.total || 0), 0);
-            const paidRev = invoices
-                .filter((i) => i.status === 'Paid')
-                .reduce((s, i) => s + (i.total || 0), 0);
-
-            setMetrics({
-                totalLeads: data.metrics.total_team_leads,
-                closedLeads: data.metrics.closed_deals,
-                conversionRate: data.metrics.team_conversion_rate,
-                totalRevenue: totalRev,
-                paidRevenue: paidRev,
-                outstandingRevenue: totalRev - paidRev,
-            });
-            setPriorityTasks(data.priority_tasks || []);
+            setTeamLeads(response.data.metrics.total_team_leads);
+            setFiles(summary.data);
+            setPriorityTasks(response.data.priority_tasks || []);
         } catch (err) {
             console.error('Dashboard fetch failed:', err);
             setError('Unable to load manager dashboard. Please try again.');
@@ -90,18 +65,11 @@ export default function ManagerDashboard() {
     }
 
     const stats = [
-        {
-            key: 'revenue',
-            label: t('Team revenue'),
-            value: inr(metrics.totalRevenue),
-            hint: metrics.totalRevenue > 0
-                ? `${inr(metrics.paidRevenue)} ${t('paid')}, ${inr(metrics.outstandingRevenue)} ${t('still to collect')}`
-                : t('No invoices yet'),
-            href: '/manager/invoices',
-        },
-        { key: 'leads', label: t('Team leads'), value: String(metrics.totalLeads), href: '/manager/leads' },
-        { key: 'closed', label: t('Closed deals'), value: String(metrics.closedLeads), href: '/manager/deals' },
-        { key: 'win', label: t('Conversion rate'), value: `${metrics.conversionRate}%`, hint: t('Won out of all leads'), href: '/manager/reports' },
+        { key: 'open', label: t('Team open files'), hint: t('Loan files in progress across the team'), value: files?.open_files ?? 0, href: '/manager/deals' },
+        { key: 'leads', label: t('Team leads'), value: teamLeads, href: '/manager/leads' },
+        { key: 'won', label: t('Files won'), value: files?.files_won ?? 0 },
+        { key: 'lost', label: t('Files lost'), value: files?.files_lost ?? 0 },
+        { key: 'stuck', label: t('Stuck files'), hint: t('No activity for 7 days'), value: files?.stuck_files ?? 0, tone: files?.stuck_files ? 'error' : undefined, href: '/manager/deals' },
     ];
 
     const overdueCount = priorityTasks.filter((task) => task.statusReason === 'OVERDUE').length;
@@ -110,17 +78,17 @@ export default function ManagerDashboard() {
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             <div className="page-header">
                 <div>
-                    <h1 className="page-title">Team</h1>
+                    <h1 className="page-title">{t('Team')}</h1>
                     <p className="page-subtitle">{t('Your team at a glance')}</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <Link href="/manager/leads" className="btn btn-secondary">
-                        Team leads
+                        {t('Team leads')}
                     </Link>
                     {canAddLead && (
                         <Link href="/manager/leads?action=new" className="btn btn-primary">
                             <Plus size={14} strokeWidth={2.25} />
-                            Add lead
+                            {t('Add lead')}
                         </Link>
                     )}
                 </div>

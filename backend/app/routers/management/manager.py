@@ -12,13 +12,15 @@ from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.task import Task
 from app.models.sales.client import Client
+from app.models.sales.deal import Deal
+from app.models.sales.pipeline import PipelineStage
 from app.models.finance.invoice import Invoice
 from app.schemas.admin import MessageResponse
 from app.services.sales.lead_ownership import ensure_assignable, move_lead_to_owner
 from app.utils.notify import notify_role_users, send_notification
 from app.models.hr.transfer_request import TeamTransferRequest
 from app.schemas.management import TransferRequestCreate, TransferRequestResponse
-from app.models.core.enums import InvoiceStatus, LeadStatus, WORKING_LEAD_STATUSES
+from app.models.core.enums import DealStageType, InvoiceStatus, LeadStatus, WORKING_LEAD_STATUSES
 from app.models.core.team import Team
 from app.models.core.team_membership import TeamMembership
 from app.models.sales.audit import AuditLog
@@ -737,6 +739,11 @@ def get_manager_team(
     
     order_counts = db.query(Invoice.created_by_id, func.count(Invoice.id)).filter(Invoice.created_by_id.in_(team_member_ids)).group_by(Invoice.created_by_id).all()
     order_map = {row[0]: row[1] for row in order_counts}
+
+    file_counts = apply_company_scope(db.query(Deal.assigned_to_id, func.count(Deal.id)), Deal, current_user).filter(
+        Deal.assigned_to_id.in_(team_member_ids), Deal.closed_at.is_(None)
+    ).group_by(Deal.assigned_to_id).all()
+    file_map = {row[0]: row[1] for row in file_counts}
     
     result = []
     for member in team_members:
@@ -748,6 +755,7 @@ def get_manager_team(
             "status": member.status,
             "lead_count": lead_map.get(member.id, 0),
             "order_count": order_map.get(member.id, 0),
+            "open_file_count": file_map.get(member.id, 0),
             "last_active": member.last_active_at.isoformat() if member.last_active_at else None
         })
         
@@ -802,6 +810,16 @@ def get_team_member_performance(
     )
     tasks_completed = task_q.filter(Task.status == "Completed").count()
     tasks_pending = task_q.filter(Task.status == "Pending").count()
+
+    member_files = apply_company_scope(db.query(Deal), Deal, current_user).filter(
+        Deal.assigned_to_id == user_id, Deal.team_id == active_team_id
+    )
+    files_by_type = dict(
+        member_files.join(PipelineStage, PipelineStage.id == Deal.stage_id)
+        .with_entities(PipelineStage.stage_type, func.count(Deal.id))
+        .group_by(PipelineStage.stage_type)
+        .all()
+    )
     
     return {
         "member": {
@@ -826,6 +844,11 @@ def get_team_member_performance(
             "tasks": {
                 "completed": tasks_completed,
                 "pending": tasks_pending
+            },
+            "files": {
+                "open": member_files.filter(Deal.closed_at.is_(None)).count(),
+                "won": files_by_type.get(DealStageType.WON, 0),
+                "lost": files_by_type.get(DealStageType.LOST, 0),
             }
         }
     }

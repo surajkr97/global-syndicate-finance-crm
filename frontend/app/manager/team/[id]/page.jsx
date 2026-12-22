@@ -7,7 +7,6 @@ import api from '../../../../services/api';
 import { useT } from '../../../../contexts/LocaleContext';
 import StatementStrip from '../../../../components/dashboard/StatementStrip';
 import { PageMessage, LoadingBlock } from '../../../../components/insights/PageHead';
-import { inr } from '../../../../components/dashboard/format';
 
 function Lines({ items }) {
     return (
@@ -66,7 +65,8 @@ export default function TeamMemberDetailPage() {
     }
 
     const { member, metrics } = data;
-    const paidShare = metrics.orders.total_value ? Math.round((metrics.orders.paid_value / metrics.orders.total_value) * 100) : 0;
+    const files = metrics.files || { open: 0, won: 0, lost: 0 };
+    const leadShare = (n) => (metrics.leads.total ? (n / metrics.leads.total) * 100 : 0);
     const joined = member.created_at ? new Date(member.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
 
     return (
@@ -83,10 +83,10 @@ export default function TeamMemberDetailPage() {
                 <StatementStrip
                     title={t('Summary')}
                     items={[
-                        { key: 'rev', label: t('Revenue brought in'), hint: `${paidShare}% ${t('already paid')}`, value: inr(metrics.orders.total_value) },
-                        { key: 'conv', label: t('Share of leads won'), value: `${metrics.leads.conversion_rate}%` },
-                        { key: 'orders', label: t('Orders'), value: metrics.orders.total_count },
+                        { key: 'open', label: t('Open files'), value: files.open },
                         { key: 'leads', label: t('Leads'), value: metrics.leads.total },
+                        { key: 'won', label: t('Files won'), value: files.won },
+                        { key: 'lost', label: t('Files lost'), value: files.lost },
                     ]}
                 />
 
@@ -95,8 +95,8 @@ export default function TeamMemberDetailPage() {
                         <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Leads')}</h2></div>
                         <div className="px-5 pt-4">
                             <div className="flex h-2 overflow-hidden rounded-full bg-surface-elevated" role="img" aria-label={t('Leads won and lost')}>
-                                <div className="h-full bg-success" style={{ width: `${metrics.leads.conversion_rate || 0}%` }} />
-                                <div className="h-full bg-border-strong" style={{ width: `${(metrics.leads.lost / metrics.leads.total * 100) || 0}%` }} />
+                                <div className="h-full bg-success" style={{ width: `${leadShare(metrics.leads.converted)}%` }} />
+                                <div className="h-full bg-border-strong" style={{ width: `${leadShare(metrics.leads.lost)}%` }} />
                             </div>
                         </div>
                         <Lines items={[
@@ -107,16 +107,11 @@ export default function TeamMemberDetailPage() {
                     </section>
 
                     <section className="panel">
-                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Money')}</h2></div>
-                        <div className="px-5 pt-4">
-                            <div className="h-2 overflow-hidden rounded-full bg-surface-elevated" role="img" aria-label={t('Share of revenue already paid')}>
-                                <div className="h-full bg-success" style={{ width: `${paidShare}%` }} />
-                            </div>
-                        </div>
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Loan files')}</h2></div>
                         <Lines items={[
-                            [t('Total ordered'), inr(metrics.orders.total_value), true],
-                            [t('Paid so far'), inr(metrics.orders.paid_value)],
-                            [t('Still to be paid'), inr(Math.max(0, metrics.orders.total_value - metrics.orders.paid_value))],
+                            [t('Open'), files.open, true],
+                            [t('Won'), files.won],
+                            [t('Lost'), files.lost],
                         ]} />
                     </section>
 
@@ -129,7 +124,7 @@ export default function TeamMemberDetailPage() {
                     </section>
                 </div>
 
-                <p className="text-[13px] text-muted">{t('Figures come from verified invoices and leads that became clients.')}</p>
+                <p className="text-[13px] text-muted">{t('Figures come from this person’s leads and loan files in this team.')}</p>
             </div>
         </div>
     );

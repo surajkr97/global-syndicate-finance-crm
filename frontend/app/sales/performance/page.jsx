@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import api from '../../../services/api';
 import PerformanceView from '../../../components/shared/PerformanceView';
-import { inr } from '../../../components/dashboard/format';
 import { useT } from '../../../contexts/LocaleContext';
 import PageHead, { LoadingBlock } from '../../../components/insights/PageHead';
 
@@ -16,8 +15,9 @@ export default function PerformancePage() {
         const fetchPerformance = async () => {
             try {
                 setLoading(true);
-                const res = await api.get('/leads/dashboard');
+                const [res, summary] = await Promise.all([api.get('/leads/dashboard'), api.get('/deals/summary')]);
                 const apiData = res.data;
+                const files = summary.data;
 
                 const performanceSnapshot = {
                     header: {
@@ -25,9 +25,11 @@ export default function PerformancePage() {
                         subtitle: 'How your work is going'
                     },
                     leadsMetrics: [
-                        { label: 'All leads', value: apiData.metrics.total_leads, icon: 'Users', color: 'blue' },
-                        { label: 'Share of leads won', value: `${apiData.metrics.conversion_rate}%`, icon: 'Target', color: 'emerald' },
-                        { label: 'Revenue brought in', value: inr(apiData.metrics.my_revenue), icon: 'TrendingUp', color: 'blue' }
+                        { label: 'All leads', value: apiData.metrics.total_leads },
+                        { label: 'Leads converted', value: apiData.metrics.closed_leads },
+                        { label: 'Open files', value: files.open_files },
+                        { label: 'Files won', value: files.files_won },
+                        { label: 'Files lost', value: files.files_lost }
                     ],
                     taskStatus: {
                         title: 'Tasks',
@@ -41,8 +43,7 @@ export default function PerformancePage() {
                             title: 'This week',
                             items: [
                                 { label: 'New leads', value: apiData.activity.new_leads_this_week },
-                                { label: 'Tasks done', value: apiData.activity.tasks_done_this_week },
-                                { label: 'Orders made', value: apiData.metrics.my_orders }
+                                { label: 'Tasks done', value: apiData.activity.tasks_done_this_week }
                             ]
                         },
                         section2: {

@@ -11,7 +11,7 @@ import { useChartColors, GRID_PROPS, AXIS_PROPS, SheetTooltip } from '../charts/
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const TRENDS = [
-    { id: 'sales', label: 'Sales' },
+    { id: 'sales', label: 'New leads' },
     { id: 'conversion', label: 'Leads won' },
     { id: 'activity', label: 'Activity' },
 ];
@@ -31,7 +31,6 @@ export default function EmployeeProfile({ data, actions = null }) {
     const trends = data.trends || {};
     const leads = perf.leads || 0;
     const converted = perf.converted || 0;
-    const rate = leads > 0 ? Math.round((converted / leads) * 100) : 0;
     const teamAvgLeads = teamPerf.avg_leads_per_member || 0;
     const role = String(emp.role || '').toLowerCase();
     const active = (emp.status || 'active') === 'active';
@@ -39,7 +38,6 @@ export default function EmployeeProfile({ data, actions = null }) {
     const bench = [
         { label: t('Leads handled'), me: leads, team: teamPerf.avg_leads_per_member || 0 },
         { label: t('Leads won'), me: converted, team: teamPerf.avg_converted_per_member || 0 },
-        { label: t('Share of leads won'), me: rate, team: teamPerf.avg_conversion_rate || 0, suffix: '%' },
     ];
 
     return (
@@ -72,7 +70,6 @@ export default function EmployeeProfile({ data, actions = null }) {
                 items={[
                     { key: 'leads', label: t('Leads handled'), value: leads },
                     { key: 'won', label: t('Leads won'), value: converted },
-                    { key: 'rate', label: t('Share of leads won'), value: `${rate}%` },
                     { key: 'team', label: t('Average for the team'), hint: t('Leads per person'), value: teamAvgLeads },
                 ]}
             />
@@ -109,8 +106,8 @@ export default function EmployeeProfile({ data, actions = null }) {
                             {bench.map((b) => (
                                 <tr key={b.label} className="h-[52px]">
                                     <td className="pl-5 pr-3 text-secondary">{b.label}</td>
-                                    <td className={`px-3 text-right font-medium tabular-nums ${b.me >= b.team ? 'text-success' : 'text-error'}`}>{b.me}{b.suffix || ''}</td>
-                                    <td className="pl-3 pr-5 text-right text-secondary tabular-nums">{Math.round(b.team * 10) / 10}{b.suffix || ''}</td>
+                                    <td className={`px-3 text-right font-medium tabular-nums ${b.me >= b.team ? 'text-success' : 'text-error'}`}>{b.me}</td>
+                                    <td className="pl-3 pr-5 text-right text-secondary tabular-nums">{Math.round(b.team * 10) / 10}</td>
                                 </tr>
                             ))}
                         </tbody>

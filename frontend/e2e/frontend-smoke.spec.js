@@ -51,9 +51,10 @@ test.describe('Frontend smoke (seeded E2E users)', () => {
     await expect(page.getByText(/^\d+ clients?$|no clients yet/i).first()).toBeVisible({ timeout: 15000 });
   });
 
-  test('md: revenue page loads', async ({ page }) => {
+  test('md: deals board loads', async ({ page }) => {
     await login(page, USERS.md);
-    await page.goto('/md/revenue');
+    await page.goto('/md/deals');
+    await expect(page.getByRole('heading', { level: 1, name: 'Deals', exact: true })).toBeVisible({ timeout: 15000 });
     await expect(page.getByText(/unable to load|please retry/i)).toHaveCount(0);
     await expect(page.locator('body')).not.toContainText('ReferenceError', { timeout: 15000 });
   });

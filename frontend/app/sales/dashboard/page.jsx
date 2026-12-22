@@ -1,16 +1,5 @@
 'use client';
 
-/**
- * DASHBOARD - Sales Executive Execution View
- * 
- * Purpose: Immediate action focus. No analytics. 
- * Pattern: Backend-driven data rendering.
- * 
- * Sections:
- * 1. Metrics (Total, Closed, Conversion)
- * 2. Priority Tasks (Overdue/Today)
- */
-
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { format, parseISO } from 'date-fns';
@@ -19,7 +8,6 @@ import { Plus, CheckCircle, ChevronRight } from 'lucide-react';
 import { useT } from '../../../contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
-import { inr } from '../../../components/dashboard/format';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
 
 function formatDue(value) {
@@ -33,14 +21,8 @@ function formatDue(value) {
 
 export default function Dashboard() {
   const t = useT();
-  const [metrics, setMetrics] = useState({
-    totalLeads: 0,
-    closedLeads: 0,
-    conversionRate: 0,
-    totalRevenue: 0,
-    paidRevenue: 0,
-    outstandingRevenue: 0,
-  });
+  const [totalLeads, setTotalLeads] = useState(0);
+  const [files, setFiles] = useState(null);
   const [priorityTasks, setPriorityTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -53,19 +35,10 @@ export default function Dashboard() {
     try {
       setLoading(true);
       setError(null);
-      const res = await api.get('/leads/dashboard');
-      const data = res.data;
-
-      setMetrics({
-        totalLeads: data.metrics.total_leads,
-        closedLeads: data.metrics.closed_leads,
-        conversionRate: data.metrics.conversion_rate,
-        totalRevenue: data.metrics.total_revenue,
-        paidRevenue: data.metrics.paid_revenue,
-        outstandingRevenue: data.metrics.outstanding_revenue
-      });
-
-      setPriorityTasks(data.priority_tasks);
+      const [res, summary] = await Promise.all([api.get('/leads/dashboard'), api.get('/deals/summary')]);
+      setTotalLeads(res.data.metrics.total_leads);
+      setFiles(summary.data);
+      setPriorityTasks(res.data.priority_tasks);
     } catch (error) {
       console.error('Dashboard fetch failed:', error);
       setError('Unable to load sales dashboard. Please try again.');
@@ -108,12 +81,12 @@ export default function Dashboard() {
         ].filter(Boolean).join(', ');
 
     const figures = [
-        { key: 'revenue', label: t('Revenue invoiced'), value: inr(metrics.totalRevenue) },
-        { key: 'paid', label: t('Paid'), value: inr(metrics.paidRevenue) },
-        { key: 'outstanding', label: t('Still to collect'), value: inr(metrics.outstandingRevenue) },
-        { key: 'leads', label: t('Total leads'), value: metrics.totalLeads, href: '/sales/leads' },
-        { key: 'closed', label: t('Closed'), value: metrics.closedLeads, href: '/sales/deals' },
-        { key: 'win', label: t('Conversion rate'), value: `${metrics.conversionRate}%`, hint: t('Won out of all leads') },
+        { key: 'open', label: t('My open files'), value: files?.open_files ?? 0, href: '/sales/deals' },
+        { key: 'leads', label: t('Total leads'), value: totalLeads, href: '/sales/leads' },
+        { key: 'won', label: t('Files won'), value: files?.files_won ?? 0 },
+        { key: 'lost', label: t('Files lost'), value: files?.files_lost ?? 0 },
+        { key: 'stuck', label: t('Stuck files'), hint: t('No activity for 7 days'), value: files?.stuck_files ?? 0, tone: files?.stuck_files ? 'error' : undefined, href: '/sales/deals' },
+        { key: 'meetings', label: t('Meetings today'), value: files?.meetings_today ?? 0, href: '/sales/appointments' },
     ];
 
     return (

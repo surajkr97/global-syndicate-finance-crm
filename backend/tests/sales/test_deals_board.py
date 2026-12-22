@@ -26,7 +26,7 @@ def test_stage_move_sets_and_clears_closed_at(client, db):
     _setup(client, db)
     deal = client.post("/api/deals", json={"title": "D", "amount": "100"}).json()
     won = db.query(PipelineStage).filter(PipelineStage.stage_type == DealStageType.WON).first()
-    qual = db.query(PipelineStage).filter(PipelineStage.name == "Qualification").first()
+    qual = db.query(PipelineStage).filter(PipelineStage.name == "Documents Received").first()
 
     schedule_next_activity(client, deal["id"])
     moved = client.patch(f"/api/deals/{deal['id']}/stage", json={"stage_id": won.id})
@@ -51,13 +51,13 @@ def test_stage_move_rejects_foreign_stage(client, db):
 
 def test_board_weighted_forecast_arithmetic(client, db):
     _setup(client, db)
-    # Two open deals: 100 @ Qualification(10%) -> 10 ; 200 @ Negotiation(70%) -> 140 ; forecast 150
-    client.post("/api/deals", json={"title": "A", "amount": "100"})  # Qualification default
+    # Two open deals: 100 @ Documents Received(10%) -> 10 ; 200 @ LAL(70%) -> 140 ; forecast 150
+    client.post("/api/deals", json={"title": "A", "amount": "100"})  # Documents Received default
     # Pipeline is lazily seeded on first deal creation; look up stages only now.
     stages = {s.name: s for s in db.query(PipelineStage).all()}
     b = client.post("/api/deals", json={"title": "B", "amount": "200"}).json()
     schedule_next_activity(client, b["id"])
-    client.patch(f"/api/deals/{b['id']}/stage", json={"stage_id": stages['Negotiation'].id})
+    client.patch(f"/api/deals/{b['id']}/stage", json={"stage_id": stages['Loan Authorisation Letter (LAL)'].id})
     # One won deal: 500 -> won_value 500, not in open forecast
     c = client.post("/api/deals", json={"title": "C", "amount": "500"}).json()
     schedule_next_activity(client, c["id"])
@@ -67,4 +67,4 @@ def test_board_weighted_forecast_arithmetic(client, db):
     assert board["open_forecast"] == "150.00"
     assert board["won_value"] == "500.00"
     names = [s["name"] for s in board["stages"]]
-    assert names == ["Qualification", "Proposal", "Negotiation", "Won", "Lost"]
+    assert names == ["Documents Received", "File Submitted", "Due Diligence", "Meeting", "MOU Signing", "E-Verification", "Loan Authorisation Letter (LAL)", "Legal Visit", "Sanction Letter", "Legal Formalities", "Won", "Lost"]

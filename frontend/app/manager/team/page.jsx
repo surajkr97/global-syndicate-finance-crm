@@ -126,7 +126,7 @@ export default function TeamListPage() {
         return <div className="min-h-[calc(100vh-56px)] bg-page">{head}<LoadingBlock /></div>;
     }
 
-    const topPerformer = team.length > 0 ? team.reduce((prev, current) => (prev.order_count > current.order_count) ? prev : current).full_name : '—';
+    const openFiles = team.reduce((sum, m) => sum + (m.open_file_count || 0), 0);
 
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
@@ -153,8 +153,8 @@ export default function TeamListPage() {
                         <StatementStrip
                             items={[
                                 { key: 'n', label: t('People in the team'), value: team.length },
-                                { key: 'top', label: t('Most orders'), value: topPerformer },
                                 { key: 'leads', label: t('Leads in the team'), value: team.reduce((sum, m) => sum + m.lead_count, 0) },
+                                { key: 'files', label: t('Open files'), value: openFiles },
                             ]}
                         />
 
@@ -165,7 +165,7 @@ export default function TeamListPage() {
                                         <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
                                             <th className="h-10 pl-5 pr-3 font-normal">{t('Name')}</th>
                                             <th className="px-3 text-right font-normal">{t('Leads')}</th>
-                                            <th className="px-3 text-right font-normal">{t('Orders')}</th>
+                                            <th className="px-3 text-right font-normal">{t('Open files')}</th>
                                             <th className="px-3 font-normal">{t('Status')}</th>
                                             <th className="px-3 font-normal"><span className="sr-only">{t('Actions')}</span></th>
                                             <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
@@ -181,7 +181,7 @@ export default function TeamListPage() {
                                                     <div className="text-[13px] text-muted">{member.email}</div>
                                                 </td>
                                                 <td className="px-3 text-right text-secondary tabular-nums">{member.lead_count}</td>
-                                                <td className="px-3 text-right text-secondary tabular-nums">{member.order_count}</td>
+                                                <td className="px-3 text-right text-secondary tabular-nums">{member.open_file_count ?? 0}</td>
                                                 <td className="px-3"><span className={`badge ${member.status === 'active' ? 'badge-success' : 'badge-neutral'}`}>{member.status === 'active' ? t('Working') : t('Not working')}</span></td>
                                                 <td className="px-3 text-right">
                                                     <button type="button" onClick={(e) => handleTransferClick(e, member)} className="btn btn-secondary h-8">{t('Move to another team')}</button>

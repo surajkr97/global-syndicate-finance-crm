@@ -85,7 +85,8 @@ const ICON_MAP = {
     PhoneCall,
 };
 
-const HIDDEN_LEDGERS = new Set(['stock_register']);
+// GSF keeps one ledger, for Purchase only: Payments Received fills itself when an invoice is marked paid.
+const SHOWN_LEDGERS = { purchase: new Set(['payments_received']) };
 
 const ROLE_NAVIGATION = {
     sales: [
@@ -100,15 +101,9 @@ const ROLE_NAVIGATION = {
         { name: 'Leads', href: '/sales/leads', icon: 'Users' },
         { name: 'Unassigned Pool', href: '/sales/leads/unassigned', icon: 'Users' },
         { name: 'Clients', href: '/sales/clients', icon: 'Briefcase' },
-        { name: 'Accounts', href: '/sales/accounts', icon: 'Building2' },
         { name: 'Deals', href: '/sales/deals', icon: 'Target' },
-        { name: 'Quotations', href: '/sales/quotes', icon: 'FileText' },
-        { category: 'Catalog' },
-        { name: 'My Orders', href: '/sales/orders', icon: 'Receipt' },
-        { name: 'Services', href: '/sales/products', icon: 'ShoppingBag' },
         { category: 'Insights' },
         { name: 'Performance', href: '/sales/performance', icon: 'BarChart' },
-        { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
             name: 'Settings',
@@ -117,8 +112,6 @@ const ROLE_NAVIGATION = {
             children: [
                 { name: 'My settings', href: '/sales/settings' },
                 { name: 'Telephony', href: '/settings/telephony' },
-                { name: 'Email', href: '/settings/email' },
-                { name: 'Calendar', href: '/settings/calendar' },
             ],
         },
     ],
@@ -127,20 +120,15 @@ const ROLE_NAVIGATION = {
         { name: 'Dashboard', href: '/manager/dashboard', icon: 'LayoutDashboard' },
         { name: 'Team', href: '/manager/team', icon: 'UsersRound' },
         { name: 'Tasks', href: '/manager/tasks', icon: 'CheckSquare' },
-        { name: 'Email', href: '/manager/email', icon: 'Mail' },
         { name: 'Calls', href: '/manager/calls', icon: 'PhoneCall' },
         { name: 'Appointments', href: '/manager/appointments', icon: 'Calendar' },
         { category: 'Pipeline' },
         { name: 'Leads', href: '/manager/leads', icon: 'Users' },
         { name: 'Unassigned Pool', href: '/manager/leads/unassigned', icon: 'Users' },
         { name: 'Clients', href: '/manager/clients', icon: 'Briefcase' },
-        { name: 'Accounts', href: '/manager/accounts', icon: 'Building2' },
         { name: 'Deals', href: '/manager/deals', icon: 'Target' },
-        { category: 'Catalog' },
-        { name: 'Services', href: '/manager/products', icon: 'ShoppingBag' },
         { category: 'Insights' },
         { name: 'Reports', href: '/manager/reports', icon: 'PieChart' },
-        { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
             name: 'Settings',
@@ -149,31 +137,24 @@ const ROLE_NAVIGATION = {
             children: [
                 { name: 'My settings', href: '/manager/settings' },
                 { name: 'Telephony', href: '/settings/telephony' },
-                { name: 'Email', href: '/settings/email' },
-                { name: 'Calendar', href: '/settings/calendar' },
             ],
         },
     ],
     admin: [
         { name: 'Dashboard', href: '/admin/dashboard', icon: 'LayoutDashboard' },
         { name: 'User Management', href: '/admin/users', icon: 'UsersRound' },
-        { name: 'Email', href: '/admin/email', icon: 'Mail' },
         { name: 'Team Management', href: '/admin/teams', icon: 'GitBranch' },
         { name: 'Approvals', href: '/admin/approvals', icon: 'UserCheck' },
         { name: 'Calls', href: '/admin/calls', icon: 'PhoneCall' },
         { name: 'Audit Logs', href: '/admin/audit', icon: 'FileText' },
-        { name: 'Services', href: '/admin/products', icon: 'ShoppingBag' },
-        { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
             name: 'Settings',
             href: '/settings',
             icon: 'Settings',
             children: [
-                { name: 'Email', href: '/settings/email' },
                 { name: 'Telephony', href: '/settings/telephony' },
                 { name: 'Lead sheet', href: '/settings/lead-sheet' },
-                { name: 'Calendar', href: '/settings/calendar' },
                 { name: 'Privacy', href: '/settings/privacy' },
                 { name: 'Territories', href: '/settings/territories' },
             ],
@@ -182,33 +163,23 @@ const ROLE_NAVIGATION = {
     md: [
         { category: 'Workspace' },
         { name: 'Dashboard', href: '/md/dashboard', icon: 'LayoutDashboard' },
-        { name: 'Revenue', href: '/md/revenue', icon: 'DollarSign' },
         { name: 'Teams', href: '/md/teams', icon: 'Users' },
         { name: 'Employee Lookup', href: '/md/employee-lookup', icon: 'UserSearch' },
         { name: 'Appointments', href: '/md/appointments', icon: 'Calendar' },
-        { name: 'Email', href: '/md/email', icon: 'Mail' },
         { name: 'Calls', href: '/md/calls', icon: 'PhoneCall' },
         { category: 'Pipeline' },
         { name: 'Leads', href: '/md/leads', icon: 'Target' },
         { name: 'Unassigned Pool', href: '/md/leads/unassigned', icon: 'Users' },
         { name: 'Clients', href: '/md/clients', icon: 'Briefcase' },
-        { name: 'Accounts', href: '/md/accounts', icon: 'Building2' },
         { name: 'Deals', href: '/md/deals', icon: 'Target' },
-        { category: 'Catalog' },
-        { name: 'Services', href: '/md/products', icon: 'ShoppingBag' },
-        { name: 'Invoices', href: '/md/invoices', icon: 'Receipt' },
-        { category: 'Insights' },
-        { name: 'Forecast', href: '/reports/forecast', icon: 'TrendingUp' },
         { category: 'SETTINGS' },
         {
             name: 'Settings',
             href: '/settings',
             icon: 'Settings',
             children: [
-                { name: 'Email', href: '/settings/email' },
                 { name: 'Telephony', href: '/settings/telephony' },
                 { name: 'Lead sheet', href: '/settings/lead-sheet' },
-                { name: 'Calendar', href: '/settings/calendar' },
                 { name: 'Privacy', href: '/settings/privacy' },
                 { name: 'Territories', href: '/settings/territories' },
             ],
@@ -216,11 +187,8 @@ const ROLE_NAVIGATION = {
     ],
     purchase: [
         { name: 'Dashboard', href: '/purchase/dashboard', icon: 'LayoutDashboard' },
-        { name: 'Sales Approvals', href: '/purchase/sales', icon: 'ShoppingCart' },
+        { name: 'Invoices', href: '/purchase/invoices', icon: 'Receipt' },
         { name: 'Services', href: '/purchase/products', icon: 'ShoppingBag' },
-        { name: 'Invoice Management', href: '/purchase/invoices', icon: 'Receipt' },
-        { name: 'Payment alerts', href: '/purchase/monitoring', icon: 'BarChart3' },
-        { name: 'Email', href: '/purchase/email', icon: 'Mail' },
     ],
 };
 
@@ -290,8 +258,14 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     }, []);
 
     useEffect(() => {
+        if (loading) return;
+        if (!SHOWN_LEDGERS[user?.role]) {
+            setAuthorizedLedgers([]);
+            setLedgerLoading(false);
+            return;
+        }
         fetchLedgers();
-    }, [fetchLedgers]);
+    }, [fetchLedgers, loading, user?.role]);
 
     useEffect(() => {
         if (loading || !user) return;
@@ -360,15 +334,14 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             navData.splice(dashboardIdx + 1, 0, { name: 'Chat', href: '/chat', icon: 'MessagesSquare' });
         }
 
-        if (!ledgerLoading && authorizedLedgers.some((l) => !HIDDEN_LEDGERS.has(l.slug))) {
-            navData.push({
-                name: 'Financial Ledgers',
-                href: '/financial-ledgers',
-                icon: 'BookOpen',
-                children: authorizedLedgers.filter((l) => !HIDDEN_LEDGERS.has(l.slug)).map((l) => ({
+        const shownLedgers = SHOWN_LEDGERS[role];
+        if (!ledgerLoading && shownLedgers) {
+            authorizedLedgers.filter((l) => shownLedgers.has(l.slug)).forEach((l) => {
+                navData.push({
                     name: l.name,
-                    href: `/financial-ledgers/${(l.slug || '').replace(/_/g, '-')}`
-                }))
+                    href: `/financial-ledgers/${(l.slug || '').replace(/_/g, '-')}`,
+                    icon: 'BookOpen',
+                });
             });
         }
 
@@ -383,12 +356,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                 })),
             });
         }
-
-        navData.push({ category: 'Outreach' });
-        navData.push({ name: 'Campaigns', href: '/campaigns', icon: 'Mail' });
-        navData.push({ name: 'Cases', href: '/cases', icon: 'Bug' });
-        navData.push({ category: 'Support' });
-        navData.push({ name: 'Report Bug', href: '/report-bug', icon: 'Bug' });
 
         setNavigation(navData);
     }, [user?.role, loading, pathname, ledgerLoading, authorizedLedgers, customModules, chatEnabled]);

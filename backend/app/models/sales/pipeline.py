@@ -36,6 +36,8 @@ class PipelineStage(Base):
     default_probability = Column(Integer, default=0)
     is_active = Column(Boolean, default=True)
     required_fields = Column(Text, nullable=True)
+    # "approve_reject": the stage ends in a decision; approved moves on, rejected closes the deal as lost.
+    decision = Column(String(20), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
     pipeline = relationship("Pipeline", back_populates="stages")

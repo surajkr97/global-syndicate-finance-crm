@@ -17,11 +17,7 @@ from app.models.sales.meeting import Meeting
 from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 
-ROTTING_DAYS = 14
-
-
-class NextActivityRequired(Exception):
-    pass
+ROTTING_DAYS = 7
 
 
 @dataclass(frozen=True)
@@ -39,14 +35,6 @@ def utc_now_naive() -> datetime:
 def start_of_utc_day(day: datetime | None = None) -> datetime:
     ref = day or utc_now_naive()
     return datetime.combine(ref.date(), time.min)
-
-
-def requires_next_activity(current: PipelineStage, target: PipelineStage) -> bool:
-    if target.stage_type in (DealStageType.WON, DealStageType.LOST):
-        return True
-    cur_pos = current.position or 0
-    tgt_pos = target.position or 0
-    return tgt_pos > cur_pos
 
 
 def _next_from_tasks(db: Session, company_id: int, deal_id: int) -> Optional[NextActivity]:
@@ -95,29 +83,6 @@ def next_activity_for_deal(db: Session, deal: Deal) -> Optional[NextActivity]:
     if not candidates:
         return None
     return min(candidates, key=lambda c: c.at)
-
-
-def has_next_activity(db: Session, deal: Deal) -> bool:
-    return next_activity_for_deal(db, deal) is not None
-
-
-def assert_next_activity_for_move(
-    db: Session,
-    *,
-    deal: Deal,
-    current_stage: PipelineStage,
-    target_stage: PipelineStage,
-) -> None:
-    if deal.closed_at is not None:
-        return
-    if current_stage.id == target_stage.id:
-        return
-    if not requires_next_activity(current_stage, target_stage):
-        return
-    if not has_next_activity(db, deal):
-        raise NextActivityRequired(
-            "Schedule a next task or meeting before moving this deal"
-        )
 
 
 def _touch_union(company_id: int):
@@ -197,9 +162,14 @@ def enrich_deal_activity_fields(db: Session, deal: Deal, stage: PipelineStage) -
         and stage.stage_type == DealStageType.OPEN
         and next_act is None
     )
+    touch_utc = last_touch
+    if touch_utc is not None and touch_utc.tzinfo is not None:
+        touch_utc = touch_utc.astimezone(timezone.utc).replace(tzinfo=None)
+    open_now = deal.closed_at is None and stage is not None and stage.stage_type == DealStageType.OPEN
     payload = {
         "last_touch_at": last_touch.isoformat() if last_touch else None,
         "missing_next_activity": missing,
+        "is_stuck": bool(open_now and touch_utc is not None and touch_utc < rotting_cutoff()),
     }
     if next_act:
         payload["next_activity"] = {

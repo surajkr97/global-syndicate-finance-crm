@@ -1,4 +1,4 @@
-"""Phase 7.8 — next activity nag, rotting by timeline touch, due email."""
+"""Next-step reminder (never a block), stuck files by timeline touch, due email."""
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -37,25 +37,14 @@ def _stages(db, company_id, pipeline_id):
     )
 
 
-def test_stage_move_blocked_without_next_activity(client, db):
-    company, admin = _admin(client, db, "NA2")
+def test_stage_move_needs_no_scheduled_next_step(client, db):
+    company, _ = _admin(client, db, "NA2")
     deal = client.post("/api/deals", json={"title": "Move me", "amount": "100"}).json()
     stages = _stages(db, company.id, deal["pipeline_id"])
-    assert len(stages) >= 2
-    target = stages[1].id
-    denied = client.patch(f"/api/deals/{deal['id']}/stage", json={"stage_id": target})
-    assert denied.status_code == 400
-    assert "next task or meeting" in str(denied.json()["detail"]).lower()
-
-    tomorrow = (datetime.now(timezone.utc) + timedelta(days=1)).date().isoformat()
-    client.post("/api/tasks", json={
-        "title": "Follow up",
-        "due_date": tomorrow,
-        "deal_id": deal["id"],
-        "assigned_to_id": admin.id,
-    })
-    ok = client.patch(f"/api/deals/{deal['id']}/stage", json={"stage_id": target})
-    assert ok.status_code == 200, ok.text
+    moved = client.patch(f"/api/deals/{deal['id']}/stage", json={"stage_id": stages[1].id})
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["stage_id"] == stages[1].id
+    assert moved.json()["missing_next_activity"] is True
 
 
 def test_deal_detail_shows_missing_next_activity(client, db):

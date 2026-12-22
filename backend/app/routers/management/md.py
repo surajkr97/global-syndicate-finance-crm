@@ -13,10 +13,13 @@ from app.models.sales.lead import Lead
 from app.models.sales.client import Client
 from app.models.finance.invoice import Invoice, InvoiceItem
 from app.models.sales.task import Task
+from app.models.sales.deal import Deal
+from app.models.sales.pipeline import PipelineStage
+from app.services.sales.deal_next_activity import ROTTING_DAYS, apply_rotting_by_last_touch
 from app.models.core.team import Team
 from app.models.core.team_membership import TeamMembership
 from app.models.core.company import Company
-from app.models.core.enums import LeadStatus, WORKING_LEAD_STATUSES
+from app.models.core.enums import DealStageType, LeadStatus, WORKING_LEAD_STATUSES
 from app.schemas.management import TransferRequestCreate, TransferRequestResponse
 from app.models.hr.transfer_request import TeamTransferRequest
 from app.utils.notify import notify_role_users
@@ -117,13 +120,12 @@ def get_md_dashboard(
     sla_adherence = int(((total_tasks - overdue_tasks) / max(total_tasks, 1)) * 100)
 
     # AI Brief
-    overdue_inv_count = inv_q.filter(Invoice.status == "Overdue").count()
     stalled_leads = lead_q.filter(Lead.status.in_(WORKING_LEAD_STATUSES), Lead.created_at < d14_ago).count()
+    open_files = apply_company_scope(db.query(Deal), Deal, current_user).filter(Deal.closed_at.is_(None))
+    stuck_files = apply_rotting_by_last_touch(open_files, db, current_user.company_id).count()
     ai_brief = []
-    if overdue_inv_count > 0:
-        ai_brief.append({"id": 1, "title": "Revenue Risk", "summary": "1 invoice is overdue" if overdue_inv_count == 1 else f"{overdue_inv_count} invoices are overdue", "link": "/md/invoices"})
-    if stalled_leads > 0:
-        ai_brief.append({"id": 2, "title": "Pipeline Stagnation", "summary": "1 lead has not moved in over 14 days" if stalled_leads == 1 else f"{stalled_leads} leads have not moved in over 14 days", "link": "/md/leads"})
+    if stuck_files > 0:
+        ai_brief.append({"id": 2, "title": "Stuck files", "summary": f"{stuck_files} {'file has' if stuck_files == 1 else 'files have'} had no activity for {ROTTING_DAYS} days", "link": "/md/deals"})
     if not ai_brief:
         ai_brief.append({"id": 1, "title": "All Clear", "summary": "Nothing needs your attention right now", "link": "/md/dashboard"})
     
@@ -168,7 +170,10 @@ def get_md_dashboard(
             {"name": "Lead Velocity", "delta": f"{lead_velocity:+d}%", "trend": "up" if lead_velocity > 0 else "down"},
             {"name": "SLA Adherence", "delta": f"{sla_adherence:+d}%", "trend": "up" if sla_adherence >= 0 else "down"}
         ],
-        "aiBrief": ai_brief
+        "aiBrief": ai_brief,
+        "leadOutcomes": {"active": active, "converted": converted, "lost": lost},
+        "teamMoving": {"new_leads_this_week": recent_leads, "new_leads_last_week": prev_leads,
+                       "overdue_follow_ups": overdue_tasks},
     }
 
 
@@ -996,6 +1001,13 @@ def get_md_teams(
         converted = apply_company_scope(db.query(Lead), Lead, current_user).filter(Lead.deleted_at.is_(None)).filter(Lead.assigned_to_id.in_(member_ids), Lead.status == "Converted").count() if member_ids else 0
         revenue = apply_company_scope(db.query(func.sum(Invoice.total)), Invoice, current_user).filter(Invoice.created_by_id.in_(member_ids), Invoice.status == "Paid").scalar() or 0 if member_ids else 0
         order_count = apply_company_scope(db.query(Invoice), Invoice, current_user).filter(Invoice.created_by_id.in_(member_ids)).count() if member_ids else 0
+        team_files = apply_company_scope(db.query(Deal), Deal, current_user).filter(Deal.team_id == team.id)
+        files_by_type = dict(
+            team_files.join(PipelineStage, PipelineStage.id == Deal.stage_id)
+            .with_entities(PipelineStage.stage_type, func.count(Deal.id))
+            .group_by(PipelineStage.stage_type)
+            .all()
+        )
 
         manager = next((m for m in members if m.role == "manager"), None)
 
@@ -1009,6 +1021,9 @@ def get_md_teams(
             "conversion_rate": round((converted / lead_count * 100), 1) if lead_count > 0 else 0,
             "revenue": float(revenue),
             "order_count": order_count,
+            "open_files": team_files.filter(Deal.closed_at.is_(None)).count(),
+            "files_won": files_by_type.get(DealStageType.WON, 0),
+            "files_lost": files_by_type.get(DealStageType.LOST, 0),
             "members": [
                 {
                     "id": m.id,

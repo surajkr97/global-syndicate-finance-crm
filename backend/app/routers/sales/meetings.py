@@ -39,6 +39,7 @@ from app.utils.dependencies import (
 router = APIRouter()
 
 _VALID_STATUSES = {s.value for s in MeetingStatus}
+_MEETING_TYPES = {"virtual", "physical"}
 _VALID_BUCKETS = {"today", "upcoming", "overdue", "completed", "cancelled"}
 _EMPTY_SUMMARY = {
     "today": 0,
@@ -166,6 +167,8 @@ class MeetingCreate(BaseModel):
     lead_id: Optional[int] = None
     client_id: Optional[int] = None
     deal_id: Optional[int] = None
+    meeting_type: Optional[str] = None
+    conference_url: Optional[str] = None
 
 
 class BookingConfigPatch(BaseModel):
@@ -183,6 +186,34 @@ class MeetingUpdate(BaseModel):
     lead_id: Optional[int] = None
     client_id: Optional[int] = None
     deal_id: Optional[int] = None
+    meeting_type: Optional[str] = None
+    conference_url: Optional[str] = None
+
+
+def _normalize_meeting_type(raw: Optional[str]) -> Optional[str]:
+    value = (raw or "").strip().lower()
+    if not value:
+        return None
+    if value not in _MEETING_TYPES:
+        raise HTTPException(status_code=400, detail="meeting_type must be virtual or physical")
+    return value
+
+
+def _normalize_link(raw: Optional[str]) -> Optional[str]:
+    value = (raw or "").strip()
+    if not value:
+        return None
+    if len(value) > 500 or not value.lower().startswith(("https://", "http://")) or any(c.isspace() for c in value):
+        raise HTTPException(status_code=400, detail="Meeting link must be a web address starting with https://")
+    return value
+
+
+def _set_status(meeting: Meeting, value: str) -> None:
+    meeting.status = value
+    if value == MeetingStatus.COMPLETED.value:
+        meeting.completed_at = meeting.completed_at or naive_utc_now()
+    else:
+        meeting.completed_at = None
 
 
 def _normalize_status(raw: Optional[str], *, required: bool) -> Optional[str]:
@@ -225,6 +256,8 @@ def _serialize(meeting: Meeting, lead_name: Optional[str] = None) -> dict:
         "calendar_event_id": meeting.calendar_event_id,
         "calendar_synced": bool(meeting.calendar_event_id),
         "conference_url": meeting.conference_url,
+        "meeting_type": meeting.meeting_type,
+        "completed_at": isoformat_utc(meeting.completed_at),
         "created_at": isoformat_utc(meeting.created_at),
         "updated_at": isoformat_utc(meeting.updated_at),
     }
@@ -302,12 +335,14 @@ def create_meeting(
         ends_at=ends_at,
         location=(payload.location or None),
         notes=payload.notes,
-        status=status_val,
         lead_id=payload.lead_id,
         client_id=payload.client_id,
         deal_id=payload.deal_id,
         created_by_id=current_user.id,
+        meeting_type=_normalize_meeting_type(payload.meeting_type),
+        conference_url=_normalize_link(payload.conference_url),
     )
+    _set_status(meeting, status_val)
     db.add(meeting)
     db.flush()
     log_activity(
@@ -328,6 +363,7 @@ def list_meetings(
     deal_id: Optional[int] = Query(None),
     status_filter: Optional[str] = Query(None, alias="status"),
     bucket: Optional[str] = Query(None),
+    meeting_type: Optional[str] = Query(None),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
@@ -346,6 +382,9 @@ def list_meetings(
     bucket_val = _normalize_bucket(bucket)
     if bucket_val:
         query = _apply_bucket_filter(query, bucket_val)
+    type_val = _normalize_meeting_type(meeting_type)
+    if type_val:
+        query = query.filter(Meeting.meeting_type == type_val)
     total = query.count()
     LeadForName = aliased(Lead)
     rows = (
@@ -412,8 +451,11 @@ def update_meeting(
         meeting.ends_at = parse_iso_datetime(data["ends_at"], "ends_at")
         data.pop("ends_at")
     if "status" in data:
-        meeting.status = _normalize_status(data["status"], required=True)
-        data.pop("status")
+        _set_status(meeting, _normalize_status(data.pop("status"), required=True))
+    if "meeting_type" in data:
+        meeting.meeting_type = _normalize_meeting_type(data.pop("meeting_type"))
+    if "conference_url" in data:
+        meeting.conference_url = _normalize_link(data.pop("conference_url"))
     if "subject" in data:
         subject = (data["subject"] or "").strip()
         if not subject:

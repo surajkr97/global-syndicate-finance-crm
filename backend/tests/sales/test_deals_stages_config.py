@@ -21,7 +21,7 @@ def test_list_stages_after_autoseed(client, db):
     login_user(client, admin.email)
     client.post("/api/deals", json={"title": "seed", "amount": "1"})  # triggers seed
     stages = client.get("/api/deals/stages").json()["items"]
-    assert [s["name"] for s in stages] == ["Qualification", "Proposal", "Negotiation", "Won", "Lost"]
+    assert [s["name"] for s in stages] == ["Documents Received", "File Submitted", "Due Diligence", "Meeting", "MOU Signing", "E-Verification", "Loan Authorisation Letter (LAL)", "Legal Visit", "Sanction Letter", "Legal Formalities", "Won", "Lost"]
 
 
 def test_admin_can_create_stage_sales_cannot(client, db):

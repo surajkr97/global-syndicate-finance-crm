@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import api from '../../services/api';
@@ -69,11 +68,7 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
     <div className="panel px-5 py-4">
       <h2 className="text-[16px] font-semibold text-primary mb-3">Email</h2>
       {mailbox && !mailbox.connected && (
-        <p className="text-[13px] text-muted mb-3">
-          Sending via company SMTP.{' '}
-          <Link href="/settings/email" className="underline">Connect Gmail or Outlook</Link>
-          {' '}to send from your mailbox and log replies.
-        </p>
+        <p className="text-[13px] text-muted mb-3">Sending from the company email address.</p>
       )}
       {mailbox?.connected && (
         <p className="text-[13px] text-muted mb-3">Sending from {mailbox.email}</p>

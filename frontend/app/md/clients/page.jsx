@@ -14,12 +14,10 @@ import DashPanel from '../../../components/dashboard/DashPanel';
 import PageHead, { PageMessage, LoadingBlock } from '../../../components/insights/PageHead';
 import { useChartColors, GRID_PROPS, AXIS_PROPS, SheetTooltip } from '../../../components/charts/chartTheme';
 
-const HEALTH_LABEL = { Healthy: 'Doing well', 'At Risk': 'At risk', Churned: 'Lost' };
-
 export default function MDClientsPage() {
     const t = useT();
     const router = useRouter();
-    const { series, status } = useChartColors();
+    const { series } = useChartColors();
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
@@ -30,15 +28,9 @@ export default function MDClientsPage() {
             setFailed(false);
             const res = await api.get('/md/clients');
             const backendData = res.data;
-            const totalC = backendData.summary?.total || 0;
-            const churned = (backendData.healthDistribution || []).find(h => h.name === 'Churned')?.value || 0;
-            const retained = totalC > 0 ? ((totalC - churned) / totalC * 100).toFixed(1) + '%' : '0%';
             setData({
-                total: totalC,
-                active: backendData.summary?.active || 0,
-                retained,
+                total: backendData.summary?.total || 0,
                 growthTrend: backendData.growthTrend || [],
-                healthDistribution: backendData.healthDistribution || [],
                 clients: backendData.clients || [],
             });
         } catch (error) {
@@ -52,7 +44,7 @@ export default function MDClientsPage() {
     useEffect(() => { load(); }, []);
 
     const head = (
-        <PageHead title={t('Clients')} subtitle={t('How many clients you have, and how they are doing')}>
+        <PageHead title={t('Clients')} subtitle={t('Leads whose loan file was won')}>
             <button type="button" onClick={() => downloadCSV('/export/clients', {}, 'clients_export.csv')} className="btn btn-secondary">
                 <Download size={15} aria-hidden="true" />
                 {t('Download clients')}
@@ -65,9 +57,6 @@ export default function MDClientsPage() {
         return <div className="min-h-[calc(100vh-56px)] bg-page">{head}<PageMessage title={t('Clients could not be loaded')} body={t('Check your connection and try again.')} action={t('Try again')} onAction={load} /></div>;
     }
 
-    const healthColor = { Healthy: status.good, 'At Risk': status.warn, Churned: status.bad };
-    const healthTotal = data.healthDistribution.reduce((s, h) => s + (Number(h.value) || 0), 0);
-
     return (
         <div className="min-h-[calc(100vh-56px)] bg-page pb-8">
             {head}
@@ -76,13 +65,11 @@ export default function MDClientsPage() {
                     title={t('Summary')}
                     items={[
                         { key: 'total', label: t('Clients'), value: data.total },
-                        { key: 'active', label: t('Active clients'), value: data.active },
-                        { key: 'kept', label: t('Clients kept'), hint: t('Share of clients not lost'), value: data.retained },
                     ]}
                 />
 
                 <div className="grid grid-cols-12 gap-5">
-                    <DashPanel className="col-span-12 lg:col-span-7" title={t('Clients added each month')} bodyClassName="px-3 pb-4 pt-4">
+                    <DashPanel className="col-span-12" title={t('Total clients by month')} bodyClassName="px-3 pb-4 pt-4">
                         <div className="h-[260px]">
                             <ChartWrapper width="100%" height="100%">
                                 <LineChart data={data.growthTrend} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
@@ -94,31 +81,6 @@ export default function MDClientsPage() {
                                 </LineChart>
                             </ChartWrapper>
                         </div>
-                    </DashPanel>
-
-                    <DashPanel className="col-span-12 lg:col-span-5" title={t('How clients are doing')} bodyClassName="px-5 pb-5 pt-5">
-                        {healthTotal === 0 ? (
-                            <p className="py-6 text-[14px] text-muted">{t('No clients added yet.')}</p>
-                        ) : (
-                            <>
-                                <div className="flex h-3 overflow-hidden rounded-sm bg-surface-elevated" role="img" aria-label={t('Share of clients by health')}>
-                                    {data.healthDistribution.filter(h => h.value > 0).map((h) => (
-                                        <div key={h.name} style={{ width: `${(h.value / healthTotal) * 100}%`, background: healthColor[h.name] || status.none }} />
-                                    ))}
-                                </div>
-                                <ul className="mt-4 divide-y divide-border-subtle text-[14px]">
-                                    {data.healthDistribution.map((h) => (
-                                        <li key={h.name} className="flex items-center justify-between py-2.5">
-                                            <span className="flex items-center gap-2 text-primary">
-                                                <span className="h-2.5 w-2.5 rounded-sm" style={{ background: healthColor[h.name] || status.none }} aria-hidden="true" />
-                                                {t(HEALTH_LABEL[h.name] || h.name)}
-                                            </span>
-                                            <span className="font-medium text-primary tabular-nums">{h.value}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </>
-                        )}
                     </DashPanel>
                 </div>
 
