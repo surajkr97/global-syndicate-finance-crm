@@ -85,11 +85,11 @@ cat /opt/gsf/current/DEPLOYED_COMMIT
 
 ## Scheduled jobs
 
-The `jobs` service runs `python -m app.jobs loop` from the same image as `api`. It runs every active company's webhook retries every 5 minutes, reminders and scheduled reports every 15 minutes, and score recompute and prediction training daily at 21:00 UTC (02:30 IST). On start it runs the three frequent jobs once, not the daily ones.
+The `jobs` service runs `python -m app.jobs loop` from the same image as `api`. It runs every active company's webhook retries every 5 minutes, the pull from sales reps' connected Hostinger mailboxes every 10 minutes, reminders and scheduled reports every 15 minutes, and score recompute and prediction training daily at 21:00 UTC (02:30 IST). On start it runs the four frequent jobs once, not the daily ones. The mailbox pull needs outbound access to imap.hostinger.com:993; sending needs smtp.hostinger.com:465.
 
 ```bash
 dc logs -f --tail 200 jobs
-dc run --rm jobs python -m app.jobs <reminders|reports|webhooks|scoring|predictions|all>
+dc run --rm jobs python -m app.jobs <reminders|reports|webhooks|mailboxes|scoring|predictions|all>
 ```
 
 A one-shot run exits non-zero if any company's job failed; the failure and traceback are in its output.

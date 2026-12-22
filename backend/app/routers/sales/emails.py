@@ -106,10 +106,13 @@ def list_emails(
     lead_id: Optional[int] = Query(None),
     client_id: Optional[int] = Query(None),
     deal_id: Optional[int] = Query(None),
+    direction: Optional[str] = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     active_team_id: Optional[int] = Depends(get_active_team_id),
 ):
+    if direction is not None and direction not in ("inbound", "outbound"):
+        raise HTTPException(status_code=400, detail="direction must be inbound or outbound")
     maybe_autosync(db, get_user_mailbox(db, current_user.id))
     query = apply_company_scope(db.query(EmailLog), EmailLog, current_user)
     query = scope_activity_list(query, EmailLog, EmailLog.sent_by_id, lead_id, db, current_user, active_team_id)
@@ -117,7 +120,9 @@ def list_emails(
         query = query.filter(EmailLog.client_id == client_id)
     if deal_id is not None:
         query = query.filter(EmailLog.deal_id == deal_id)
-    rows = query.order_by(EmailLog.id.desc()).limit(100).all()
+    if direction is not None:
+        query = query.filter(EmailLog.direction == direction)
+    rows = query.order_by(EmailLog.created_at.desc(), EmailLog.id.desc()).limit(100).all()
     return {"items": [serialize_email(r) for r in rows], "total": len(rows)}
 
 

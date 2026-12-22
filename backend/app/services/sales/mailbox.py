@@ -1,7 +1,8 @@
-"""Per-user Gmail / Outlook mailbox: OAuth, send, and pull-sync."""
+"""Per-user mailbox: Hostinger (address and password), or Gmail / Outlook (OAuth); send and pull-sync."""
 from __future__ import annotations
 
 import base64
+import logging
 import secrets
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -19,8 +20,11 @@ from app.models.sales.client import Client
 from app.models.sales.deal import Deal
 from app.models.sales.email_log import EmailLog
 from app.models.sales.lead import Lead
+from app.services.sales import hostinger_mail
+from app.services.sales.hostinger_mail import MailboxAuthError, MailboxUnavailable
 from app.services.sales.lead_activity import mark_lead_contacted, mark_lead_responded
 from app.models.sales.mailbox import MailboxConnection
+from app.utils.business_day import business_today
 from app.services.auth.oauth import (
     GOOGLE_AUTH,
     GOOGLE_TOKEN,
@@ -46,6 +50,10 @@ GMAIL_GET = "https://gmail.googleapis.com/gmail/v1/users/me/messages/{id}"
 GRAPH_SEND = "https://graph.microsoft.com/v1.0/me/sendMail"
 GRAPH_LIST = "https://graph.microsoft.com/v1.0/me/messages"
 GRAPH_ME = "https://graph.microsoft.com/v1.0/me"
+HOSTINGER = "hostinger"
+FIRST_SYNC_DAYS = 30
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -64,6 +72,7 @@ class MailboxMessage:
     subject: str
     body: str
     cc_emails: list[str] = field(default_factory=list)
+    sent_at: Optional[datetime] = None
 
 
 def normalize_email(value: Optional[str]) -> str:
@@ -240,12 +249,38 @@ def upsert_connection(db: Session, *, user_id: int, company_id: int, provider: s
     return row
 
 
+def connect_hostinger(db: Session, *, user_id: int, company_id: int, address: str, password: str) -> MailboxConnection:
+    """Check the address and password with Hostinger, then keep the password encrypted.
+
+    The password sits in `refresh_token_encrypted`, the secret field the OAuth providers use.
+    """
+    address = normalize_email(address)
+    hostinger_mail.verify_login(address, password)
+    row = db.query(MailboxConnection).filter(MailboxConnection.user_id == user_id).first()
+    if row is None:
+        row = MailboxConnection(user_id=user_id, company_id=company_id)
+        db.add(row)
+    row.company_id = company_id
+    row.provider = HOSTINGER
+    row.email = address
+    row.refresh_token_encrypted = encrypt_secret(password)
+    row.access_token_encrypted = None
+    row.access_token_expires_at = None
+    row.last_synced_at = None
+    row.status = "active"
+    row.error_message = None
+    db.commit()
+    db.refresh(row)
+    return row
+
+
 def serialize_mailbox(row: Optional[MailboxConnection]) -> dict:
     return {
         "connected": row is not None,
         "provider": row.provider if row else None,
         "email": row.email if row else None,
         "status": row.status if row else None,
+        "error": row.error_message if row and row.status == "error" else None,
         "last_synced_at": row.last_synced_at.isoformat() if row and row.last_synced_at else None,
         "providers": providers_status(),
     }
@@ -322,6 +357,11 @@ def access_token_for(db: Session, connection: MailboxConnection) -> str:
 
 def send_via_mailbox(connection: MailboxConnection, *, to_email: str, subject: str, body: str, db: Optional[Session] = None) -> str:
     """Send an HTML body and return the provider message id. Tests patch this."""
+    if connection.provider == HOSTINGER:
+        return hostinger_mail.send(
+            connection.email, decrypt_secret(connection.refresh_token_encrypted),
+            to_email=to_email, subject=subject, html_body=body,
+        )
     if db is not None:
         access = access_token_for(db, connection)
     elif connection.access_token_encrypted:
@@ -389,6 +429,8 @@ def _gmail_body(payload: dict) -> str:
 
 def list_mailbox_messages(connection: MailboxConnection, db: Optional[Session] = None) -> list[MailboxMessage]:
     """Pull recent messages. Tests patch this."""
+    if connection.provider == HOSTINGER:
+        return _hostinger_list(connection, db) if db is not None else []
     if db is not None:
         access = access_token_for(db, connection)
     elif connection.access_token_encrypted:
@@ -472,6 +514,42 @@ def _graph_list(access: str) -> list[MailboxMessage]:
     return out
 
 
+def crm_addresses(db: Session, company_id: int) -> set[str]:
+    """Every lead and client email address in the company, lower-cased."""
+    leads = db.query(sa_func.lower(Lead.email)).filter(
+        Lead.company_id == company_id, Lead.deleted_at.is_(None), Lead.email.isnot(None)
+    )
+    clients = db.query(sa_func.lower(Client.email)).filter(Client.company_id == company_id, Client.email.isnot(None))
+    return {row[0].strip() for row in leads.union(clients).all() if row[0]}
+
+
+def _hostinger_list(connection: MailboxConnection, db: Session) -> list[MailboxMessage]:
+    if connection.last_synced_at is not None:
+        last = connection.last_synced_at
+        last = last if last.tzinfo else last.replace(tzinfo=timezone.utc)
+        since = (last - timedelta(days=2)).date()
+    else:
+        since = business_today() - timedelta(days=FIRST_SYNC_DAYS)
+    known = crm_addresses(db, connection.company_id)
+    own = normalize_email(connection.email)
+    fetched = hostinger_mail.fetch(
+        connection.email, decrypt_secret(connection.refresh_token_encrypted),
+        since=since, wanted=lambda addresses: bool((addresses - {own}) & known),
+    )
+    return [
+        MailboxMessage(
+            provider_message_id=m.message_id[:255],
+            from_email=m.from_email,
+            to_emails=m.to_emails,
+            cc_emails=m.cc_emails,
+            subject=m.subject,
+            body=m.body,
+            sent_at=m.sent_at,
+        )
+        for m in fetched
+    ]
+
+
 def match_crm_ids(db: Session, company_id: int, addresses: set[str], mailbox_email: str) -> dict:
     wanted = {normalize_email(a) for a in addresses if a and normalize_email(a) != normalize_email(mailbox_email)}
     lead_id = None
@@ -550,6 +628,9 @@ def import_message(db: Session, connection: MailboxConnection, message: MailboxM
         provider_message_id=message.provider_message_id,
         sent_by_id=connection.user_id if direction == "outbound" else None,
     )
+    if message.sent_at is not None:
+        sent = message.sent_at if message.sent_at.tzinfo else message.sent_at.replace(tzinfo=timezone.utc)
+        row.created_at = sent.astimezone(timezone.utc).replace(tzinfo=None)
     db.add(row)
     if direction == "outbound":
         mark_lead_contacted(db, matched["lead_id"])
@@ -570,6 +651,17 @@ def sync_mailbox(db: Session, connection: MailboxConnection) -> int:
         connection.status = "active"
         connection.error_message = None
         db.commit()
+    except MailboxUnavailable as exc:
+        db.rollback()
+        connection.error_message = str(exc)[:500]
+        db.commit()
+        raise
+    except MailboxAuthError:
+        db.rollback()
+        connection.status = "error"
+        connection.error_message = "Hostinger no longer accepts this password. Connect the mailbox again."
+        db.commit()
+        raise
     except Exception as exc:  # noqa: BLE001 — persist last error, do not crash list
         connection.status = "error"
         connection.error_message = str(exc)[:500]
@@ -581,6 +673,8 @@ def sync_mailbox(db: Session, connection: MailboxConnection) -> int:
 def maybe_autosync(db: Session, connection: Optional[MailboxConnection]) -> None:
     if connection is None or connection.status != "active":
         return
+    if connection.provider == HOSTINGER and connection.last_synced_at is None:
+        return  # the first, longer pull runs in the background job or on "Check now"
     last = connection.last_synced_at
     now = datetime.now(timezone.utc)
     if last is not None:
@@ -592,3 +686,24 @@ def maybe_autosync(db: Session, connection: Optional[MailboxConnection]) -> None
         sync_mailbox(db, connection)
     except Exception:
         return
+
+
+def sync_company_mailboxes(db: Session, company_id: int) -> int:
+    """Background pull for every working Hostinger mailbox; one failing mailbox never stops the rest."""
+    rows = (
+        db.query(MailboxConnection)
+        .filter(
+            MailboxConnection.company_id == company_id,
+            MailboxConnection.provider == HOSTINGER,
+            MailboxConnection.status == "active",
+        )
+        .order_by(MailboxConnection.id)
+        .all()
+    )
+    imported = 0
+    for row in rows:
+        try:
+            imported += sync_mailbox(db, row)
+        except Exception:  # noqa: BLE001 — the error is saved on the mailbox; move on to the next
+            logger.warning("mailbox %s sync failed", row.id, exc_info=True)
+    return imported

@@ -67,11 +67,12 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
   return (
     <div className="panel px-5 py-4">
       <h2 className="text-[16px] font-semibold text-primary mb-3">Email</h2>
-      {mailbox && !mailbox.connected && (
-        <p className="text-[13px] text-muted mb-3">Sending from the company email address.</p>
-      )}
-      {mailbox?.connected && (
-        <p className="text-[13px] text-muted mb-3">Sending from {mailbox.email}</p>
+      {mailbox && (
+        <p className="text-[13px] text-muted mb-3">
+          {mailbox.connected && mailbox.status === 'active'
+            ? `Sending from ${mailbox.email}`
+            : 'Sending from the company email address.'}
+        </p>
       )}
       <form onSubmit={handleSend} className="space-y-2 mb-4">
         <p className="text-[13px] text-muted">

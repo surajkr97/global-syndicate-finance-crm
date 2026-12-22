@@ -7,6 +7,7 @@ from app.models.sales.email_log import EmailLog
 from app.models.sales.mailbox import MailboxConnection
 from app.services.sales.lead_activity import mark_lead_contacted
 from app.services.sales.email_tracking import build_outbound_html, mint_token, tracking_base
+from app.services.sales.hostinger_mail import MailboxAuthError, MailboxUnavailable
 from app.services.sales.mailbox import get_user_mailbox, send_via_mailbox
 from app.utils.email_service import send_email
 
@@ -64,17 +65,24 @@ def deliver_and_log(
         body, base=base, open_raw=open_raw, click_raw=click_raw, click_hash=click_hash
     )
 
+    use_company_sender = True
     if mailbox is not None and mailbox.status == "active":
-        provider = mailbox.provider
-        from_email = mailbox.email
         try:
             provider_message_id = send_via_mailbox(
                 mailbox, to_email=to_email, subject=subject, body=outbound_html, db=db
             ) or None
-            ok = True
+            provider, from_email, ok = mailbox.provider, mailbox.email, True
+            use_company_sender = False
+        except MailboxAuthError:
+            # Nothing was sent; the email still goes out, from the company address.
+            mailbox.status = "error"
+            mailbox.error_message = "Hostinger no longer accepts this password. Connect the mailbox again."
+        except MailboxUnavailable:
+            pass  # nothing was sent; fall back to the company address
         except Exception:
-            ok = False
-    else:
+            provider, from_email, ok = mailbox.provider, mailbox.email, False
+            use_company_sender = False
+    if use_company_sender:
         # The shared sender has no inbox, so a customer's reply must go to the person who wrote.
         sender = db.get(User, sent_by_id) if sent_by_id is not None else None
         reply_to = sender.email if sender is not None and sender.company_id == company_id else None
