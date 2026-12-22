@@ -16,6 +16,7 @@ from app.models.sales.follow_up import FollowUp
 from app.models.sales.lead import Lead
 from app.schemas.sales import FollowUpCreate, FollowUpListResponse
 from app.schemas.admin import MessageResponse
+from app.utils.audit import log_activity
 from app.utils.business_day import business_today
 
 router = APIRouter()
@@ -64,6 +65,7 @@ class FollowUpUpdateBody(BaseModel):
     scheduled_date: Optional[str] = None
     scheduled_time: Optional[str] = None
     notes: Optional[str] = None
+    status: Optional[str] = None
 
 
 class FollowUpCompleteBody(BaseModel):
@@ -279,6 +281,15 @@ def create_follow_up(
     }
 
 
+def _mark_completed(db: Session, fu: FollowUp, user: User) -> None:
+    """Completing twice keeps the first time, so the work stays on the day it was done."""
+    if fu.status == "Completed" and fu.completed_at is not None:
+        return
+    fu.status = "Completed"
+    fu.completed_at = datetime.now(timezone.utc)
+    log_activity(db, user=user, action="completed", entity_type="follow_up", entity_id=fu.id)
+
+
 @router.put("/{follow_up_id}")
 def update_follow_up(
     follow_up_id: int,
@@ -300,10 +311,19 @@ def update_follow_up(
         fu.scheduled_time = _parse_hm_time(body.scheduled_time, "scheduled_time")
     if body.notes is not None:
         fu.notes = body.notes
-    
+    if body.status is not None:
+        wanted = body.status.strip().capitalize()
+        if wanted not in ("Pending", "Completed"):
+            raise HTTPException(status_code=400, detail="status must be Pending or Completed")
+        if wanted == "Completed":
+            _mark_completed(db, fu, current_user)
+        elif fu.status == "Completed":
+            fu.status = "Pending"
+            fu.completed_at = None
+
     refresh_next_follow_up(db, fu.lead_id)
     db.commit()
-    
+
     return {"message": f"Follow-up {follow_up_id} updated"}
 
 
@@ -322,10 +342,9 @@ def complete_follow_up(
     ensure_company_access(fu, current_user)
     _assert_follow_up_lead_access(db, fu, current_user, active_team_id, "You cannot complete this follow-up")
 
-    fu.status = "Completed"
     fu.outcome = body.outcome
-    fu.completed_at = datetime.now(timezone.utc)
-    
+    _mark_completed(db, fu, current_user)
+
     refresh_next_follow_up(db, fu.lead_id)
     db.commit()
     

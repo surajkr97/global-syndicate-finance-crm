@@ -59,7 +59,7 @@ from app.routers.finance import invoices, purchase, ledgers, export
 from app.routers.finance.accounting import router as accounting_router
 from app.routers.finance.einvoice_settings import router as einvoice_settings_router
 from app.routers.ops import leaves, documents, bug_report, imports, inventory
-from app.routers.management import md, manager
+from app.routers.management import eod, md, manager
 from app.routers import teams
 from app.routers.company.sandbox import router as sandbox_router
 from app.routers.chat.rest import router as chat_router
@@ -255,6 +255,7 @@ app.include_router(clients.router, prefix="/api/clients", tags=["Clients"])
 app.include_router(follow_ups.router, prefix="/api/follow-ups", tags=["Follow-ups"])
 app.include_router(manager.router, prefix="/api/manager", tags=["Manager"])
 app.include_router(md.router, prefix="/api/md", tags=["Managing Director"])
+app.include_router(eod.router, prefix="/api/eod", tags=["EOD reports"])
 app.include_router(purchase.router, prefix="/api/purchase", tags=["Purchase"])
 app.include_router(invoices.router, prefix="/api/invoices", tags=["Invoices"])
 app.include_router(accounting_router, prefix="/api/accounting", tags=["Accounting"])

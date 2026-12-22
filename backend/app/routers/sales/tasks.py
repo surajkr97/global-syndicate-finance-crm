@@ -538,7 +538,7 @@ def update_task(
         task.title = body.title
     if body.status is not None:
         task.status = _normalize_status(body.status)
-        if task.status == "Completed":
+        if task.status == "Completed" and (not _is_task_completed(previous_status) or task.completed_at is None):
             task.completed_at = _utc_now_naive()
     if body.priority is not None:
         task.priority = _normalize_priority(body.priority)
@@ -583,7 +583,8 @@ def complete_task(
     
     was_completed = _is_task_completed(task.status)
     task.status = TaskStatus.COMPLETED
-    task.completed_at = _utc_now_naive()
+    if not was_completed or task.completed_at is None:
+        task.completed_at = _utc_now_naive()
     if not was_completed:
         _notify_task_completed(db, current_user, task)
     
