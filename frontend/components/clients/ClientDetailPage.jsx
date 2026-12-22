@@ -2,34 +2,27 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useParams, useRouter, usePathname } from 'next/navigation';
+import { useParams, usePathname } from 'next/navigation';
 import api from '../../services/api';
 import { ArrowLeft, Building2, Phone, User, Mail } from 'lucide-react';
 import Menu from '../ui/Menu';
 import { useT } from '../../contexts/LocaleContext';
-import { inr } from '../dashboard/format';
 import TaskModal from '../leads/TaskModal';
 import NoteModal from '../leads/NoteModal';
-import CreateOrderModal from '../shared/CreateOrderModal';
 import ClientGstinField from './ClientGstinField';
-import ClientAccountField from './ClientAccountField';
 import DocumentsList from '../documents/DocumentsList';
 import ActivityFeed from '../activity/ActivityFeed';
 import MeetingCallPanel from '../activity/MeetingCallPanel';
 import LeadEmailPanel from '../leads/LeadEmailPanel';
-import ClientCasesPanel from './ClientCasesPanel';
-import { clientsHomePath, invoicesHomePath } from '../../lib/leadsPaths';
+import { clientsHomePath } from '../../lib/leadsPaths';
 import { useAuth } from '../../contexts/AuthContext';
-import ChurnBadge from '../ChurnBadge';
 
 export default function ClientDetailPage() {
     const t = useT();
     const params = useParams();
-    const router = useRouter();
     const pathname = usePathname();
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
-    const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
     const [client, setClient] = useState(null);
     const [loading, setLoading] = useState(true);
     const { user } = useAuth();
@@ -54,8 +47,6 @@ export default function ClientDetailPage() {
                 phone: data.phone || '',
                 address: data.address || '',
                 gstin: data.gstin || '',
-                account_id: data.account_id || null,
-                account_name: data.account_name || '',
                 industry: '',
                 source: '',
                 internal_id: `CLI-${data.id}`,
@@ -63,7 +54,6 @@ export default function ClientDetailPage() {
                 owner: data.assigned_to_name || 'Unassigned',
                 tasks: data.tasks || [],
                 notes: data.notes || [],
-                invoices: data.invoices || [],
                 permissions: isMD
                     ? { canEdit: true, canAddNote: true, canCreateTask: true }
                     : isManager
@@ -100,7 +90,7 @@ export default function ClientDetailPage() {
     };
 
     const handleEraseClient = async () => {
-        if (!window.confirm('Erase personal data on this contact? Invoices are kept. This cannot be undone.')) return;
+        if (!window.confirm('Erase personal data on this contact? This cannot be undone.')) return;
         try {
             await api.post(`/privacy/erase/clients/${params.id}`);
             fetchClientData();
@@ -139,12 +129,6 @@ export default function ClientDetailPage() {
 
     const tasks = client.tasks || [];
     const notes = client.notes || [];
-    const invoices = client.invoices || [];
-    const sumOf = (pred) => invoices.filter(pred).reduce((s, i) => s + (Number(i.total) || 0), 0);
-    const billed = sumOf((i) => i.status !== 'Draft' && i.status !== 'Rejected');
-    const paid = sumOf((i) => i.status === 'Paid');
-    const waiting = billed - paid;
-    const statusBadge = (status) => (status === 'Paid' ? 'badge-success' : status === 'Rejected' ? 'badge-error' : status === 'Draft' ? 'badge-neutral' : 'badge-warning');
 
     const moreItems = canPrivacy ? [
         { label: t('Export data'), onClick: handleExportClient },
@@ -173,7 +157,6 @@ export default function ClientDetailPage() {
                             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                                 <h1 className="text-[30px] font-semibold leading-[1.1] text-primary" style={{ letterSpacing: '-0.015em' }}>{client.name}</h1>
                                 <span className="badge badge-success">{t('Client')}</span>
-                                <ChurnBadge id={params.id} />
                             </div>
                             <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-secondary">
                                 {client.company && <span className="inline-flex items-center gap-1.5"><Building2 size={14} className="text-muted" aria-hidden="true" /> {client.company}</span>}
@@ -184,12 +167,6 @@ export default function ClientDetailPage() {
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
-                            {client.permissions?.canCreateTask && (
-                                <button onClick={() => setIsOrderModalOpen(true)} className="btn btn-primary">{t('Create Order')}</button>
-                            )}
-                            {pathname?.startsWith('/sales') && (
-                                <Link href={`/sales/quotes/new?client_id=${client.id}`} className="btn btn-secondary">{t('Quotation')}</Link>
-                            )}
                             {client.permissions?.canCreateTask && (
                                 <button onClick={handleCreateTask} className="btn btn-secondary">{t('Add task')}</button>
                             )}
@@ -204,47 +181,6 @@ export default function ClientDetailPage() {
 
             <div className="grid max-w-[90rem] grid-cols-1 items-start gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
                 <div className="min-w-0 space-y-6">
-                    <section className="panel">
-                        <div className="panel-head">
-                            <h2 className="text-[16px] font-semibold text-primary">{t('Orders and invoices')}</h2>
-                            <button
-                                type="button"
-                                onClick={() => router.push(isMD ? `${invoicesHomePath(pathname)}?search=${encodeURIComponent(String(client.id || params.id))}` : `/sales/orders?clientId=${encodeURIComponent(params.id)}&clientName=${encodeURIComponent(client.name)}`)}
-                                className="text-[14px] text-accent hover:underline"
-                            >
-                                {t('View all')}
-                            </button>
-                        </div>
-                        {invoices.length > 0 ? (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left text-[14px]">
-                                    <thead>
-                                        <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
-                                            <th className="h-10 pl-5 pr-3 font-normal">{t('Invoice')}</th>
-                                            <th className="px-3 font-normal">{t('Issued on')}</th>
-                                            <th className="px-3 font-normal">{t('Status')}</th>
-                                            <th className="pl-3 pr-5 text-right font-normal">{t('Amount')}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-border-subtle">
-                                        {invoices.map((inv) => (
-                                            <tr key={inv.id} onClick={() => router.push(`${invoicesHomePath(pathname)}/${inv.id}`)} className="h-[52px] cursor-pointer hover:bg-surface-elevated">
-                                                <td className="whitespace-nowrap pl-5 pr-3 font-medium text-primary tabular-nums">
-                                                    <Link href={`${invoicesHomePath(pathname)}/${inv.id}`} onClick={(e) => e.stopPropagation()} className="hover:text-accent hover:underline">{inv.invoice_number}</Link>
-                                                </td>
-                                                <td className="whitespace-nowrap px-3 text-secondary tabular-nums">{inv.issued_date || t('Draft')}</td>
-                                                <td className="px-3"><span className={`badge ${statusBadge(inv.status)}`}>{t(inv.status)}</span></td>
-                                                <td className="whitespace-nowrap pl-3 pr-5 text-right font-medium text-primary tabular-nums">{inr(inv.total)}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ) : (
-                            <p className="px-5 py-8 text-[14px] text-muted">{t('No invoices for this client yet.')}</p>
-                        )}
-                    </section>
-
                     <section className="panel">
                         <div className="panel-head">
                             <h2 className="text-[16px] font-semibold text-primary">{t('Tasks')}</h2>
@@ -290,30 +226,9 @@ export default function ClientDetailPage() {
 
                     <MeetingCallPanel parentType="client" parentId={params.id} hideHistory onChanged={fetchClientData} />
                     <LeadEmailPanel clientId={params.id} contactEmail={client.email} hideHistory onChanged={fetchClientData} />
-                    <ClientCasesPanel clientId={params.id} />
                 </div>
 
                 <div className="min-w-0 space-y-6">
-                    <section className="panel">
-                        <div className="panel-head">
-                            <h2 className="text-[16px] font-semibold text-primary">{t('Money')}</h2>
-                        </div>
-                        <dl className="px-5 py-1 text-[14px]">
-                            <div className="flex items-baseline justify-between border-b border-border-subtle py-3">
-                                <dt className="text-primary">{t('Billed so far')}</dt>
-                                <dd className="text-[22px] font-semibold text-primary tabular-nums">{inr(billed)}</dd>
-                            </div>
-                            <div className="flex items-baseline justify-between border-b border-border-subtle py-2.5">
-                                <dt className="text-secondary">{t('Paid')}</dt>
-                                <dd className="font-medium text-primary tabular-nums">{inr(paid)}</dd>
-                            </div>
-                            <div className="flex items-baseline justify-between py-2.5">
-                                <dt className="text-secondary">{t('Waiting for payment')}</dt>
-                                <dd className={`font-medium tabular-nums ${waiting > 0 ? 'text-warning' : 'text-primary'}`}>{inr(waiting)}</dd>
-                            </div>
-                        </dl>
-                    </section>
-
                     <section className="panel">
                         <div className="panel-head">
                             <h2 className="text-[16px] font-semibold text-primary">{t('Client details')}</h2>
@@ -330,13 +245,6 @@ export default function ClientDetailPage() {
                             <ClientGstinField
                                 clientId={client.id}
                                 gstin={client.gstin}
-                                canEdit={!!client.permissions?.canEdit}
-                                onSaved={() => fetchClientData()}
-                            />
-                            <ClientAccountField
-                                clientId={client.id}
-                                accountId={client.account_id}
-                                accountName={client.account_name}
                                 canEdit={!!client.permissions?.canEdit}
                                 onSaved={() => fetchClientData()}
                             />
@@ -365,13 +273,6 @@ export default function ClientDetailPage() {
                 onClose={() => setIsNoteModalOpen(false)}
                 onRefresh={fetchClientData}
                 endpoint={`/clients/${params.id}/notes`}
-            />
-            <CreateOrderModal
-                isOpen={isOrderModalOpen}
-                onClose={() => setIsOrderModalOpen(false)}
-                onCreated={() => { setIsOrderModalOpen(false); fetchClientData(); }}
-                clientId={params.id}
-                clientName={client.name}
             />
         </div>
     );

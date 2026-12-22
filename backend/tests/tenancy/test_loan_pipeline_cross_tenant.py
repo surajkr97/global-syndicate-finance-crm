@@ -39,3 +39,14 @@ def test_stage_order_of_another_companys_pipeline_is_not_found(client, db):
     assert foreign.status_code == 404
     assert mixed.status_code == 400
     assert own.status_code == 200, own.text
+
+
+def test_file_summary_counts_only_the_callers_company(client, db):
+    _company_with_file_at_due_diligence(client, db, "SMA")
+    admin_b, _, _ = _company_with_file_at_due_diligence(client, db, "SMB")
+    client.post("/api/deals", json={"title": "SMB second file", "amount": "50"})
+
+    login_user(client, admin_b.email)
+    summary = client.get("/api/deals/summary").json()
+    assert summary["open_files"] == 2
+    assert sum(s["count"] for s in summary["by_stage"]) == 2

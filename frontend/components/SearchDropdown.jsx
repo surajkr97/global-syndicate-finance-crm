@@ -95,7 +95,7 @@ export default function SearchDropdown() {
                     ref={inputRef}
                     type="text"
                     placeholder={t('Search')}
-                    aria-label={t('Search leads, clients or invoices')}
+                    aria-label={t('Search leads or clients')}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => results.length > 0 && setOpen(true)}

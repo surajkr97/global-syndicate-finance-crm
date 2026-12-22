@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { Calendar, Loader2, Phone } from 'lucide-react';
 import api from '../../services/api';
 import { CallStatusBadge, CallDepartmentBadge } from '../calls/CallBadges';
@@ -266,13 +265,6 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
 
       <form onSubmit={handleMeeting} className="space-y-2 pt-3 border-t border-border-subtle">
         <p className="text-[14px] font-medium text-primary">Schedule meeting</p>
-        {calendar && !calendar.connected && (
-          <p className="text-[13px] text-muted">
-            Saves in CRM only.{' '}
-            <Link href="/settings/calendar" className="underline">Connect Google or Outlook</Link>
-            {' '}to push site visits to your calendar.
-          </p>
-        )}
         {calendar?.connected && (
           <p className="text-[13px] text-muted">Also creating an event on {calendar.email}</p>
         )}

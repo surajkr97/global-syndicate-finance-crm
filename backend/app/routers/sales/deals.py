@@ -1,12 +1,12 @@
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, status, Query, Response
 from sqlalchemy.orm import Session
 
-from sqlalchemy import or_
+from sqlalchemy import func, or_
 
 from app.database import get_db
 from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id, require_admin_or_md, require_company_user
@@ -14,10 +14,11 @@ from app.utils.audit import log_activity
 from app.models.core.user import User
 from app.models.core.team import Team
 from app.models.core.team_membership import TeamMembership
-from app.models.core.enums import DealStageType
+from app.models.core.enums import DealStageType, LeadStatus
 from app.models.sales.deal import Deal
 from app.models.sales.lead import Lead
 from app.models.sales.client import Client
+from app.models.sales.note import Note
 from app.models.sales.pipeline import Pipeline, PipelineStage
 from app.services.sales.pipeline_seed import (
     DECISION_APPROVE_REJECT,
@@ -27,11 +28,10 @@ from app.services.sales.pipeline_seed import (
 from app.services.sales.custom_fields import get_values_map, set_values
 from app.services.sales.lead_access import ensure_can_work_lead_id
 from app.services.sales.record_access import ensure_not_read_only
-from app.services.sales.lead_ownership import user_on_team
+from app.services.sales.lead_ownership import lead_is_converted, user_on_team
 from app.services.sales.deal_views import apply_deal_view
 from app.services.sales.deal_next_activity import (
-    NextActivityRequired,
-    assert_next_activity_for_move,
+    apply_rotting_by_last_touch,
     enrich_deal_activity_fields,
 )
 from app.services.sales.approvals import (
@@ -254,6 +254,8 @@ def create_deal(payload: DealCreate, db: Session = Depends(get_db),
     stage = _get_stage(db, current_user, stage_id)
     if stage is None or stage.pipeline_id != pipeline_id:
         raise HTTPException(status_code=400, detail="stage does not belong to pipeline")
+    if stage.stage_type in (DealStageType.WON, DealStageType.LOST):
+        raise HTTPException(status_code=400, detail="A file starts in an open stage. Close it from the board.")
 
     deal = Deal(
         company_id=current_user.company_id,
@@ -322,6 +324,56 @@ def list_deals(db: Session = Depends(get_db), current_user: User = Depends(get_c
     return {
         "items": [_serialize_deal(d, stage_map.get(d.stage_id), db) for d in deals],
         "total": total, "skip": skip, "limit": limit,
+    }
+
+
+@router.get("/summary")
+def files_summary(db: Session = Depends(get_db), current_user: User = Depends(get_current_user),
+                  active_team_id: Optional[int] = Depends(get_active_team_id)):
+    """Loan-file counts for the dashboards: a rep's own files, a manager's team, or the whole company."""
+    from app.routers.sales.meetings import _apply_bucket_filter, _scoped_meetings_query
+
+    role = _role(current_user)
+    if role == "purchase":
+        raise HTTPException(status_code=403, detail="Not allowed")
+    query = apply_company_scope(db.query(Deal), Deal, current_user)
+    if role == "sales":
+        query = query.filter(Deal.assigned_to_id == current_user.id)
+    elif role == "manager":
+        query = query.filter(Deal.team_id == active_team_id) if active_team_id is not None else query.filter(False)
+
+    open_files = query.filter(Deal.closed_at.is_(None))
+    by_type = dict(
+        query.join(PipelineStage, PipelineStage.id == Deal.stage_id)
+        .with_entities(PipelineStage.stage_type, func.count(Deal.id))
+        .group_by(PipelineStage.stage_type)
+        .all()
+    )
+    pipeline = apply_company_scope(db.query(Pipeline), Pipeline, current_user).filter(
+        Pipeline.is_default.is_(True)
+    ).first()
+    by_stage = []
+    if pipeline is not None:
+        counts = dict(
+            query.filter(Deal.pipeline_id == pipeline.id)
+            .with_entities(Deal.stage_id, func.count(Deal.id))
+            .group_by(Deal.stage_id)
+            .all()
+        )
+        by_stage = [
+            {"stage_id": s.id, "name": s.name, "stage_type": getattr(s.stage_type, "value", s.stage_type),
+             "count": counts.get(s.id, 0)}
+            for s in _pipeline_stages(db, current_user, pipeline.id)
+            if s.is_active is not False or counts.get(s.id)
+        ]
+    meetings_today = _apply_bucket_filter(_scoped_meetings_query(db, current_user, active_team_id), "today").count()
+    return {
+        "open_files": open_files.count(),
+        "stuck_files": apply_rotting_by_last_touch(open_files, db, current_user.company_id).count(),
+        "files_won": by_type.get(DealStageType.WON, 0),
+        "files_lost": by_type.get(DealStageType.LOST, 0),
+        "meetings_today": meetings_today,
+        "by_stage": by_stage,
     }
 
 
@@ -437,11 +489,44 @@ def _load_deal_for_move(db: Session, current_user: User, active_team_id: Optiona
     return deal
 
 
+def _convert_lead_for_won_file(db: Session, current_user: User, deal: Deal) -> None:
+    """A won file makes its lead a client, the same way the lead page's Convert does."""
+    if deal.lead_id is None:
+        return
+    lead = apply_company_scope(db.query(Lead), Lead, current_user).filter(
+        Lead.id == deal.lead_id, Lead.deleted_at.is_(None)
+    ).first()
+    if lead is None or lead_is_converted(lead):
+        return
+    from app.routers.sales.leads import _ensure_client_for_converted_lead
+
+    if lead.assigned_to_id is None:
+        lead.assigned_to_id = deal.assigned_to_id or current_user.id
+    old_status = getattr(lead.status, "value", lead.status)
+    lead.status = LeadStatus.CONVERTED
+    if lead.converted_at is None:
+        lead.converted_at = datetime.now(timezone.utc)
+    log_activity(db, user=current_user, action="status_changed", entity_type="lead",
+                 entity_id=lead.id, entity_name=lead.name, before=old_status,
+                 after=LeadStatus.CONVERTED.value)
+    _ensure_client_for_converted_lead(db, lead, current_user)
+    db.flush()
+    if deal.client_id is None:
+        client = apply_company_scope(db.query(Client), Client, current_user).filter(
+            Client.converted_from_lead_id == lead.id
+        ).first()
+        if client is not None:
+            deal.client_id = client.id
+
+
 def _move_deal(db: Session, current_user: User, deal: Deal, stage: PipelineStage,
-               lost_reason: Optional[str] = None) -> dict:
-    """Move a deal to a stage of its pipeline, with the blueprint, next-step and approval checks."""
+               lost_reason: Optional[str] = None, note: Optional[str] = None) -> dict:
+    """Move a deal to a stage of its pipeline, with the blueprint and approval checks."""
     if stage is None or stage.pipeline_id != deal.pipeline_id:
         raise HTTPException(status_code=400, detail="stage does not belong to deal's pipeline")
+    note = (note or "").strip()
+    if note and deal.lead_id is None and deal.client_id is None:
+        raise HTTPException(status_code=400, detail="This file has no lead to save the note on")
 
     pipeline = _get_pipeline(db, current_user, deal.pipeline_id)
     if pipeline is None:
@@ -464,13 +549,6 @@ def _move_deal(db: Session, current_user: User, deal: Deal, stage: PipelineStage
         raise HTTPException(status_code=400, detail=err.message)
 
     try:
-        assert_next_activity_for_move(
-            db, deal=deal, current_stage=current_stage, target_stage=stage,
-        )
-    except NextActivityRequired as err:
-        raise HTTPException(status_code=400, detail=str(err))
-
-    try:
         assert_deal_approved_for_close(deal, stage)
     except ApprovalRequired as err:
         raise HTTPException(status_code=400, detail=str(err))
@@ -488,6 +566,16 @@ def _move_deal(db: Session, current_user: User, deal: Deal, stage: PipelineStage
     log_activity(db, user=current_user, action="stage_changed", entity_type="deal",
                  entity_id=deal.id, entity_name=deal.title,
                  before=json.dumps({"stage_id": before_stage}), after=json.dumps({"stage_id": stage.id}))
+    if note:
+        db.add(Note(
+            company_id=deal.company_id,
+            content=f"{stage.name}: {note}",
+            lead_id=deal.lead_id,
+            client_id=None if deal.lead_id else deal.client_id,
+            created_by_id=current_user.id,
+        ))
+    if stage.stage_type == DealStageType.WON and before_stage != stage.id:
+        _convert_lead_for_won_file(db, current_user, deal)
     recompute_one(db, deal, "deal")
     db.commit()
     db.refresh(deal)
@@ -508,7 +596,7 @@ def move_deal_stage(deal_id: int, payload: DealStageUpdate, db: Session = Depend
                     active_team_id: Optional[int] = Depends(get_active_team_id)):
     deal = _load_deal_for_move(db, current_user, active_team_id, deal_id)
     stage = _get_stage(db, current_user, payload.stage_id)
-    return _move_deal(db, current_user, deal, stage, payload.lost_reason)
+    return _move_deal(db, current_user, deal, stage, payload.lost_reason, payload.note)
 
 
 def _pipeline_stages(db: Session, current_user: User, pipeline_id: int) -> list[PipelineStage]:

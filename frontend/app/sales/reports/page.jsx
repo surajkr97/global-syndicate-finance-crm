@@ -4,10 +4,11 @@ import { useState, useEffect } from 'react';
 import api from '../../../services/api';
 import { motion } from 'framer-motion';
 import {
-  Users, Target, TrendingUp, TrendingDown, Activity, DollarSign,
+  Users, Target, TrendingDown, Activity, FolderOpen,
   CheckCircle, Clock, AlertTriangle, Zap, ArrowUpRight,
-  ArrowDownRight, Minus, Briefcase, CalendarDays
+  ArrowDownRight, Minus, CalendarDays
 } from 'lucide-react';
+import { useT } from '../../../contexts/LocaleContext';
 
 const PERIODS = [
   { id: 'week', label: '7 Days' },
@@ -60,6 +61,7 @@ function StatCard({ label, value, icon: Icon, suffix = '', prefix = '', subtitle
 
 function BreakdownBar({ label, count, total, color }) {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+
   return (
     <div className="flex items-center gap-3">
       <span className="text-[13px] text-secondary w-24 truncate">{label}</span>
@@ -72,7 +74,6 @@ function BreakdownBar({ label, count, total, color }) {
         />
       </div>
       <span className="text-[13px] font-medium text-primary w-8 text-right tabular-nums">{count}</span>
-      <span className="text-[12px] text-muted w-10 text-right tabular-nums">{pct}%</span>
     </div>
   );
 }
@@ -88,8 +89,10 @@ const SOURCE_COLORS = {
 };
 
 export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
+  const t = useT();
   const [period, setPeriod] = useState('all');
   const [stats, setStats] = useState(null);
+  const [files, setFiles] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -101,8 +104,9 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
       setLoading(true);
       const params = {};
       if (period !== 'all') params.period = period;
-      const res = await api.get(dashboardEndpoint, { params });
+      const [res, summary] = await Promise.all([api.get(dashboardEndpoint, { params }), api.get('/deals/summary')]);
       setStats(res.data);
+      setFiles(summary.data);
     } catch (err) {
       console.error('Failed to fetch reports:', err);
       setStats(null);
@@ -124,7 +128,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-          <span className="text-[13px] text-muted">Loading reports…</span>
+          <span className="text-[13px] text-muted">{t('Loading reports…')}</span>
         </div>
       </div>
     );
@@ -134,8 +138,8 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
     <div className="min-h-screen bg-page pb-16">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Reports</h1>
-          <p className="page-subtitle">Performance — {periodLabel}</p>
+          <h1 className="page-title">{t('Reports')}</h1>
+          <p className="page-subtitle">{t('Leads')}: {t(periodLabel)}</p>
         </div>
         <div className="bg-surface-elevated p-0.5 rounded-md flex text-[13px] font-medium border border-border">
             {PERIODS.map((p) => (
@@ -148,7 +152,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
                     : 'text-muted hover:text-primary'
                 }`}
               >
-                {p.label}
+                {t(p.label)}
               </button>
             ))}
         </div>
@@ -157,35 +161,34 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
       <div className="page-body space-y-8">
 
         <section>
-          <h2 className="dashboard-section-title">Leads</h2>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-            <StatCard label="Total" value={m.total_leads || 0} icon={Users} />
-            <StatCard label="Active" value={m.active_leads || 0} icon={Zap} subtitle="In pipeline" />
-            <StatCard label="Client" value={m.closed_leads || 0} icon={Target} />
-            <StatCard label="Lost" value={m.lost_leads || 0} icon={TrendingDown} />
-            <StatCard label="Stalled" value={m.stalled_leads || 0} icon={Clock} subtitle="No activity 14d+" />
-            <StatCard label="Conversion rate" value={m.conversion_rate || 0} icon={TrendingUp} suffix="%" />
-          </div>
-        </section>
-
-        <section>
-          <h2 className="dashboard-section-title">Revenue</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <StatCard label="Total" value={Math.round(m.total_revenue || 0)} icon={DollarSign} prefix="₹" />
-            <StatCard label="Paid" value={Math.round(m.paid_revenue || 0)} icon={CheckCircle} prefix="₹" />
-            <StatCard label="Outstanding" value={Math.round(m.outstanding_revenue || 0)} icon={AlertTriangle} prefix="₹" />
-            <StatCard label="My orders" value={m.my_orders || 0} icon={Briefcase} subtitle={m.my_revenue ? `₹${Math.round(m.my_revenue).toLocaleString('en-IN')}` : null} />
-          </div>
-        </section>
-
-        <section>
-          <h2 className="dashboard-section-title">Tasks</h2>
+          <h2 className="dashboard-section-title">{t('Leads')}</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-            <StatCard label="Completed" value={tm.completed || 0} icon={CheckCircle} />
-            <StatCard label="In progress" value={tm.in_progress || 0} icon={Activity} />
-            <StatCard label="Overdue" value={tm.overdue || 0} icon={AlertTriangle} />
-            <StatCard label="New leads this week" value={act.new_leads_this_week || 0} icon={CalendarDays} />
-            <StatCard label="Tasks done this week" value={act.tasks_done_this_week || 0} icon={Zap} />
+            <StatCard label={t('Total')} value={m.total_leads || 0} icon={Users} />
+            <StatCard label={t('Active')} value={m.active_leads || 0} icon={Zap} subtitle={t('In pipeline')} />
+            <StatCard label={t('Became clients')} value={m.closed_leads || 0} icon={Target} />
+            <StatCard label={t('Lost')} value={m.lost_leads || 0} icon={TrendingDown} />
+            <StatCard label={t('Stalled')} value={m.stalled_leads || 0} icon={Clock} subtitle={t('No contact for 14 days or more')} />
+          </div>
+        </section>
+
+        <section>
+          <h2 className="dashboard-section-title">{t('Loan files, all time')}</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <StatCard label={t('Open')} value={files?.open_files || 0} icon={FolderOpen} />
+            <StatCard label={t('Won')} value={files?.files_won || 0} icon={CheckCircle} />
+            <StatCard label={t('Lost')} value={files?.files_lost || 0} icon={TrendingDown} />
+            <StatCard label={t('Stuck')} value={files?.stuck_files || 0} icon={AlertTriangle} subtitle={t('No activity for 7 days')} />
+          </div>
+        </section>
+
+        <section>
+          <h2 className="dashboard-section-title">{t('Tasks')}</h2>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
+            <StatCard label={t('Completed')} value={tm.completed || 0} icon={CheckCircle} />
+            <StatCard label={t('In progress')} value={tm.in_progress || 0} icon={Activity} />
+            <StatCard label={t('Overdue')} value={tm.overdue || 0} icon={AlertTriangle} />
+            <StatCard label={t('New leads this week')} value={act.new_leads_this_week || 0} icon={CalendarDays} />
+            <StatCard label={t('Tasks done this week')} value={act.tasks_done_this_week || 0} icon={Zap} />
           </div>
         </section>
 
@@ -199,8 +202,8 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
             className="panel p-5"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[13px] font-semibold text-primary">Pipeline</h3>
-              <span className="text-[12px] text-muted tabular-nums">{m.total_leads || 0} total</span>
+              <h3 className="text-[13px] font-semibold text-primary">{t('Leads by status')}</h3>
+              <span className="text-[12px] text-muted tabular-nums">{m.total_leads || 0} {t('in total')}</span>
             </div>
             {statusData.length > 0 ? (
               <div className="space-y-3">
@@ -211,7 +214,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
                     return (
                       <BreakdownBar
                         key={label}
-                        label={label}
+                        label={t(label)}
                         count={parseInt(item.count)}
                         total={m.total_leads || 1}
                         color={STATUS_COLORS[label] || 'bg-muted'}
@@ -220,7 +223,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
                   })}
               </div>
             ) : (
-              <p className="text-[13px] text-muted text-center py-8">No data yet</p>
+              <p className="text-[13px] text-muted text-center py-8">{t('No data yet')}</p>
             )}
           </motion.div>
 
@@ -232,7 +235,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
             className="panel p-5"
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-[13px] font-semibold text-primary">Sources</h3>
+              <h3 className="text-[13px] font-semibold text-primary">{t('Sources')}</h3>
             </div>
             {sourceData.length > 0 ? (
               <div className="space-y-3">
@@ -249,7 +252,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
                   ))}
               </div>
             ) : (
-              <p className="text-[13px] text-muted text-center py-8">No data yet</p>
+              <p className="text-[13px] text-muted text-center py-8">{t('No data yet')}</p>
             )}
           </motion.div>
         </div>
@@ -257,18 +260,18 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
         {/* Priority Tasks */}
         {stats?.priority_tasks && stats.priority_tasks.length > 0 && (
           <section>
-            <h2 className="dashboard-section-title">Priority tasks</h2>
+            <h2 className="dashboard-section-title">{t('Priority tasks')}</h2>
             <div className="panel divide-y divide-border">
               {stats.priority_tasks.map((task) => (
                 <div key={task.id} className="flex items-center justify-between px-4 py-3">
                   <div>
                     <p className="text-[13px] font-medium text-primary">{task.title}</p>
-                    <p className="text-[12px] text-muted mt-0.5">{task.dueDate || 'No due date'}</p>
+                    <p className="text-[12px] text-muted mt-0.5">{task.dueDate || t('No due date')}</p>
                   </div>
                   <span className={`badge ${
                     task.statusReason === 'OVERDUE' ? 'badge-error' : 'badge-warning'
                   }`}>
-                    {task.statusReason === 'OVERDUE' ? 'Overdue' : 'Due today'}
+                    {task.statusReason === 'OVERDUE' ? t('Overdue') : t('Due today')}
                   </span>
                 </div>
               ))}

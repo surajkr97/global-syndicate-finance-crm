@@ -9,10 +9,11 @@ import { useNotification } from '../../contexts/NotificationContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { useT } from '../../contexts/LocaleContext';
 import Skeleton from '../shared/Skeleton';
-import { Plus, Upload, Undo2 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Segmented from '../ui/Segmented';
-import CsvImportModal, { useImportUndo } from '../shared/CsvImportModal';
 import StageEditor from './StageEditor';
+import MoveFileDialog from './MoveFileDialog';
+import { nextStepFor } from './fileSteps';
 
 function formatMoney(value) {
   const n = Number(value);
@@ -64,13 +65,12 @@ export default function DealsBoard() {
   const [pipelineId, setPipelineId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [creating, setCreating] = useState(false);
   const [movingId, setMovingId] = useState(null);
   const [togglingBlueprint, setTogglingBlueprint] = useState(false);
   const [view, setView] = useState('');
   const [savedFilters, setSavedFilters] = useState([]);
   const [savingFilter, setSavingFilter] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
+  const [moving, setMoving] = useState(null);
   const [moreRight, setMoreRight] = useState(false);
   const [editingStages, setEditingStages] = useState(false);
   const boardRef = useRef(null);
@@ -128,37 +128,6 @@ export default function DealsBoard() {
       setError('Unable to load deals. Please try again.');
     } finally {
       setLoading(false);
-    }
-  };
-
-  const refreshBoard = () => {
-    if (pipelineId != null) fetchBoard(pipelineId, view);
-  };
-
-  const { canUndo, undo, undoing, refreshBatch } = useImportUndo('deal', refreshBoard);
-
-  const handleCreateDeal = async () => {
-    const title = window.prompt('Deal title:');
-    if (!title) return;
-    const amountStr = window.prompt('Amount:', '0');
-    if (amountStr === null) return;
-    const amount = Number(amountStr);
-    if (Number.isNaN(amount)) {
-      showToast('Amount must be a number', 'error');
-      return;
-    }
-    setCreating(true);
-    try {
-      const payload = { title, amount };
-      if (pipelineId != null) payload.pipeline_id = pipelineId;
-      await api.post('/deals', payload);
-      showToast('Deal created', 'success');
-      await fetchBoard(pipelineId, view);
-    } catch (err) {
-      console.error('Failed to create deal', err);
-      showToast(err.response?.data?.detail || 'Failed to create deal', 'error');
-    } finally {
-      setCreating(false);
     }
   };
 
@@ -233,20 +202,15 @@ export default function DealsBoard() {
     }
   };
 
-  const handleMoveStage = async (dealId, newStageId) => {
+  const handleMoveStage = async (deal, newStageId) => {
     const target = stages.find((s) => s.id === newStageId);
-    const payload = { stage_id: newStageId };
-    if (target?.stage_type === 'lost') {
-      const reason = window.prompt(t('Why was this file lost? (optional)'), '');
-      if (reason === null) {
-        await fetchBoard(pipelineId, view);
-        return;
-      }
-      payload.lost_reason = reason;
+    if (target && target.stage_type !== 'open') {
+      setMoving({ deal, stage: target });
+      return;
     }
-    setMovingId(dealId);
+    setMovingId(deal.id);
     try {
-      await api.patch(`/deals/${dealId}/stage`, payload);
+      await api.patch(`/deals/${deal.id}/stage`, { stage_id: newStageId });
       await fetchBoard(pipelineId, view);
     } catch (err) {
       console.error('Failed to move deal', err);
@@ -294,6 +258,8 @@ export default function DealsBoard() {
 
   const totalDeals = (board?.stages || []).reduce((sum, s) => sum + (s.deals?.length || 0), 0);
   const columns = boardColumns(board?.stages || []);
+  const openCount = columns.filter((c) => !c.closed).reduce((sum, c) => sum + c.deals.length, 0);
+  const wonCount = (board?.stages || []).filter((s) => s.stage_type === 'won').reduce((sum, s) => sum + (s.deals?.length || 0), 0);
   const selected = pipelines.find((p) => p.id === pipelineId);
 
   if (loading && !board) {
@@ -342,31 +308,16 @@ export default function DealsBoard() {
             {selected?.name || board?.pipeline_name || t('Deals by stage')}
           </p>
         </div>
-        <div className="flex items-stretch gap-6 flex-wrap justify-end">
-          <dl className="hidden sm:flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
-            <div className="px-5 py-2">
-              <dt className="text-[13px] text-muted">{t('Open forecast')}</dt>
-              <dd className="text-[19px] leading-tight text-primary tabular-nums">{formatMoney(board?.open_forecast)}</dd>
-            </div>
-            <div className="px-5 py-2">
-              <dt className="text-[13px] text-muted">{t('Won')}</dt>
-              <dd className="text-[19px] leading-tight text-success tabular-nums">{formatMoney(board?.won_value)}</dd>
-            </div>
-          </dl>
-          <div className="flex items-center gap-2">
-            {canUndo && (
-              <button type="button" onClick={undo} disabled={undoing} className="btn btn-ghost disabled:opacity-50">
-                <Undo2 size={14} aria-hidden="true" /> {t('Undo last import')}
-              </button>
-            )}
-            <button type="button" onClick={() => setImportOpen(true)} className="btn btn-secondary">
-              <Upload size={14} aria-hidden="true" /> {t('Import CSV')}
-            </button>
-            <button onClick={handleCreateDeal} disabled={creating} className="btn btn-primary disabled:opacity-50">
-              <Plus size={14} strokeWidth={2.25} aria-hidden="true" /> {t('New Deal')}
-            </button>
+        <dl className="hidden sm:flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
+          <div className="px-5 py-2">
+            <dt className="text-[13px] text-muted">{t('Open files')}</dt>
+            <dd className="text-[19px] leading-tight text-primary tabular-nums">{openCount}</dd>
           </div>
-        </div>
+          <div className="px-5 py-2">
+            <dt className="text-[13px] text-muted">{t('Won')}</dt>
+            <dd className="text-[19px] leading-tight text-success tabular-nums">{wonCount}</dd>
+          </div>
+        </dl>
       </div>
 
       <div className="page-body flex-1 w-full">
@@ -378,7 +329,7 @@ export default function DealsBoard() {
             options={[
               { id: '', label: t('All') },
               { id: 'due_today', label: t('Due today') },
-              { id: 'rotting', label: t('Rotting') },
+              { id: 'rotting', label: t('Stuck') },
             ]}
           />
           <label>
@@ -439,8 +390,8 @@ export default function DealsBoard() {
             {view === 'due_today'
               ? t('No deals due today.')
               : view === 'rotting'
-                ? t('No rotting deals.')
-                : t('No deals in this pipeline yet.')}
+                ? t('No stuck files.')
+                : t('No files yet. Open one from a lead.')}
           </p>
         )}
         <div className="relative">
@@ -453,12 +404,6 @@ export default function DealsBoard() {
                   <span className="text-[13px] font-normal text-muted tabular-nums">{stage.deals.length}</span>
                 </h2>
                 <p className="mt-1 text-[18px] leading-tight text-primary tabular-nums">{formatMoney(stage.closed ? stage.total : stage.stage_total)}</p>
-                {stage.closed ? (
-                  <p className="text-[13px] text-muted">{t('Won')} / {t('Lost')}</p>
-                ) : (
-                  <p className="text-[13px] text-muted tabular-nums">{t('Weighted')} {formatMoney(stage.weighted_value)}</p>
-                )}
-                {stage.decision && <p className="mt-1 text-[13px] text-muted">{t('Ends in Approved or Rejected')}</p>}
                 {!stage.closed && stage.is_active === false && <p className="mt-1 text-[13px] text-muted">{t('Hidden stage')}</p>}
                 {stage.required_fields?.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1">
@@ -491,7 +436,9 @@ export default function DealsBoard() {
                 {stage.deals.length === 0 ? (
                   <p className="text-[13px] text-muted text-center py-5">{t('No deals in this stage')}</p>
                 ) : (
-                  stage.deals.map((deal) => (
+                  stage.deals.map((deal) => {
+                    const step = nextStepFor(stages, deal.stage_id);
+                    return (
                     <div key={deal.id} className="bg-surface border border-border-subtle rounded-lg p-3 transition-colors duration-150 hover:border-border-strong">
                       <Link href={`${basePath}/${deal.id}`} className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded">
                         <p className="text-[14px] text-primary leading-snug line-clamp-2">{deal.title}</p>
@@ -499,18 +446,13 @@ export default function DealsBoard() {
                         <div className="mt-2 flex items-center justify-between gap-2 min-h-[22px]">
                           {deal.stage_type === 'won' && <span className="badge badge-success">{t('Won')}</span>}
                           {deal.stage_type === 'lost' && <span className="badge badge-neutral">{t('Lost')}</span>}
-                          {deal.stage_type === 'open' && (
-                            <span className="text-[13px] text-muted tabular-nums">
-                              {deal.effective_probability != null ? `${deal.effective_probability}% ${t('likely')}` : ''}
-                            </span>
-                          )}
-                          {deal.missing_next_activity && (
-                            <span className="badge badge-warning shrink-0">{t('No next step')}</span>
+                          {deal.is_stuck && (
+                            <span className="badge badge-warning shrink-0" title={t('No activity for 7 days')}>{t('Stuck')}</span>
                           )}
                         </div>
                         {deal.lost_reason && <p className="mt-1.5 text-[13px] text-secondary line-clamp-2">{deal.lost_reason}</p>}
                       </Link>
-                      {stage.decision && (
+                      {step?.kind === 'decision' && (
                         <div className="mt-2.5 grid grid-cols-2 gap-1.5">
                           <button type="button" disabled={movingId === deal.id} onClick={() => handleDecision(deal, 'approved')} className="btn btn-secondary h-8 px-2 text-[13px] disabled:opacity-50">
                             {t('Approved')}
@@ -520,10 +462,26 @@ export default function DealsBoard() {
                           </button>
                         </div>
                       )}
+                      {step?.kind === 'next' && (
+                        <button type="button" disabled={movingId === deal.id} onClick={() => setMoving({ deal, stage: step.stage })} className="mt-2.5 btn btn-secondary w-full h-8 px-2 text-[13px] justify-between disabled:opacity-50">
+                          <span className="truncate">{t('Next')}: {step.stage.name}</span>
+                          <ArrowRight size={14} aria-hidden="true" className="shrink-0" />
+                        </button>
+                      )}
+                      {step?.kind === 'close' && (
+                        <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+                          <button type="button" disabled={movingId === deal.id} onClick={() => setMoving({ deal, stage: step.won })} className="btn btn-secondary h-8 px-2 text-[13px] disabled:opacity-50">
+                            {t('Won')}
+                          </button>
+                          <button type="button" disabled={movingId === deal.id} onClick={() => setMoving({ deal, stage: step.lost })} className="btn btn-ghost h-8 px-2 text-[13px] text-error disabled:opacity-50">
+                            {t('Lost')}
+                          </button>
+                        </div>
+                      )}
                       <select
                         value={deal.stage_id}
                         disabled={movingId === deal.id}
-                        onChange={(e) => handleMoveStage(deal.id, Number(e.target.value))}
+                        onChange={(e) => handleMoveStage(deal, Number(e.target.value))}
                         aria-label={`${t('Move to stage')}: ${deal.title}`}
                         className="mt-2.5 w-full h-8 text-[13px] bg-surface-elevated border border-transparent rounded-md pl-2.5 text-secondary hover:border-border focus:outline-none focus:border-accent disabled:opacity-50"
                       >
@@ -532,7 +490,8 @@ export default function DealsBoard() {
                         ))}
                       </select>
                     </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </section>
@@ -552,12 +511,14 @@ export default function DealsBoard() {
           onChanged={() => fetchBoard(pipelineId, view)}
         />
       )}
-      <CsvImportModal
-        entity="deals"
-        isOpen={importOpen}
-        onClose={() => setImportOpen(false)}
-        onRefresh={() => { refreshBoard(); refreshBatch(); }}
-      />
+      {moving && (
+        <MoveFileDialog
+          deal={moving.deal}
+          stage={moving.stage}
+          onClose={() => setMoving(null)}
+          onMoved={() => { setMoving(null); fetchBoard(pipelineId, view); }}
+        />
+      )}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 """Default cadence: public form enrolls day-1 SMS, day-3 call, day-7 email."""
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 import pytest
 
@@ -8,6 +8,7 @@ from app.models.core.team_membership import TeamMembership
 from app.models.sales.follow_up import FollowUp
 from app.models.sales.lead import Lead
 from app.models.sales.lead_form import LeadForm
+from app.utils.business_day import business_today
 from app.utils.rate_limit import auth_limiter, public_form_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company
@@ -57,7 +58,7 @@ def test_public_submit_creates_three_cadence_follow_ups(client, db):
         .all()
     )
     assert [r.channel for r in rows] == ["sms", "call", "email"]
-    today = datetime.now(timezone.utc).date()
+    today = business_today()
     assert [r.scheduled_date for r in rows] == [
         today + timedelta(days=1),
         today + timedelta(days=3),

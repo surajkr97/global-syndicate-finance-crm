@@ -46,7 +46,7 @@ test.describe('Local dev stack (external servers)', () => {
     if (path.startsWith('/md/')) {
       await page.goto('/md/teams');
       await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible({ timeout: 20000 });
-      await page.goto('/md/revenue');
+      await page.goto('/md/deals');
       await expect(page.getByText(/unable to load|please retry/i)).toHaveCount(0);
     } else if (path.startsWith('/sales/')) {
       await page.goto('/sales/leads');
@@ -57,7 +57,7 @@ test.describe('Local dev stack (external servers)', () => {
       await page.goto('/manager/tasks');
       await expect(page.getByRole('heading', { name: 'Team tasks' })).toBeVisible({ timeout: 20000 });
     } else if (path.startsWith('/purchase/')) {
-      await page.goto('/purchase/monitoring');
+      await page.goto('/purchase/invoices');
       await expect(page.getByText(/unable to load|please retry/i)).toHaveCount(0);
     }
 

@@ -34,7 +34,6 @@ import LeadDuplicatesPanel from './LeadDuplicatesPanel';
 import MeetingCallPanel from '../activity/MeetingCallPanel';
 import CallButton from '../telephony/CallButton';
 import ActivityFeed from '../activity/ActivityFeed';
-import ScoreBadge from '../ScoreBadge';
 import OpenFileDialog from './OpenFileDialog';
 
 export default function LeadDetailPage() {
@@ -329,7 +328,6 @@ export default function LeadDetailPage() {
                   {lead.name}
                 </h1>
                 <span className={`badge ${statusBadge}`}>{t(statusLabel)}</span>
-                <ScoreBadge entity="leads" id={id} score={lead.score} />
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[14px] text-secondary">
                 {lead.company && (
@@ -413,7 +411,7 @@ export default function LeadDetailPage() {
               <AlertTriangle className="w-5 h-5 flex-shrink-0 text-warning mt-0.5" />
               <p>
                 <span className="font-semibold">No client record linked.</span>{" "}
-                This lead is marked converted but has no entry in Clients (often from a status-only change). Create the record to use the Clients area and invoices.
+                This lead is marked converted but has no entry in Clients (often from a status-only change). Create the client record to see it under Clients.
               </p>
             </div>
             <button

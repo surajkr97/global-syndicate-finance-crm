@@ -195,7 +195,7 @@ export default function ManagerTasksPage() {
                 </div>
 
                 <p className="mt-3 text-[13px] text-muted">
-                    {getTasksForTab().length} tasks shown. {Math.round(((tasks.filter(t => (t.status || '').toLowerCase() === 'completed').length) / (tasks.length || 1)) * 100)}% of all tasks are done.
+                    {getTasksForTab().length} tasks shown. {tasks.filter(t => (t.status || '').toLowerCase() === 'completed').length} of {tasks.length} tasks are done.
                 </p>
             </div>
         </div>

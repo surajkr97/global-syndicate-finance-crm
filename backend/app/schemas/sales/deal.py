@@ -36,6 +36,7 @@ class DealUpdate(BaseModel):
 class DealStageUpdate(BaseModel):
     stage_id: int
     lost_reason: Optional[str] = Field(None, max_length=255)
+    note: Optional[str] = Field(None, max_length=2000)
 
 
 class DealDecision(BaseModel):
