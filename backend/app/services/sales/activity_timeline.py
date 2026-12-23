@@ -1,4 +1,5 @@
 """Projected activity feed for lead / client / deal (no extra table)."""
+import json
 from datetime import datetime, time, timezone
 from typing import Optional
 
@@ -15,6 +16,7 @@ from app.models.sales.follow_up import FollowUp
 from app.models.sales.lead import Lead
 from app.models.sales.meeting import Meeting
 from app.models.sales.note import Note
+from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 from app.models.sales.whatsapp import WhatsAppMessage
 from app.utils.datetime_json import isoformat_utc
@@ -52,6 +54,49 @@ def _item(kind: str, source_id: int, title: str, body: Optional[str], occurred_a
         "occurred_at": isoformat_utc(when),
         "source_id": source_id,
     }
+
+
+_CREATED = {"lead": "Lead created", "client": "Client created", "deal": "File opened"}
+
+
+def _stage_id(raw) -> Optional[int]:
+    try:
+        value = json.loads(raw) if raw else None
+    except (TypeError, ValueError):
+        return None
+    stage_id = value.get("stage_id") if isinstance(value, dict) else None
+    return stage_id if isinstance(stage_id, int) else None
+
+
+def _audit_title(row: AuditLog, entity_type: str, stage_names: dict) -> str:
+    action = row.action or ""
+    if action == "created":
+        title = _CREATED.get(entity_type, "Created")
+        stage = stage_names.get(_stage_id(row.after_value)) if entity_type == "deal" else None
+        return f"{title} at {stage}" if stage else title
+    if action == "stage_changed":
+        before = stage_names.get(_stage_id(row.before_value))
+        after = stage_names.get(_stage_id(row.after_value))
+        if before and after:
+            return f"Stage: {before} → {after}"
+        return f"Moved to {after}" if after else "Stage changed"
+    if action == "decided":
+        return f"{row.before_value}: {row.after_value}" if row.before_value and row.after_value else "Decision recorded"
+    if action == "status_changed":
+        return f"Status: {row.before_value} → {row.after_value}"
+    if action == "reassigned":
+        return f"Owner: {row.before_value or 'Unassigned'} → {row.after_value}"
+    if action == "claimed":
+        return f"Claimed by {row.after_value or row.admin_name}"
+    if action == "released":
+        return f"Back to the pool from {row.before_value}" if row.before_value else "Back to the pool"
+    if action == "converted":
+        return "Converted to client"
+    if action == "updated":
+        if entity_type == "deal":
+            return "File details updated"
+        return str(row.after_value)[:200] if row.after_value else "Updated"
+    return action.replace("_", " ").capitalize() or "Update"
 
 
 def _enum_val(value) -> str:
@@ -168,27 +213,26 @@ def build_activity_feed(
         AuditLog.entity_type == entity_type,
         AuditLog.entity_id == str(entity_id),
     ).all()
+    stage_ids = {
+        sid for row in audits if entity_type == "deal"
+        for sid in (_stage_id(row.before_value), _stage_id(row.after_value)) if sid is not None
+    }
+    stage_names = dict(
+        scoped(PipelineStage).filter(PipelineStage.id.in_(stage_ids)).with_entities(PipelineStage.id, PipelineStage.name).all()
+    ) if stage_ids else {}
     for row in audits:
-        title = row.action
-        if row.action == "status_changed":
-            title = f"Status: {row.before_value} → {row.after_value}"
-        elif row.action == "reassigned":
-            title = f"Owner: {row.before_value or 'Unassigned'} → {row.after_value}"
-        elif row.action == "claimed":
-            title = f"Claimed by {row.after_value or row.admin_name}"
-        elif row.action == "released":
-            title = f"Back to the pool from {row.before_value}" if row.before_value else "Back to the pool"
-        elif row.after_value and row.action == "updated":
-            title = str(row.after_value)[:200]
         items.append(_item(
             "audit",
             row.id,
-            title,
+            _audit_title(row, entity_type, stage_names),
             _clip(f"by {row.admin_name}" if row.admin_name else None),
             row.timestamp,
         ))
 
-    items.sort(key=lambda i: _naive(datetime.fromisoformat(i["occurred_at"].replace("Z", "+00:00"))), reverse=True)
+    items.sort(
+        key=lambda i: (_naive(datetime.fromisoformat(i["occurred_at"].replace("Z", "+00:00"))), i["source_id"]),
+        reverse=True,
+    )
     total = len(items)
     page = items[skip: skip + limit]
     return {"items": page, "events": page, "total": total}
