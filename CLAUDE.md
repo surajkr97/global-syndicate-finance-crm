@@ -39,7 +39,7 @@ API docs: `http://localhost:8000/docs` (disabled in production).
 - Cross-tenant access returns 404, not 403.
 - A new resource needs a cross-tenant test with a positive control in `tests/tenancy/`.
 
-Roles are `sales`, `manager`, `md`, `purchase`, `admin` and platform admin. The frontend sends `X-Team-Id` for the active team (`frontend/services/api.js`); manager and sales scoping depend on it. Lead scoping rules are in `routers/sales/leads.py` (`list_leads`).
+Roles are `sales`, `manager`, `md`, `purchase`, `admin` and platform admin. GSF has turned Purchase off: it has no menu, its pages show a notice, and invites and role changes refuse it (`ensure_assignable_role` in `routers/admin/admin.py`). The frontend sends `X-Team-Id` for the active team (`frontend/services/api.js`); manager and sales scoping depend on it. Lead scoping rules are in `routers/sales/leads.py` (`list_leads`).
 
 **Schema changes.** Use Alembic migrations in `backend/alembic/versions/` (numbered `NNN_name.py`, single head). `tests/ops/test_alembic_heads.py` asserts the exact head revision, so update it when adding a migration. `tests/ops/test_schema_drift.py` compares the models with what the migrations build, against `schema_drift_baseline.txt`; regenerate it with `UPDATE_SCHEMA_DRIFT_BASELINE=1` only when the drift is intended. Chat tables belong only to migrations 040–042, not to `schema_sync.apply_schema`. Migrations must work while the old code is still running: add columns or tables, and drop or rename them in a later release.
 

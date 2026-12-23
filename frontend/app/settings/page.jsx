@@ -11,7 +11,6 @@ const SECTIONS = [
     title: "Your account",
     rows: [
       { href: "/settings/security", title: "Two-factor sign-in", text: "Protect your sign-in with a code from an authenticator app." },
-      { href: "/settings/privacy", title: "Privacy", text: "Download your data. Admins can export or erase client and lead details." },
       { href: "/settings/leave", title: "Leave", text: "Apply for leave and track your requests." },
     ],
   },
@@ -20,7 +19,6 @@ const SECTIONS = [
     rows: [
       { href: "/settings/email-templates", title: "Email templates", text: "Saved subject and body text for emails." },
       { href: "/settings/lead-sheet", title: "Google Sheet leads", text: "Pull new rows from a shared Google Sheet. People already in the CRM are skipped.", admin: true },
-      { href: "/settings/territories", title: "Lead routing", text: "Send leads to teams by service type or source.", admin: true },
     ],
   },
   {

@@ -100,13 +100,11 @@ test.describe('Local dev stack (external servers)', () => {
     }
   });
 
-  test('purchase does not see unassigned pool, appointments, or conversations', async ({ page }) => {
+  test('purchase sees only the turned-off message', async ({ page }) => {
     await login(page, process.env.PW_LOGIN_EMAIL, process.env.PW_LOGIN_PASSWORD);
     const path = new URL(page.url()).pathname;
     test.skip(!path.startsWith('/purchase/'), 'This check is for purchase');
-    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible({ timeout: 20000 });
-    await expect(page.getByRole('link', { name: 'Unassigned Pool' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Appointments' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Conversations' })).toHaveCount(0);
+    await expect(page.getByText('The Purchase role is turned off. Ask your admin to change your role.')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toHaveCount(0);
   });
 });

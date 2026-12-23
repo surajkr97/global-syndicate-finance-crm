@@ -150,7 +150,7 @@ export default function ManagerDashboard() {
                             {[
                                 { label: 'Unassigned pool', href: '/manager/leads/unassigned' },
                                 { label: 'Team board', href: '/manager/team' },
-                                { label: 'Deals', href: '/manager/deals' },
+                                { label: 'Loan files', href: '/manager/deals' },
                                 { label: 'Reports', href: '/manager/reports' },
                             ].map((item) => (
                                 <li key={item.href}>

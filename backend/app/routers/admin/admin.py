@@ -43,6 +43,13 @@ from app.models.core.enums import TransferRequestStatus
 router = APIRouter()
 logger = logging.getLogger("uvicorn.error")
 
+ASSIGNABLE_ROLES = ("sales", "manager", "md", "admin")
+
+
+def ensure_assignable_role(role: str) -> None:
+    if role not in ASSIGNABLE_ROLES:
+        raise HTTPException(status_code=400, detail="Role must be Sales, Manager, MD or Admin")
+
 
 # ===============================
 # Helper: Create Audit Log Entry
@@ -240,7 +247,10 @@ def update_user(
         raise HTTPException(status_code=404, detail="User not found")
     
     before_state = {"role": user.role, "team_id": user.team_id, "status": user.status}
-    
+
+    if body.role is not None and body.role != user.role:
+        ensure_assignable_role(body.role)
+
     target_role = body.role if body.role is not None else user.role
     target_team = body.team_id if body.team_id is not None else user.team_id
     target_team = target_team if target_team and target_team > 0 else None
@@ -1098,6 +1108,7 @@ def create_invite(
     """Create a new invite for a user"""
     if current_user.company_id is None:
         raise HTTPException(status_code=403, detail="Company context required")
+    ensure_assignable_role(body.role)
     existing_user = db.query(User).filter(User.email == body.email).first()
     if existing_user:
         raise HTTPException(status_code=400, detail="User with this email already exists")

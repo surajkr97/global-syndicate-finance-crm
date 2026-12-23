@@ -64,7 +64,7 @@ export default function OpenFileDialog({ lead, onClose, onOpened }) {
           </button>
         </div>
         <div className="space-y-3 px-5 py-4">
-          <p className="text-[13px] text-muted">{t('The file starts at Documents Received on the Deals board.')}</p>
+          <p className="text-[13px] text-muted">{t('The file starts at Documents Received on the Loan files board.')}</p>
           <label className="block">
             <span className="mb-1 block text-[13px] text-muted">{t('File name')}</span>
             <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} className="input" autoFocus />

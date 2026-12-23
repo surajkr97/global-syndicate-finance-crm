@@ -303,9 +303,9 @@ export default function DealsBoard() {
     <div className="min-h-[calc(100vh-56px)] bg-page flex flex-col">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('Deals')}</h1>
+          <h1 className="page-title">{t('Loan files')}</h1>
           <p className="page-subtitle">
-            {selected?.name || board?.pipeline_name || t('Deals by stage')}
+            {selected?.name || board?.pipeline_name || t('Loan files by stage')}
           </p>
         </div>
         <dl className="hidden sm:flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
@@ -323,7 +323,7 @@ export default function DealsBoard() {
       <div className="page-body flex-1 w-full">
         <div className="flex items-center gap-x-3 gap-y-2 flex-wrap mb-4">
           <Segmented
-            label={t('Deal view')}
+            label={t('File view')}
             value={view}
             onChange={setView}
             options={[
@@ -388,7 +388,7 @@ export default function DealsBoard() {
         {totalDeals === 0 && (
           <p className="text-[14px] text-muted mb-4">
             {view === 'due_today'
-              ? t('No deals due today.')
+              ? t('No files due today.')
               : view === 'rotting'
                 ? t('No stuck files.')
                 : t('No files yet. Open one from a lead.')}
@@ -434,7 +434,7 @@ export default function DealsBoard() {
               </div>
               <div className="px-1.5 pb-1.5 space-y-1.5 min-h-[72px]">
                 {stage.deals.length === 0 ? (
-                  <p className="text-[13px] text-muted text-center py-5">{t('No deals in this stage')}</p>
+                  <p className="text-[13px] text-muted text-center py-5">{t('No files in this stage')}</p>
                 ) : (
                   stage.deals.map((deal) => {
                     const step = nextStepFor(stages, deal.stage_id);

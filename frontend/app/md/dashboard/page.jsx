@@ -156,7 +156,7 @@ export default function MDDashboard() {
                         title={t('Files by stage')}
                         subtitle={`${files?.open_files ?? 0} ${t('open files')}`}
                         actionHref="/md/deals"
-                        actionLabel={t('Deals')}
+                        actionLabel={t('Loan files')}
                     >
                         <StageBars data={fileStages} labelWidth="w-56" emptyText={t('No files yet. Open one from a lead.')} />
                     </DashPanel>
