@@ -1533,6 +1533,7 @@ const hi = {
   "Could not load your email settings.": "आपकी ईमेल सेटिंग्स लोड नहीं हो सकीं।",
   "Too many attempts. Please try again later.": "बहुत ज़्यादा कोशिशें। कुछ देर बाद फिर कोशिश करें।",
   "Mailbox sync failed": "मेलबॉक्स की जाँच विफल रही",
+  "The Purchase role is turned off. Ask your admin to change your role.": "खरीद भूमिका बंद कर दी गई है। अपनी भूमिका बदलवाने के लिए अपने एडमिन से कहें।",
 };
 
 module.exports = hi;

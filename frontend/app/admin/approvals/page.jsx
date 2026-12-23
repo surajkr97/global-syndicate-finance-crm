@@ -84,7 +84,6 @@ export default function AdminApprovalsPage() {
                 'Sales Executive': 'sales',
                 'Manager': 'manager',
                 'MD': 'md',
-                'Purchase': 'purchase',
                 'Admin': 'admin'
             };
 
@@ -348,7 +347,6 @@ export default function AdminApprovalsPage() {
                                     <option value="Sales Executive">Sales Executive</option>
                                     <option value="Manager">Manager</option>
                                     <option value="MD">Managing Director</option>
-                                    <option value="Purchase">Purchase</option>
                                 </select>
                             </div>
                             <div>

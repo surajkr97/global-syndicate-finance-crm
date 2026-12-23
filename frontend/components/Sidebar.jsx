@@ -7,7 +7,6 @@ import { useAuth } from '../contexts/AuthContext';
 import { useT } from '../contexts/LocaleContext';
 import { useChat } from '../contexts/ChatContext';
 import LanguageToggle from './LanguageToggle';
-import { financeService } from '../services/financeService';
 import api from '../services/api';
 import { useLiveRefresh } from '../lib/useLiveRefresh';
 import brand from '../lib/brand.cjs';
@@ -86,9 +85,6 @@ const ICON_MAP = {
     Layers,
     PhoneCall,
 };
-
-// GSF keeps one ledger, for Purchase only: Payments Received fills itself when an invoice is marked paid.
-const SHOWN_LEDGERS = { purchase: new Set(['payments_received']) };
 
 const ROLE_NAVIGATION = {
     sales: [
@@ -191,11 +187,7 @@ const ROLE_NAVIGATION = {
             ],
         },
     ],
-    purchase: [
-        { name: 'Dashboard', href: '/purchase/dashboard', icon: 'LayoutDashboard' },
-        { name: 'Invoices', href: '/purchase/invoices', icon: 'Receipt' },
-        { name: 'Services', href: '/purchase/products', icon: 'ShoppingBag' },
-    ],
+    purchase: [],
 };
 
 const humanize = (segment) => {
@@ -233,26 +225,9 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     const t = useT();
     const { enabled: chatEnabled, unreadTotal: chatUnread } = useChat();
     const [navigation, setNavigation] = useState([]);
-    const [authorizedLedgers, setAuthorizedLedgers] = useState([]);
-    const [ledgerError, setLedgerError] = useState(null);
-    const [ledgerLoading, setLedgerLoading] = useState(true);
     const [customModules, setCustomModules] = useState([]);
     const [unassignedCount, setUnassignedCount] = useState(0);
     const [overdueCount, setOverdueCount] = useState(0);
-
-    const fetchLedgers = useCallback(async () => {
-        setLedgerError(null);
-        setLedgerLoading(true);
-        try {
-            const data = await financeService.getAuthorizedLedgers();
-            setAuthorizedLedgers(Array.isArray(data) ? data : []);
-        } catch (err) {
-            setAuthorizedLedgers([]);
-            setLedgerError(err?.response?.data?.detail || err?.message || 'Failed to load ledgers');
-        } finally {
-            setLedgerLoading(false);
-        }
-    }, []);
 
     const fetchModules = useCallback(async () => {
         try {
@@ -262,16 +237,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             setCustomModules([]);
         }
     }, []);
-
-    useEffect(() => {
-        if (loading) return;
-        if (!SHOWN_LEDGERS[user?.role]) {
-            setAuthorizedLedgers([]);
-            setLedgerLoading(false);
-            return;
-        }
-        fetchLedgers();
-    }, [fetchLedgers, loading, user?.role]);
 
     useEffect(() => {
         if (loading || !user) return;
@@ -321,7 +286,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         };
     }, [loading, user?.role, user?.id]);
 
-    // Build navigation: role-based nav (dashboard, leads, etc.) + Financial Ledgers from API only
     useEffect(() => {
         if (loading) return;
 
@@ -340,17 +304,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
             navData.splice(dashboardIdx + 1, 0, { name: 'Chat', href: '/chat', icon: 'MessagesSquare' });
         }
 
-        const shownLedgers = SHOWN_LEDGERS[role];
-        if (!ledgerLoading && shownLedgers) {
-            authorizedLedgers.filter((l) => shownLedgers.has(l.slug)).forEach((l) => {
-                navData.push({
-                    name: l.name,
-                    href: `/financial-ledgers/${(l.slug || '').replace(/_/g, '-')}`,
-                    icon: 'BookOpen',
-                });
-            });
-        }
-
         if (customModules.length > 0) {
             navData.push({
                 name: 'Custom modules',
@@ -364,7 +317,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
         }
 
         setNavigation(navData);
-    }, [user?.role, loading, pathname, ledgerLoading, authorizedLedgers, customModules, chatEnabled]);
+    }, [user?.role, loading, pathname, customModules, chatEnabled]);
 
     return (
         <>
@@ -404,18 +357,6 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                     </div>
 
                     <nav className="sidebar-scroll flex-1 px-2.5 py-1.5 space-y-0.5 overflow-y-auto">
-                        {ledgerError && (
-                            <div className="mb-3 px-3 py-2 rounded-md bg-surface-elevated border border-border">
-                                <p className="text-xs text-secondary mb-2">{ledgerError}</p>
-                                <button
-                                    type="button"
-                                    onClick={fetchLedgers}
-                                    className="text-xs font-medium text-accent hover:underline"
-                                >
-                                    Retry
-                                </button>
-                            </div>
-                        )}
                         {navigation.map((item, idx) => {
                             // Category Header
                             if (item.category) {

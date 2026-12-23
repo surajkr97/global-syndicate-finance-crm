@@ -93,7 +93,6 @@ export default function AdminUsersPage() {
                 'Sales Executive': 'sales',
                 'Manager': 'manager',
                 'MD': 'md',
-                'Purchase': 'purchase',
                 'Admin': 'admin'
             };
 
@@ -156,7 +155,7 @@ export default function AdminUsersPage() {
 
     if (loading) return <UsersSkeleton />;
 
-    const roles = ['All', 'sales', 'manager', 'md', 'purchase', 'admin'];
+    const roles = ['All', 'sales', 'manager', 'md', 'admin'];
     const roleLabels = { sales: 'Sales', manager: 'Manager', md: 'MD', purchase: 'Purchase', admin: 'Admin' };
     const statuses = ['All', 'Active', 'Disabled', 'Pending Approval'];
     const teamOptions = ['All', ...teams.map(t => t.name)];
@@ -265,7 +264,6 @@ export default function AdminUsersPage() {
                                             <option value="sales">Sales</option>
                                             <option value="manager">Manager</option>
                                             <option value="md">MD</option>
-                                            <option value="purchase">Purchase</option>
                                             <option value="admin">Admin</option>
                                         </select>
                                     </td>
@@ -384,7 +382,6 @@ export default function AdminUsersPage() {
                                     <option value="Sales Executive">Sales Executive</option>
                                     <option value="Manager">Manager</option>
                                     <option value="MD">Managing Director</option>
-                                    <option value="Purchase">Purchase</option>
                                     <option value="Admin">Admin</option>
                                 </select>
                             </div>

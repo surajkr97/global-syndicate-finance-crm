@@ -336,7 +336,6 @@ export default function UserDetailPage() {
                             <option value="sales">Sales Executive</option>
                             <option value="manager">Manager</option>
                             <option value="md">Managing Director</option>
-                            <option value="purchase">Purchase</option>
                             <option value="admin">Admin</option>
                         </select>
                         <div className="flex gap-3">

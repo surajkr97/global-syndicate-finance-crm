@@ -11,7 +11,7 @@ const LEAVE_TYPES = ['Annual', 'Sick', 'Compassionate', 'Unpaid'];
 const TYPE_LABEL = { Annual: 'Annual leave', Sick: 'Sick leave', Compassionate: 'Compassionate leave', Unpaid: 'Unpaid leave' };
 const STATUS_BADGE = { Approved: 'badge-success', Rejected: 'badge-error', Pending: 'badge-warning' };
 const APPROVERS = ['manager', 'admin', 'md'];
-const REQUESTERS = ['sales', 'manager', 'purchase'];
+const REQUESTERS = ['sales', 'manager'];
 const EMPTY_FORM = { type: 'Annual', start: '', end: '', reason: '' };
 
 function fmtDay(value) {

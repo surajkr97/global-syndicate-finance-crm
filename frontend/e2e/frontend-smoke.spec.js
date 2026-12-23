@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const USERS = {
-  purchase: { email: 'purchase.e2e@crm.local', password: 'Passw0rd!', dashboard: '/purchase/dashboard', heading: 'Purchase' },
+  purchase: { email: 'purchase.e2e@crm.local', password: 'Passw0rd!', dashboard: '/purchase/dashboard' },
   sales: { email: 'sales.e2e@crm.local', password: 'Passw0rd!', dashboard: '/sales/dashboard', heading: 'Sales' },
   manager: { email: 'manager.e2e@crm.local', password: 'Passw0rd!', dashboard: '/manager/dashboard', heading: 'Team' },
   md: { email: 'md.e2e@crm.local', password: 'Passw0rd!', dashboard: '/md/dashboard', heading: 'Director' },
@@ -31,7 +31,7 @@ test.describe('Frontend smoke (seeded E2E users)', () => {
     await expect(page.getByText(/incorrect email or password|login failed/i)).toBeVisible({ timeout: 10000 });
   });
 
-  for (const [role, user] of Object.entries(USERS)) {
+  for (const [role, user] of Object.entries(USERS).filter(([name]) => name !== 'purchase')) {
     test(`${role}: dashboard heading and no load error`, async ({ page }) => {
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -99,12 +99,11 @@ test.describe('Frontend smoke (seeded E2E users)', () => {
     });
   }
 
-  test('purchase: unassigned pool, appointments, and conversations are not in nav', async ({ page }) => {
+  test('purchase: the role is turned off and has no menu', async ({ page }) => {
     await login(page, USERS.purchase);
-    await expect(page.getByRole('link', { name: 'Dashboard' })).toBeVisible({ timeout: 15000 });
-    await expect(page.getByRole('link', { name: 'Unassigned Pool' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Appointments' })).toHaveCount(0);
-    await expect(page.getByRole('link', { name: 'Conversations' })).toHaveCount(0);
+    await expect(page.getByText('The Purchase role is turned off. Ask your admin to change your role.')).toBeVisible({ timeout: 15000 });
+    await expect(page.getByRole('link', { name: 'Dashboard' })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Invoices' })).toHaveCount(0);
   });
 
   test('sales: unassigned pool is in nav', async ({ page }) => {
