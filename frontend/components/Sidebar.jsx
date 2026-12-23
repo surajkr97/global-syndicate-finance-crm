@@ -156,8 +156,6 @@ const ROLE_NAVIGATION = {
             children: [
                 { name: 'Telephony', href: '/settings/telephony' },
                 { name: 'Lead sheet', href: '/settings/lead-sheet' },
-                { name: 'Privacy', href: '/settings/privacy' },
-                { name: 'Territories', href: '/settings/territories' },
             ],
         },
     ],
@@ -182,8 +180,6 @@ const ROLE_NAVIGATION = {
             children: [
                 { name: 'Telephony', href: '/settings/telephony' },
                 { name: 'Lead sheet', href: '/settings/lead-sheet' },
-                { name: 'Privacy', href: '/settings/privacy' },
-                { name: 'Territories', href: '/settings/territories' },
             ],
         },
     ],

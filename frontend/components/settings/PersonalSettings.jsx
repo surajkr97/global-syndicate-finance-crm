@@ -151,8 +151,8 @@ export default function PersonalSettings({ title = 'Settings', subtitle, childre
             className="panel group flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-surface-elevated"
           >
             <span className="min-w-0">
-              <span className="block text-sm font-medium text-primary">{t('Sign-in, privacy and leave')}</span>
-              <span className="block text-[13px] text-muted">{t('Two-factor sign-in, your data, leave requests.')}</span>
+              <span className="block text-sm font-medium text-primary">{t('Sign-in and leave')}</span>
+              <span className="block text-[13px] text-muted">{t('Two-factor sign-in and leave requests.')}</span>
             </span>
             <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-muted group-hover:text-primary" />
           </Link>
