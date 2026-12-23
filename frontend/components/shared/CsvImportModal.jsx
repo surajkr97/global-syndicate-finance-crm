@@ -49,6 +49,12 @@ const ENTITY_CONFIG = {
   },
 };
 
+const STATUS_LABELS = { new: 'New', duplicate: 'Duplicate', invalid: 'Invalid' };
+
+function fieldLabel(field) {
+  return field.label.replace(/ \((required|optional)\)$/, '');
+}
+
 export default function CsvImportModal({ entity, isOpen, onClose, onRefresh }) {
   const config = ENTITY_CONFIG[entity];
   const [file, setFile] = useState(null);
@@ -188,6 +194,8 @@ export default function CsvImportModal({ entity, isOpen, onClose, onRefresh }) {
   };
 
   const counts = preview?.counts || { new: 0, duplicate: 0, invalid: 0 };
+  const previewFields = config.fields.filter((field) =>
+    (preview?.rows || []).some((row) => String(row.values?.[field.key] ?? '').trim() !== ''));
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -273,12 +281,25 @@ export default function CsvImportModal({ entity, isOpen, onClose, onRefresh }) {
                 </p>
               )}
               <div className="max-h-48 overflow-auto border border-slate-200 dark:border-slate-600 rounded text-xs">
-                <table className="w-full">
+                <table className="w-full text-left">
+                  <thead className="sticky top-0 bg-slate-50 dark:bg-slate-800">
+                    <tr className="border-b border-slate-200 dark:border-slate-600">
+                      <th className="px-2 py-1.5 font-medium">Status</th>
+                      {previewFields.map((field) => (
+                        <th key={field.key} className="px-2 py-1.5 font-medium whitespace-nowrap">{fieldLabel(field)}</th>
+                      ))}
+                    </tr>
+                  </thead>
                   <tbody>
                     {(preview.rows || []).slice(0, 20).map((row) => (
-                      <tr key={row.index} className="border-b border-slate-100 dark:border-slate-700">
-                        <td className="px-2 py-1">{row.status}</td>
-                        <td className="px-2 py-1">{JSON.stringify(row.values)}</td>
+                      <tr key={row.index} className="border-b border-slate-100 dark:border-slate-700 align-top">
+                        <td className="px-2 py-1 whitespace-nowrap">
+                          {STATUS_LABELS[row.status] || row.status}
+                          {row.reason ? <span className="text-slate-500"> ({row.reason})</span> : null}
+                        </td>
+                        {previewFields.map((field) => (
+                          <td key={field.key} className="px-2 py-1 whitespace-nowrap">{row.values?.[field.key] ?? ''}</td>
+                        ))}
                       </tr>
                     ))}
                   </tbody>
