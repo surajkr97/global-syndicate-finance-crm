@@ -367,3 +367,23 @@ def test_migration_swaps_only_an_unused_stock_default_pipeline(db):
 
     _migration()._swap_stock_stages(db.connection())
     assert len(names(swap)) == 12
+
+
+def test_the_activity_list_words_file_and_lead_events_in_plain_language(client, db):
+    _admin(client, db)
+    deal = _deal_at(client, db, "Due Diligence")
+    assert client.post(f"/api/deals/{deal['id']}/decision", json={"result": "approved"}).status_code == 200
+    assert client.patch(f"/api/deals/{deal['id']}", json={"title": "File renamed"}).status_code == 200
+
+    titles = [i["title"] for i in client.get(f"/api/timeline/deal/{deal['id']}").json()["items"] if i["kind"] == "audit"]
+    assert titles == [
+        "File details updated",
+        "Stage: Due Diligence → Meeting",
+        "Due Diligence: Approved",
+        "Stage: Documents Received → Due Diligence",
+        "File opened at Documents Received",
+    ]
+
+    lead = client.post("/api/leads", json={"name": "Ravi", "email": "ravi@ln1.com"}).json()
+    lead_titles = [i["title"] for i in client.get(f"/api/timeline/lead/{lead['id']}").json()["items"] if i["kind"] == "audit"]
+    assert lead_titles == ["Lead created"]
