@@ -117,7 +117,7 @@ export default function DealDetailPage() {
   if (loading) {
     return (
       <div className="min-h-full bg-page px-6 py-10" role="status">
-        <div className="panel max-w-xl animate-pulse px-5 py-8 text-[14px] text-muted">{t('Loading deal')}</div>
+        <div className="panel max-w-xl animate-pulse px-5 py-8 text-[14px] text-muted">{t('Loading file')}</div>
       </div>
     );
   }
@@ -126,9 +126,9 @@ export default function DealDetailPage() {
     return (
       <div className="min-h-full bg-page px-6 py-10">
         <div className="panel max-w-xl px-6 py-8">
-          <h2 className="text-[17px] font-semibold text-primary">{t('Deal not found')}</h2>
-          <p className="mt-1 text-[14px] text-muted">{t('This deal does not exist, or you cannot see it.')}</p>
-          <button onClick={() => router.push(backHref)} className="btn btn-primary mt-5">{t('Back to deals')}</button>
+          <h2 className="text-[17px] font-semibold text-primary">{t('File not found')}</h2>
+          <p className="mt-1 text-[14px] text-muted">{t('This file does not exist, or you cannot see it.')}</p>
+          <button onClick={() => router.push(backHref)} className="btn btn-primary mt-5">{t('Back to loan files')}</button>
         </div>
       </div>
     );
@@ -138,7 +138,7 @@ export default function DealDetailPage() {
     return (
       <div className="min-h-full bg-page px-6 py-10">
         <div className="panel max-w-xl px-6 py-8">
-          <h2 className="text-[17px] font-semibold text-primary">{t('Deal could not be loaded')}</h2>
+          <h2 className="text-[17px] font-semibold text-primary">{t('File could not be loaded')}</h2>
           <p className="mt-1 text-[14px] text-muted">{error}</p>
           <button onClick={fetchDeal} className="btn btn-secondary mt-5">{t('Try again')}</button>
         </div>
@@ -160,7 +160,7 @@ export default function DealDetailPage() {
             onClick={() => router.push(backHref)}
             className="-ml-1 mb-3 inline-flex items-center gap-1.5 rounded px-1 text-[13px] text-muted hover:text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
           >
-            <ArrowLeft size={14} aria-hidden="true" /> {t('Back to deals')}
+            <ArrowLeft size={14} aria-hidden="true" /> {t('Back to loan files')}
           </button>
           <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
             <div className="min-w-0">
