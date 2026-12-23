@@ -50,7 +50,6 @@ export default function LeadDetailPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [syncingClient, setSyncingClient] = useState(false);
   const [claiming, setClaiming] = useState(false);
-  const [enriching, setEnriching] = useState(false);
   const [fieldDefs, setFieldDefs] = useState([]);
   const [customDraft, setCustomDraft] = useState({});
   const [savingFields, setSavingFields] = useState(false);
@@ -73,7 +72,6 @@ export default function LeadDetailPage() {
     const canReassign = !isConvertedStatus && (isMd || isManager);
     data.permissions = {
       canEdit: !['Converted', 'Lost', 'Lost Client'].includes(data.status),
-      canConvert: !['Converted', 'Lost', 'Lost Client'].includes(data.status),
       canAddTask: true,
       canAddNote: true,
       canReassign,
@@ -150,18 +148,6 @@ export default function LeadDetailPage() {
     }
   };
 
-  const handleConvert = async () => {
-    if (!window.confirm("Convert this lead to a formal client?")) return;
-    try {
-      await api.post(`/leads/${id}/convert`);
-      showToast('Lead converted to a client', 'success');
-      router.push(`${clientsHomePath(pathname)}`);
-    } catch (err) {
-      alert(err.response?.data?.detail || "Conversion failed");
-      console.error("Conversion failed", err);
-    }
-  };
-
   const handleEnsureClientRecord = async () => {
     try {
       setSyncingClient(true);
@@ -212,19 +198,6 @@ export default function LeadDetailPage() {
     } finally {
       announceLeadsChanged();
       setClaiming(false);
-    }
-  };
-
-  const handleEnrichLead = async () => {
-    try {
-      setEnriching(true);
-      const res = await api.post(`/leads/${id}/enrich`);
-      setLead((prev) => (prev ? { ...prev, ...res.data } : prev));
-      await fetchLeadData({ silent: true });
-    } catch (err) {
-      alert(err.response?.data?.detail || 'Could not fill company details from the domain');
-    } finally {
-      setEnriching(false);
     }
   };
 
@@ -281,7 +254,6 @@ export default function LeadDetailPage() {
   const statusBadge = statusStr === 'Converted' ? 'badge-success' : isLost ? 'badge-neutral' : 'badge-info';
 
   const moreItems = [
-    ...(canWork && !lead.enriched_at ? [{ label: enriching ? t('Filling…') : t('Fill from domain'), onClick: handleEnrichLead, disabled: enriching }] : []),
     ...(lead.permissions?.canReassign ? [{ label: t('Reassign Owner'), onClick: () => setIsReassignModalOpen(true) }] : []),
     ...(lead.permissions?.canSendToPool ? [{ label: t('Back to Pool'), onClick: handleSendToPool }] : []),
     ...(canPrivacy ? [{ label: t('Export data'), onClick: handleExportLead }] : []),
@@ -369,11 +341,6 @@ export default function LeadDetailPage() {
                   {t('Open file')}
                 </button>
               )}
-              {canWork && lead.permissions?.canConvert && (
-                <button onClick={handleConvert} className="btn btn-primary">
-                  {t('Convert to Client')}
-                </button>
-              )}
               {isConverted && lead.converted_client_id != null && (
                 <Link href={`${clientsBase}/${lead.converted_client_id}`} className="btn btn-primary">
                   {t('Open client profile')}
@@ -384,9 +351,9 @@ export default function LeadDetailPage() {
                   label={t('Update Status')}
                   icon={null}
                   buttonClass="btn btn-secondary"
-                  items={['Active', 'Lost', 'Convert to Client'].map((status) => ({
-                    label: status === 'Convert to Client' ? t(status) : t(status),
-                    onClick: () => (status === 'Convert to Client' ? handleConvert() : handleUpdateStatus(status)),
+                  items={['Active', 'Lost'].map((status) => ({
+                    label: t(status),
+                    onClick: () => handleUpdateStatus(status),
                   }))}
                 />
               )}
