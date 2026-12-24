@@ -120,7 +120,7 @@ def test_a_files_history_shows_its_lead_but_not_its_sister_files(api, org, db):
     titles = {(i["title"], i["from_lead"]) for i in body["items"] if i["kind"] in ("note", "audit")}
     assert ("Note", True) in titles
     assert ("Lead created", True) in titles
-    assert ("File opened at Documents Received", False) in titles
+    assert ("Deal opened at Documents Received", False) in titles
 
     lead_only = api.call("owner", "GET", f"/api/timeline/lead/{lead_id}").json()
     assert lead_only["lead_id"] is None

@@ -10,6 +10,7 @@ from app.models.sales.deal import Deal
 from app.models.sales.lead import Lead
 from app.models.sales.note import Note
 from app.models.sales.pipeline import Pipeline, PipelineStage
+from app.models.sales.task import Task
 from app.utils.rate_limit import auth_limiter
 from tests.helpers.auth import create_active_user, login_user
 from tests.helpers.factories import create_company, schedule_next_activity
@@ -308,13 +309,15 @@ def test_stuck_means_no_activity_for_seven_days(api, org, db):
         db.get(Deal, deal["id"]).created_at = when
         for row in db.query(AuditLog).filter(AuditLog.entity_type == "deal", AuditLog.entity_id == str(deal["id"])):
             row.timestamp = when
+        for task in db.query(Task).filter(Task.lead_id == deal["lead_id"]):
+            task.updated_at = when
     db.commit()
     assert api.call("owner", "GET", "/api/deals/summary").json()["stuck_files"] == 1
     assert api.call("owner", "GET", f"/api/deals/{stale['id']}").json()["is_stuck"] is True
     assert api.call("owner", "GET", f"/api/deals/{fresh['id']}").json()["is_stuck"] is False
     attention = api.call("md", "GET", "/api/md/dashboard").json()["aiBrief"]
-    assert [a["title"] for a in attention] == ["Stuck files"]
-    assert attention[0]["summary"] == "1 file has had no activity for 7 days"
+    assert [a["title"] for a in attention] == ["Stuck deals"]
+    assert attention[0]["summary"] == "1 deal has had no activity for 7 days"
 
 
 def _migration():
@@ -377,11 +380,11 @@ def test_the_activity_list_words_file_and_lead_events_in_plain_language(client, 
 
     titles = [i["title"] for i in client.get(f"/api/timeline/deal/{deal['id']}").json()["items"] if i["kind"] == "audit"]
     assert titles == [
-        "File details updated",
+        "Deal details updated",
         "Stage: Due Diligence → Meeting",
         "Due Diligence: Approved",
         "Stage: Documents Received → Due Diligence",
-        "File opened at Documents Received",
+        "Deal opened at Documents Received",
     ]
 
     lead = client.post("/api/leads", json={"name": "Ravi", "email": "ravi@ln1.com"}).json()

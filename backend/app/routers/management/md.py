@@ -125,7 +125,7 @@ def get_md_dashboard(
     stuck_files = apply_rotting_by_last_touch(open_files, db, current_user.company_id).count()
     ai_brief = []
     if stuck_files > 0:
-        ai_brief.append({"id": 2, "title": "Stuck files", "summary": f"{stuck_files} {'file has' if stuck_files == 1 else 'files have'} had no activity for {ROTTING_DAYS} days", "link": "/md/deals"})
+        ai_brief.append({"id": 2, "title": "Stuck deals", "summary": f"{stuck_files} {'deal has' if stuck_files == 1 else 'deals have'} had no activity for {ROTTING_DAYS} days", "link": "/md/deals"})
     if not ai_brief:
         ai_brief.append({"id": 1, "title": "All Clear", "summary": "Nothing needs your attention right now", "link": "/md/dashboard"})
     

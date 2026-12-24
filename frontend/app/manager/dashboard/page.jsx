@@ -66,11 +66,11 @@ export default function ManagerDashboard() {
     }
 
     const stats = [
-        { key: 'open', label: t('Team open files'), hint: t('Loan files in progress across the team'), value: files?.open_files ?? 0, href: '/manager/deals' },
+        { key: 'open', label: t('Team open deals'), hint: t('Deals in progress across the team'), value: files?.open_files ?? 0, href: '/manager/deals' },
         { key: 'leads', label: t('Team leads'), value: teamLeads, href: '/manager/leads' },
-        { key: 'won', label: t('Files won'), value: files?.files_won ?? 0 },
-        { key: 'lost', label: t('Files lost'), value: files?.files_lost ?? 0 },
-        { key: 'stuck', label: t('Stuck files'), hint: t('No activity for 7 days'), value: files?.stuck_files ?? 0, tone: files?.stuck_files ? 'error' : undefined, href: '/manager/deals' },
+        { key: 'won', label: t('Deals won'), value: files?.files_won ?? 0 },
+        { key: 'lost', label: t('Deals lost'), value: files?.files_lost ?? 0 },
+        { key: 'stuck', label: t('Stuck deals'), hint: t('No activity for 7 days'), value: files?.stuck_files ?? 0, tone: files?.stuck_files ? 'error' : undefined, href: '/manager/deals' },
     ];
 
     const overdueCount = priorityTasks.filter((task) => task.statusReason === 'OVERDUE').length;
@@ -151,7 +151,7 @@ export default function ManagerDashboard() {
                             {[
                                 { label: 'Unassigned pool', href: '/manager/leads/unassigned' },
                                 { label: 'Team board', href: '/manager/team' },
-                                { label: 'Loan files', href: '/manager/deals' },
+                                { label: 'Deals', href: '/manager/deals' },
                                 { label: 'Reports', href: '/manager/reports' },
                             ].map((item) => (
                                 <li key={item.href}>

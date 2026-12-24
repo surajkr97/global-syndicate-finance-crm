@@ -18,7 +18,7 @@ test("every hi key is a non-empty string that differs from its English source", 
 });
 
 test("hi values are Devanagari for a sampled set of core keys", () => {
-  for (const key of ["Leads", "Loan files", "Invoices", "Clients", "Dashboard"]) {
+  for (const key of ["Leads", "Deals", "Invoices", "Clients", "Dashboard"]) {
     assert.ok(hi[key], `"${key}" should be in the hi catalog`);
     assert.ok(DEVANAGARI.test(hi[key]), `"${key}" → "${hi[key]}" should be Devanagari`);
   }

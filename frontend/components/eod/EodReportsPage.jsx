@@ -20,7 +20,7 @@ const COLUMNS = [
     ['follow_ups_completed', 'Follow-ups completed'],
     ['leads_contacted', 'Leads contacted'],
     ['documents_received', 'Documents received'],
-    ['files_progressed', 'Files progressed'],
+    ['files_progressed', 'Deals moved'],
     ['tasks_completed', 'Other tasks'],
 ];
 
@@ -114,7 +114,7 @@ function RepDay({ userId, day, refreshedAt, final }) {
         [t('Meetings completed'), items.meetings_completed.map((m) => ({ time: clock(m.at), main: m.subject, extra: lead(m) }))],
         [t('Follow-ups completed'), items.follow_ups.map((f) => ({ time: clock(f.at), main: lead(f) || '—', extra: f.outcome || '' }))],
         [t('Documents received'), items.files_opened.map((f) => ({ time: clock(f.at), main: f.title }))],
-        [t('Files progressed'), items.files_moved.map((f) => ({ time: clock(f.at), main: f.title, extra: `${f.from || '—'} → ${f.to || '—'}` }))],
+        [t('Deals moved'), items.files_moved.map((f) => ({ time: clock(f.at), main: f.title, extra: `${f.from || '—'} → ${f.to || '—'}` }))],
         [t('Other tasks'), items.tasks.map((task) => ({ time: clock(task.at), main: task.title, extra: lead(task) }))],
     ].filter(([, rows]) => rows.length);
 

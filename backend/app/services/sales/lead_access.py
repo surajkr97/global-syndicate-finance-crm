@@ -134,6 +134,26 @@ def ensure_can_work_lead_id(
         ensure_can_work_lead(lead, user, active_team_id)
 
 
+def lead_id_for_activity(
+    db: Session,
+    user: User,
+    active_team_id: Optional[int],
+    lead_id: Optional[int],
+    deal_id: Optional[int],
+) -> Optional[int]:
+    """A call or meeting saved on a deal is also saved on the deal's lead, so it stays with the person if the deal closes."""
+    ensure_can_work_lead_id(db, user, active_team_id, lead_id)
+    if deal_id is None:
+        return lead_id
+    deal = apply_company_scope(db.query(Deal), Deal, user).filter(Deal.id == deal_id).first()
+    if deal is None or deal.lead_id is None:
+        return lead_id
+    if lead_id is None:
+        ensure_can_work_lead_id(db, user, active_team_id, deal.lead_id)
+        return deal.lead_id
+    return lead_id
+
+
 def scope_activity_list(
     query: Query,
     model,

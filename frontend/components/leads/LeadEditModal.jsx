@@ -1,14 +1,15 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { X, Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import api from '../../services/api';
+import { useT } from '../../contexts/LocaleContext';
 
 const FIELDS = [
-  { name: 'name', label: 'Full Name *', type: 'text', required: true },
+  { name: 'name', label: 'Full name', type: 'text', required: true },
+  { name: 'phone', label: 'Phone', type: 'tel' },
+  { name: 'email', label: 'Email', type: 'email' },
   { name: 'company', label: 'Company', type: 'text' },
-  { name: 'email', label: 'Email Address', type: 'email' },
-  { name: 'phone', label: 'Phone Number', type: 'tel' },
 ];
 
 function detailsFrom(lead) {
@@ -20,75 +21,103 @@ function detailsFrom(lead) {
   };
 }
 
-export default function LeadEditModal({ isOpen, onClose, onSaved, lead }) {
+export default function LeadEditModal({ isOpen, onClose, onSaved, lead, fieldDefs = [] }) {
+  const t = useT();
   const [form, setForm] = useState(detailsFrom(lead));
+  const [custom, setCustom] = useState({});
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(null);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
-      setForm(detailsFrom(lead));
-      setError(null);
-    }
-  }, [isOpen, lead]);
+    if (!isOpen) return undefined;
+    setForm(detailsFrom(lead));
+    setCustom(lead?.custom_fields || {});
+    setError('');
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, lead, onClose]);
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setError(null);
+    setError('');
     try {
-      await api.put(`/leads/${lead.id}`, form);
+      const body = fieldDefs.length > 0 ? { ...form, custom_fields: custom } : form;
+      await api.put(`/leads/${lead.id}`, body);
       await onSaved();
       onClose();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Could not save this lead.');
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : t('Could not save this lead.'));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center">
-      <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={onClose}></div>
-      <div className="relative bg-white dark:bg-slate-800 w-full max-w-md rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-white">Edit Lead</h2>
-          <button type="button" aria-label="Close" onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-full transition-colors">
-            <X size={20} />
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 p-4 pt-[8vh]" onMouseDown={onClose}>
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="edit-lead-title"
+        onSubmit={handleSubmit}
+        onMouseDown={(e) => e.stopPropagation()}
+        className="flex max-h-[84vh] w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-xl"
+      >
+        <div className="flex items-center justify-between border-b border-border px-5 py-3">
+          <h2 id="edit-lead-title" className="text-[16px] font-semibold text-primary">{t('Edit lead')}</h2>
+          <button type="button" onClick={onClose} className="btn btn-ghost px-2" aria-label={t('Close')}>
+            <X size={16} />
           </button>
         </div>
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          {error && (
-            <div className="p-3 bg-red-50 border border-red-100 text-red-600 text-xs font-medium rounded-lg">{error}</div>
-          )}
+        <div className="space-y-3 overflow-y-auto px-5 py-4">
           {FIELDS.map((field) => (
-            <div key={field.name} className="space-y-1.5">
-              <label htmlFor={`lead-edit-${field.name}`} className="text-[11px] font-bold text-slate-500 ">
-                {field.label}
-              </label>
+            <label key={field.name} className="block">
+              <span className="mb-1 block text-[13px] text-muted">{t(field.label)}</span>
               <input
-                id={`lead-edit-${field.name}`}
-                name={field.name}
                 type={field.type}
                 required={field.required}
                 value={form[field.name]}
-                onChange={(e) => setForm((prev) => ({ ...prev, [field.name]: e.target.value }))}
-                className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all"
+                onChange={(e) => setForm({ ...form, [field.name]: e.target.value })}
+                className="input"
               />
-            </div>
+            </label>
           ))}
-          <div className="pt-2 flex gap-3">
-            <button type="button" onClick={onClose} className="flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-sm font-bold rounded-xl hover:bg-slate-200 dark:hover:bg-slate-600 transition-all">
-              Cancel
-            </button>
-            <button type="submit" disabled={saving} className="flex-[2] px-4 py-2.5 bg-blue-600 text-white text-sm font-bold rounded-xl hover:bg-blue-700 transition-all disabled:opacity-50 flex items-center justify-center gap-2">
-              {saving ? <Loader2 size={18} className="animate-spin" /> : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </div>
+          {fieldDefs.map((f) => (
+            <label key={f.id} className="block">
+              <span className="mb-1 block text-[13px] text-muted">{f.name}</span>
+              {f.field_type === 'picklist' ? (
+                <select
+                  value={custom[f.field_key] || ''}
+                  onChange={(e) => setCustom({ ...custom, [f.field_key]: e.target.value })}
+                  className="input"
+                >
+                  <option value="">{t('Select')}</option>
+                  {(f.options || []).map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                </select>
+              ) : (
+                <input
+                  type={f.field_type === 'number' ? 'number' : f.field_type === 'date' ? 'date' : 'text'}
+                  value={custom[f.field_key] || ''}
+                  onChange={(e) => setCustom({ ...custom, [f.field_key]: e.target.value })}
+                  className="input"
+                />
+              )}
+            </label>
+          ))}
+          {error && <p role="alert" className="text-[13px] text-error">{error}</p>}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
+          <button type="button" onClick={onClose} className="btn btn-ghost">{t('Cancel')}</button>
+          <button type="submit" disabled={saving} className="btn btn-primary disabled:opacity-50">
+            {saving && <Loader2 size={14} className="animate-spin" />}
+            {t('Save changes')}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

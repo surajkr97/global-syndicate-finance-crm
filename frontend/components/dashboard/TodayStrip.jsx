@@ -69,7 +69,7 @@ export default function TodayStrip({ links = {} }) {
     { key: 'sent', label: t('Emails sent'), value: value('emails_sent'), href: links.email },
     { key: 'received', label: t('Emails received'), value: value('emails_received'), href: links.email },
     { key: 'leads', label: t('New leads'), value: value('new_leads'), href: links.leads },
-    { key: 'files', label: t('Files opened'), value: value('files_opened'), href: links.files },
+    { key: 'files', label: t('Deals opened'), value: value('files_opened'), href: links.files },
     { key: 'follow-ups', label: t('Follow-ups done'), value: value('follow_ups_completed'), href: links.followUps },
   ];
 

@@ -5,13 +5,16 @@ import { Loader2, X } from 'lucide-react';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 
-export default function MoveFileDialog({ deal, stage, onClose, onMoved }) {
+// Pass `stage` to confirm one move, or `choices` to let the person pick the stage first.
+export default function MoveFileDialog({ deal, stage: fixedStage, choices = null, onClose, onMoved }) {
   const t = useT();
+  const [picked, setPicked] = useState(choices?.[0]?.id ?? null);
+  const stage = fixedStage || choices?.find((s) => s.id === Number(picked)) || null;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const lost = stage.stage_type === 'lost';
-  const won = stage.stage_type === 'won';
+  const lost = stage?.stage_type === 'lost';
+  const won = stage?.stage_type === 'won';
   const canNote = lost || Boolean(deal.lead_id || deal.client_id);
 
   useEffect(() => {
@@ -20,10 +23,11 @@ export default function MoveFileDialog({ deal, stage, onClose, onMoved }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const title = won ? t('Close as Won') : lost ? t('Close as Lost') : `${t('Move to')} ${stage.name}`;
+  const title = choices ? t('Move to stage') : won ? t('Close as Won') : lost ? t('Close as Lost') : `${t('Move to')} ${stage.name}`;
 
   const submit = async (e) => {
     e.preventDefault();
+    if (!stage) return;
     setBusy(true);
     setError('');
     const payload = { stage_id: stage.id };
@@ -35,7 +39,7 @@ export default function MoveFileDialog({ deal, stage, onClose, onMoved }) {
       onMoved();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : detail?.message || t('Could not move the file.'));
+      setError(typeof detail === 'string' ? detail : detail?.message || t('Could not move the deal.'));
       setBusy(false);
     }
   };
@@ -58,11 +62,19 @@ export default function MoveFileDialog({ deal, stage, onClose, onMoved }) {
         </div>
         <div className="space-y-3 px-5 py-4">
           <p className="text-[14px] text-primary">{deal.title}</p>
+          {choices && (
+            <label className="block">
+              <span className="mb-1 block text-[13px] text-muted">{t('Stage')}</span>
+              <select value={picked ?? ''} onChange={(e) => setPicked(Number(e.target.value))} className="input">
+                {choices.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </label>
+          )}
           {won && <p className="text-[13px] text-muted">{t('The lead becomes a client.')}</p>}
           {canNote && (
             <label className="block">
               <span className="mb-1 block text-[13px] text-muted">
-                {lost ? t('Why was this file lost? (optional)') : t('Note (optional)')}
+                {lost ? t('Why was this deal lost? (optional)') : t('Note (optional)')}
               </span>
               <textarea
                 value={text}
@@ -70,7 +82,7 @@ export default function MoveFileDialog({ deal, stage, onClose, onMoved }) {
                 maxLength={2000}
                 rows={3}
                 className="input min-h-[5rem] py-2"
-                autoFocus
+                autoFocus={!choices}
               />
             </label>
           )}
@@ -78,7 +90,7 @@ export default function MoveFileDialog({ deal, stage, onClose, onMoved }) {
         </div>
         <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
           <button type="button" onClick={onClose} className="btn btn-ghost">{t('Cancel')}</button>
-          <button type="submit" disabled={busy} className="btn btn-primary disabled:opacity-50">
+          <button type="submit" disabled={busy || !stage} className="btn btn-primary disabled:opacity-50">
             {busy && <Loader2 size={14} className="animate-spin" />}
             {won ? t('Close as Won') : lost ? t('Close as Lost') : t('Move')}
           </button>

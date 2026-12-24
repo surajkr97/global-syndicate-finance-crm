@@ -3,13 +3,14 @@ from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from pydantic import BaseModel
-from sqlalchemy import or_
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session, aliased
 
 from app.database import get_db
 from app.models.core.enums import MeetingStatus
 from app.models.core.team_membership import TeamMembership
 from app.models.core.user import User
+from app.models.sales.deal import Deal
 from app.models.sales.lead import Lead
 from app.models.sales.meeting import Meeting
 from app.services.sales.activity_parents import (
@@ -24,7 +25,7 @@ from app.services.sales.booking import (
     set_booking_config,
 )
 from app.services.sales.calendar_sync import sync_meeting_outbound
-from app.services.sales.lead_access import ensure_can_work_lead_id
+from app.services.sales.lead_access import ensure_can_work_lead_id, lead_id_for_activity
 from app.services.sales.recycle import hide_deleted_lead_rows
 from app.utils.audit import log_activity
 from app.utils.datetime_json import isoformat_utc
@@ -319,7 +320,7 @@ def create_meeting(
         db, current_user,
         lead_id=payload.lead_id, client_id=payload.client_id, deal_id=payload.deal_id,
     )
-    ensure_can_work_lead_id(db, current_user, active_team_id, payload.lead_id)
+    lead_id = lead_id_for_activity(db, current_user, active_team_id, payload.lead_id, payload.deal_id)
     starts_at = parse_iso_datetime(payload.starts_at, "starts_at")
     if starts_at is None:
         raise HTTPException(status_code=400, detail="starts_at is required")
@@ -335,7 +336,7 @@ def create_meeting(
         ends_at=ends_at,
         location=(payload.location or None),
         notes=payload.notes,
-        lead_id=payload.lead_id,
+        lead_id=lead_id,
         client_id=payload.client_id,
         deal_id=payload.deal_id,
         created_by_id=current_user.id,
@@ -376,7 +377,13 @@ def list_meetings(
     if client_id is not None:
         query = query.filter(Meeting.client_id == client_id)
     if deal_id is not None:
-        query = query.filter(Meeting.deal_id == deal_id)
+        deal_lead_id = (
+            apply_company_scope(db.query(Deal.lead_id), Deal, current_user).filter(Deal.id == deal_id).scalar()
+        )
+        own = Meeting.deal_id == deal_id
+        if deal_lead_id is not None:
+            own = or_(own, and_(Meeting.lead_id == deal_lead_id, Meeting.deal_id.is_(None)))
+        query = query.filter(own)
     if status_filter:
         query = query.filter(Meeting.status == _normalize_status(status_filter, required=True))
     bucket_val = _normalize_bucket(bucket)

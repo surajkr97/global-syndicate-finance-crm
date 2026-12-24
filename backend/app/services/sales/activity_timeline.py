@@ -59,7 +59,7 @@ def _item(kind: str, source_id: int, title: str, body: Optional[str], occurred_a
     }
 
 
-_CREATED = {"lead": "Lead created", "client": "Client created", "deal": "File opened"}
+_CREATED = {"lead": "Lead created", "client": "Client created", "deal": "Deal opened"}
 
 
 def _stage_id(raw) -> Optional[int]:
@@ -97,7 +97,7 @@ def _audit_title(row: AuditLog, entity_type: str, stage_names: dict) -> str:
         return "Converted to client"
     if action == "updated":
         if entity_type == "deal":
-            return "File details updated"
+            return "Deal details updated"
         return str(row.after_value)[:200] if row.after_value else "Updated"
     return action.replace("_", " ").capitalize() or "Update"
 

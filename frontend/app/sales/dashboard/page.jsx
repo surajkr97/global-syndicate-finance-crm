@@ -82,11 +82,11 @@ export default function Dashboard() {
         ].filter(Boolean).join(', ');
 
     const figures = [
-        { key: 'open', label: t('My open files'), value: files?.open_files ?? 0, href: '/sales/deals' },
+        { key: 'open', label: t('My open deals'), value: files?.open_files ?? 0, href: '/sales/deals' },
         { key: 'leads', label: t('Total leads'), value: totalLeads, href: '/sales/leads' },
-        { key: 'won', label: t('Files won'), value: files?.files_won ?? 0 },
-        { key: 'lost', label: t('Files lost'), value: files?.files_lost ?? 0 },
-        { key: 'stuck', label: t('Stuck files'), hint: t('No activity for 7 days'), value: files?.stuck_files ?? 0, tone: files?.stuck_files ? 'error' : undefined, href: '/sales/deals' },
+        { key: 'won', label: t('Deals won'), value: files?.files_won ?? 0 },
+        { key: 'lost', label: t('Deals lost'), value: files?.files_lost ?? 0 },
+        { key: 'stuck', label: t('Stuck deals'), hint: t('No activity for 7 days'), value: files?.stuck_files ?? 0, tone: files?.stuck_files ? 'error' : undefined, href: '/sales/deals' },
         { key: 'meetings', label: t('Meetings today'), value: files?.meetings_today ?? 0, href: '/sales/appointments' },
     ];
 

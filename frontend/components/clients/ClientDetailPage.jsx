@@ -12,7 +12,8 @@ import NoteModal from '../leads/NoteModal';
 import ClientGstinField from './ClientGstinField';
 import DocumentsList from '../documents/DocumentsList';
 import ActivityFeed from '../activity/ActivityFeed';
-import MeetingCallPanel from '../activity/MeetingCallPanel';
+import MeetingPanel from '../activity/MeetingPanel';
+import CallLogPanel from '../activity/CallLogPanel';
 import LeadEmailPanel from '../leads/LeadEmailPanel';
 import { clientsHomePath } from '../../lib/leadsPaths';
 import { useAuth } from '../../contexts/AuthContext';
@@ -224,8 +225,9 @@ export default function ClientDetailPage() {
                         )}
                     </section>
 
-                    <MeetingCallPanel parentType="client" parentId={params.id} hideHistory onChanged={fetchClientData} />
                     <LeadEmailPanel clientId={params.id} contactEmail={client.email} hideHistory onChanged={fetchClientData} />
+                    <MeetingPanel parentType="client" parentId={params.id} onChanged={fetchClientData} />
+                    <CallLogPanel parentType="client" parentId={params.id} onChanged={fetchClientData} />
                 </div>
 
                 <div className="min-w-0 space-y-6">

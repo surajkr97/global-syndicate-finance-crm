@@ -276,8 +276,8 @@ export default function Leads() {
   const toggleLead = (id, on) => setSelected((prev) => (on ? [...prev, id] : prev.filter((x) => x !== id)));
   const toggleAll = (on) => setSelected(on ? pageIds : []);
   const gridCols = showOwner
-    ? 'lg:grid-cols-[minmax(0,2.2fr)_110px_minmax(0,1.6fr)_minmax(0,1fr)_20px]'
-    : 'lg:grid-cols-[minmax(0,2.2fr)_110px_minmax(0,1.6fr)_20px]';
+    ? 'lg:grid-cols-[minmax(0,2.2fr)_180px_minmax(0,1.6fr)_minmax(0,1fr)_20px]'
+    : 'lg:grid-cols-[minmax(0,2.2fr)_180px_minmax(0,1.6fr)_20px]';
 
   const moreItems = [
     { label: t('Unassigned Pool'), href: unassignedLeadsPath(pathname) },
@@ -415,10 +415,16 @@ export default function Leads() {
                           <p className="text-[13px] text-muted truncate">{lead.company}</p>
                         )}
                       </div>
-                      <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto">
-                        <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
-                          {t(lead.status === 'Converted' ? 'Client' : lead.status)}
-                        </span>
+                      <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto min-w-0">
+                        {lead.open_deal ? (
+                          <span className="badge badge-info max-w-full truncate" title={`${t('Deal')}: ${lead.open_deal.stage}`}>
+                            {t('Deal')}: {lead.open_deal.stage}
+                          </span>
+                        ) : (
+                          <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
+                            {t(lead.status === 'Converted' ? 'Client' : lead.status)}
+                          </span>
+                        )}
                       </div>
                       <div className="col-span-2 lg:col-auto min-w-0">
                         {signal.text && (
