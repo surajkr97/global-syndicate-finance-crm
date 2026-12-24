@@ -16,6 +16,8 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [toEmail, setToEmail] = useState('');
+  const [showCc, setShowCc] = useState(false);
+  const [cc, setCc] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState(null);
   const [mailbox, setMailbox] = useState(null);
@@ -53,6 +55,8 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
       if (dealId) payload.deal_id = Number(dealId);
       const dest = toAddress || toEmail.trim();
       if (!leadId && !clientId && dest) payload.to_email = dest;
+      const ccList = cc.split(/[,;]/).map((a) => a.trim()).filter(Boolean);
+      if (ccList.length) payload.cc = ccList;
       const res = files.length
         ? await api.post('/emails/with-attachments', emailForm(payload, files))
         : await api.post('/emails', payload);
@@ -62,13 +66,16 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
         setSubject('');
         setBody('');
         setToEmail('');
+        setCc('');
+        setShowCc(false);
         setFiles([]);
       }
       await load();
       if (onChanged) onChanged();
     } catch (err) {
       const detail = err.response?.data?.detail;
-      setError(typeof detail === 'string' ? detail : 'Could not send email');
+      const badCc = Array.isArray(detail) && detail.some((d) => d?.loc?.includes('cc'));
+      setError(typeof detail === 'string' ? detail : badCc ? t('Check the CC addresses.') : 'Could not send email');
     } finally {
       setSending(false);
     }
@@ -87,9 +94,16 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
         </p>
       )}
       <form onSubmit={handleSend} className="space-y-2 mb-4">
-        <p className="text-[13px] text-muted">
-          To: {toAddress || 'enter an address'}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13px] text-muted">
+            To: {toAddress || 'enter an address'}
+          </p>
+          {!showCc && (
+            <button type="button" onClick={() => setShowCc(true)} className="text-[13px] text-accent hover:underline">
+              {t('Add Cc')}
+            </button>
+          )}
+        </div>
         {!toAddress && (
           <label className="block">
             <span className="sr-only">To</span>
@@ -99,6 +113,20 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
               value={toEmail}
               onChange={(e) => setToEmail(e.target.value)}
               placeholder="to@example.com"
+              className="input"
+            />
+          </label>
+        )}
+        {showCc && (
+          <label className="flex items-center gap-2">
+            <span className="shrink-0 text-[13px] text-muted">{t('Cc')}:</span>
+            <input
+              type="email"
+              multiple
+              autoFocus
+              value={cc}
+              onChange={(e) => setCc(e.target.value)}
+              placeholder={t('Separate addresses with commas')}
               className="input"
             />
           </label>
@@ -144,6 +172,9 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
               {row.direction === 'inbound' ? 'Inbound · ' : ''}
               {row.subject}
             </p>
+            {row.cc_emails?.length > 0 && (
+              <p className="text-slate-500 mt-0.5">{t('Cc')}: {row.cc_emails.join(', ')}</p>
+            )}
             <p className="text-slate-500 mt-0.5 whitespace-pre-wrap">{row.body}</p>
             <div className="flex items-center justify-between mt-1 text-slate-400">
               <span>

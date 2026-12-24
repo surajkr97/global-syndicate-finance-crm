@@ -20,6 +20,7 @@ class EmailLog(Base):
     client_id = Column(Integer, ForeignKey("clients.id"), nullable=True, index=True)
     deal_id = Column(Integer, ForeignKey("deals.id"), nullable=True, index=True)
     to_email = Column(String(255), nullable=False)
+    cc_emails = Column(Text, nullable=True)
     from_email = Column(String(255), nullable=True)
     subject = Column(String(255), nullable=False)
     body = Column(Text, nullable=False)
@@ -38,5 +39,6 @@ class EmailLog(Base):
     company = relationship("Company")
     sent_by = relationship("User")
 
-    company = relationship("Company")
-    sent_by = relationship("User")
+    @property
+    def cc_list(self) -> list[str]:
+        return [part.strip() for part in (self.cc_emails or "").split(",") if part.strip()]

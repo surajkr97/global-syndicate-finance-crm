@@ -11,7 +11,7 @@ import { parseServerTime } from '../../lib/serverTime.cjs';
 import AttachFiles, { emailForm } from './AttachFiles';
 import EmailAttachments from './EmailAttachments';
 
-const EMPTY = { to_email: '', subject: '', body: '' };
+const EMPTY = { to_email: '', cc: '', subject: '', body: '' };
 const BOXES = [
   { key: 'inbound', label: 'Received', empty: 'No emails received yet.' },
   { key: 'outbound', label: 'Sent', empty: 'No emails sent yet.' },
@@ -75,6 +75,8 @@ export default function EmailPage() {
         subject: form.subject.trim(),
         body: form.body,
       };
+      const cc = form.cc.split(/[,;]/).map((a) => a.trim()).filter(Boolean);
+      if (cc.length) payload.cc = cc;
       const res = files.length
         ? await api.post('/emails/with-attachments', emailForm(payload, files))
         : await api.post('/emails', payload);
@@ -89,7 +91,9 @@ export default function EmailPage() {
     } catch (err) {
       const detail = err?.response?.data?.detail;
       const badAddress = Array.isArray(detail) && detail.some((d) => d?.loc?.includes('to_email'));
+      const badCc = Array.isArray(detail) && detail.some((d) => d?.loc?.includes('cc'));
       if (badAddress) setSendError(t('This email address is not valid.'));
+      else if (badCc) setSendError(t('Check the CC addresses.'));
       else setSendError(typeof detail === 'string' ? detail : t('Could not send the email. Try again.'));
     } finally {
       setSending(false);
@@ -125,6 +129,11 @@ export default function EmailPage() {
             <span className="block text-[13px] font-medium text-secondary mb-1">{t('To')}</span>
             <input type="email" required autoComplete="email" className="input w-full"
               placeholder="name@example.com" value={form.to_email} onChange={set('to_email')} />
+          </label>
+          <label className="block">
+            <span className="block text-[13px] font-medium text-secondary mb-1">{t('Cc (optional)')}</span>
+            <input type="email" multiple className="input w-full"
+              placeholder={t('Separate addresses with commas')} value={form.cc} onChange={set('cc')} />
           </label>
           <label className="block">
             <span className="block text-[13px] font-medium text-secondary mb-1">{t('Subject')}</span>
@@ -202,6 +211,9 @@ export default function EmailPage() {
                   </button>
                   {openId === row.id && (
                     <div className="px-5 pb-4">
+                      {row.cc_emails?.length > 0 && (
+                        <p className="mb-2 text-[13px] text-muted break-words">{t('Cc')}: {row.cc_emails.join(', ')}</p>
+                      )}
                       <p className="text-[14px] text-secondary whitespace-pre-wrap break-words">{row.body}</p>
                       <EmailAttachments files={row.attachments} />
                     </div>

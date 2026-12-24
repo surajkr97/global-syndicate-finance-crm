@@ -13,7 +13,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.base import MIMEBase
 from email import encoders
 from email.utils import formataddr
-from typing import Optional, List, Tuple
+from typing import Optional, List, Sequence, Tuple
 
 from app.config import settings
 
@@ -31,7 +31,9 @@ def _from_header(from_email: str) -> str:
     return formataddr((settings.APP_NAME, from_email))
 
 
-def send_email(to_email: str, subject: str, html_content: str, reply_to: Optional[str] = None) -> bool:
+def send_email(
+    to_email: str, subject: str, html_content: str, reply_to: Optional[str] = None, cc: Sequence[str] = (),
+) -> bool:
     """Send an email via SMTP. Returns True on success, False on failure.
 
     Never raises — logs errors and returns False so the calling endpoint
@@ -47,6 +49,8 @@ def send_email(to_email: str, subject: str, html_content: str, reply_to: Optiona
     msg["Subject"] = subject
     msg["From"] = _from_header(from_email)
     msg["To"] = to_email
+    if cc:
+        msg["Cc"] = ", ".join(cc)
     if reply_to:
         msg["Reply-To"] = reply_to
     msg.attach(MIMEText(html_content, "html"))
@@ -61,7 +65,7 @@ def send_email(to_email: str, subject: str, html_content: str, reply_to: Optiona
             server = smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10)
 
         server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-        server.sendmail(from_email, to_email, msg.as_string())
+        server.sendmail(from_email, [to_email, *cc], msg.as_string())
         server.quit()
         logger.info("[EMAIL] Sent '%s' to %s", subject, to_email)
         return True
@@ -80,6 +84,7 @@ def send_email_with_attachments(
     html_content: str,
     attachments: Optional[List[Tuple[str, bytes, str]]] = None,
     reply_to: Optional[str] = None,
+    cc: Sequence[str] = (),
 ) -> bool:
     """Send an email with optional file attachments.
 
@@ -101,6 +106,8 @@ def send_email_with_attachments(
     msg["Subject"] = subject
     msg["From"] = _from_header(from_email)
     msg["To"] = to_email
+    if cc:
+        msg["Cc"] = ", ".join(cc)
     if reply_to:
         msg["Reply-To"] = reply_to
 
@@ -127,7 +134,7 @@ def send_email_with_attachments(
             server = smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=15)
 
         server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-        server.sendmail(from_email, to_email, msg.as_string())
+        server.sendmail(from_email, [to_email, *cc], msg.as_string())
         server.quit()
         logger.info("[EMAIL] Sent '%s' with %d attachment(s) to %s", subject, len(attachments or []), to_email)
         return True

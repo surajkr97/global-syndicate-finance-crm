@@ -156,6 +156,9 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                       {t(KIND_LABEL[item.kind] || item.kind)}
                       {item.from_lead && <> · {t('From the lead')}</>}
                     </p>
+                    {item.kind === 'email' && item.cc_emails?.length > 0 && (
+                      <p className="text-[13px] text-muted">{t('Cc')}: {item.cc_emails.join(', ')}</p>
+                    )}
                     {isRecord ? (
                       <CallRecord call={call} t={t} />
                     ) : (

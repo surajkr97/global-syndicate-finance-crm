@@ -1582,6 +1582,11 @@ const hi = {
   "Could not load team members.": "टीम सदस्य लोड नहीं हो सके।",
   "No other team members available for reassignment.": "देने के लिए टीम का कोई और सदस्य नहीं है।",
   "Choose a stage": "चरण चुनें",
+  "Add Cc": "प्रतिलिपि जोड़ें",
+  Cc: "प्रतिलिपि",
+  "Cc (optional)": "प्रतिलिपि (वैकल्पिक)",
+  "Separate addresses with commas": "पते अल्पविराम से अलग करें",
+  "Check the CC addresses.": "प्रतिलिपि के पते जाँचें।",
 };
 
 module.exports = hi;
