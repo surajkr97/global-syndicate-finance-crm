@@ -1,0 +1,354 @@
+/* ============================================
+   MANAGER THEMES
+   Optional looks a manager picks from the top bar (see DESIGN.md, "Manager themes").
+   Every rule here sits under html[data-fun-theme], which only a manager's own choice sets,
+   so the normal light and dark looks are untouched.
+============================================ */
+
+html[data-fun-theme="sakura"] {
+  --color-page: #fbd3e4;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #fdf2f7;
+  --color-ink: #2b1d26;
+  --color-text-primary: #2b1d26;
+  --color-text-secondary: #5b4654;
+  --color-text-muted: #74566a;
+  --color-border: #f3d3e2;
+  --color-border-subtle: #f8e6ee;
+  --color-border-strong: #e9bcd0;
+  --color-accent: #be185d;
+  --color-accent-hover: #9d174d;
+  --color-accent-subtle: #fce7f1;
+  --color-btn: #be185d;
+  --color-btn-hover: #9d174d;
+  --color-btn-fg: #ffffff;
+  --color-ring: rgba(190, 24, 93, 0.25);
+  --fun-page-bg: linear-gradient(135deg, #fbd3e4 0%, #f3d9f7 50%, #e2dcff 100%);
+  --fun-top-bg: rgba(255, 240, 247, 0.62);
+  --fun-side-bg: linear-gradient(180deg, #9d174d 0%, #be185d 50%, #7e22ce 100%);
+  --fun-card-shadow: 0 2px 6px rgba(157, 23, 77, 0.06), 0 14px 34px rgba(157, 23, 77, 0.12);
+  --fun-head: linear-gradient(90deg, rgba(252, 231, 241, 0.9), rgba(243, 232, 255, 0.6));
+  --fun-t1: #fbcfe1; --fun-t2: #e4d5ff; --fun-t3: #c9f0de; --fun-t4: #ffdcc4; --fun-t5: #cfe3ff;
+  --fun-lead: linear-gradient(90deg, rgba(252, 231, 241, 0.95), rgba(237, 228, 255, 0.9));
+  --fun-banner: linear-gradient(110deg, #ffd6e7 0%, #f6dcff 55%, #e9e4ff 100%);
+  --fun-banner-ink: #5a1036;
+  --fun-ic1: #fde68a; --fun-ic2: #fbcfe8; --fun-ic3: #bfdbfe; --fun-ic4: #bbf7d0; --fun-ic5: #fed7aa; --fun-ic6: #e9d5ff;
+}
+
+html[data-fun-theme="starry"] {
+  --color-page: #0c0d24;
+  --color-surface: #1b1a42;
+  --color-surface-elevated: #25245a;
+  --color-ink: #0c0d24;
+  --color-text-primary: #f1f0ff;
+  --color-text-secondary: #cfcdf2;
+  --color-text-muted: #a9a7d6;
+  --color-border: #2f2d66;
+  --color-border-subtle: #26245a;
+  --color-border-strong: #3d3a80;
+  --color-accent: #b6a6ff;
+  --color-accent-hover: #cfc4ff;
+  --color-accent-subtle: #2e2a6e;
+  --color-btn: #a78bfa;
+  --color-btn-hover: #c4b5fd;
+  --color-btn-fg: #15123a;
+  --color-ring: rgba(167, 139, 250, 0.4);
+  --fun-page-bg: radial-gradient(1000px 600px at 80% -10%, #3b2a7a 0%, transparent 60%), radial-gradient(800px 500px at 0% 110%, #1b3a6b 0%, transparent 60%), #0c0d24;
+  --fun-top-bg: rgba(12, 13, 36, 0.72);
+  --fun-side-bg: linear-gradient(180deg, #16154a 0%, #0e0d2a 100%);
+  --fun-line: rgba(255, 255, 255, 0.08);
+  --fun-card-bg: rgba(27, 26, 66, 0.58);
+  --fun-card-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --fun-head: linear-gradient(90deg, rgba(167, 139, 250, 0.12), transparent);
+  --fun-t1: rgba(167, 139, 250, 0.16); --fun-t2: rgba(96, 165, 250, 0.14); --fun-t3: rgba(244, 114, 182, 0.14); --fun-t4: rgba(52, 211, 153, 0.12); --fun-t5: rgba(251, 191, 36, 0.12);
+  --fun-lead: linear-gradient(90deg, rgba(167, 139, 250, 0.18), rgba(96, 165, 250, 0.1));
+  --fun-banner: linear-gradient(110deg, #2a1f6b 0%, #3b2a8a 50%, #1e3a8a 100%);
+  --fun-banner-ink: #ffffff;
+  --fun-ic1: #c4b5fd; --fun-ic2: #93c5fd; --fun-ic3: #f9a8d4; --fun-ic4: #6ee7b7; --fun-ic5: #fcd34d; --fun-ic6: #a5b4fc;
+}
+
+html[data-fun-theme="ocean"] {
+  --color-page: #ffd9c2;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #fff7f1;
+  --color-ink: #1f2a37;
+  --color-text-primary: #1f2a37;
+  --color-text-secondary: #424d5a;
+  --color-text-muted: #4d5864;
+  --color-border: #f2dfd3;
+  --color-border-subtle: #f8ebe2;
+  --color-border-strong: #e8cbb9;
+  --color-accent: #0f766e;
+  --color-accent-hover: #115e59;
+  --color-accent-subtle: #dff3f1;
+  --color-btn: #0f766e;
+  --color-btn-hover: #115e59;
+  --color-btn-fg: #ffffff;
+  --color-ring: rgba(15, 118, 110, 0.25);
+  --fun-page-bg: linear-gradient(180deg, #ffd9c2 0%, #fbd0d9 40%, #dcd3fb 75%, #c9ecee 100%);
+  --fun-top-bg: rgba(255, 236, 224, 0.62);
+  --fun-side-bg: linear-gradient(180deg, #115e59 0%, #155e75 55%, #5b21b6 100%);
+  --fun-card-shadow: 0 2px 6px rgba(17, 94, 89, 0.06), 0 14px 34px rgba(150, 80, 60, 0.12);
+  --fun-head: linear-gradient(90deg, rgba(255, 233, 214, 0.9), rgba(223, 243, 241, 0.6));
+  --fun-t1: #ffdcbf; --fun-t2: #ffd0d0; --fun-t3: #c6ecee; --fun-t4: #e1d8ff; --fun-t5: #ffeeb0;
+  --fun-lead: linear-gradient(90deg, rgba(255, 233, 214, 0.95), rgba(214, 240, 240, 0.9));
+  --fun-banner: linear-gradient(180deg, #ffd3a8 0%, #fbb9c5 55%, #cdb9f2 100%);
+  --fun-banner-ink: #3b1d2a;
+  --fun-ic1: #fde68a; --fun-ic2: #fecdd3; --fun-ic3: #a5f3fc; --fun-ic4: #e9d5ff; --fun-ic5: #fed7aa; --fun-ic6: #bbf7d0;
+}
+
+html[data-fun-theme="garden"] {
+  --color-page: #d3f0db;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f3faf4;
+  --color-ink: #1a2b20;
+  --color-text-primary: #1a2b20;
+  --color-text-secondary: #3f5044;
+  --color-text-muted: #4b5c50;
+  --color-border: #d7ebdc;
+  --color-border-subtle: #e8f4eb;
+  --color-border-strong: #c2e0ca;
+  --color-accent: #15803d;
+  --color-accent-hover: #166534;
+  --color-accent-subtle: #dcf3e3;
+  --color-btn: #15803d;
+  --color-btn-hover: #166534;
+  --color-btn-fg: #ffffff;
+  --color-ring: rgba(21, 128, 61, 0.25);
+  --fun-page-bg: linear-gradient(160deg, #d3f0db 0%, #e8f6cf 50%, #fff0c2 100%);
+  --fun-top-bg: rgba(236, 249, 239, 0.62);
+  --fun-side-bg: linear-gradient(180deg, #14532d 0%, #166534 55%, #3f6212 100%);
+  --fun-card-shadow: 0 2px 6px rgba(21, 128, 61, 0.06), 0 14px 34px rgba(21, 128, 61, 0.12);
+  --fun-head: linear-gradient(90deg, rgba(220, 243, 227, 0.9), rgba(254, 249, 215, 0.6));
+  --fun-t1: #c8eed4; --fun-t2: #e2f3b8; --fun-t3: #ffebad; --fun-t4: #cfe3ff; --fun-t5: #fbd5e6;
+  --fun-lead: linear-gradient(90deg, rgba(220, 243, 227, 0.95), rgba(254, 246, 205, 0.9));
+  --fun-banner: linear-gradient(110deg, #c9efd4 0%, #e6f5c9 55%, #fff1c4 100%);
+  --fun-banner-ink: #14361f;
+  --fun-ic1: #fde68a; --fun-ic2: #bbf7d0; --fun-ic3: #d9f99d; --fun-ic4: #a5f3fc; --fun-ic5: #fbcfe8; --fun-ic6: #ffffff;
+}
+
+html[data-fun-theme="winter"] {
+  --color-page: #c9dcf7;
+  --color-surface: #ffffff;
+  --color-surface-elevated: #f3f7fd;
+  --color-ink: #172033;
+  --color-text-primary: #172033;
+  --color-text-secondary: #3d4862;
+  --color-text-muted: #4b566e;
+  --color-border: #d8e3f3;
+  --color-border-subtle: #e7eef9;
+  --color-border-strong: #c5d4ec;
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e40af;
+  --color-accent-subtle: #e0e9fc;
+  --color-btn: #1d4ed8;
+  --color-btn-hover: #1e40af;
+  --color-btn-fg: #ffffff;
+  --color-ring: rgba(29, 78, 216, 0.25);
+  --fun-page-bg: linear-gradient(180deg, #b9d1f3 0%, #d6e4f9 50%, #eaf1fd 100%);
+  --fun-top-bg: rgba(232, 240, 253, 0.62);
+  --fun-side-bg: linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 60%, #3730a3 100%);
+  --fun-card-shadow: 0 2px 6px rgba(29, 78, 216, 0.06), 0 14px 34px rgba(29, 78, 216, 0.12);
+  --fun-head: linear-gradient(90deg, rgba(224, 233, 252, 0.9), rgba(237, 233, 254, 0.6));
+  --fun-t1: #d3e2fd; --fun-t2: #e0d9fd; --fun-t3: #cdeef3; --fun-t4: #e6ecf5; --fun-t5: #fbdcea;
+  --fun-lead: linear-gradient(90deg, rgba(224, 233, 252, 0.95), rgba(237, 233, 254, 0.9));
+  --fun-banner: linear-gradient(180deg, #a9c8f2 0%, #cfdff7 60%, #eef4fc 100%);
+  --fun-banner-ink: #0f1f45;
+  --fun-ic1: #bfdbfe; --fun-ic2: #a5f3fc; --fun-ic3: #e9d5ff; --fun-ic4: #fde68a; --fun-ic5: #fbcfe8; --fun-ic6: #ffffff;
+}
+
+/* Light themes have a coloured menu, so the menu's own colours turn to white on colour. */
+html[data-fun-theme]:not([data-fun-theme="starry"]) .sidebar-ink {
+  --color-text-primary: #ffffff;
+  --color-text-secondary: rgba(255, 255, 255, 0.9);
+  --color-text-muted: rgba(255, 255, 255, 0.9);
+  --color-border: rgba(255, 255, 255, 0.18);
+  --color-border-subtle: rgba(255, 255, 255, 0.12);
+  --color-surface: rgba(255, 255, 255, 0.1);
+  --color-surface-elevated: rgba(255, 255, 255, 0.14);
+  --color-accent: #ffffff;
+  --color-accent-subtle: rgba(255, 255, 255, 0.16);
+}
+
+html[data-fun-theme] {
+  --radius-md: 1.1rem;
+  --fun-line: rgba(255, 255, 255, 0.65);
+}
+html[data-fun-theme="starry"] { --fun-line: rgba(255, 255, 255, 0.08); }
+
+/* The shell lets the backdrop show through: page wrappers go clear and the shell gets its own layer. */
+html[data-fun-theme] .app-desk { isolation: isolate; background: transparent; }
+html[data-fun-theme] main > div > .bg-page { background-color: transparent; }
+
+.fun-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--fun-page-bg);
+}
+.fun-backdrop svg { position: absolute; display: block; }
+.fun-art-pattern { inset: 0; width: 100%; height: 100%; }
+.fun-art-corner { right: -30px; bottom: -60px; width: 560px; height: auto; }
+.fun-art-corner-left { left: -20px; bottom: -14px; width: 420px; height: auto; }
+.fun-art-bottom { left: 0; bottom: 0; width: 100%; height: 230px; }
+.fun-art-sun { right: 6%; bottom: 40px; width: 320px; height: 320px; }
+
+html[data-fun-theme] .top-bar {
+  background: var(--fun-top-bg);
+  border-color: var(--fun-line);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+html[data-fun-theme] .sidebar-ink { background: var(--fun-side-bg); border-color: var(--fun-line); }
+html[data-fun-theme] .sidebar-ink .nav-item { border-radius: 999px; }
+html[data-fun-theme] .sidebar-ink :nth-child(6n + 1) > .nav-icon { color: var(--fun-ic1); }
+html[data-fun-theme] .sidebar-ink :nth-child(6n + 2) > .nav-icon { color: var(--fun-ic2); }
+html[data-fun-theme] .sidebar-ink :nth-child(6n + 3) > .nav-icon { color: var(--fun-ic3); }
+html[data-fun-theme] .sidebar-ink :nth-child(6n + 4) > .nav-icon { color: var(--fun-ic4); }
+html[data-fun-theme] .sidebar-ink :nth-child(6n + 5) > .nav-icon { color: var(--fun-ic5); }
+html[data-fun-theme] .sidebar-ink :nth-child(6n + 6) > .nav-icon { color: var(--fun-ic6); }
+
+/* The board's edge fade is a solid page colour; on the art it shows as a strip. */
+html[data-fun-theme] .board-edge-fade {
+  display: none;
+}
+
+/* Cards become frosted glass over the backdrop; dialogs stay solid. */
+html[data-fun-theme] main .panel:not([role="dialog"] .panel) {
+  border-radius: 1.15rem;
+  border-color: var(--fun-line);
+  background: var(--fun-card-bg, rgba(255, 255, 255, 0.78));
+  box-shadow: var(--fun-card-shadow);
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(12px) saturate(1.2);
+}
+html[data-fun-theme] main .panel-head { background: var(--fun-head); }
+html[data-fun-theme] .btn { border-radius: 999px; }
+html[data-fun-theme] main .page-header .btn-secondary { background: rgba(255, 255, 255, 0.7); }
+html[data-fun-theme="starry"] main .page-header .btn-secondary { background: rgba(255, 255, 255, 0.08); }
+
+html[data-fun-theme] .page-title,
+html[data-fun-theme] main .panel-head h2,
+html[data-fun-theme] .fun-banner-title,
+html[data-fun-theme] main .panel .tabular-nums {
+  font-family: 'Nunito', var(--font-ui);
+  font-weight: 800;
+}
+
+/* Summary figures: one pastel per tile, and a soft wash on the lead line. */
+html[data-fun-theme] main .strip-lead { background: var(--fun-lead); }
+html[data-fun-theme] main .strip-grid > :nth-child(5n + 1) { background: var(--fun-t1); }
+html[data-fun-theme] main .strip-grid > :nth-child(5n + 2) { background: var(--fun-t2); }
+html[data-fun-theme] main .strip-grid > :nth-child(5n + 3) { background: var(--fun-t3); }
+html[data-fun-theme] main .strip-grid > :nth-child(5n + 4) { background: var(--fun-t4); }
+html[data-fun-theme] main .strip-grid > :nth-child(5n + 5) { background: var(--fun-t5); }
+html[data-fun-theme] main .strip-grid > * { border-color: var(--fun-line); }
+
+/* Dashboard greeting */
+.fun-banner {
+  position: relative;
+  overflow: hidden;
+  min-height: 124px;
+  padding: 22px 26px;
+  border-radius: 1.15rem;
+  background: var(--fun-banner);
+  color: var(--fun-banner-ink);
+  box-shadow: var(--fun-card-shadow);
+}
+.fun-banner-date {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+.fun-banner-title { margin: 4px 0; font-size: 26px; line-height: 1.15; }
+.fun-banner-text { margin: 0; font-size: 14px; font-weight: 500; opacity: 0.85; }
+.fun-banner-art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: 60%;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 22%);
+}
+
+.fun-effect {
+  position: fixed;
+  z-index: 30;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+/* Top bar buttons */
+.fun-switch-row {
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.fun-switch-sep { width: 1px; height: 16px; margin: 0 2px; background: var(--color-border); }
+.fun-switch-btn {
+  display: inline-flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.fun-switch-btn:hover { background: var(--color-surface-elevated); transform: translateY(-1px); }
+.fun-switch-btn[aria-pressed="true"],
+.fun-switch-tile[aria-pressed="true"] {
+  background: var(--color-accent-subtle);
+  box-shadow: inset 0 0 0 2px var(--fun-on);
+}
+.fun-switch-btn:focus-visible,
+.fun-switch-tile:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+.fun-switch-menu {
+  position: absolute;
+  right: -48px;
+  top: 40px;
+  z-index: 60;
+  display: grid;
+  width: 264px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-pop);
+}
+.fun-switch-tile {
+  display: flex;
+  min-height: 60px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+}
+.fun-switch-tile:hover { background: var(--color-surface-elevated); }
+
+@media (max-width: 640px) {
+  .fun-banner { padding: 18px 18px 74px; }
+  .fun-banner-title { font-size: 22px; }
+  .fun-banner-art { height: 68px; max-width: 100%; }
+  .fun-art-corner { width: 340px; }
+  .fun-art-corner-left { width: 260px; }
+  .fun-art-bottom { height: 150px; }
+  .fun-art-sun { width: 200px; height: 200px; }
+}

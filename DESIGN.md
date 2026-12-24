@@ -98,4 +98,10 @@ Tailwind's `font-semibold` is mapped to 500 and `font-bold` to 600 in `tailwind.
 
 ## Variants
 
-None yet. Add one here, with the reason, when a screen genuinely needs to differ.
+**Manager themes.** The one exception to "no themed costumes", added at GSF's request so a manager can pick a livelier look. Five themes (Sakura, Starry night, Ocean sunset, Garden, Winter) plus "Surprise me", picked from icons in the top bar.
+
+- Only for the manager role, and only for the user who picked it: the choice is kept in this browser under `gsf-fun-theme:<userId>`. Everyone else, and the sign-in pages, always get the standard look.
+- All the styling sits in `frontend/app/fun-themes.css` under `html[data-fun-theme]`, so with no theme picked none of it applies. Don't use those classes or variables anywhere else.
+- The greeting banner and the short falling animation (about 5 seconds, skipped with reduced motion) show only on the manager dashboard. Other pages get the colours only.
+- The moon or sun button, or clicking the active theme again, returns to the standard light or dark look.
+- Text keeps AA contrast in every theme; dialogs stay solid.

@@ -20,7 +20,7 @@ npm run dev-all
 
 # Frontend (from frontend/). The root lockfile lists Windows binaries only; install with --workspaces=false
 npm ci --workspaces=false
-npm run test:paths   # also test:landing test:brand test:store test:i18n test:chat test:auth (node --test, CI runs all)
+npm run test:paths   # also test:landing test:brand test:store test:i18n test:chat test:auth test:themes (node --test, CI runs all)
 npm run build
 npm run test:e2e     # Playwright; starts its own backend :8001 (scripts/e2e_seed.py) and frontend :3001
 ```

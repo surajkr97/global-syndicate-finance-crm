@@ -1,4 +1,5 @@
 import './globals.css';
+import './fun-themes.css';
 import brand from '../lib/brand.cjs';
 import { AuthProvider } from '../contexts/AuthContext';
 import { ThemeProvider } from '../contexts/ThemeContext';

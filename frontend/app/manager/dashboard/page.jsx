@@ -7,6 +7,11 @@ import { parseTaskDueDate } from '../../../lib/taskDue';
 import api from '../../../services/api';
 import { Plus, CheckCircle, ChevronRight } from 'lucide-react';
 import { useT } from '../../../contexts/LocaleContext';
+import { useTheme } from '../../../contexts/ThemeContext';
+import { useAuth } from '../../../contexts/AuthContext';
+import { FUN_THEMES } from '../../../lib/funThemes.cjs';
+import FunThemeBanner from '../../../components/themes/FunThemeBanner';
+import FunThemeEffect from '../../../components/themes/FunThemeEffect';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
 import TodayStrip from '../../../components/dashboard/TodayStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
@@ -15,6 +20,8 @@ import OnboardingChecklist from '../../../components/onboarding/OnboardingCheckl
 
 export default function ManagerDashboard() {
     const t = useT();
+    const { funTheme } = useTheme();
+    const { user } = useAuth();
     const [teamLeads, setTeamLeads] = useState(0);
     const [files, setFiles] = useState(null);
     const [priorityTasks, setPriorityTasks] = useState([]);
@@ -96,6 +103,19 @@ export default function ManagerDashboard() {
             </div>
 
             <div className="page-body space-y-5">
+                {funTheme && (
+                    <>
+                        <FunThemeBanner
+                            theme={funTheme}
+                            name={user?.full_name || user?.fullName}
+                            lines={[
+                                overdueCount > 0 ? `${overdueCount} ${t('follow-ups overdue')}` : t('No follow-ups overdue'),
+                                `${files?.open_files ?? 0} ${t('open deals')}`,
+                            ]}
+                        />
+                        <FunThemeEffect kind={FUN_THEMES[funTheme].effect} />
+                    </>
+                )}
                 <OnboardingChecklist />
 
                 <div className="grid grid-cols-12 items-start gap-5">

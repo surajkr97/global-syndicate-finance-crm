@@ -1587,6 +1587,21 @@ const hi = {
   "Cc (optional)": "प्रतिलिपि (वैकल्पिक)",
   "Separate addresses with commas": "पते अल्पविराम से अलग करें",
   "Check the CC addresses.": "प्रतिलिपि के पते जाँचें।",
+  "Sakura": "सकुरा",
+  "Starry night": "तारों भरी रात",
+  "Ocean sunset": "समुद्र का सूर्यास्त",
+  "Garden": "बगीचा",
+  "Winter": "सर्दी",
+  "Surprise me": "कोई भी थीम",
+  "A new theme every day": "हर दिन नई थीम",
+  "Themes": "थीम",
+  "Back to the normal look": "सामान्य रूप पर लौटें",
+  "Click again for the normal look": "सामान्य रूप के लिए फिर से क्लिक करें",
+  "Good morning": "सुप्रभात",
+  "Good afternoon": "नमस्कार",
+  "Good evening": "शुभ संध्या",
+  "follow-ups overdue": "फ़ॉलो-अप बाकी हैं",
+  "No follow-ups overdue": "कोई फ़ॉलो-अप बाकी नहीं",
 };
 
 module.exports = hi;

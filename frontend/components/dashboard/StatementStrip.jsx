@@ -24,7 +24,7 @@ export function StripCell({ label, value, hint, href, tone, lead = false, ariaLa
             </div>
         </>
     );
-    const cls = `group flex min-w-0 justify-between gap-4 px-5 ${lead ? 'items-center py-5' : 'items-baseline py-3.5'}`;
+    const cls = `group flex min-w-0 justify-between gap-4 px-5 ${lead ? 'strip-lead items-center py-5' : 'items-baseline py-3.5'}`;
     if (href) {
         return (
             <Link
@@ -58,7 +58,7 @@ export default function StatementStrip({ title, asOf, items = [], children, colu
             )}
             {lead && <StripCell lead {...Object.fromEntries(Object.entries(lead).filter(([k]) => k !== 'key'))} />}
             <div
-                className={`-ml-px grid grid-cols-1 ${columns === 'single' ? '' : 'sm:grid-cols-2 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]'}`}
+                className={`strip-grid -ml-px grid grid-cols-1 ${columns === 'single' ? '' : 'sm:grid-cols-2 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]'}`}
                 style={{ '--n': Math.max(n, 1) }}
             >
                 {rest.map(({ key, ...item }) => (

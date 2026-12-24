@@ -91,11 +91,12 @@ test.describe('Frontend smoke (seeded E2E users)', () => {
   }
 
   for (const role of ['sales', 'manager', 'md']) {
-    test(`${role}: conversations page loads`, async ({ page }) => {
+    test(`${role}: old conversations link opens the Email page`, async ({ page }) => {
       await login(page, USERS[role]);
       await page.goto(`/${role}/conversations`);
-      await expect(page.getByRole('heading', { name: 'Conversations' })).toBeVisible({ timeout: 15000 });
-      await expect(page.getByText(/unable to load|please retry|could not load conversations/i)).toHaveCount(0);
+      await expect(page).toHaveURL(new RegExp(`/${role}/email$`), { timeout: 15000 });
+      await expect(page.getByRole('heading', { name: 'Email', exact: true })).toBeVisible({ timeout: 15000 });
+      await expect(page.getByText(/unable to load|please retry|could not load/i)).toHaveCount(0);
     });
   }
 

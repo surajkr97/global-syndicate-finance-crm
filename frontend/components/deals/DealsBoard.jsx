@@ -470,7 +470,7 @@ export default function DealsBoard() {
         </div>
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-page to-transparent transition-opacity duration-200 ${moreRight ? 'opacity-100' : 'opacity-0'}`}
+            className={`board-edge-fade pointer-events-none absolute inset-y-0 right-0 w-14 bg-gradient-to-l from-page to-transparent transition-opacity duration-200 ${moreRight ? 'opacity-100' : 'opacity-0'}`}
           />
         </div>
       </div>
