@@ -255,7 +255,7 @@ def create_deal(payload: DealCreate, db: Session = Depends(get_db),
     if stage is None or stage.pipeline_id != pipeline_id:
         raise HTTPException(status_code=400, detail="stage does not belong to pipeline")
     if stage.stage_type in (DealStageType.WON, DealStageType.LOST):
-        raise HTTPException(status_code=400, detail="A file starts in an open stage. Close it from the board.")
+        raise HTTPException(status_code=400, detail="A deal starts in an open stage. Close it from the board.")
 
     deal = Deal(
         company_id=current_user.company_id,
@@ -526,7 +526,7 @@ def _move_deal(db: Session, current_user: User, deal: Deal, stage: PipelineStage
         raise HTTPException(status_code=400, detail="stage does not belong to deal's pipeline")
     note = (note or "").strip()
     if note and deal.lead_id is None and deal.client_id is None:
-        raise HTTPException(status_code=400, detail="This file has no lead to save the note on")
+        raise HTTPException(status_code=400, detail="This deal has no lead to save the note on")
 
     pipeline = _get_pipeline(db, current_user, deal.pipeline_id)
     if pipeline is None:

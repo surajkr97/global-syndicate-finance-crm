@@ -62,6 +62,7 @@ class LeadResponse(LeadBase):
     assigned_to_name: Optional[str] = None
     team_name: Optional[str] = None
     score: Optional[int] = None
+    open_deal: Optional[dict] = None
 
     class Config:
         from_attributes = True

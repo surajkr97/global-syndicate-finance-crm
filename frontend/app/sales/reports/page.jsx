@@ -172,7 +172,7 @@ export default function Reports({ dashboardEndpoint = '/leads/dashboard' }) {
         </section>
 
         <section>
-          <h2 className="dashboard-section-title">{t('Loan files, all time')}</h2>
+          <h2 className="dashboard-section-title">{t('Deals, all time')}</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <StatCard label={t('Open')} value={files?.open_files || 0} icon={FolderOpen} />
             <StatCard label={t('Won')} value={files?.files_won || 0} icon={CheckCircle} />

@@ -27,9 +27,9 @@ export default function PerformancePage() {
                     leadsMetrics: [
                         { label: 'All leads', value: apiData.metrics.total_leads },
                         { label: 'Leads converted', value: apiData.metrics.closed_leads },
-                        { label: 'Open files', value: files.open_files },
-                        { label: 'Files won', value: files.files_won },
-                        { label: 'Files lost', value: files.files_lost }
+                        { label: 'Open deals', value: files.open_files },
+                        { label: 'Deals won', value: files.files_won },
+                        { label: 'Deals lost', value: files.files_lost }
                     ],
                     taskStatus: {
                         title: 'Tasks',

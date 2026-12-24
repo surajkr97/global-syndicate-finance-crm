@@ -66,7 +66,6 @@ export default function DealsBoard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [movingId, setMovingId] = useState(null);
-  const [togglingBlueprint, setTogglingBlueprint] = useState(false);
   const [view, setView] = useState('');
   const [savedFilters, setSavedFilters] = useState([]);
   const [savingFilter, setSavingFilter] = useState(false);
@@ -176,22 +175,6 @@ export default function DealsBoard() {
     }
   };
 
-  const handleBlueprintToggle = async (enabled) => {
-    if (pipelineId == null) return;
-    setTogglingBlueprint(true);
-    try {
-      await api.patch(`/deals/pipelines/${pipelineId}`, { blueprint_enabled: enabled });
-      const itemsRes = await api.get('/deals/pipelines');
-      setPipelines(itemsRes.data.items || []);
-      await fetchBoard(pipelineId, view);
-    } catch (err) {
-      console.error('Failed to toggle blueprint', err);
-      showToast(parseMoveErrorDetail(err.response?.data?.detail, 'Failed to update blueprint'), 'error');
-    } finally {
-      setTogglingBlueprint(false);
-    }
-  };
-
   const handleRequiredFieldsChange = async (stageId, keys) => {
     try {
       await api.patch(`/deals/stages/${stageId}`, { required_fields: keys });
@@ -222,11 +205,11 @@ export default function DealsBoard() {
   };
 
   const handleDecision = async (deal, result) => {
-    if (result === 'rejected' && !window.confirm(t('Mark as rejected? The file closes as Lost.'))) return;
+    if (result === 'rejected' && !window.confirm(t('Mark as rejected? The deal closes as Lost.'))) return;
     setMovingId(deal.id);
     try {
       await api.post(`/deals/${deal.id}/decision`, { result });
-      showToast(result === 'approved' ? t('Approved. Moved to the next stage.') : t('Rejected. The file is closed as Lost.'), 'success');
+      showToast(result === 'approved' ? t('Approved. Moved to the next stage.') : t('Rejected. The deal is closed as Lost.'), 'success');
       await fetchBoard(pipelineId, view);
     } catch (err) {
       showToast(parseMoveErrorDetail(err.response?.data?.detail), 'error');
@@ -303,14 +286,14 @@ export default function DealsBoard() {
     <div className="min-h-[calc(100vh-56px)] bg-page flex flex-col">
       <div className="page-header">
         <div>
-          <h1 className="page-title">{t('Loan files')}</h1>
+          <h1 className="page-title">{t('Deals')}</h1>
           <p className="page-subtitle">
-            {selected?.name || board?.pipeline_name || t('Loan files by stage')}
+            {selected?.name || board?.pipeline_name || t('Deals by stage')}
           </p>
         </div>
         <dl className="hidden sm:flex items-stretch rounded-lg border border-border bg-surface divide-x divide-border">
           <div className="px-5 py-2">
-            <dt className="text-[13px] text-muted">{t('Open files')}</dt>
+            <dt className="text-[13px] text-muted">{t('Open deals')}</dt>
             <dd className="text-[19px] leading-tight text-primary tabular-nums">{openCount}</dd>
           </div>
           <div className="px-5 py-2">
@@ -323,7 +306,7 @@ export default function DealsBoard() {
       <div className="page-body flex-1 w-full">
         <div className="flex items-center gap-x-3 gap-y-2 flex-wrap mb-4">
           <Segmented
-            label={t('File view')}
+            label={t('Deal view')}
             value={view}
             onChange={setView}
             options={[
@@ -361,18 +344,6 @@ export default function DealsBoard() {
           <button type="button" onClick={handleSaveFilter} disabled={savingFilter} className="btn btn-ghost disabled:opacity-50">
             {t('Save view')}
           </button>
-          {canConfigure && pipelineId != null && selected && (
-            <label className="flex items-center gap-2 text-[14px] text-secondary">
-              <input
-                type="checkbox"
-                checked={Boolean(selected.blueprint_enabled)}
-                onChange={(e) => handleBlueprintToggle(e.target.checked)}
-                disabled={togglingBlueprint}
-                className="rounded border-border-strong accent-[var(--color-accent)]"
-              />
-              {t('Enforce blueprint')}
-            </label>
-          )}
           {canConfigure && pipelineId != null && (
             <button type="button" onClick={() => setEditingStages(true)} className="btn btn-ghost">
               {t('Edit stages')}
@@ -388,10 +359,10 @@ export default function DealsBoard() {
         {totalDeals === 0 && (
           <p className="text-[14px] text-muted mb-4">
             {view === 'due_today'
-              ? t('No files due today.')
+              ? t('No deals due today.')
               : view === 'rotting'
-                ? t('No stuck files.')
-                : t('No files yet. Open one from a lead.')}
+                ? t('No stuck deals.')
+                : t('No deals yet. Open one from a lead.')}
           </p>
         )}
         <div className="relative">
@@ -434,7 +405,7 @@ export default function DealsBoard() {
               </div>
               <div className="px-1.5 pb-1.5 space-y-1.5 min-h-[72px]">
                 {stage.deals.length === 0 ? (
-                  <p className="text-[13px] text-muted text-center py-5">{t('No files in this stage')}</p>
+                  <p className="text-[13px] text-muted text-center py-5">{t('No deals in this stage')}</p>
                 ) : (
                   stage.deals.map((deal) => {
                     const step = nextStepFor(stages, deal.stage_id);

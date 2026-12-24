@@ -76,10 +76,10 @@ export default function MDDashboard() {
 
     const clients = data.kpis.find((k) => /client/i.test(String(k.label)));
     const stripItems = [
-        { key: 'open', label: t('Open files'), hint: t('Loan files in progress'), value: files?.open_files ?? 0, href: '/md/deals' },
+        { key: 'open', label: t('Open deals'), hint: t('Deals in progress'), value: files?.open_files ?? 0, href: '/md/deals' },
         { key: 'clients', label: t('Active clients'), value: clients?.value ?? 0, href: '/md/clients' },
-        { key: 'won', label: t('Files won'), value: files?.files_won ?? 0 },
-        { key: 'lost', label: t('Files lost'), value: files?.files_lost ?? 0 },
+        { key: 'won', label: t('Deals won'), value: files?.files_won ?? 0 },
+        { key: 'lost', label: t('Deals lost'), value: files?.files_lost ?? 0 },
     ];
 
     const today = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -156,12 +156,12 @@ export default function MDDashboard() {
                 <div className="grid grid-cols-12 gap-5">
                     <DashPanel
                         className="col-span-12 lg:col-span-8"
-                        title={t('Files by stage')}
-                        subtitle={`${files?.open_files ?? 0} ${t('open files')}`}
+                        title={t('Deals by stage')}
+                        subtitle={`${files?.open_files ?? 0} ${t('open deals')}`}
                         actionHref="/md/deals"
-                        actionLabel={t('Loan files')}
+                        actionLabel={t('Deals')}
                     >
-                        <StageBars data={fileStages} labelWidth="w-56" emptyText={t('No files yet. Open one from a lead.')} />
+                        <StageBars data={fileStages} labelWidth="w-56" emptyText={t('No deals yet. Open one from a lead.')} />
                     </DashPanel>
 
                     <div className="col-span-12 space-y-5 lg:col-span-4">

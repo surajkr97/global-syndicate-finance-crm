@@ -6,6 +6,7 @@ from app.models.sales.call_log import CallLog
 from app.models.sales.client import Client
 from app.models.sales.custom_field import CustomFieldDef, CustomFieldValue
 from app.models.sales.deal import Deal
+from app.models.sales.pipeline import PipelineStage
 from app.models.sales.email_log import EmailLog
 from app.models.sales.lead_form import LeadForm
 from app.models.sales.meeting import Meeting
@@ -79,6 +80,12 @@ def test_merge_leaves_other_records_custom_fields_alone(api, db, org):
 
 # ---- permanent delete ----
 
+def _close_as_lost(api, db, deal_id):
+    """A lead with an open deal can't be deleted, so these tests close the deal first."""
+    lost = db.query(PipelineStage).filter(PipelineStage.stage_type == "lost").first()
+    assert api.call("owner", "PATCH", f"/api/deals/{deal_id}/stage", json={"stage_id": lost.id}).status_code == 200
+
+
 @pytest.mark.parametrize("kind", ["plain", "call", "meeting", "email", "whatsapp", "deal", "tag", "note", "converted"])
 def test_permanent_delete_works_with_linked_records(api, db, org, kind):
     lead_id = api.new_lead()
@@ -94,7 +101,8 @@ def test_permanent_delete_works_with_linked_records(api, db, org, kind):
         db.add(WhatsAppMessage(company_id=org.company.id, lead_id=lead_id, to_phone="91", direction="outbound"))
         db.commit()
     elif kind == "deal":
-        api.call("owner", "POST", "/api/deals", json={"title": "d", "lead_id": lead_id, "amount": 1})
+        deal = api.call("owner", "POST", "/api/deals", json={"title": "d", "lead_id": lead_id, "amount": 1}).json()["id"]
+        _close_as_lost(api, db, deal)
     elif kind == "tag":
         api.call("owner", "PUT", f"/api/leads/{lead_id}", json={"tags": ["hot"]})
     elif kind == "note":
@@ -113,7 +121,8 @@ def test_permanent_delete_removes_lead_only_activity_but_keeps_deals(api, db, or
     _link_activity(api, db, lead_id)
     api.call("owner", "POST", "/api/emails", json={"lead_id": lead_id, "to_email": "a@acme.co", "subject": "s", "body": "b"})
     deal = api.call("owner", "POST", "/api/deals", json={"title": "KeepDeal", "lead_id": lead_id, "amount": 1}).json()["id"]
-    api.call("md", "DELETE", f"/api/leads/{lead_id}")
+    _close_as_lost(api, db, deal)
+    assert api.call("md", "DELETE", f"/api/leads/{lead_id}").status_code == 200
     assert api.call("md", "POST", f"/api/leads/{lead_id}/purge").status_code == 200
     db.expire_all()
     for model in (WhatsAppMessage, CallLog, Meeting, EmailLog):

@@ -63,7 +63,7 @@ test.describe('Charts (Recharts)', () => {
     const resp = await dashResp;
     expect(resp.status(), `MD dashboard API status ${resp.status()}`).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: 'Director', exact: true })).toBeVisible({ timeout: 60000 });
-    for (const panel of ['Files by stage', 'Leads', 'How the team is moving']) {
+    for (const panel of ['Deals by stage', 'Leads', 'How the team is moving']) {
       await expect(page.getByRole('heading', { name: panel, exact: true })).toBeVisible({ timeout: 60000 });
     }
   });

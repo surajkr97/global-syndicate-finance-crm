@@ -14,6 +14,7 @@ from app.models.sales.call_log import CallLog
 from app.models.sales.deal import Deal
 from app.models.sales.email_log import EmailLog
 from app.models.sales.meeting import Meeting
+from app.models.sales.note import Note
 from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 
@@ -111,7 +112,22 @@ def _touch_union(company_id: int):
             AuditLog.entity_type == "deal",
             AuditLog.entity_id.isnot(None),
         ),
+        select(Deal.id.label("deal_id"), Deal.created_at.label("ts")).where(Deal.company_id == company_id),
     ]
+    # Work saved on the deal's lead (the Call button, IVR calls, received emails, notes) touches the deal too.
+    for model, ts in (
+        (CallLog, CallLog.logged_at),
+        (EmailLog, EmailLog.created_at),
+        (Meeting, Meeting.starts_at),
+        (Task, Task.updated_at),
+        (Note, Note.created_at),
+    ):
+        tied_elsewhere = [model.deal_id.is_(None)] if hasattr(model, "deal_id") else []
+        parts.append(
+            select(Deal.id.label("deal_id"), ts.label("ts"))
+            .join(Deal, Deal.lead_id == model.lead_id)
+            .where(model.company_id == company_id, Deal.company_id == company_id, *tied_elsewhere)
+        )
     return union_all(*parts).subquery("deal_touches")
 
 

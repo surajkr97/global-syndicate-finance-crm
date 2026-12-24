@@ -99,7 +99,7 @@ export default function StageEditor({ pipelineId, stages, onClose, onChanged }) 
         </div>
         <div className="max-h-[65vh] overflow-y-auto px-5 py-4">
           <p className="text-[13px] text-muted">
-            {t('Rename, reorder or hide stages. A hidden stage stays on the board while files are in it.')}
+            {t('Rename, reorder or hide stages. A hidden stage stays on the board while deals are in it.')}
           </p>
           <ol className="mt-3 space-y-2">
             {open.map((stage, index) => (

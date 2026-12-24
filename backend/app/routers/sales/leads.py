@@ -8,7 +8,9 @@ from app.utils.dependencies import get_current_user, apply_company_scope, ensure
 from app.models.core.user import User
 from app.models.core.team_membership import TeamMembership
 from app.models.core.team import Team
+from app.models.sales.deal import Deal
 from app.models.sales.lead import Lead, LeadStatus
+from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 from app.models.sales.client import Client
 from app.models.finance.invoice import Invoice
@@ -30,10 +32,12 @@ from app.services.sales.lead_ownership import (
     assign_open_lead,
     bulk_assign_leads,
     claim_open_lead,
+    deals_follow_lead,
     ensure_assignable,
     lead_is_converted,
     move_lead_to_owner,
     notify_lead_assigned,
+    refuse_if_deal_open,
     return_lead_to_pool,
     user_on_team,
     users_home_team,
@@ -63,7 +67,7 @@ from app.schemas.sales import (
     SalesDashboardResponse, SalesDashboardMetrics, SalesDashboardTask,
 )
 from app.schemas.admin import MessageResponse
-from app.models.core.enums import UserRole, WORKING_LEAD_STATUSES
+from app.models.core.enums import DealStageType, UserRole, WORKING_LEAD_STATUSES
 from app.utils.row_lock import lock_for_update
 
 router = APIRouter()
@@ -91,8 +95,10 @@ def _with_clean_fields(lead_data):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
-def _check_status_change(lead: Lead, new_status, new_owner_id: Optional[int] = None) -> None:
+def _check_status_change(db: Session, lead: Lead, new_status, new_owner_id: Optional[int] = None) -> None:
     value = getattr(new_status, "value", new_status)
+    if value in (LeadStatus.LOST.value, LeadStatus.LOST_CLIENT.value) and value != _lead_status_value(lead):
+        refuse_if_deal_open(db, lead)
     if lead_is_converted(lead) and value != LeadStatus.CONVERTED.value:
         raise HTTPException(status_code=400, detail="A converted lead cannot change status")
     if value == LeadStatus.CONVERTED.value and not (lead.assigned_to_id or new_owner_id):
@@ -443,6 +449,7 @@ def list_leads(
     if team_ids:
         for team in db.query(Team).filter(Team.id.in_(team_ids)).all():
             team_map[team.id] = team.name
+    open_deals = _open_deal_by_lead(db, current_user, [l.id for l in leads])
 
     return {
         "items": [
@@ -463,6 +470,7 @@ def list_leads(
                 "last_response_at": lead.last_response_at.isoformat() if lead.last_response_at else None,
                 "next_task": lead.next_follow_up.isoformat() if lead.next_follow_up else None,
                 "score": lead.score,
+                "open_deal": open_deals.get(lead.id),
             }
             for lead in leads
         ],
@@ -470,6 +478,23 @@ def list_leads(
         "skip": skip,
         "limit": limit,
     }
+
+
+def _open_deal_by_lead(db: Session, current_user: User, lead_ids: list[int]) -> dict:
+    """The newest open deal of each lead, for the list's badge."""
+    if not lead_ids:
+        return {}
+    rows = (
+        apply_company_scope(db.query(Deal.id, Deal.lead_id, PipelineStage.name), Deal, current_user)
+        .join(PipelineStage, PipelineStage.id == Deal.stage_id)
+        .filter(Deal.lead_id.in_(lead_ids), PipelineStage.stage_type == DealStageType.OPEN)
+        .order_by(Deal.id.desc())
+        .all()
+    )
+    found = {}
+    for deal_id, lead_id, stage in rows:
+        found.setdefault(lead_id, {"id": deal_id, "stage": stage})
+    return found
 
 @router.get("/team-members")
 def list_team_members_for_assignment(
@@ -893,7 +918,7 @@ def update_lead(
     ensure_can_work_lead(lead, current_user, active_team_id, "You cannot edit this lead")
     lead_data = _with_clean_fields(lead_data)
     if lead_data.status is not None:
-        _check_status_change(lead, lead_data.status, lead_data.assigned_to_id)
+        _check_status_change(db, lead, lead_data.status, lead_data.assigned_to_id)
 
     old_status = lead.status
     old_assigned_to = lead.assigned_to_id
@@ -1045,7 +1070,7 @@ def update_lead_status(
 
     old_status = lead.status
 
-    _check_status_change(lead, status_data.status)
+    _check_status_change(db, lead, status_data.status)
 
     lead.status = status_data.status
 
@@ -1170,6 +1195,7 @@ def delete_lead(
         raise HTTPException(status_code=404, detail="Lead not found")
 
     ensure_can_work_lead(lead, current_user, active_team_id, "You cannot delete this lead")
+    refuse_if_deal_open(db, lead)
 
     # Invoice safeguard: Check if converted to a client with invoices
     client = apply_company_scope(db.query(Client), Client, current_user).filter(Client.converted_from_lead_id == lead.id).first()
@@ -1237,6 +1263,8 @@ def merge_duplicate_lead(
     ensure_can_work_lead(keep, current_user, active_team_id, "You cannot merge this lead")
     ensure_can_work_lead(source, current_user, active_team_id, "You cannot merge this lead")
     merge_leads(db, keep, source)
+    if keep.assigned_to_id is not None:
+        deals_follow_lead(db, keep)
     db.commit()
     return {"id": keep.id, "merged_source_id": source.id}
 

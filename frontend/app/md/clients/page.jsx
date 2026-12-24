@@ -44,7 +44,7 @@ export default function MDClientsPage() {
     useEffect(() => { load(); }, []);
 
     const head = (
-        <PageHead title={t('Clients')} subtitle={t('Leads whose loan file was won')}>
+        <PageHead title={t('Clients')} subtitle={t('Leads whose deal was won')}>
             <button type="button" onClick={() => downloadCSV('/export/clients', {}, 'clients_export.csv')} className="btn btn-secondary">
                 <Download size={15} aria-hidden="true" />
                 {t('Download clients')}

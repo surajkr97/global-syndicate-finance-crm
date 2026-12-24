@@ -83,10 +83,10 @@ export default function TeamMemberDetailPage() {
                 <StatementStrip
                     title={t('Summary')}
                     items={[
-                        { key: 'open', label: t('Open files'), value: files.open },
+                        { key: 'open', label: t('Open deals'), value: files.open },
                         { key: 'leads', label: t('Leads'), value: metrics.leads.total },
-                        { key: 'won', label: t('Files won'), value: files.won },
-                        { key: 'lost', label: t('Files lost'), value: files.lost },
+                        { key: 'won', label: t('Deals won'), value: files.won },
+                        { key: 'lost', label: t('Deals lost'), value: files.lost },
                     ]}
                 />
 
@@ -107,7 +107,7 @@ export default function TeamMemberDetailPage() {
                     </section>
 
                     <section className="panel">
-                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Loan files')}</h2></div>
+                        <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Deals')}</h2></div>
                         <Lines items={[
                             [t('Open'), files.open, true],
                             [t('Won'), files.won],
@@ -124,7 +124,7 @@ export default function TeamMemberDetailPage() {
                     </section>
                 </div>
 
-                <p className="text-[13px] text-muted">{t('Figures come from this person’s leads and loan files in this team.')}</p>
+                <p className="text-[13px] text-muted">{t('Figures come from this person’s leads and deals in this team.')}</p>
             </div>
         </div>
     );

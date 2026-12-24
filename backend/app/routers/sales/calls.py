@@ -23,7 +23,7 @@ from app.services.sales.activity_parents import (
 )
 from app.utils.audit import log_activity
 from app.utils.datetime_json import isoformat_utc
-from app.services.sales.lead_access import ensure_can_work_lead_id, scope_activity_list, scope_activity_rows
+from app.services.sales.lead_access import ensure_can_work_lead_id, lead_id_for_activity, scope_activity_list, scope_activity_rows
 from app.services.sales.lead_activity import mark_lead_contacted, mark_lead_responded
 from app.utils.dependencies import apply_company_scope, ensure_company_access, get_active_team_id, get_current_user
 
@@ -141,7 +141,7 @@ def create_call(
         db, current_user,
         lead_id=payload.lead_id, client_id=payload.client_id, deal_id=payload.deal_id,
     )
-    ensure_can_work_lead_id(db, current_user, active_team_id, payload.lead_id)
+    lead_id = lead_id_for_activity(db, current_user, active_team_id, payload.lead_id, payload.deal_id)
     direction = _normalize_direction(payload.direction, required=True)
     duration = _validate_duration(payload.duration_seconds)
     logged_at = parse_iso_datetime(payload.logged_at, "logged_at") or naive_utc_now()
@@ -153,7 +153,7 @@ def create_call(
         call_status=_normalize_call_status(payload.call_status),
         notes=payload.notes,
         logged_at=logged_at,
-        lead_id=payload.lead_id,
+        lead_id=lead_id,
         client_id=payload.client_id,
         deal_id=payload.deal_id,
         created_by_id=current_user.id,
@@ -161,9 +161,9 @@ def create_call(
     db.add(call)
     db.flush()
     if direction == CallDirection.INBOUND.value:
-        mark_lead_responded(db, payload.lead_id)
+        mark_lead_responded(db, lead_id)
     else:
-        mark_lead_contacted(db, payload.lead_id)
+        mark_lead_contacted(db, lead_id)
     log_activity(
         db, user=current_user, action="created", entity_type="call",
         entity_id=call.id, entity_name=direction,

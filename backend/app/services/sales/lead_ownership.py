@@ -5,10 +5,12 @@ from fastapi import HTTPException
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
-from app.models.core.enums import LeadStatus, TaskStatus
+from app.models.core.enums import DealStageType, LeadStatus, TaskStatus
 from app.models.core.team_membership import TeamMembership
 from app.models.core.user import User
+from app.models.sales.deal import Deal
 from app.models.sales.lead import Lead
+from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 from app.services.sales.lead_access import can_work_lead, lead_page_path, leads_list_path, user_role
 from app.utils.audit import log_activity
@@ -57,6 +59,32 @@ def lead_is_converted(lead: Lead) -> bool:
     return getattr(lead.status, "value", lead.status) == LeadStatus.CONVERTED.value
 
 
+def open_deals_of(db: Session, lead: Lead):
+    open_stages = db.query(PipelineStage.id).filter(
+        PipelineStage.company_id == lead.company_id,
+        PipelineStage.stage_type == DealStageType.OPEN,
+    )
+    return db.query(Deal).filter(
+        Deal.company_id == lead.company_id,
+        Deal.lead_id == lead.id,
+        Deal.stage_id.in_(open_stages),
+    )
+
+
+def refuse_if_deal_open(db: Session, lead: Lead) -> None:
+    if db.query(open_deals_of(db, lead).exists()).scalar():
+        raise HTTPException(status_code=400, detail="This lead has an open deal. Close the deal first.")
+
+
+def deals_follow_lead(db: Session, lead: Lead) -> None:
+    """An open deal belongs to whoever owns its lead, so the new owner can work it."""
+    changes = {Deal.assigned_to_id: lead.assigned_to_id}
+    if lead.team_id is not None:
+        changes[Deal.team_id] = lead.team_id
+    db.flush()
+    open_deals_of(db, lead).update(changes, synchronize_session=False)
+
+
 def notify_lead_assigned(db: Session, lead: Lead, owner_id: int, message: str, reassigned: bool = False) -> None:
     owner = db.query(User).filter(User.id == owner_id).first()
     if owner is None:
@@ -99,13 +127,17 @@ def _take_open_lead(db: Session, lead: Lead, owner_id: int) -> bool:
 
 
 def claim_open_lead(db: Session, lead: Lead, user: User) -> bool:
-    return _take_open_lead(db, lead, user.id)
+    if not _take_open_lead(db, lead, user.id):
+        return False
+    deals_follow_lead(db, lead)
+    return True
 
 
 def assign_open_lead(db: Session, lead: Lead, assignee: User, actor: User, notify: bool = True) -> bool:
     if not _take_open_lead(db, lead, assignee.id):
         return False
     _keep_lead_on_owners_team(db, lead, assignee)
+    deals_follow_lead(db, lead)
     if notify and assignee.id != actor.id:
         notify_lead_assigned(db, lead, assignee.id, f"{actor.full_name} assigned you a new lead.")
     return True
@@ -126,6 +158,7 @@ def move_lead_to_owner(db: Session, lead: Lead, new_owner: User, actor: User, no
     lead.assigned_to_id = new_owner.id
     _keep_lead_on_owners_team(db, lead, new_owner)
     _hand_over_open_tasks(db, lead, previous_id, new_owner.id)
+    deals_follow_lead(db, lead)
     if not notify:
         return
     if new_owner.id != actor.id:
@@ -137,6 +170,7 @@ def move_lead_to_owner(db: Session, lead: Lead, new_owner: User, actor: User, no
 
 
 def return_lead_to_pool(db: Session, lead: Lead, actor: User) -> None:
+    refuse_if_deal_open(db, lead)
     previous_id = lead.assigned_to_id
     lead.assigned_to_id = None
     if previous_id is not None:

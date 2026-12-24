@@ -70,11 +70,11 @@ export default function MDTeamsPage() {
                 <StatementStrip
                     title={t('The whole company')}
                     items={[
-                        { key: 'open', label: t('Open files'), hint: t('Loan files in progress'), value: totalOpen, href: '/md/deals' },
+                        { key: 'open', label: t('Open deals'), hint: t('Deals in progress'), value: totalOpen, href: '/md/deals' },
                         { key: 'leads', label: t('Leads'), value: totalLeads },
                         { key: 'clients', label: t('Became clients'), value: totalConverted },
-                        { key: 'won', label: t('Files won'), value: totalWon },
-                        { key: 'lost', label: t('Files lost'), value: totalLost },
+                        { key: 'won', label: t('Deals won'), value: totalWon },
+                        { key: 'lost', label: t('Deals lost'), value: totalLost },
                     ]}
                 />
 
@@ -87,7 +87,7 @@ export default function MDTeamsPage() {
                             </ul>
                         </section>
                         <section className="panel">
-                            <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Open files by team')}</h2></div>
+                            <div className="panel-head"><h2 className="text-[15px] font-semibold text-primary">{t('Open deals by team')}</h2></div>
                             <ul className="divide-y divide-border-subtle">
                                 {filesSorted.map((tm) => (
                                     <ShareRow key={tm.id} label={tm.name} value={tm.open_files || 0} total={totalOpen || 1} barClass="bg-brass" />
@@ -110,8 +110,8 @@ export default function MDTeamsPage() {
                                         <th className="px-3 font-normal">{t('Manager')}</th>
                                         <th className="px-3 text-right font-normal">{t('People')}</th>
                                         <th className="px-3 text-right font-normal">{t('Leads')}</th>
-                                        <th className="px-3 text-right font-normal">{t('Open files')}</th>
-                                        <th className="px-3 text-right font-normal">{t('Files won')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Open deals')}</th>
+                                        <th className="px-3 text-right font-normal">{t('Deals won')}</th>
                                         <th className="w-10 pr-5"><span className="sr-only">{t('Show people')}</span></th>
                                     </tr>
                                 </thead>

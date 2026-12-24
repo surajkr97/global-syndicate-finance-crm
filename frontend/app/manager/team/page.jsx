@@ -154,7 +154,7 @@ export default function TeamListPage() {
                             items={[
                                 { key: 'n', label: t('People in the team'), value: team.length },
                                 { key: 'leads', label: t('Leads in the team'), value: team.reduce((sum, m) => sum + m.lead_count, 0) },
-                                { key: 'files', label: t('Open files'), value: openFiles },
+                                { key: 'files', label: t('Open deals'), value: openFiles },
                             ]}
                         />
 
@@ -165,7 +165,7 @@ export default function TeamListPage() {
                                         <tr className="border-b border-border bg-surface-elevated text-[13px] text-muted">
                                             <th className="h-10 pl-5 pr-3 font-normal">{t('Name')}</th>
                                             <th className="px-3 text-right font-normal">{t('Leads')}</th>
-                                            <th className="px-3 text-right font-normal">{t('Open files')}</th>
+                                            <th className="px-3 text-right font-normal">{t('Open deals')}</th>
                                             <th className="px-3 font-normal">{t('Status')}</th>
                                             <th className="px-3 font-normal"><span className="sr-only">{t('Actions')}</span></th>
                                             <th className="w-10 pr-5"><span className="sr-only">{t('Open')}</span></th>
