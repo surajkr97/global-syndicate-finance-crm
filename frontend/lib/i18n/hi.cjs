@@ -136,7 +136,6 @@ const hi = {
   "Saved views": "सहेजे गए दृश्य",
   "New pipeline": "नई पाइपलाइन",
   "Open Forecast": "खुला पूर्वानुमान",
-  "Enforce blueprint": "ब्लूप्रिंट लागू करें",
   "No deals due today.": "आज कोई डील देय नहीं।",
   "No rotting deals.": "कोई रुका हुआ सौदा नहीं।",
   "No next step": "अगला कदम नहीं",

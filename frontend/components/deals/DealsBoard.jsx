@@ -66,7 +66,6 @@ export default function DealsBoard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [movingId, setMovingId] = useState(null);
-  const [togglingBlueprint, setTogglingBlueprint] = useState(false);
   const [view, setView] = useState('');
   const [savedFilters, setSavedFilters] = useState([]);
   const [savingFilter, setSavingFilter] = useState(false);
@@ -173,22 +172,6 @@ export default function DealsBoard() {
       setPipelineId(res.data.id);
     } catch (err) {
       showToast(err.response?.data?.detail || 'Failed to create pipeline', 'error');
-    }
-  };
-
-  const handleBlueprintToggle = async (enabled) => {
-    if (pipelineId == null) return;
-    setTogglingBlueprint(true);
-    try {
-      await api.patch(`/deals/pipelines/${pipelineId}`, { blueprint_enabled: enabled });
-      const itemsRes = await api.get('/deals/pipelines');
-      setPipelines(itemsRes.data.items || []);
-      await fetchBoard(pipelineId, view);
-    } catch (err) {
-      console.error('Failed to toggle blueprint', err);
-      showToast(parseMoveErrorDetail(err.response?.data?.detail, 'Failed to update blueprint'), 'error');
-    } finally {
-      setTogglingBlueprint(false);
     }
   };
 
@@ -361,18 +344,6 @@ export default function DealsBoard() {
           <button type="button" onClick={handleSaveFilter} disabled={savingFilter} className="btn btn-ghost disabled:opacity-50">
             {t('Save view')}
           </button>
-          {canConfigure && pipelineId != null && selected && (
-            <label className="flex items-center gap-2 text-[14px] text-secondary">
-              <input
-                type="checkbox"
-                checked={Boolean(selected.blueprint_enabled)}
-                onChange={(e) => handleBlueprintToggle(e.target.checked)}
-                disabled={togglingBlueprint}
-                className="rounded border-border-strong accent-[var(--color-accent)]"
-              />
-              {t('Enforce blueprint')}
-            </label>
-          )}
           {canConfigure && pipelineId != null && (
             <button type="button" onClick={() => setEditingStages(true)} className="btn btn-ghost">
               {t('Edit stages')}
