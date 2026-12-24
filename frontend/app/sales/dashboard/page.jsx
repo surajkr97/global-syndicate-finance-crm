@@ -9,6 +9,7 @@ import { useT } from '../../../contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
+import TodayStrip from '../../../components/dashboard/TodayStrip';
 
 function formatDue(value) {
     if (!value) return '';
@@ -109,6 +110,8 @@ export default function Dashboard() {
 
             <div className="page-body space-y-5">
                 <OnboardingChecklist />
+
+                <TodayStrip links={{ calls: '/sales/calls', email: '/sales/email', leads: '/sales/leads', files: '/sales/deals', followUps: '/sales/follow-ups' }} />
 
                 <div className="grid grid-cols-12 items-start gap-5">
                     <DashPanel

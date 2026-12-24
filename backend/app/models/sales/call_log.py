@@ -17,6 +17,8 @@ class CallLog(Base):
     )
     duration_seconds = Column(Integer, nullable=True)
     outcome = Column(String(255), nullable=True)
+    # contacted / not_answering / not_reachable, picked by the rep; outcome stays the provider's.
+    call_status = Column(String(20), nullable=True)
     notes = Column(Text, nullable=True)
     logged_at = Column(DateTime, nullable=False)
     lead_id = Column(Integer, ForeignKey("leads.id"), nullable=True, index=True)

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Calendar, Loader2, Phone } from 'lucide-react';
 import api from '../../services/api';
 import { CallStatusBadge, CallDepartmentBadge } from '../calls/CallBadges';
+import { CALL_STATUSES, CallStatusLabel } from '../calls/CallStatusPicker';
 import { useT } from '../../contexts/LocaleContext';
 
 function toLocalInput(date = new Date()) {
@@ -37,7 +38,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
 
   const [direction, setDirection] = useState('outbound');
   const [duration, setDuration] = useState('');
-  const [outcome, setOutcome] = useState('');
+  const [callStatus, setCallStatus] = useState('');
   const [callNotes, setCallNotes] = useState('');
   const [calendar, setCalendar] = useState(null);
 
@@ -140,7 +141,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
     try {
       const payload = {
         direction,
-        outcome: outcome || null,
+        call_status: direction === 'outbound' && callStatus ? callStatus : null,
         notes: callNotes || null,
         [parentKey]: Number(parentId),
       };
@@ -148,7 +149,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
         payload.duration_seconds = Number(duration);
       }
       await api.post('/calls', payload);
-      setOutcome('');
+      setCallStatus('');
       setCallNotes('');
       setDuration('');
       await refresh();
@@ -232,17 +233,15 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
             className={inputClass}
           />
         </label>
-        <label className="block">
-          <span className="sr-only">Outcome</span>
-          <input
-            type="text"
-            maxLength={255}
-            value={outcome}
-            onChange={(e) => setOutcome(e.target.value)}
-            placeholder="Outcome"
-            className={inputClass}
-          />
-        </label>
+        {direction === 'outbound' && (
+          <label className="block">
+            <span className="sr-only">{t('Call status')}</span>
+            <select value={callStatus} onChange={(e) => setCallStatus(e.target.value)} className={inputClass}>
+              <option value="">{t('Call status (optional)')}</option>
+              {CALL_STATUSES.map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
+            </select>
+          </label>
+        )}
         <label className="block">
           <span className="sr-only">Call notes</span>
           <textarea
@@ -352,6 +351,7 @@ export default function MeetingCallPanel({ parentType, parentId, onChanged, hide
               <span className="font-medium capitalize">{c.direction} call</span>
               {c.duration_seconds != null ? ` · ${c.duration_seconds}s` : ''}
               {c.outcome ? ` · ${c.outcome}` : ''}
+              <CallStatusLabel status={c.call_status} />
               <CallDepartmentBadge department={c.department} />
               <CallStatusBadge status={c.status} />
             </li>

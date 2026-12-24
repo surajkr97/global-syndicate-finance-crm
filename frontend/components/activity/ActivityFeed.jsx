@@ -7,6 +7,7 @@ import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import { CallStatusBadge, CallDepartmentBadge, CallDirectionIcon, formatDuration } from '../calls/CallBadges';
 import CallRecordingPlayer from '../calls/CallRecordingPlayer';
+import CallStatusPicker from '../calls/CallStatusPicker';
 
 const KIND_LABEL = {
   email: 'Email',
@@ -85,10 +86,19 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
     let cancelled = false;
     setLoading(true);
     setError(null);
+    const keepCalls = (res) => {
+      if (!cancelled) {
+        setCallsById((prev) => ({ ...prev, ...Object.fromEntries((res.data.items || []).map((c) => [c.id, c])) }));
+      }
+    };
     api
-      .get(`/timeline/${entityType}/${entityId}`)
+      .get(`/timeline/${entityType}/${entityId}`, { params: { limit: 200 } })
       .then((res) => {
-        if (!cancelled) setItems(res.data.items || []);
+        if (cancelled) return;
+        setItems(res.data.items || []);
+        if (res.data.lead_id) {
+          api.get('/calls', { params: { lead_id: res.data.lead_id, limit: 200 } }).then(keepCalls).catch(() => {});
+        }
       })
       .catch((err) => {
         if (!cancelled) {
@@ -102,14 +112,8 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
       });
     api
       .get('/calls', { params: { [`${entityType}_id`]: entityId, limit: 200 } })
-      .then((res) => {
-        if (!cancelled) {
-          setCallsById(Object.fromEntries((res.data.items || []).map((c) => [c.id, c])));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) setCallsById({});
-      });
+      .then(keepCalls)
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -147,7 +151,10 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                       <p className="text-[14px] font-medium text-primary">{item.title}</p>
                       <time className="text-[13px] text-muted shrink-0">{formatWhen(item.occurred_at)}</time>
                     </div>
-                    <p className="text-[13px] text-muted">{t(KIND_LABEL[item.kind] || item.kind)}</p>
+                    <p className="text-[13px] text-muted">
+                      {t(KIND_LABEL[item.kind] || item.kind)}
+                      {item.from_lead && <> · {t('From the lead')}</>}
+                    </p>
                     {isRecord ? (
                       <CallRecord call={call} t={t} />
                     ) : (
@@ -155,6 +162,9 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                         {item.body && <p className="mt-1 text-[14px] text-secondary whitespace-pre-wrap">{item.body}</p>}
                         {call?.has_recording && <div className="mt-2"><CallRecordingPlayer call={call} /></div>}
                       </>
+                    )}
+                    {item.kind === 'call' && item.direction === 'outbound' && (
+                      <CallStatusPicker callId={item.source_id} value={item.call_status} />
                     )}
                   </div>
                 </li>

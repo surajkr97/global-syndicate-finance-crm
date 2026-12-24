@@ -1,4 +1,5 @@
-"""End-of-day reports for managers (their team's reps), MD and admin (every rep)."""
+"""End-of-day reports for managers (their team's reps), MD and admin (every rep), and the
+dashboards' live counts for today."""
 from datetime import date
 from typing import Optional
 
@@ -9,12 +10,25 @@ from app.database import get_db
 from app.models.core.enums import UserRole
 from app.models.core.team_membership import TeamMembership
 from app.models.core.user import User
-from app.services.sales.eod import READY_AT, build_day, latest_ready_day, summarize
+from app.models.sales.email_log import EmailLog
+from app.models.sales.lead import Lead
+from app.services.sales.eod import READY_AT, build_day, day_bounds, latest_ready_day, summarize
+from app.services.sales.lead_access import scope_activity_rows
+from app.utils.business_day import business_today
 from app.utils.dependencies import apply_company_scope, get_active_team_id, get_current_user
 
 router = APIRouter()
 
 VIEWER_ROLES = {"manager", "md", "admin"}
+TODAY_ROLES = VIEWER_ROLES | {"sales"}
+# The EOD counts the dashboards show, under the dashboard's own names.
+TODAY_COUNTS = {
+    "calls_made": "calls_made",
+    "leads_contacted": "leads_contacted",
+    "emails_sent": "emails_sent",
+    "files_opened": "documents_received",
+    "follow_ups_completed": "follow_ups_completed",
+}
 
 
 def _viewer(current_user: User = Depends(get_current_user)) -> User:
@@ -59,6 +73,38 @@ def day_reports(
         return head | {"summary": None, "reps": []}
     rows = build_day(db, viewer.company_id, reps, date.fromisoformat(head["date"]))
     return head | {"summary": summarize(rows), "reps": rows}
+
+
+@router.get("/today")
+def today_counts(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    active_team_id: Optional[int] = Depends(get_active_team_id),
+):
+    """Today so far (IST): a rep's own work, a manager's team, every rep for MD and admin."""
+    role = current_user.role.value
+    if role not in TODAY_ROLES:
+        raise HTTPException(status_code=403, detail="Today's counts are for sales, managers, MD and admin")
+    reps = [current_user] if role == "sales" else _reps(db, current_user, active_team_id)
+    day = business_today()
+    start, end = day_bounds(day)
+    totals = dict.fromkeys(TODAY_COUNTS, 0)
+    for row in build_day(db, current_user.company_id, reps, day):
+        for name, key in TODAY_COUNTS.items():
+            totals[name] += row["counts"][key]
+
+    leads = apply_company_scope(db.query(Lead), Lead, current_user).filter(
+        Lead.deleted_at.is_(None), Lead.created_at >= start, Lead.created_at < end
+    )
+    if role == "sales":
+        leads = leads.filter(Lead.assigned_to_id == current_user.id)
+    elif role == "manager":
+        leads = leads.filter(Lead.team_id == active_team_id)
+    received = apply_company_scope(db.query(EmailLog), EmailLog, current_user).filter(
+        EmailLog.direction == "inbound", EmailLog.created_at >= start, EmailLog.created_at < end
+    )
+    received = scope_activity_rows(received, EmailLog, EmailLog.sent_by_id, db, current_user, active_team_id)
+    return {"date": day.isoformat(), **totals, "new_leads": leads.count(), "emails_received": received.count()}
 
 
 @router.get("/{user_id}")

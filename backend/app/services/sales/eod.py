@@ -27,6 +27,8 @@ from app.utils.business_day import INDIA, business_date, in_india
 READY_AT = time(19, 0)
 # A call typed into "Log a call" this close to a call dialled from the CRM, to the same lead, is that call.
 SAME_CALL_WINDOW = timedelta(minutes=60)
+# A call the rep marked like this did not reach the lead.
+NOT_REACHED = ("not_answering", "not_reachable")
 COUNT_KEYS = (
     "calls_made",
     "emails_sent",
@@ -112,6 +114,7 @@ def _calls(db: Session, company_id: int, rep_ids: list[int], start: datetime, en
             "lead_id": row.lead_id,
             "duration_seconds": row.duration_seconds,
             "outcome": row.outcome,
+            "call_status": row.call_status,
             "dialled": bool(row.provider),
             "same_call": same_call,
         })
@@ -251,7 +254,7 @@ def _on_leave(db, company_id, rep_ids, day: date, start: datetime, end: datetime
 
 def _counts(items: dict) -> dict:
     counted_calls = [c for c in items["calls"] if c["direction"] == "outbound" and not c["same_call"]]
-    contacted = {c["lead_id"] for c in counted_calls}
+    contacted = {c["lead_id"] for c in counted_calls if c["call_status"] not in NOT_REACHED}
     contacted |= {e["lead_id"] for e in items["emails"]}
     contacted |= {m["lead_id"] for m in items["meetings_completed"]}
     contacted |= {f["lead_id"] for f in items["follow_ups"]}

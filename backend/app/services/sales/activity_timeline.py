@@ -4,6 +4,7 @@ from datetime import datetime, time, timezone
 from typing import Optional
 
 from fastapi import HTTPException
+from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
 from app.models.core.user import User
@@ -19,6 +20,7 @@ from app.models.sales.note import Note
 from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 from app.models.sales.whatsapp import WhatsAppMessage
+from app.services.sales.lead_access import can_view_lead
 from app.utils.datetime_json import isoformat_utc
 from app.utils.dependencies import apply_company_scope
 
@@ -111,9 +113,36 @@ def require_timeline_parent(db: Session, current_user: User, entity_type: str, e
     return row
 
 
-def _filter_parent(query, model, entity_type: str, entity_id: int):
-    col = getattr(model, f"{entity_type}_id")
-    return query.filter(col == entity_id)
+def _source_lead(db: Session, current_user: User, active_team_id: Optional[int], entity_type: str, parent) -> Optional[Lead]:
+    """The lead a file or client came from, when this user may see that lead."""
+    if entity_type == "deal":
+        lead_id = parent.lead_id
+    elif entity_type == "client":
+        lead_id = parent.converted_from_lead_id
+    else:
+        return None
+    if lead_id is None:
+        return None
+    lead = apply_company_scope(db.query(Lead), Lead, current_user).filter(Lead.id == lead_id).first()
+    if lead is None or not can_view_lead(lead, current_user, active_team_id, db):
+        return None
+    return lead
+
+
+def _filter_parent(query, model, entity_type: str, entity_id: int, lead_id: Optional[int] = None):
+    """Rows of the record itself, plus its lead's rows. A lead row tied to another file stays with that file."""
+    own = getattr(model, f"{entity_type}_id", None)
+    clauses = [own == entity_id] if own is not None else []
+    if lead_id is not None:
+        from_lead = model.lead_id == lead_id
+        if entity_type == "deal" and hasattr(model, "deal_id"):
+            from_lead = and_(from_lead, model.deal_id.is_(None))
+        clauses.append(from_lead)
+    return query.filter(or_(*clauses)) if clauses else None
+
+
+def _from_lead(row, entity_type: str, entity_id: int) -> bool:
+    return getattr(row, f"{entity_type}_id", None) != entity_id
 
 
 def build_activity_feed(
@@ -123,14 +152,24 @@ def build_activity_feed(
     entity_id: int,
     skip: int,
     limit: int,
+    active_team_id: Optional[int] = None,
 ) -> dict:
-    require_timeline_parent(db, current_user, entity_type, entity_id)
+    parent = require_timeline_parent(db, current_user, entity_type, entity_id)
+    lead = _source_lead(db, current_user, active_team_id, entity_type, parent)
+    lead_id = lead.id if lead is not None else None
     items = []
 
     def scoped(model):
         return apply_company_scope(db.query(model), model, current_user)
 
-    emails = _filter_parent(scoped(EmailLog), EmailLog, entity_type, entity_id).all()
+    def rows(model):
+        query = _filter_parent(scoped(model), model, entity_type, entity_id, lead_id)
+        return query.all() if query is not None else []
+
+    def mark(row):
+        items[-1]["from_lead"] = _from_lead(row, entity_type, entity_id)
+
+    emails = rows(EmailLog)
     for row in emails:
         direction = row.direction or "outbound"
         items.append(_item(
@@ -141,8 +180,9 @@ def build_activity_feed(
             row.created_at,
         ))
         items[-1]["title"] = f"{direction.capitalize()} · {items[-1]['title']}"
+        mark(row)
 
-    calls = _filter_parent(scoped(CallLog), CallLog, entity_type, entity_id).all()
+    calls = rows(CallLog)
     for row in calls:
         direction = _enum_val(row.direction) or "call"
         bits = [row.outcome, f"{row.duration_seconds}s" if row.duration_seconds is not None else None]
@@ -153,8 +193,11 @@ def build_activity_feed(
             _clip(" · ".join(b for b in bits if b) or row.notes),
             row.logged_at or row.created_at,
         ))
+        items[-1]["direction"] = direction
+        items[-1]["call_status"] = row.call_status
+        mark(row)
 
-    meetings = _filter_parent(scoped(Meeting), Meeting, entity_type, entity_id).all()
+    meetings = rows(Meeting)
     for row in meetings:
         status = _enum_val(row.status)
         loc = f" · {row.location}" if row.location else ""
@@ -165,9 +208,10 @@ def build_activity_feed(
             _clip(f"{status}{loc}".strip() or row.notes),
             row.starts_at or row.created_at,
         ))
+        mark(row)
 
     if entity_type in ("lead", "client", "deal"):
-        tasks = _filter_parent(scoped(Task), Task, entity_type, entity_id).all()
+        tasks = rows(Task)
         for row in tasks:
             items.append(_item(
                 "task",
@@ -176,14 +220,16 @@ def build_activity_feed(
                 _clip(_enum_val(row.status)),
                 row.due_date or row.created_at,
             ))
+            mark(row)
 
-    # Notes and WhatsApp messages are only linked to leads/clients, not deals.
-    if entity_type in ("lead", "client"):
-        notes = _filter_parent(scoped(Note), Note, entity_type, entity_id).all()
+    # Notes and WhatsApp messages are only linked to leads/clients; a file shows its lead's.
+    if entity_type in ("lead", "client") or lead_id is not None:
+        notes = rows(Note)
         for row in notes:
             items.append(_item("note", row.id, "Note", _clip(row.content), row.created_at))
+            mark(row)
 
-        wa = _filter_parent(scoped(WhatsAppMessage), WhatsAppMessage, entity_type, entity_id).all()
+        wa = rows(WhatsAppMessage)
         for row in wa:
             items.append(_item(
                 "whatsapp",
@@ -192,10 +238,12 @@ def build_activity_feed(
                 _clip(getattr(row, "body", None) or row.status + (f" — {row.error}" if row.error else "")),
                 row.created_at,
             ))
+            mark(row)
 
-    if entity_type == "lead":
+    follow_up_lead = entity_id if entity_type == "lead" else lead_id
+    if follow_up_lead is not None:
         fus = apply_company_scope(db.query(FollowUp), FollowUp, current_user).filter(
-            FollowUp.lead_id == entity_id
+            FollowUp.lead_id == follow_up_lead
         ).all()
         for row in fus:
             when = row.created_at
@@ -208,11 +256,12 @@ def build_activity_feed(
                 _clip(row.outcome or row.notes or row.channel),
                 when,
             ))
+            items[-1]["from_lead"] = entity_type != "lead"
 
-    audits = apply_company_scope(db.query(AuditLog), AuditLog, current_user).filter(
-        AuditLog.entity_type == entity_type,
-        AuditLog.entity_id == str(entity_id),
-    ).all()
+    audit_parents = [and_(AuditLog.entity_type == entity_type, AuditLog.entity_id == str(entity_id))]
+    if lead_id is not None:
+        audit_parents.append(and_(AuditLog.entity_type == "lead", AuditLog.entity_id == str(lead_id)))
+    audits = apply_company_scope(db.query(AuditLog), AuditLog, current_user).filter(or_(*audit_parents)).all()
     stage_ids = {
         sid for row in audits if entity_type == "deal"
         for sid in (_stage_id(row.before_value), _stage_id(row.after_value)) if sid is not None
@@ -224,10 +273,11 @@ def build_activity_feed(
         items.append(_item(
             "audit",
             row.id,
-            _audit_title(row, entity_type, stage_names),
+            _audit_title(row, row.entity_type, stage_names),
             _clip(f"by {row.admin_name}" if row.admin_name else None),
             row.timestamp,
         ))
+        items[-1]["from_lead"] = row.entity_type != entity_type
 
     items.sort(
         key=lambda i: (_naive(datetime.fromisoformat(i["occurred_at"].replace("Z", "+00:00"))), i["source_id"]),
@@ -235,4 +285,4 @@ def build_activity_feed(
     )
     total = len(items)
     page = items[skip: skip + limit]
-    return {"items": page, "events": page, "total": total}
+    return {"items": page, "events": page, "total": total, "lead_id": lead_id}

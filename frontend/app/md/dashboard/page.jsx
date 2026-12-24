@@ -15,6 +15,7 @@ import { useChartColors } from '../../../components/dashboard/chartTheme';
 import { useNotification } from '../../../contexts/NotificationContext';
 import { useT } from '../../../contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
+import TodayStrip from '../../../components/dashboard/TodayStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
 import StageBars from '../../../components/dashboard/StageBars';
 import MissedCallsTile from '../../../components/calls/MissedCallsTile';
@@ -149,6 +150,8 @@ export default function MDDashboard() {
                 <StatementStrip title={t('Summary')} asOf={`${t('As of')} ${today}`} items={stripItems}>
                     <MissedCallsTile role="md" />
                 </StatementStrip>
+
+                <TodayStrip links={{ calls: '/md/calls', leads: '/md/leads', files: '/md/deals' }} />
 
                 <div className="grid grid-cols-12 gap-5">
                     <DashPanel

@@ -3,13 +3,14 @@ import uuid
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, status
 from fastapi.responses import FileResponse
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.client import Client
 from app.models.ops.document import Document
-from app.services.sales.lead_access import ensure_can_work_lead
+from app.services.sales.lead_access import can_work_lead, ensure_can_work_lead
 from app.services.sales.record_access import ensure_not_read_only
 from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.utils.audit import log_activity
@@ -212,7 +213,16 @@ def get_documents(
         if current_user.role == "manager" and (active_team_id is None or client.team_id != active_team_id):
             raise HTTPException(status_code=403, detail="Access denied to another team's documents")
 
-        query = query.filter(Document.client_id == entity_id)
+        # A converted client also lists its lead's files, where this user may open them.
+        source = None
+        if client.converted_from_lead_id:
+            source = apply_company_scope(db.query(Lead), Lead, current_user).filter(
+                Lead.id == client.converted_from_lead_id, Lead.deleted_at.is_(None)
+            ).first()
+        if source is not None and can_work_lead(source, current_user, active_team_id):
+            query = query.filter(or_(Document.client_id == entity_id, Document.lead_id == source.id))
+        else:
+            query = query.filter(Document.client_id == entity_id)
 
     docs = query.order_by(Document.created_at.desc()).all()
 
