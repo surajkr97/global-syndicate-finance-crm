@@ -38,10 +38,34 @@ export default function DealDetailPage() {
   const [activityTick, setActivityTick] = useState(0);
   const [stages, setStages] = useState([]);
   const [moveTo, setMoveTo] = useState(null);
+  const [contactEmail, setContactEmail] = useState('');
 
   useEffect(() => {
     fetchDeal();
   }, [id]);
+
+  useEffect(() => {
+    if (!deal) return undefined;
+    let live = true;
+    const findAddress = async () => {
+      for (const [path, ref] of [['/leads', deal.lead_id], ['/clients', deal.client_id]]) {
+        if (!ref) continue;
+        try {
+          const res = await api.get(`${path}/${ref}`);
+          const address = String(res.data?.email || '').trim();
+          if (address) {
+            if (live) setContactEmail(address);
+            return;
+          }
+        } catch {
+          // Not allowed to open it: the rep types the address instead.
+        }
+      }
+      if (live) setContactEmail('');
+    };
+    findAddress();
+    return () => { live = false; };
+  }, [deal?.lead_id, deal?.client_id]);
 
   const fetchDeal = async () => {
     setLoading(true);
@@ -220,7 +244,7 @@ export default function DealDetailPage() {
 
       <div className="grid max-w-[90rem] grid-cols-1 items-start gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
-          <LeadEmailPanel dealId={id} hideHistory onChanged={fetchDeal} />
+          <LeadEmailPanel dealId={id} contactEmail={contactEmail} hideHistory onChanged={fetchDeal} />
           <MeetingCallPanel parentType="deal" parentId={id} hideHistory onChanged={fetchDeal} />
         </div>
 
