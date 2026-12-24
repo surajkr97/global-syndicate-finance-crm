@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import FunThemeBackdrop from './themes/FunThemeBackdrop';
 import Sidebar from './Sidebar';
 import TopBar from './TopBar';
 
@@ -10,6 +12,8 @@ export default function Layout({ children }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const pathname = usePathname();
     const { user } = useAuth();
+    const { funTheme, setFunThemeUser } = useTheme();
+    const role = typeof user?.role === 'string' ? user.role.toLowerCase() : '';
 
     useEffect(() => {
         if (window.matchMedia('(max-width: 1023px)').matches) setSidebarOpen(false);
@@ -27,12 +31,17 @@ export default function Layout({ children }) {
         || pathname === '/privacy'
         || (pathname === '/settings/security' && !user);
 
+    useEffect(() => {
+        setFunThemeUser(user?.id ?? null, role === 'manager' && !isPublic);
+    }, [setFunThemeUser, user?.id, role, isPublic]);
+
     if (isPublic) {
         return <>{children}</>;
     }
 
     return (
         <div className="app-desk min-h-screen flex text-primary">
+            {funTheme && <FunThemeBackdrop theme={funTheme} />}
             <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
             <div className={`flex-1 flex flex-col min-w-0 transition-[margin] duration-200 ${sidebarOpen ? 'lg:ml-60' : 'lg:ml-16'}`}>
                 {user?.is_sandbox && (

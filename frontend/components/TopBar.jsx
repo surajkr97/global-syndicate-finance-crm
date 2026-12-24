@@ -7,6 +7,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { Settings, LogOut, User, Menu } from 'lucide-react';
 import { useT } from '../contexts/LocaleContext';
 import ThemeToggle from './ThemeToggle';
+import FunThemeSwitcher from './themes/FunThemeSwitcher';
 import SearchDropdown from './SearchDropdown';
 import NotificationDropdown from './NotificationDropdown';
 import TeamSwitcher from './TeamSwitcher';
@@ -44,7 +45,7 @@ export default function TopBar({ onOpenMenu }) {
                 : '/settings';
 
     return (
-        <header className="sticky top-0 z-40 h-12 flex items-center gap-2 border-b border-border bg-surface/90 backdrop-blur-md px-3 sm:px-4">
+        <header className="top-bar sticky top-0 z-40 h-12 flex items-center gap-2 border-b border-border bg-surface/90 backdrop-blur-md px-3 sm:px-4">
             <button
                 type="button"
                 onClick={onOpenMenu}
@@ -70,6 +71,7 @@ export default function TopBar({ onOpenMenu }) {
                 {roleKey !== 'admin' && <SearchDropdown />}
                 <TeamSwitcher className="hidden md:block" />
                 <ThemeToggle className="shrink-0 !border-none !bg-transparent hover:!bg-surface-elevated" />
+                <FunThemeSwitcher />
                 <NotificationDropdown />
                 <button
                     onClick={() => router.push(settingsHref)}
