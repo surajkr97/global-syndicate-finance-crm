@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.mime.text import MIMEText
 from email.utils import getaddresses, parseaddr
-from typing import Iterable, Iterator, Optional
+from typing import Iterable, Iterator, Optional, Sequence
 from urllib.parse import urlencode
 
 import httpx
@@ -364,14 +364,16 @@ def send_via_mailbox(
     body: str,
     db: Optional[Session] = None,
     attachments: Iterable[email_attachments.Attachment] = (),
+    cc: Sequence[str] = (),
 ) -> str:
     """Send an HTML body and return the provider message id. Tests patch this."""
     attachments = tuple(attachments)
+    cc = tuple(cc)
     if connection.provider == HOSTINGER:
         return hostinger_mail.send(
             connection.email, decrypt_secret(connection.refresh_token_encrypted),
             to_email=to_email, subject=subject, html_body=body,
-            attachments=[(a.filename, a.content_type, a.data) for a in attachments],
+            attachments=[(a.filename, a.content_type, a.data) for a in attachments], cc=cc,
         )
     if attachments:
         raise MailboxUnavailable("Files are sent only from Hostinger mailboxes")
@@ -382,15 +384,17 @@ def send_via_mailbox(
     else:
         raise RuntimeError("mailbox has no access token")
     if connection.provider == "google":
-        return _gmail_send(access, from_email=connection.email, to_email=to_email, subject=subject, body=body)
+        return _gmail_send(access, from_email=connection.email, to_email=to_email, subject=subject, body=body, cc=cc)
     if connection.provider == "microsoft":
-        return _graph_send(access, to_email=to_email, subject=subject, body=body)
+        return _graph_send(access, to_email=to_email, subject=subject, body=body, cc=cc)
     raise RuntimeError("unknown mailbox provider")
 
 
-def _gmail_send(access: str, *, from_email: str, to_email: str, subject: str, body: str) -> str:
+def _gmail_send(access: str, *, from_email: str, to_email: str, subject: str, body: str, cc: Sequence[str] = ()) -> str:
     msg = MIMEText(body, "html", "utf-8")
     msg["To"] = to_email
+    if cc:
+        msg["Cc"] = ", ".join(cc)
     msg["From"] = from_email
     msg["Subject"] = subject
     raw = base64.urlsafe_b64encode(msg.as_bytes()).decode("ascii").rstrip("=")
@@ -401,12 +405,13 @@ def _gmail_send(access: str, *, from_email: str, to_email: str, subject: str, bo
     return str(res.json().get("id") or "")
 
 
-def _graph_send(access: str, *, to_email: str, subject: str, body: str) -> str:
+def _graph_send(access: str, *, to_email: str, subject: str, body: str, cc: Sequence[str] = ()) -> str:
     payload = {
         "message": {
             "subject": subject,
             "body": {"contentType": "HTML", "content": body},
             "toRecipients": [{"emailAddress": {"address": to_email}}],
+            "ccRecipients": [{"emailAddress": {"address": address}} for address in cc],
         },
         "saveToSentItems": True,
     }
@@ -636,6 +641,7 @@ def import_message(db: Session, connection: MailboxConnection, message: MailboxM
         client_id=matched["client_id"],
         deal_id=matched["deal_id"],
         to_email=to_email,
+        cc_emails=", ".join(message.cc_emails) or None,
         from_email=message.from_email or None,
         subject=message.subject or "(no subject)",
         body=message.body or "",

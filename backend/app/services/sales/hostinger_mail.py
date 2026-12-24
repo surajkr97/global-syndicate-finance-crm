@@ -147,7 +147,7 @@ def _sent_folder(conn) -> Optional[str]:
     return next((name for name in SENT_FALLBACKS if name in names), None)
 
 
-def send(address: str, password: str, *, to_email: str, subject: str, html_body: str, attachments=()) -> str:
+def send(address: str, password: str, *, to_email: str, subject: str, html_body: str, attachments=(), cc=()) -> str:
     """Send from the rep's own address and keep a copy in their Sent folder. Returns the Message-ID.
 
     attachments: (filename, content_type, bytes) triples.
@@ -155,6 +155,8 @@ def send(address: str, password: str, *, to_email: str, subject: str, html_body:
     msg = EmailMessage()
     msg["From"] = address
     msg["To"] = to_email
+    if cc:
+        msg["Cc"] = ", ".join(cc)
     msg["Subject"] = subject
     msg["Date"] = formatdate(usegmt=True)
     msg["Message-ID"] = make_msgid(domain=address.rsplit("@", 1)[-1])

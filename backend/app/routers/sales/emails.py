@@ -1,3 +1,4 @@
+import re
 from typing import Optional
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
@@ -26,10 +27,14 @@ from app.utils.dependencies import apply_company_scope, ensure_company_access, g
 router = APIRouter()
 
 
+MAX_CC = 10
+
+
 class EmailCreate(BaseModel):
     subject: str
     body: str
     to_email: Optional[EmailStr] = None
+    cc: list[EmailStr] = []
     lead_id: Optional[int] = None
     client_id: Optional[int] = None
     deal_id: Optional[int] = None
@@ -43,6 +48,19 @@ def _get_log(db: Session, current_user: User, active_team_id: Optional[int], ema
         raise HTTPException(status_code=404, detail="Email not found")
     ensure_company_access(row, current_user)
     return row
+
+
+def _clean_cc(addresses: list, to_email: str) -> list[str]:
+    seen = {to_email.strip().lower()}
+    cc = []
+    for address in addresses:
+        value = str(address).strip()
+        if value.lower() not in seen:
+            seen.add(value.lower())
+            cc.append(value)
+    if len(cc) > MAX_CC:
+        raise HTTPException(status_code=400, detail=f"Add at most {MAX_CC} CC addresses")
+    return cc
 
 
 def _send(
@@ -89,6 +107,7 @@ def _send(
         to_email = (str(to_email).strip() if to_email else None) or None
     if not to_email:
         raise HTTPException(status_code=400, detail="to_email is required (or a lead/client with an email)")
+    cc = _clean_cc(payload.cc, to_email)
 
     if attachments and not email_attachments.has_room(sum(len(a.data) for a in attachments)):
         raise HTTPException(status_code=507, detail="The server is short of space for files. Send the email without them.")
@@ -104,6 +123,7 @@ def _send(
         client_id=client.id if client else None,
         deal_id=deal.id if deal else None,
         attachments=attachments,
+        cc=cc,
     )
     return serialize_emails(db, [row])[0]
 
@@ -146,6 +166,7 @@ def create_email_with_attachments(
     subject: str = Form(...),
     body: str = Form(...),
     to_email: Optional[str] = Form(None),
+    cc: Optional[str] = Form(None),
     lead_id: Optional[int] = Form(None),
     client_id: Optional[int] = Form(None),
     deal_id: Optional[int] = Form(None),
@@ -157,6 +178,7 @@ def create_email_with_attachments(
     try:
         payload = EmailCreate(
             subject=subject, body=body, to_email=(to_email or "").strip() or None,
+            cc=[part.strip() for part in re.split(r"[,;]", cc or "") if part.strip()],
             lead_id=lead_id, client_id=client_id, deal_id=deal_id,
         )
     except ValidationError as exc:

@@ -183,6 +183,7 @@ def build_activity_feed(
         ))
         items[-1]["title"] = f"{direction.capitalize()} · {items[-1]['title']}"
         items[-1]["attachments"] = files.get(row.id, [])
+        items[-1]["cc_emails"] = row.cc_list
         mark(row)
 
     calls = rows(CallLog)
