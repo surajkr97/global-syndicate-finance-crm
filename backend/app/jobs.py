@@ -16,6 +16,7 @@ from app.database import SessionLocal
 from app.models.core.company import Company
 from app.models.core.enums import CompanyStatus
 from app.services.predictions.convert import train_convert
+from app.services.sales.call_recordings import copy_missing as copy_call_recordings
 from app.services.sales.outbound_webhooks import retry_due_deliveries
 from app.services.sales.mailbox import sync_company_mailboxes
 from app.services.sales.report_schedule import run_scheduled_reports
@@ -31,6 +32,7 @@ ACTIVE_STATUSES = (CompanyStatus.ACTIVE, CompanyStatus.TRIAL)
 INTERVAL_JOBS = {
     "webhooks": timedelta(minutes=5),
     "mailboxes": timedelta(minutes=10),
+    "recordings": timedelta(minutes=10),
     "reminders": timedelta(minutes=15),
     "reports": timedelta(minutes=15),
 }
@@ -41,6 +43,10 @@ TICK_SECONDS = 60
 
 def _mailboxes(db, company_id):
     return sync_company_mailboxes(db, company_id)
+
+
+def _recordings(db, company_id):
+    return copy_call_recordings(db, company_id)
 
 
 def _reminders(db, company_id):
@@ -69,6 +75,7 @@ JOBS = {
     "reports": _reports,
     "webhooks": _webhooks,
     "mailboxes": _mailboxes,
+    "recordings": _recordings,
     "scoring": _scoring,
     "predictions": _predictions,
 }

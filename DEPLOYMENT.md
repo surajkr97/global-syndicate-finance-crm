@@ -57,7 +57,7 @@ and run `ship.sh` again to restart on the new code.
 
 ## Backups
 
-`deploy/gsf/backup.sh` writes `/var/backups/gsf/<UTC timestamp>/{gsf.dump,files.tar.gz}` (verified with `pg_restore --list`), uploads both to Azure Blob `https://gsfcrmbackups.blob.core.windows.net/backups/<timestamp>/` using the VM's managed identity, checks the uploaded sizes, and removes local folders older than 14 days. It runs nightly from cron and before every deploy, so both kinds of backup sit in the same folder and expire the same way. Override with `BACKUP_DIR`, `BACKUP_ACCOUNT`, `BACKUP_CONTAINER`; `BACKUP_UPLOAD=0` skips the upload.
+`deploy/gsf/backup.sh` writes `/var/backups/gsf/<UTC timestamp>/{gsf.dump,files.tar.gz}` (verified with `pg_restore --list`), uploads both to Azure Blob `https://gsfcrmbackups.blob.core.windows.net/backups/<timestamp>/` using the VM's managed identity, checks the uploaded sizes, and removes local folders older than 14 days. It runs nightly from cron and before every deploy, so both kinds of backup sit in the same folder and expire the same way. `files.tar.gz` holds the whole uploads volume, including `uploads/recordings`: the call recordings that the `recordings` job copies from Twilio every 10 minutes, so they outlive the Twilio account. Override with `BACKUP_DIR`, `BACKUP_ACCOUNT`, `BACKUP_CONTAINER`; `BACKUP_UPLOAD=0` skips the upload.
 
 The storage account `gsfcrmbackups` is in resource group `gsf-crm-rg` (Central India). Shared keys are off, so only Entra ID access works, and a lifecycle rule deletes blobs after 30 days. The VM's managed identity needs "Storage Blob Data Contributor" on container `backups`.
 
@@ -89,7 +89,7 @@ The `jobs` service runs `python -m app.jobs loop` from the same image as `api`. 
 
 ```bash
 dc logs -f --tail 200 jobs
-dc run --rm jobs python -m app.jobs <reminders|reports|webhooks|mailboxes|scoring|predictions|all>
+dc run --rm jobs python -m app.jobs <reminders|reports|webhooks|mailboxes|recordings|scoring|predictions|all>
 ```
 
 A one-shot run exits non-zero if any company's job failed; the failure and traceback are in its output.

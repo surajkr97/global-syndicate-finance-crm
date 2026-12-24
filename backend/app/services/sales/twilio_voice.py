@@ -504,6 +504,8 @@ def apply_recording(
     )
     if row is None:
         return False
+    if row.recording_sid != sid:
+        row.recording_path = None
     row.recording_sid = sid
     try:
         seconds = int(float(str(recording_duration).strip()))
@@ -515,7 +517,11 @@ def apply_recording(
 
 
 class RecordingUnavailable(Exception):
-    """Twilio no longer has the recording, or will not hand it over with these keys."""
+    """Twilio no longer has the recording (404), or will not hand it over with these keys (401/403)."""
+
+    def __init__(self, message: str, status_code: Optional[int] = None):
+        super().__init__(message)
+        self.status_code = status_code
 
 
 def recording_media_url(row: CompanySettings, recording_sid: str) -> str:
@@ -533,6 +539,6 @@ def fetch_recording(row: CompanySettings, recording_sid: str) -> bytes:
     with httpx.Client(timeout=30.0, follow_redirects=True) as client:
         res = client.get(url, auth=(row.twilio_api_key_sid.strip(), api_key_secret(row)))
     if res.status_code in (401, 403, 404):
-        raise RecordingUnavailable(f"twilio returned {res.status_code}")
+        raise RecordingUnavailable(f"twilio returned {res.status_code}", status_code=res.status_code)
     res.raise_for_status()
     return res.content

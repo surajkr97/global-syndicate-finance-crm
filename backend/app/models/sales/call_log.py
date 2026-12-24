@@ -34,6 +34,7 @@ class CallLog(Base):
     ended_at = Column(DateTime, nullable=True)
     recording_sid = Column(String(64), nullable=True)
     recording_duration_seconds = Column(Integer, nullable=True)
+    recording_path = Column(String(255), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
 
     company = relationship("Company")
