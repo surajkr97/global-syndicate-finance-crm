@@ -152,6 +152,39 @@ def test_a_rep_cannot_log_work_on_a_deal_whose_lead_is_not_theirs(api, db, org):
     assert res.status_code == 403
 
 
+def test_an_older_deal_whose_lead_moved_on_keeps_its_owners_work_on_the_deal(api, db, org):
+    lead_id = api.new_lead()
+    deal_id = _open_deal(api, org, lead_id)
+    db.get(Lead, lead_id).assigned_to_id = org.rep_same_team.id
+    db.commit()
+    starts = (datetime.utcnow() + timedelta(days=1)).isoformat()
+
+    call = api.call("owner", "POST", "/api/calls", json={"direction": "outbound", "deal_id": deal_id})
+    meeting = api.call("owner", "POST", "/api/meetings", json={"subject": "Visit", "starts_at": starts, "deal_id": deal_id})
+    by_lead_owner = api.call("rep_same_team", "POST", "/api/calls", json={"direction": "outbound", "deal_id": deal_id})
+
+    assert call.status_code == 201, call.text
+    assert meeting.status_code == 201, meeting.text
+    assert by_lead_owner.status_code == 201, by_lead_owner.text
+    db.expire_all()
+    assert db.get(CallLog, call.json()["id"]).lead_id is None
+    assert db.get(Meeting, meeting.json()["id"]).lead_id is None
+    assert db.get(CallLog, by_lead_owner.json()["id"]).lead_id == lead_id
+
+
+def test_a_deal_whose_lead_is_in_the_trash_still_takes_calls(api, db, org):
+    lead_id = api.new_lead()
+    deal_id = _open_deal(api, org, lead_id)
+    db.get(Lead, lead_id).deleted_at = datetime.utcnow()
+    db.commit()
+
+    call = api.call("owner", "POST", "/api/calls", json={"direction": "outbound", "deal_id": deal_id})
+
+    assert call.status_code == 201, call.text
+    db.expire_all()
+    assert db.get(CallLog, call.json()["id"]).lead_id is None
+
+
 def _stuck(api, deal_id):
     res = api.call("owner", "GET", f"/api/deals/{deal_id}")
     assert res.status_code == 200, res.text
