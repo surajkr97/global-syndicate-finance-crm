@@ -12,7 +12,7 @@ from app.models.core.team_membership import TeamMembership
 from app.models.core.user import User
 from app.models.sales.email_log import EmailLog
 from app.models.sales.lead import Lead
-from app.services.sales.eod import READY_AT, build_day, day_bounds, latest_ready_day, summarize
+from app.services.sales.eod import READY_AT, build_day, day_bounds, is_final, summarize
 from app.services.sales.lead_access import scope_activity_rows
 from app.utils.business_day import business_today
 from app.utils.dependencies import apply_company_scope, get_active_team_id, get_current_user
@@ -50,12 +50,14 @@ def _reps(db: Session, viewer: User, active_team_id: Optional[int]) -> list[User
 
 
 def _head(day: date) -> dict:
-    latest = latest_ready_day()
+    """Any day up to today opens; today's counts are live until 7 PM."""
+    today = business_today()
     return {
         "date": day.isoformat(),
-        "ready": day <= latest,
+        "ready": day <= today,
+        "final": is_final(day),
         "ready_at": READY_AT.strftime("%H:%M"),
-        "latest_ready_date": latest.isoformat(),
+        "latest_ready_date": today.isoformat(),
         "is_sunday": day.weekday() == 6,
     }
 
@@ -68,7 +70,7 @@ def day_reports(
     active_team_id: Optional[int] = Depends(get_active_team_id),
 ):
     reps = _reps(db, viewer, active_team_id)
-    head = _head(day or latest_ready_day())
+    head = _head(day or business_today())
     if not head["ready"]:
         return head | {"summary": None, "reps": []}
     rows = build_day(db, viewer.company_id, reps, date.fromisoformat(head["date"]))
@@ -118,7 +120,7 @@ def rep_report(
     rep = next((r for r in _reps(db, viewer, active_team_id) if r.id == user_id), None)
     if rep is None:
         raise HTTPException(status_code=404, detail="Report not found")
-    head = _head(day or latest_ready_day())
+    head = _head(day or business_today())
     if not head["ready"]:
         return head | {"rep": None}
     rows = build_day(db, viewer.company_id, [rep], date.fromisoformat(head["date"]), with_items=True)

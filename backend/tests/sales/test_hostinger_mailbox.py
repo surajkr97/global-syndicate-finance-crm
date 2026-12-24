@@ -15,7 +15,6 @@ import pytest
 from app.models.core.user import User
 from app.models.sales.email_log import EmailLog
 from app.models.sales.mailbox import MailboxConnection
-from app.routers.management import eod as eod_router
 from app.services.sales import hostinger_mail
 from app.services.sales.mailbox import sync_company_mailboxes
 from app.utils.rate_limit import auth_limiter
@@ -175,7 +174,7 @@ def test_a_changed_password_still_sends_from_the_company_address_and_asks_to_rec
     assert status["status"] == "error" and "Connect the mailbox again" in status["error"]
 
 
-def test_sync_brings_in_only_lead_emails_on_the_day_they_were_sent(api, org, db, hostinger, monkeypatch):
+def test_sync_brings_in_only_lead_emails_on_the_day_they_were_sent(api, org, db, hostinger):
     for user in db.query(User).filter(User.company_id == org.company.id):
         user.created_at = datetime(2026, 1, 1, tzinfo=timezone.utc)
     db.commit()
@@ -217,7 +216,6 @@ def test_sync_brings_in_only_lead_emails_on_the_day_they_were_sent(api, org, db,
     assert api.call("owner", "GET", "/api/emails", params={"direction": "sideways"}).status_code == 400
 
     assert api.call("owner", "POST", "/api/mailbox/sync").json()["imported"] == 0
-    monkeypatch.setattr(eod_router, "latest_ready_day", lambda: datetime(2026, 12, 23).date())
     eod = api.call("md", "GET", "/api/eod", params={"date": "2026-12-22"}).json()
     assert {r["user_id"]: r for r in eod["reps"]}[org.owner.id]["counts"]["emails_sent"] == 1
 

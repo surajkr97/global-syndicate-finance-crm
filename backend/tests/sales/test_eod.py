@@ -8,8 +8,7 @@ from app.models.sales.audit import AuditLog
 from app.models.sales.call_log import CallLog
 from app.models.sales.email_log import EmailLog
 from app.models.sales.task import Task
-from app.routers.management import eod as eod_router
-from app.services.sales.eod import latest_ready_day
+from app.services.sales.eod import is_final
 from app.utils.business_day import business_date
 from tests.sales.conftest import _user, api, org  # noqa: F401
 from tests.sales.test_loan_pipeline import _move, _open_file
@@ -37,9 +36,8 @@ def _rows(api, who, day=MONDAY):
     return {row["user_id"]: row for row in res.json()["reps"]}
 
 
-def test_a_reps_day_is_counted_from_their_work(api, org, db, monkeypatch):
+def test_a_reps_day_is_counted_from_their_work(api, org, db):
     today = business_date(datetime.utcnow())
-    monkeypatch.setattr(eod_router, "latest_ready_day", lambda: today)
     owner = org.owner
     lead1, lead2, lead3 = api.new_lead(), api.new_lead(), api.new_lead()
 
@@ -145,17 +143,28 @@ def test_only_managers_md_and_admin_read_reports_and_managers_see_their_team(api
     assert api.call("md", "GET", f"/api/eod/{org.rep_other_team.id}", params={"date": MONDAY.isoformat()}).status_code == 200
 
 
-def test_today_opens_at_7pm_india_time():
-    assert latest_ready_day(datetime(2026, 12, 23, 13, 29, tzinfo=timezone.utc)) == date(2026, 12, 22)
-    assert latest_ready_day(datetime(2026, 12, 23, 13, 30, tzinfo=timezone.utc)) == date(2026, 12, 23)
+def test_todays_report_is_live_until_7pm_india_time():
+    before, at_seven = datetime(2026, 12, 23, 13, 29, tzinfo=timezone.utc), datetime(2026, 12, 23, 13, 30, tzinfo=timezone.utc)
+    assert is_final(date(2026, 12, 23), before) is False
+    assert is_final(date(2026, 12, 23), at_seven) is True
+    assert is_final(date(2026, 12, 22), before) is True
+    assert is_final(date(2026, 12, 24), at_seven) is False
 
 
-def test_a_day_not_yet_ready_has_no_report(api, org):
-    res = api.call("md", "GET", "/api/eod", params={"date": "2099-01-01"}).json()
-    assert (res["ready"], res["reps"], res["summary"]) == (False, [], None)
-    assert api.call("md", "GET", f"/api/eod/{org.owner.id}", params={"date": "2099-01-01"}).json()["rep"] is None
+def test_todays_report_opens_before_7pm_and_a_future_day_does_not(api, org, db):
+    today = business_date(datetime.utcnow())
+    _call(db, org.owner, datetime.utcnow())
     default = api.call("md", "GET", "/api/eod").json()
-    assert default["ready"] is True and default["date"] == default["latest_ready_date"]
+    assert (default["date"], default["ready"], default["latest_ready_date"]) == (today.isoformat(), True, today.isoformat())
+    assert default["final"] is is_final(today)
+    assert {r["user_id"]: r for r in default["reps"]}[org.owner.id]["counts"]["calls_made"] == 1
+    detail = api.call("md", "GET", f"/api/eod/{org.owner.id}").json()
+    assert detail["rep"]["counts"]["calls_made"] == 1 and len(detail["rep"]["items"]["calls"]) == 1
+    assert api.call("md", "GET", "/api/eod", params={"date": MONDAY.isoformat()}).json()["final"] is True
+
+    res = api.call("md", "GET", "/api/eod", params={"date": "2099-01-01"}).json()
+    assert (res["ready"], res["final"], res["reps"], res["summary"]) == (False, False, [], None)
+    assert api.call("md", "GET", f"/api/eod/{org.owner.id}", params={"date": "2099-01-01"}).json()["rep"] is None
 
 
 def test_disabled_reps_show_only_on_days_they_worked_and_new_reps_only_after_joining(api, org, db):
@@ -188,11 +197,10 @@ def test_saving_a_done_task_again_keeps_its_done_time(api, org, db):
     assert db.get(Task, task_id).completed_at > first
 
 
-def test_ticking_a_follow_up_on_the_follow_ups_page_saves_it_and_counts_it(api, org, db, monkeypatch):
+def test_ticking_a_follow_up_on_the_follow_ups_page_saves_it_and_counts_it(api, org, db):
     from app.models.sales.follow_up import FollowUp
 
     today = business_date(datetime.utcnow())
-    monkeypatch.setattr(eod_router, "latest_ready_day", lambda: today)
     lead = api.new_lead()
     fu_id = api.call("owner", "POST", "/api/follow-ups", json={"lead_id": lead, "scheduled_date": today.isoformat()}).json()["id"]
 
