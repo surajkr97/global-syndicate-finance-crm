@@ -3,9 +3,10 @@ import { Upload, File, FileText, Download, Trash2, Loader2, Image as ImageIcon }
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import api from '../../services/api';
 
-export default function DocumentsList({ entityType, entityId, canUpload = true, canDelete = true }) {
+export default function DocumentsList({ entityType, entityId, canUpload = true, canDelete = true, hideWhenDenied = false }) {
   const [documents, setDocuments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [denied, setDenied] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef(null);
 
@@ -18,7 +19,9 @@ export default function DocumentsList({ entityType, entityId, canUpload = true, 
     try {
       const res = await api.get(`/documents/${entityType}/${entityId}`);
       setDocuments(res.data);
+      setDenied(false);
     } catch (err) {
+      if (hideWhenDenied && [403, 404].includes(err.response?.status)) setDenied(true);
       console.error("Failed to fetch documents:", err);
     } finally {
       setLoading(false);
@@ -78,6 +81,8 @@ export default function DocumentsList({ entityType, entityId, canUpload = true, 
     if (['pdf'].includes(ext)) return <FileText size={14} className="text-red-500" />;
     return <File size={14} className="text-slate-500" />;
   };
+
+  if (denied) return null;
 
   return (
     <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm p-5">

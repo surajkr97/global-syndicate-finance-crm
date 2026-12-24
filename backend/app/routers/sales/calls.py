@@ -30,12 +30,14 @@ from app.utils.dependencies import apply_company_scope, ensure_company_access, g
 router = APIRouter()
 
 _VALID_DIRECTIONS = {d.value for d in CallDirection}
+CALL_STATUSES = ("contacted", "not_answering", "not_reachable")
 
 
 class CallCreate(BaseModel):
     direction: str
     duration_seconds: Optional[int] = None
     outcome: Optional[str] = None
+    call_status: Optional[str] = None
     notes: Optional[str] = None
     logged_at: Optional[str] = None
     lead_id: Optional[int] = None
@@ -47,6 +49,7 @@ class CallUpdate(BaseModel):
     direction: Optional[str] = None
     duration_seconds: Optional[int] = None
     outcome: Optional[str] = None
+    call_status: Optional[str] = None
     notes: Optional[str] = None
     logged_at: Optional[str] = None
     lead_id: Optional[int] = None
@@ -64,6 +67,16 @@ def _normalize_direction(raw: Optional[str], *, required: bool) -> Optional[str]
         raise HTTPException(
             status_code=400,
             detail="Invalid direction. Allowed: inbound, outbound.",
+        )
+    return value
+
+
+def _normalize_call_status(raw: Optional[str]) -> Optional[str]:
+    value = (raw or "").strip().lower() or None
+    if value is not None and value not in CALL_STATUSES:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid call status. Allowed: contacted, not_answering, not_reachable.",
         )
     return value
 
@@ -86,6 +99,7 @@ def _serialize(call: CallLog) -> dict:
         "direction": direction,
         "duration_seconds": call.duration_seconds,
         "outcome": call.outcome,
+        "call_status": call.call_status,
         "notes": call.notes,
         "logged_at": isoformat_utc(call.logged_at),
         "lead_id": call.lead_id,
@@ -136,6 +150,7 @@ def create_call(
         direction=direction,
         duration_seconds=duration,
         outcome=payload.outcome,
+        call_status=_normalize_call_status(payload.call_status),
         notes=payload.notes,
         logged_at=logged_at,
         lead_id=payload.lead_id,
@@ -312,6 +327,8 @@ def update_call(
     if "duration_seconds" in data:
         call.duration_seconds = _validate_duration(data["duration_seconds"])
         data.pop("duration_seconds")
+    if "call_status" in data:
+        call.call_status = _normalize_call_status(data.pop("call_status"))
     if "logged_at" in data:
         parsed = parse_iso_datetime(data["logged_at"], "logged_at")
         if parsed is None:

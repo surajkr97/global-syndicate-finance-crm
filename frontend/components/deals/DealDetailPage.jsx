@@ -9,6 +9,7 @@ import { useAuth } from '../../contexts/AuthContext';
 import MeetingCallPanel from '../activity/MeetingCallPanel';
 import LeadEmailPanel from '../leads/LeadEmailPanel';
 import ActivityFeed from '../activity/ActivityFeed';
+import DocumentsList from '../documents/DocumentsList';
 import MoveFileDialog from './MoveFileDialog';
 import { nextStepFor } from './fileSteps';
 import Link from 'next/link';
@@ -261,6 +262,8 @@ export default function DealDetailPage() {
               </button>
             </div>
           </section>
+
+          {deal.lead_id && <DocumentsList entityType="lead" entityId={deal.lead_id} hideWhenDenied />}
 
           <ActivityFeed entityType="deal" entityId={id} reloadKey={activityTick} />
         </div>

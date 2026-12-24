@@ -1533,6 +1533,20 @@ const hi = {
   "Too many attempts. Please try again later.": "बहुत ज़्यादा कोशिशें। कुछ देर बाद फिर कोशिश करें।",
   "Mailbox sync failed": "मेलबॉक्स की जाँच विफल रही",
   "The Purchase role is turned off. Ask your admin to change your role.": "खरीद भूमिका बंद कर दी गई है। अपनी भूमिका बदलवाने के लिए अपने एडमिन से कहें।",
+  "Not answering": "जवाब नहीं दे रहे",
+  "Not reachable": "संपर्क नहीं हो पा रहा",
+  "Change": "बदलें",
+  "Call status": "कॉल की स्थिति",
+  "Call status (optional)": "कॉल की स्थिति (वैकल्पिक)",
+  "You cannot change this call.": "आप इस कॉल को नहीं बदल सकते।",
+  "Could not save the call status.": "कॉल की स्थिति सहेजी नहीं जा सकी।",
+  "From the lead": "लीड से",
+  "Today's counts could not be loaded.": "आज की गिनती लोड नहीं हो सकी।",
+  "leads contacted": "लीड से संपर्क हुआ",
+  "Emails received": "प्राप्त ईमेल",
+  "Files opened": "खोली गई फ़ाइलें",
+  "Follow-ups done": "पूरे हुए फ़ॉलो-अप",
+  "So far today": "आज अब तक",
 };
 
 module.exports = hi;

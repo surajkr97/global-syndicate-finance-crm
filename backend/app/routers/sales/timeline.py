@@ -51,7 +51,7 @@ def get_timeline(
             raise HTTPException(status_code=404, detail="Not found")
         ensure_can_view_client_record(db, invoice, current_user, active_team_id, include_client=False)
     if entity_type in _FEED:
-        return build_activity_feed(db, current_user, entity_type, entity_id, skip, limit)
+        return build_activity_feed(db, current_user, entity_type, entity_id, skip, limit, active_team_id)
 
     if entity_type not in _AUDIT_ONLY:
         raise HTTPException(status_code=400, detail="Invalid entity type")

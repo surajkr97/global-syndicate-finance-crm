@@ -6,6 +6,9 @@ import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import StatementStrip from '../dashboard/StatementStrip';
 import PageHead, { PageMessage, LoadingBlock } from '../insights/PageHead';
+import { CALL_STATUSES } from '../calls/CallStatusPicker';
+
+const CALL_STATUS_LABEL = Object.fromEntries(CALL_STATUSES);
 
 const COLUMNS = [
     ['calls_made', 'Calls made'],
@@ -87,7 +90,10 @@ function RepDay({ userId, day }) {
     const sections = [
         [t('Calls'), items.calls.map((c) => ({
             time: clock(c.at),
-            main: [lead(c), c.outcome && c.outcome !== 'initiated' ? c.outcome : ''].filter(Boolean).join(' · ') || '—',
+            main: [
+                lead(c),
+                c.call_status ? t(CALL_STATUS_LABEL[c.call_status]) : c.outcome && c.outcome !== 'initiated' ? c.outcome : '',
+            ].filter(Boolean).join(' · ') || '—',
             extra: [
                 c.direction === 'inbound' ? t('Received') : c.dialled ? t('Dialled') : t('Logged by hand'),
                 c.same_call ? t('same call, counted once') : '',

@@ -8,6 +8,7 @@ import api from '../../../services/api';
 import { Plus, CheckCircle, ChevronRight } from 'lucide-react';
 import { useT } from '../../../contexts/LocaleContext';
 import StatementStrip from '../../../components/dashboard/StatementStrip';
+import TodayStrip from '../../../components/dashboard/TodayStrip';
 import DashPanel from '../../../components/dashboard/DashPanel';
 import MissedCallsTile from '../../../components/calls/MissedCallsTile';
 import OnboardingChecklist from '../../../components/onboarding/OnboardingChecklist';
@@ -170,6 +171,8 @@ export default function ManagerDashboard() {
                 <StatementStrip title={t('Summary')} items={stats}>
                     <MissedCallsTile role="manager" />
                 </StatementStrip>
+
+                <TodayStrip links={{ calls: '/manager/calls', leads: '/manager/leads', files: '/manager/deals' }} />
             </div>
         </div>
     );

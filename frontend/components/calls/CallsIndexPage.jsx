@@ -11,6 +11,7 @@ import { leadsHomePath, clientsHomePath } from '../../lib/objectPaths.cjs';
 import Skeleton from '../shared/Skeleton';
 import Segmented from '../ui/Segmented';
 import { CallStatusBadge, CallDepartmentBadge, CallDirectionIcon, formatDuration } from './CallBadges';
+import { CallStatusLabel } from './CallStatusPicker';
 import CallRecordingPlayer from './CallRecordingPlayer';
 
 const PAGE_SIZE = 50;
@@ -319,7 +320,8 @@ export default function CallsIndexPage() {
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap">
                           <CallStatusBadge status={c.status} />
-                          {!c.status && <span className="text-muted capitalize">{t(c.direction === 'outbound' ? 'Outbound' : 'Inbound')}</span>}
+                          {!c.status && c.call_status && <CallStatusLabel status={c.call_status} />}
+                          {!c.status && !c.call_status && <span className="text-muted capitalize">{t(c.direction === 'outbound' ? 'Outbound' : 'Inbound')}</span>}
                         </td>
                         <td className="px-3 py-2 whitespace-nowrap text-secondary">{c.agent_name || <span className="text-muted">–</span>}</td>
                         <td className="px-3 py-2 text-right tabular-nums text-secondary">

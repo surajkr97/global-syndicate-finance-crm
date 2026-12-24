@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { CheckCircle, ChevronRight } from 'lucide-react';
 import { useT } from '@/contexts/LocaleContext';
 import StatementStrip from '@/components/dashboard/StatementStrip';
+import TodayStrip from '@/components/dashboard/TodayStrip';
 import DashPanel from '@/components/dashboard/DashPanel';
 
 export default function AdminDashboard() {
@@ -86,6 +87,8 @@ export default function AdminDashboard() {
                 <StatementStrip title={t('Summary')} items={stripItems}>
                     <MissedCallsTile role="admin" />
                 </StatementStrip>
+
+                <TodayStrip links={{ calls: '/admin/calls' }} />
 
                 <div className="grid grid-cols-12 items-start gap-5">
                     <DashPanel className="col-span-12 lg:col-span-5" title={t('Waiting for you')}>
