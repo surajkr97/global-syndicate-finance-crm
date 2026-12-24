@@ -207,3 +207,9 @@ def test_loan_pipeline_revision_follows_050():
     rev = _scripts().get_revision("051_loan_pipeline_meetings")
     assert rev is not None
     assert rev.down_revision == "050_lead_sheet_mapping"
+
+
+def test_call_status_revision_follows_051():
+    rev = _scripts().get_revision("052_call_status")
+    assert rev is not None
+    assert rev.down_revision == "051_loan_pipeline_meetings"
