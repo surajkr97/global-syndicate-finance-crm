@@ -51,6 +51,14 @@ def _call_code_uses_test_db(monkeypatch):
     monkeypatch.setattr(call_live, "SessionFactory", TestingSessionLocal)
 
 
+@pytest.fixture(autouse=True)
+def _recordings_in_tmp(monkeypatch, tmp_path):
+    """Saved call recordings go to a per-test folder, never the developer's uploads."""
+    from app.services.sales import call_recordings
+
+    monkeypatch.setattr(call_recordings, "RECORDINGS_DIR", str(tmp_path / "recordings"))
+
+
 @pytest.fixture(scope="function")
 def db(db_engine):
     session = TestingSessionLocal()

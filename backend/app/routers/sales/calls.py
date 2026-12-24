@@ -3,6 +3,7 @@ from datetime import date
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -15,7 +16,7 @@ from app.models.sales.client import Client
 from app.models.sales.lead import Lead
 from app.models.sales.note import Note
 from app.models.core.company_settings import CompanySettings
-from app.services.sales import exotel_ivr, twilio_voice
+from app.services.sales import call_recordings, exotel_ivr, twilio_voice
 from app.services.sales.activity_parents import (
     naive_utc_now,
     parse_iso_datetime,
@@ -111,7 +112,7 @@ def _serialize(call: CallLog) -> dict:
         "from_phone": call.from_phone,
         "to_phone": call.to_phone,
         "department": call.department,
-        "has_recording": bool(call.recording_sid),
+        "has_recording": bool(call.recording_sid) and not call_recordings.is_gone(call),
         "recording_duration_seconds": call.recording_duration_seconds,
         "status": exotel_ivr.derive_status(call),
         "started_at": isoformat_utc(call.started_at) if call.started_at else None,
@@ -280,10 +281,16 @@ def get_call_recording(
     current_user: User = Depends(get_current_user),
     active_team_id: Optional[int] = Depends(get_active_team_id),
 ):
-    """The call's audio, for anyone who can see the call. Fetched from Twilio, never stored here."""
+    """The call's audio, for anyone who can see the call: our saved copy, else fetched from Twilio and saved."""
     call = _get_or_404(db, current_user, active_team_id, call_id)
+    headers = {"Content-Disposition": f'inline; filename="call-{call.id}.mp3"'}
+    saved = call_recordings.stored_file(call)
+    if saved:
+        return FileResponse(saved, media_type="audio/mpeg", headers=headers)
     if not call.recording_sid or call.provider != "twilio":
         raise HTTPException(status_code=404, detail="This call has no recording")
+    if call_recordings.is_gone(call):
+        raise HTTPException(status_code=404, detail="Twilio no longer has this recording")
     row = db.query(CompanySettings).filter(CompanySettings.company_id == call.company_id).first()
     if not twilio_voice.twilio_configured(row):
         raise HTTPException(status_code=409, detail="Connect Twilio again to play this recording")
@@ -294,11 +301,13 @@ def get_call_recording(
     except Exception:
         logging.getLogger("app").exception("twilio recording fetch failed call_id=%s", call.id)
         raise HTTPException(status_code=502, detail="Could not load the recording from Twilio. Try again.")
-    return Response(
-        content=audio,
-        media_type="audio/mpeg",
-        headers={"Content-Disposition": f'inline; filename="call-{call.id}.mp3"'},
-    )
+    try:
+        if call_recordings.save(call, audio):
+            db.commit()
+    except Exception:
+        db.rollback()
+        logging.getLogger("app").exception("could not save the recording of call_id=%s", call.id)
+    return Response(content=audio, media_type="audio/mpeg", headers=headers)
 
 
 @router.patch("/{call_id:int}")
