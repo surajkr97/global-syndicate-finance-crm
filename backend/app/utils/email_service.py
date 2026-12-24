@@ -79,6 +79,7 @@ def send_email_with_attachments(
     subject: str,
     html_content: str,
     attachments: Optional[List[Tuple[str, bytes, str]]] = None,
+    reply_to: Optional[str] = None,
 ) -> bool:
     """Send an email with optional file attachments.
 
@@ -100,6 +101,8 @@ def send_email_with_attachments(
     msg["Subject"] = subject
     msg["From"] = _from_header(from_email)
     msg["To"] = to_email
+    if reply_to:
+        msg["Reply-To"] = reply_to
 
     # HTML body
     msg.attach(MIMEText(html_content, "html"))
@@ -110,7 +113,8 @@ def send_email_with_attachments(
         part = MIMEBase(maintype, subtype or "octet-stream")
         part.set_payload(file_bytes)
         encoders.encode_base64(part)
-        part.add_header("Content-Disposition", "attachment", filename=filename)
+        name = filename if filename.isascii() else ("utf-8", "", filename)
+        part.add_header("Content-Disposition", "attachment", filename=name)
         msg.attach(part)
 
     try:

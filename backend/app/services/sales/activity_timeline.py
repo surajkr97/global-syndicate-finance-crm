@@ -20,6 +20,7 @@ from app.models.sales.note import Note
 from app.models.sales.pipeline import PipelineStage
 from app.models.sales.task import Task
 from app.models.sales.whatsapp import WhatsAppMessage
+from app.services.sales.email_attachments import attachments_by_email
 from app.services.sales.lead_access import can_view_lead
 from app.utils.datetime_json import isoformat_utc
 from app.utils.dependencies import apply_company_scope
@@ -170,6 +171,7 @@ def build_activity_feed(
         items[-1]["from_lead"] = _from_lead(row, entity_type, entity_id)
 
     emails = rows(EmailLog)
+    files = attachments_by_email(db, [row.id for row in emails])
     for row in emails:
         direction = row.direction or "outbound"
         items.append(_item(
@@ -180,6 +182,7 @@ def build_activity_feed(
             row.created_at,
         ))
         items[-1]["title"] = f"{direction.capitalize()} · {items[-1]['title']}"
+        items[-1]["attachments"] = files.get(row.id, [])
         mark(row)
 
     calls = rows(CallLog)

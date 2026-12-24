@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from email.mime.text import MIMEText
 from email.utils import getaddresses, parseaddr
-from typing import Optional
+from typing import Iterable, Iterator, Optional
 from urllib.parse import urlencode
 
 import httpx
@@ -20,7 +20,7 @@ from app.models.sales.client import Client
 from app.models.sales.deal import Deal
 from app.models.sales.email_log import EmailLog
 from app.models.sales.lead import Lead
-from app.services.sales import hostinger_mail
+from app.services.sales import email_attachments, hostinger_mail
 from app.services.sales.hostinger_mail import MailboxAuthError, MailboxUnavailable
 from app.services.sales.lead_activity import mark_lead_contacted, mark_lead_responded
 from app.models.sales.mailbox import MailboxConnection
@@ -73,6 +73,7 @@ class MailboxMessage:
     body: str
     cc_emails: list[str] = field(default_factory=list)
     sent_at: Optional[datetime] = None
+    attachments: tuple = ()  # email_attachments.Attachment
 
 
 def normalize_email(value: Optional[str]) -> str:
@@ -355,13 +356,25 @@ def access_token_for(db: Session, connection: MailboxConnection) -> str:
     return access
 
 
-def send_via_mailbox(connection: MailboxConnection, *, to_email: str, subject: str, body: str, db: Optional[Session] = None) -> str:
+def send_via_mailbox(
+    connection: MailboxConnection,
+    *,
+    to_email: str,
+    subject: str,
+    body: str,
+    db: Optional[Session] = None,
+    attachments: Iterable[email_attachments.Attachment] = (),
+) -> str:
     """Send an HTML body and return the provider message id. Tests patch this."""
+    attachments = tuple(attachments)
     if connection.provider == HOSTINGER:
         return hostinger_mail.send(
             connection.email, decrypt_secret(connection.refresh_token_encrypted),
             to_email=to_email, subject=subject, html_body=body,
+            attachments=[(a.filename, a.content_type, a.data) for a in attachments],
         )
+    if attachments:
+        raise MailboxUnavailable("Files are sent only from Hostinger mailboxes")
     if db is not None:
         access = access_token_for(db, connection)
     elif connection.access_token_encrypted:
@@ -523,7 +536,7 @@ def crm_addresses(db: Session, company_id: int) -> set[str]:
     return {row[0].strip() for row in leads.union(clients).all() if row[0]}
 
 
-def _hostinger_list(connection: MailboxConnection, db: Session) -> list[MailboxMessage]:
+def _hostinger_list(connection: MailboxConnection, db: Session) -> Iterator[MailboxMessage]:
     if connection.last_synced_at is not None:
         last = connection.last_synced_at
         last = last if last.tzinfo else last.replace(tzinfo=timezone.utc)
@@ -535,9 +548,10 @@ def _hostinger_list(connection: MailboxConnection, db: Session) -> list[MailboxM
     fetched = hostinger_mail.fetch(
         connection.email, decrypt_secret(connection.refresh_token_encrypted),
         since=since, wanted=lambda addresses: bool((addresses - {own}) & known),
+        skip=lambda message_id: _already_imported(db, connection, message_id[:255]),
     )
-    return [
-        MailboxMessage(
+    for m in fetched:
+        yield MailboxMessage(
             provider_message_id=m.message_id[:255],
             from_email=m.from_email,
             to_emails=m.to_emails,
@@ -545,9 +559,21 @@ def _hostinger_list(connection: MailboxConnection, db: Session) -> list[MailboxM
             subject=m.subject,
             body=m.body,
             sent_at=m.sent_at,
+            attachments=tuple(email_attachments.Attachment(name, kind, data) for name, kind, data in m.attachments),
         )
-        for m in fetched
-    ]
+
+
+def _already_imported(db: Session, connection: MailboxConnection, provider_message_id: str) -> bool:
+    return (
+        db.query(EmailLog.id)
+        .filter(
+            EmailLog.company_id == connection.company_id,
+            EmailLog.provider == connection.provider,
+            EmailLog.provider_message_id == provider_message_id,
+        )
+        .first()
+        is not None
+    )
 
 
 def match_crm_ids(db: Session, company_id: int, addresses: set[str], mailbox_email: str) -> dict:
@@ -593,16 +619,7 @@ def match_crm_ids(db: Session, company_id: int, addresses: set[str], mailbox_ema
 def import_message(db: Session, connection: MailboxConnection, message: MailboxMessage) -> bool:
     if not message.provider_message_id:
         return False
-    exists = (
-        db.query(EmailLog)
-        .filter(
-            EmailLog.company_id == connection.company_id,
-            EmailLog.provider == connection.provider,
-            EmailLog.provider_message_id == message.provider_message_id,
-        )
-        .first()
-    )
-    if exists:
+    if _already_imported(db, connection, message.provider_message_id):
         return False
 
     addresses = extract_emails(message.from_email) | set(message.to_emails) | set(message.cc_emails)
@@ -632,6 +649,11 @@ def import_message(db: Session, connection: MailboxConnection, message: MailboxM
         sent = message.sent_at if message.sent_at.tzinfo else message.sent_at.replace(tzinfo=timezone.utc)
         row.created_at = sent.astimezone(timezone.utc).replace(tzinfo=None)
     db.add(row)
+    if message.attachments:
+        db.flush()
+        email_attachments.store(
+            db, row, message.attachments, uploaded_by_id=row.sent_by_id,
+        )
     if direction == "outbound":
         mark_lead_contacted(db, matched["lead_id"])
     else:

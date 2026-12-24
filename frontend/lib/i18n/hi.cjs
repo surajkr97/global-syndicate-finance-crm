@@ -1547,6 +1547,14 @@ const hi = {
   "Files opened": "खोली गई फ़ाइलें",
   "Follow-ups done": "पूरे हुए फ़ॉलो-अप",
   "So far today": "आज अब तक",
+  "Attach files": "फ़ाइलें जोड़ें",
+  "Up to 5 files, 7 MB in all": "ज़्यादा से ज़्यादा 5 फ़ाइलें, कुल 7 MB",
+  "Files to send": "भेजी जाने वाली फ़ाइलें",
+  "Attachments": "अटैचमेंट",
+  "this type of file cannot be sent": "इस तरह की फ़ाइल नहीं भेजी जा सकती",
+  "Attach at most 5 files": "ज़्यादा से ज़्यादा 5 फ़ाइलें जोड़ें",
+  "Files can be 7 MB in all": "फ़ाइलें कुल 7 MB तक हो सकती हैं",
+  "This file could not be downloaded.": "यह फ़ाइल डाउनलोड नहीं हो सकी।",
 };
 
 module.exports = hi;

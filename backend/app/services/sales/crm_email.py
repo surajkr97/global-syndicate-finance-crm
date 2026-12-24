@@ -1,18 +1,20 @@
-from typing import Optional
+from typing import Optional, Sequence
 
 from sqlalchemy.orm import Session
 
 from app.models.core.user import User
 from app.models.sales.email_log import EmailLog
 from app.models.sales.mailbox import MailboxConnection
+from app.services.sales import email_attachments
+from app.services.sales.email_attachments import Attachment
 from app.services.sales.lead_activity import mark_lead_contacted
 from app.services.sales.email_tracking import build_outbound_html, mint_token, tracking_base
 from app.services.sales.hostinger_mail import MailboxAuthError, MailboxUnavailable
 from app.services.sales.mailbox import get_user_mailbox, send_via_mailbox
-from app.utils.email_service import send_email
+from app.utils.email_service import send_email, send_email_with_attachments
 
 
-def serialize_email(row: EmailLog) -> dict:
+def serialize_email(row: EmailLog, attachments: Optional[list] = None) -> dict:
     return {
         "id": row.id,
         "lead_id": row.lead_id,
@@ -30,7 +32,13 @@ def serialize_email(row: EmailLog) -> dict:
         "open_count": int(row.open_count or 0),
         "click_count": int(row.click_count or 0),
         "created_at": row.created_at.isoformat() if row.created_at else None,
+        "attachments": attachments or [],
     }
+
+
+def serialize_emails(db: Session, rows: list[EmailLog]) -> list[dict]:
+    files = email_attachments.attachments_by_email(db, [r.id for r in rows])
+    return [serialize_email(r, files.get(r.id)) for r in rows]
 
 
 def deliver_and_log(
@@ -44,6 +52,7 @@ def deliver_and_log(
     lead_id: Optional[int] = None,
     client_id: Optional[int] = None,
     deal_id: Optional[int] = None,
+    attachments: Sequence[Attachment] = (),
 ) -> EmailLog:
     mailbox: Optional[MailboxConnection] = None
     if sent_by_id is not None:
@@ -68,8 +77,9 @@ def deliver_and_log(
     use_company_sender = True
     if mailbox is not None and mailbox.status == "active":
         try:
+            extra = {"attachments": tuple(attachments)} if attachments else {}
             provider_message_id = send_via_mailbox(
-                mailbox, to_email=to_email, subject=subject, body=outbound_html, db=db
+                mailbox, to_email=to_email, subject=subject, body=outbound_html, db=db, **extra
             ) or None
             provider, from_email, ok = mailbox.provider, mailbox.email, True
             use_company_sender = False
@@ -86,7 +96,13 @@ def deliver_and_log(
         # The shared sender has no inbox, so a customer's reply must go to the person who wrote.
         sender = db.get(User, sent_by_id) if sent_by_id is not None else None
         reply_to = sender.email if sender is not None and sender.company_id == company_id else None
-        ok = send_email(to_email, subject, outbound_html, reply_to=reply_to)
+        if attachments:
+            ok = send_email_with_attachments(
+                to_email, subject, outbound_html,
+                attachments=[(a.filename, a.data, a.content_type) for a in attachments], reply_to=reply_to,
+            )
+        else:
+            ok = send_email(to_email, subject, outbound_html, reply_to=reply_to)
 
     row = EmailLog(
         company_id=company_id,
@@ -106,6 +122,9 @@ def deliver_and_log(
         click_token_hash=click_hash,
     )
     db.add(row)
+    if ok and attachments:
+        db.flush()
+        email_attachments.store(db, row, attachments, uploaded_by_id=sent_by_id)
     if ok:
         mark_lead_contacted(db, lead_id)
     db.commit()
