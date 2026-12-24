@@ -13,6 +13,12 @@ import {
     MessageSquare
 } from 'lucide-react';
 
+const APPROVABLE_ROLES = [
+    ['sales', 'Sales Executive'],
+    ['manager', 'Manager'],
+    ['md', 'Managing Director'],
+];
+
 export default function AdminApprovalsPage() {
     const [loading, setLoading] = useState(true);
     const [approvals, setApprovals] = useState([]);
@@ -28,7 +34,6 @@ export default function AdminApprovalsPage() {
     // Form state for approval
     const [assignedRole, setAssignedRole] = useState('');
     const [assignedTeam, setAssignedTeam] = useState('');
-    const [assignedManager, setAssignedManager] = useState('');
     const [rejectionReason, setRejectionReason] = useState('');
     const [adminComment, setAdminComment] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,9 +69,8 @@ export default function AdminApprovalsPage() {
 
     const handleApprove = (user) => {
         setSelectedUser(user);
-        setAssignedRole(user.requestedRole);
-        setAssignedTeam(user.requestedTeam || '');
-        setAssignedManager('');
+        setAssignedRole(APPROVABLE_ROLES.some(([value]) => value === user.role) ? user.role : '');
+        setAssignedTeam('');
         setShowApproveModal(true);
     };
 
@@ -80,17 +84,10 @@ export default function AdminApprovalsPage() {
         if (isSubmitting) return;
         try {
             setIsSubmitting(true);
-            const roleMap = {
-                'Sales Executive': 'sales',
-                'Manager': 'manager',
-                'MD': 'md',
-                'Admin': 'admin'
-            };
-
             await api.post(`/admin/approvals/${selectedUser.id}/approve`);
             // Also update role and team since the approve endpoint just sets status to active
             await api.put(`/admin/users/${selectedUser.id}`, {
-                role: roleMap[assignedRole] || assignedRole.toLowerCase(),
+                role: assignedRole,
                 team_id: assignedTeam || undefined
             });
 
@@ -344,9 +341,9 @@ export default function AdminApprovalsPage() {
                                     className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-[14px] bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                 >
                                     <option value="">Select role...</option>
-                                    <option value="Sales Executive">Sales Executive</option>
-                                    <option value="Manager">Manager</option>
-                                    <option value="MD">Managing Director</option>
+                                    {APPROVABLE_ROLES.map(([value, label]) => (
+                                        <option key={value} value={value}>{label}</option>
+                                    ))}
                                 </select>
                             </div>
                             <div>
@@ -362,21 +359,6 @@ export default function AdminApprovalsPage() {
                                     ))}
                                 </select>
                             </div>
-                            {assignedRole === 'Sales Executive' && (
-                                <div>
-                                    <label className="block text-[13px] font-medium text-primary mb-1">Reporting Manager</label>
-                                    <select
-                                        value={assignedManager}
-                                        onChange={(e) => setAssignedManager(e.target.value)}
-                                        className="w-full px-3 py-2 border border-slate-200 dark:border-slate-700 rounded-lg text-[14px] bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                    >
-                                        <option value="">Select manager...</option>
-                                        <option value="mgr1">James Wilson</option>
-                                        <option value="mgr2">Sarah Thompson</option>
-                                        <option value="mgr3">Michael Brown</option>
-                                    </select>
-                                </div>
-                            )}
                         </div>
 
                         <div className="flex gap-3">
