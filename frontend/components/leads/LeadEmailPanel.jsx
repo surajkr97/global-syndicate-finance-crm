@@ -5,10 +5,14 @@ import { Mail } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import api from '../../services/api';
 import { parseServerTime } from '../../lib/serverTime.cjs';
+import { useT } from '../../contexts/LocaleContext';
+import AttachFiles, { emailForm } from '../email/AttachFiles';
 
 export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, contactEmail, hideHistory, onChanged }) {
+  const t = useT();
   const toAddress = contactEmail || leadEmail;
   const [items, setItems] = useState([]);
+  const [files, setFiles] = useState([]);
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
   const [toEmail, setToEmail] = useState('');
@@ -49,14 +53,22 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
       if (dealId) payload.deal_id = Number(dealId);
       const dest = toAddress || toEmail.trim();
       if (!leadId && !clientId && dest) payload.to_email = dest;
-      await api.post('/emails', payload);
-      setSubject('');
-      setBody('');
-      setToEmail('');
+      const res = files.length
+        ? await api.post('/emails/with-attachments', emailForm(payload, files))
+        : await api.post('/emails', payload);
+      if (res.data?.status === 'failed') {
+        setError(t('The email could not be delivered. Check the address and try again.'));
+      } else {
+        setSubject('');
+        setBody('');
+        setToEmail('');
+        setFiles([]);
+      }
       await load();
       if (onChanged) onChanged();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Could not send email');
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Could not send email');
     } finally {
       setSending(false);
     }
@@ -114,6 +126,7 @@ export default function LeadEmailPanel({ leadId, leadEmail, clientId, dealId, co
             className="input"
           />
         </label>
+        <AttachFiles files={files} onChange={setFiles} disabled={sending} />
         {error && <p className="text-[13px] text-error">{error}</p>}
         <button
           type="submit"

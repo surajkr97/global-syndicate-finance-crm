@@ -8,6 +8,7 @@ import { useT } from '../../contexts/LocaleContext';
 import { CallStatusBadge, CallDepartmentBadge, CallDirectionIcon, formatDuration } from '../calls/CallBadges';
 import CallRecordingPlayer from '../calls/CallRecordingPlayer';
 import CallStatusPicker from '../calls/CallStatusPicker';
+import EmailAttachments from '../email/EmailAttachments';
 
 const KIND_LABEL = {
   email: 'Email',
@@ -166,6 +167,7 @@ export default function ActivityFeed({ entityType, entityId, reloadKey }) {
                     {item.kind === 'call' && item.direction === 'outbound' && (
                       <CallStatusPicker callId={item.source_id} value={item.call_status} />
                     )}
+                    {item.kind === 'email' && <EmailAttachments files={item.attachments} />}
                   </div>
                 </li>
               );

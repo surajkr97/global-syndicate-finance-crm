@@ -84,6 +84,13 @@ def purge_lead(db: Session, lead: Lead) -> None:
     db.query(CustomFieldValue).filter(
         CustomFieldValue.entity_id == lead.id, CustomFieldValue.field_def_id.in_(lead_fields)
     ).delete(synchronize_session=False)
+    # Files of an email that stays with a client or file stay with that email.
+    kept_emails = select(EmailLog.id).where(
+        EmailLog.company_id == lead.company_id, or_(EmailLog.client_id.isnot(None), EmailLog.deal_id.isnot(None))
+    )
+    db.query(Document).filter(Document.lead_id == lead.id, Document.email_log_id.in_(kept_emails)).update(
+        {Document.lead_id: None}, synchronize_session=False
+    )
     for document in db.query(Document).filter(Document.lead_id == lead.id).all():
         if document.file_path and os.path.exists(document.file_path):
             os.remove(document.file_path)

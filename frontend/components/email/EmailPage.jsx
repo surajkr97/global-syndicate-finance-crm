@@ -2,12 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Loader2, Send } from 'lucide-react';
+import { Loader2, Paperclip, Send } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import { useAuth } from '../../contexts/AuthContext';
 import { parseServerTime } from '../../lib/serverTime.cjs';
+import AttachFiles, { emailForm } from './AttachFiles';
+import EmailAttachments from './EmailAttachments';
 
 const EMPTY = { to_email: '', subject: '', body: '' };
 const BOXES = [
@@ -25,6 +27,7 @@ export default function EmailPage() {
   const { user } = useAuth();
   const [box, setBox] = useState('outbound');
   const [form, setForm] = useState(EMPTY);
+  const [files, setFiles] = useState([]);
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
   const [notice, setNotice] = useState('');
@@ -67,15 +70,19 @@ export default function EmailPage() {
     setSendError('');
     setNotice('');
     try {
-      const res = await api.post('/emails', {
+      const payload = {
         to_email: form.to_email.trim(),
         subject: form.subject.trim(),
         body: form.body,
-      });
+      };
+      const res = files.length
+        ? await api.post('/emails/with-attachments', emailForm(payload, files))
+        : await api.post('/emails', payload);
       if (res.data?.status === 'failed') {
         setSendError(t('The email could not be delivered. Check the address and try again.'));
       } else {
         setForm(EMPTY);
+        setFiles([]);
         setNotice(t('Email sent.'));
       }
       if (box === 'outbound') await load();
@@ -129,6 +136,7 @@ export default function EmailPage() {
             <textarea required rows={8} maxLength={20000} className="input w-full"
               value={form.body} onChange={set('body')} />
           </label>
+          <AttachFiles files={files} onChange={setFiles} disabled={sending} />
           {sendError && <p role="alert" className="text-[13px] text-error">{sendError}</p>}
           {notice && <p role="status" className="text-[13px] text-success">{notice}</p>}
           <button type="submit" disabled={sending} className="btn btn-primary inline-flex items-center gap-2">
@@ -176,15 +184,27 @@ export default function EmailPage() {
                       <p className="text-[13px] text-muted truncate">
                         {row.direction === 'inbound' ? `${t('From')} ${row.from_email || ''}` : `${t('To')} ${row.to_email}`}
                       </p>
-                      {row.direction !== 'inbound' && (
-                        <span className={`badge ${row.status === 'failed' ? 'badge-error' : 'badge-success'} shrink-0`}>
-                          {row.status === 'failed' ? t('Not delivered') : t('Sent')}
-                        </span>
-                      )}
+                      <span className="flex items-center gap-2 shrink-0">
+                        {row.attachments?.length > 0 && (
+                          <span className="inline-flex items-center gap-1 text-[13px] text-muted">
+                            <Paperclip size={13} aria-hidden="true" />
+                            {row.attachments.length}
+                            <span className="sr-only">{t('Attachments')}</span>
+                          </span>
+                        )}
+                        {row.direction !== 'inbound' && (
+                          <span className={`badge ${row.status === 'failed' ? 'badge-error' : 'badge-success'}`}>
+                            {row.status === 'failed' ? t('Not delivered') : t('Sent')}
+                          </span>
+                        )}
+                      </span>
                     </div>
                   </button>
                   {openId === row.id && (
-                    <p className="px-5 pb-4 text-[14px] text-secondary whitespace-pre-wrap break-words">{row.body}</p>
+                    <div className="px-5 pb-4">
+                      <p className="text-[14px] text-secondary whitespace-pre-wrap break-words">{row.body}</p>
+                      <EmailAttachments files={row.attachments} />
+                    </div>
                   )}
                 </li>
               ))}

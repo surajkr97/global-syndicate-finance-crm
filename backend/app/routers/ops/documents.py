@@ -10,7 +10,8 @@ from app.models.core.user import User
 from app.models.sales.lead import Lead
 from app.models.sales.client import Client
 from app.models.ops.document import Document
-from app.services.sales.lead_access import can_work_lead, ensure_can_work_lead
+from app.models.sales.email_log import EmailLog
+from app.services.sales.lead_access import can_work_lead, ensure_can_work_lead, scope_activity_rows
 from app.services.sales.record_access import ensure_not_read_only
 from app.utils.dependencies import get_current_user, apply_company_scope, ensure_company_access, get_active_team_id
 from app.utils.audit import log_activity
@@ -48,6 +49,7 @@ class DocumentResponse(BaseModel):
     client_id: Optional[int] = None
     uploaded_by_id: Optional[int] = None
     uploaded_by_name: Optional[str] = None
+    email_log_id: Optional[int] = None
     created_at: str
 
     class Config:
@@ -147,6 +149,12 @@ def upload_document(
     }
 
 
+def _email_visible(db: Session, user: User, active_team_id: int | None, email_id: int) -> bool:
+    query = apply_company_scope(db.query(EmailLog), EmailLog, user)
+    query = scope_activity_rows(query, EmailLog, EmailLog.sent_by_id, db, user, active_team_id)
+    return query.filter(EmailLog.id == email_id).first() is not None
+
+
 @router.get("/download/{document_id}")
 def download_document(
     document_id: int,
@@ -159,8 +167,10 @@ def download_document(
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found")
 
-    # Scoping checks on parent entity
-    if doc.lead_id:
+    # Whoever can see the email can open its files; otherwise the lead or client decides.
+    if doc.email_log_id and _email_visible(db, current_user, active_team_id, doc.email_log_id):
+        pass
+    elif doc.lead_id:
         parent = db.query(Lead).filter(Lead.id == doc.lead_id).first()
         if parent:
             ensure_can_work_lead(parent, current_user, active_team_id, "Access denied to this document")
@@ -171,6 +181,8 @@ def download_document(
                 raise HTTPException(status_code=403, detail="Access denied to this document")
             if current_user.role == "manager" and (active_team_id is None or parent.team_id != active_team_id):
                 raise HTTPException(status_code=403, detail="Access denied to another team's document")
+    else:
+        raise HTTPException(status_code=404, detail="Document not found")
 
     if not os.path.exists(doc.file_path):
         raise HTTPException(status_code=404, detail="File physical path not found")
@@ -225,16 +237,25 @@ def get_documents(
             query = query.filter(Document.client_id == entity_id)
 
     docs = query.order_by(Document.created_at.desc()).all()
+    email_ids = {doc.email_log_id for doc in docs if doc.email_log_id and not doc.uploaded_by}
+    senders = dict(
+        db.query(EmailLog.id, EmailLog.from_email).filter(EmailLog.id.in_(email_ids)).all()
+    ) if email_ids else {}
 
     result = []
     for doc in docs:
+        if doc.uploaded_by:
+            uploaded_by_name = doc.uploaded_by.full_name
+        else:
+            uploaded_by_name = senders.get(doc.email_log_id) or "Unknown"
         result.append({
             "id": doc.id,
             "filename": doc.filename,
             "lead_id": doc.lead_id,
             "client_id": doc.client_id,
             "uploaded_by_id": doc.uploaded_by_id,
-            "uploaded_by_name": doc.uploaded_by.full_name if doc.uploaded_by else "Unknown",
+            "uploaded_by_name": uploaded_by_name,
+            "email_log_id": doc.email_log_id,
             "created_at": doc.created_at.isoformat() if doc.created_at else ""
         })
     return result
