@@ -318,10 +318,10 @@ export default function DealDetailPage() {
       <div className="grid max-w-[90rem] grid-cols-1 items-start gap-6 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           {lead && <LeadNotesPanel lead={lead} canAdd={leadWork} onChanged={refresh} />}
+          <ActivityFeed entityType="deal" entityId={id} reloadKey={activityTick} />
           <LeadEmailPanel dealId={id} contactEmail={contactEmail} hideHistory onChanged={refresh} />
           <MeetingPanel parentType="deal" parentId={id} onChanged={refresh} canWork={!lead || leadWork} />
           {(!lead || leadWork) && <CallLogPanel parentType="deal" parentId={id} onChanged={refresh} />}
-          <ActivityFeed entityType="deal" entityId={id} reloadKey={activityTick} />
         </div>
         <div className="min-w-0 space-y-6">
           {lead && <LeadDetailsPanel lead={lead} fieldDefs={fieldDefs} />}

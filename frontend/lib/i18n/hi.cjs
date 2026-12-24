@@ -1577,6 +1577,12 @@ const hi = {
   "Call log": "कॉल लॉग",
   "Duration (seconds)": "अवधि (सेकंड)",
   "Log call": "कॉल दर्ज करें",
+  "Reassign lead": "लीड दूसरे व्यक्ति को दें",
+  "New owner": "नया मालिक",
+  "Choose a team member": "टीम सदस्य चुनें",
+  "Could not load team members.": "टीम सदस्य लोड नहीं हो सके।",
+  "No other team members available for reassignment.": "देने के लिए टीम का कोई और सदस्य नहीं है।",
+  "Choose a stage": "चरण चुनें",
 };
 
 module.exports = hi;

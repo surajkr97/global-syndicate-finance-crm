@@ -8,7 +8,7 @@ import { useT } from '../../contexts/LocaleContext';
 // Pass `stage` to confirm one move, or `choices` to let the person pick the stage first.
 export default function MoveFileDialog({ deal, stage: fixedStage, choices = null, onClose, onMoved }) {
   const t = useT();
-  const [picked, setPicked] = useState(choices?.[0]?.id ?? null);
+  const [picked, setPicked] = useState(null);
   const stage = fixedStage || choices?.find((s) => s.id === Number(picked)) || null;
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
@@ -65,7 +65,8 @@ export default function MoveFileDialog({ deal, stage: fixedStage, choices = null
           {choices && (
             <label className="block">
               <span className="mb-1 block text-[13px] text-muted">{t('Stage')}</span>
-              <select value={picked ?? ''} onChange={(e) => setPicked(Number(e.target.value))} className="input">
+              <select required value={picked ?? ''} onChange={(e) => setPicked(Number(e.target.value))} className="input">
+                <option value="" disabled>{t('Choose a stage')}</option>
                 {choices.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
               </select>
             </label>

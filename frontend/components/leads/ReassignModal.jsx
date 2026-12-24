@@ -1,114 +1,98 @@
-import { useState, useEffect } from 'react';
-import { X, Loader2 } from 'lucide-react';
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Loader2, X } from 'lucide-react';
 import api from '../../services/api';
+import { useT } from '../../contexts/LocaleContext';
 
 export default function ReassignModal({ isOpen, onClose, onReassign, currentAssigneeId }) {
-    const [members, setMembers] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [submitting, setSubmitting] = useState(false);
-    const [selectedUser, setSelectedUser] = useState('');
-    const [error, setError] = useState(null);
+  const t = useT();
+  const [members, setMembers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [selectedUser, setSelectedUser] = useState('');
+  const [failed, setFailed] = useState(false);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
-    useEffect(() => {
-        if (isOpen) {
-            fetchMembers();
-            setSelectedUser('');
-        }
-    }, [isOpen]);
-
-    const fetchMembers = async () => {
-        setLoading(true);
-        setError(null);
-        try {
-            const res = await api.get('/users?role=sales');
-            const data = res.data?.items || [];
-            // filter out the current assignee to avoid no-op reassignment
-            setMembers(data.filter(m => m.id !== currentAssigneeId));
-        } catch (err) {
-            setError('Failed to fetch team members');
-        } finally {
-            setLoading(false);
-        }
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let live = true;
+    setSelectedUser('');
+    setLoading(true);
+    setFailed(false);
+    api.get('/users?role=sales')
+      .then((res) => {
+        if (live) setMembers((res.data?.items || []).filter((m) => m.id !== currentAssigneeId));
+      })
+      .catch(() => { if (live) setFailed(true); })
+      .finally(() => { if (live) setLoading(false); });
+    const onKey = (e) => { if (e.key === 'Escape') closeRef.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      live = false;
+      window.removeEventListener('keydown', onKey);
     };
+  }, [isOpen, currentAssigneeId]);
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!selectedUser) return;
-        
-        setSubmitting(true);
-        try {
-            await onReassign(parseInt(selectedUser));
-        } finally {
-            setSubmitting(false);
-        }
-    };
+  if (!isOpen) return null;
 
-    if (!isOpen) return null;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+    setSubmitting(true);
+    try {
+      await onReassign(Number(selectedUser));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm animate-in fade-in">
-            <div className="bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-md border border-slate-200 dark:border-slate-700">
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-700/50">
-                    <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">Reassign Lead</h2>
-                    <button 
-                        onClick={onClose}
-                        className="p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-full transition-colors"
-                    >
-                        <X size={18} />
-                    </button>
-                </div>
-                
-                <form onSubmit={handleSubmit} className="p-6">
-                    {loading ? (
-                        <div className="flex justify-center py-6">
-                            <Loader2 className="w-6 h-6 animate-spin text-blue-500" />
-                        </div>
-                    ) : error ? (
-                        <div className="text-sm text-red-500 text-center py-4">{error}</div>
-                    ) : members.length === 0 ? (
-                        <div className="text-sm text-slate-500 text-center py-4">No other team members available for reassignment.</div>
-                    ) : (
-                        <div className="space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                                    Select New Owner
-                                </label>
-                                <select
-                                    required
-                                    value={selectedUser}
-                                    onChange={(e) => setSelectedUser(e.target.value)}
-                                    className="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-600 rounded-lg text-sm text-slate-900 dark:text-slate-100"
-                                >
-                                    <option value="" disabled>Choose a team member...</option>
-                                    {members.map(member => (
-                                        <option key={member.id} value={member.id}>
-                                            {member.full_name} ({member.email})
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                            
-                            <div className="pt-2 flex justify-end gap-3">
-                                <button
-                                    type="button"
-                                    onClick={onClose}
-                                    className="px-4 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors"
-                                >
-                                    Cancel
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={submitting || !selectedUser}
-                                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm transition-colors disabled:opacity-50 flex items-center gap-2"
-                                >
-                                    {submitting && <Loader2 size={14} className="animate-spin" />}
-                                    Reassign
-                                </button>
-                            </div>
-                        </div>
-                    )}
-                </form>
-            </div>
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 p-4 pt-[8vh]" onMouseDown={onClose}>
+      <form
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reassign-title"
+        onSubmit={handleSubmit}
+        onMouseDown={(e) => e.stopPropagation()}
+        className="flex w-full max-w-md flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-xl"
+      >
+        <div className="flex items-center justify-between border-b border-border px-5 py-3">
+          <h2 id="reassign-title" className="text-[16px] font-semibold text-primary">{t('Reassign lead')}</h2>
+          <button type="button" onClick={onClose} className="btn btn-ghost px-2" aria-label={t('Close')}>
+            <X size={16} aria-hidden="true" />
+          </button>
         </div>
-    );
+        <div className="px-5 py-4">
+          {loading ? (
+            <p className="flex items-center gap-2 text-[14px] text-muted">
+              <Loader2 size={14} className="animate-spin" aria-hidden="true" /> {t('Loading…')}
+            </p>
+          ) : failed ? (
+            <p role="alert" className="text-[13px] text-error">{t('Could not load team members.')}</p>
+          ) : members.length === 0 ? (
+            <p className="text-[14px] text-muted">{t('No other team members available for reassignment.')}</p>
+          ) : (
+            <label className="block">
+              <span className="mb-1 block text-[13px] text-muted">{t('New owner')}</span>
+              <select required value={selectedUser} onChange={(e) => setSelectedUser(e.target.value)} className="input">
+                <option value="" disabled>{t('Choose a team member')}</option>
+                {members.map((member) => (
+                  <option key={member.id} value={member.id}>{member.full_name}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+        <div className="flex justify-end gap-2 border-t border-border px-5 py-3">
+          <button type="button" onClick={onClose} className="btn btn-ghost">{t('Cancel')}</button>
+          <button type="submit" disabled={submitting || !selectedUser} className="btn btn-primary disabled:opacity-50">
+            {submitting && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+            {t('Reassign')}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
 }

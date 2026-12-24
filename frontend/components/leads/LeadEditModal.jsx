@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Loader2, X } from 'lucide-react';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
@@ -27,16 +27,18 @@ export default function LeadEditModal({ isOpen, onClose, onSaved, lead, fieldDef
   const [custom, setCustom] = useState({});
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     if (!isOpen) return undefined;
     setForm(detailsFrom(lead));
     setCustom(lead?.custom_fields || {});
     setError('');
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const onKey = (e) => { if (e.key === 'Escape') closeRef.current(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen, lead, onClose]);
+  }, [isOpen, lead]);
 
   if (!isOpen) return null;
 
