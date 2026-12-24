@@ -52,9 +52,10 @@ ITEM_KEYS = (
 )
 
 
-def latest_ready_day(now: datetime | None = None) -> date:
+def is_final(day: date, now: datetime | None = None) -> bool:
+    """Today's report is live until 7 PM India time; from then on, and for earlier days, it is final."""
     local = (now or datetime.now(timezone.utc)).astimezone(INDIA)
-    return local.date() if local.time() >= READY_AT else local.date() - timedelta(days=1)
+    return day < local.date() or (day == local.date() and local.time() >= READY_AT)
 
 
 def day_bounds(day: date) -> tuple[datetime, datetime]:

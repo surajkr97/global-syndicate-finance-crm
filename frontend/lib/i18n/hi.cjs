@@ -1462,7 +1462,7 @@ const hi = {
   "All Time": "अब तक",
   // --- EOD reports ---
   "EOD reports": "EOD रिपोर्ट",
-  "What each sales rep did that day. Ready at 7 PM every day.": "हर सेल्स प्रतिनिधि ने उस दिन क्या किया। हर दिन शाम 7 बजे तैयार।",
+  "What each sales rep did that day. Live today, final at 7 PM.": "हर सेल्स प्रतिनिधि ने उस दिन क्या किया। आज लाइव, शाम 7 बजे पक्की।",
   "Previous day": "पिछला दिन",
   "Next day": "अगला दिन",
   "Pick a day": "दिन चुनें",
@@ -1481,8 +1481,8 @@ const hi = {
   "No activity": "कोई गतिविधि नहीं",
   "Sunday off": "रविवार की छुट्टी",
   "Each sales rep": "हर सेल्स प्रतिनिधि",
-  "Today's reports appear at 7 PM.": "आज की रिपोर्ट शाम 7 बजे दिखेंगी।",
-  "Open the last ready day": "पिछला तैयार दिन खोलें",
+  "This day has not started yet.": "यह दिन अभी शुरू नहीं हुआ है।",
+  "Open today": "आज खोलें",
   "No sales reps to show.": "दिखाने के लिए कोई सेल्स प्रतिनिधि नहीं।",
   "EOD reports could not be loaded": "EOD रिपोर्ट लोड नहीं हो सकीं",
   "Show the day": "दिन देखें",
@@ -1555,6 +1555,13 @@ const hi = {
   "Attach at most 5 files": "ज़्यादा से ज़्यादा 5 फ़ाइलें जोड़ें",
   "Files can be 7 MB in all": "फ़ाइलें कुल 7 MB तक हो सकती हैं",
   "This file could not be downloaded.": "यह फ़ाइल डाउनलोड नहीं हो सकी।",
+  "Live, so far today": "लाइव, आज अब तक",
+  "Final, 7 PM": "पक्की, शाम 7 बजे",
+  "Nothing yet": "अभी कुछ नहीं",
+  "Nothing yet today": "आज अभी कुछ नहीं",
+  "Nothing yet today.": "आज अभी कुछ नहीं।",
+  "Updated just now": "अभी अपडेट हुआ",
+  "Updated {n} min ago": "{n} मिनट पहले अपडेट हुआ",
 };
 
 module.exports = hi;

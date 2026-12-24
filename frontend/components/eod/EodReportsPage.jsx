@@ -1,12 +1,14 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import api from '../../services/api';
 import { useT } from '../../contexts/LocaleContext';
 import StatementStrip from '../dashboard/StatementStrip';
 import PageHead, { PageMessage, LoadingBlock } from '../insights/PageHead';
 import { CALL_STATUSES } from '../calls/CallStatusPicker';
+import UpdatedAgo from '../shared/UpdatedAgo';
+import useAutoRefresh from '../shared/useAutoRefresh';
 
 const CALL_STATUS_LABEL = Object.fromEntries(CALL_STATUSES);
 
@@ -28,6 +30,8 @@ const STATUS = {
     sunday: ['Sunday', 'badge-neutral'],
     no_activity: ['No activity', 'badge-error'],
 };
+// Before 7 PM the day is not over, so no work yet is not bad news.
+const NOTHING_YET = ['Nothing yet today', 'badge-neutral'];
 
 function shiftDay(iso, days) {
     const [y, m, d] = iso.split('-').map(Number);
@@ -68,19 +72,22 @@ function DayList({ title, rows }) {
     );
 }
 
-function RepDay({ userId, day }) {
+function RepDay({ userId, day, refreshedAt, final }) {
     const t = useT();
     const [rep, setRep] = useState(null);
     const [state, setState] = useState('loading');
+    const shown = useRef(null);
 
     useEffect(() => {
         let live = true;
-        setState('loading');
+        const key = `${userId}:${day}`;
+        // A background refresh of the same rep and day keeps the list on screen while it loads.
+        if (shown.current !== key) setState('loading');
         api.get(`/eod/${userId}`, { params: { date: day } })
-            .then((res) => { if (live) { setRep(res.data.rep); setState('ready'); } })
-            .catch(() => { if (live) setState('failed'); });
+            .then((res) => { if (live) { shown.current = key; setRep(res.data.rep); setState('ready'); } })
+            .catch(() => { if (live && shown.current !== key) setState('failed'); });
         return () => { live = false; };
-    }, [userId, day]);
+    }, [userId, day, refreshedAt]);
 
     if (state === 'loading') return <p className="text-[13px] text-muted">{t('Loading…')}</p>;
     if (state === 'failed' || !rep) return <p className="text-[13px] text-error">{t('This day could not be loaded.')}</p>;
@@ -111,7 +118,7 @@ function RepDay({ userId, day }) {
         [t('Other tasks'), items.tasks.map((task) => ({ time: clock(task.at), main: task.title, extra: lead(task) }))],
     ].filter(([, rows]) => rows.length);
 
-    if (!sections.length) return <p className="text-[13px] text-muted">{t('No activity this day.')}</p>;
+    if (!sections.length) return <p className="text-[13px] text-muted">{final ? t('No activity this day.') : t('Nothing yet today.')}</p>;
     return (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {sections.map(([title, rows]) => <DayList key={title} title={title} rows={rows} />)}
@@ -125,6 +132,8 @@ export default function EodReportsPage() {
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
     const [open, setOpen] = useState(null);
+    const [refreshing, setRefreshing] = useState(false);
+    const [at, setAt] = useState(null);
 
     const load = useCallback(async (day) => {
         setLoading(true);
@@ -133,6 +142,7 @@ export default function EodReportsPage() {
         try {
             const res = await api.get('/eod', { params: day ? { date: day } : {} });
             setReport(res.data);
+            setAt(Date.now());
         } catch {
             setFailed(true);
         } finally {
@@ -140,10 +150,28 @@ export default function EodReportsPage() {
         }
     }, []);
 
+    // Same day again, in the background: the open rep stays open and a failure keeps the last figures.
+    const refresh = useCallback(async () => {
+        if (!report) return;
+        setRefreshing(true);
+        try {
+            const res = await api.get('/eod', { params: { date: report.date } });
+            setReport(res.data);
+            setAt(Date.now());
+        } catch {
+            // "Updated … ago" keeps showing how old the figures are.
+        } finally {
+            setRefreshing(false);
+        }
+    }, [report]);
+
     useEffect(() => { load(); }, [load]);
 
+    const isToday = Boolean(report?.ready && report.date === report.latest_ready_date);
+    useAutoRefresh(refresh, { enabled: isToday, since: at });
+
     const title = t('EOD reports');
-    const subtitle = t('What each sales rep did that day. Ready at 7 PM every day.');
+    const subtitle = t('What each sales rep did that day. Live today, final at 7 PM.');
 
     if (failed) {
         return (
@@ -167,7 +195,7 @@ export default function EodReportsPage() {
             </button>
             <input
                 type="date"
-                className="input"
+                className="input w-auto"
                 value={day}
                 max={latest}
                 onChange={(e) => e.target.value && load(e.target.value)}
@@ -186,19 +214,28 @@ export default function EodReportsPage() {
             <div className="page-body space-y-5">
                 {!report.ready ? (
                     <div className="panel px-6 py-10 text-center">
-                        <p className="text-[14px] text-muted">{t("Today's reports appear at 7 PM.")}</p>
-                        <button type="button" className="btn btn-secondary mt-4" onClick={() => load(latest)}>{t('Open the last ready day')}</button>
+                        <p className="text-[14px] text-muted">{t('This day has not started yet.')}</p>
+                        <button type="button" className="btn btn-secondary mt-4" onClick={() => load(latest)}>{t('Open today')}</button>
                     </div>
                 ) : (
                     <>
                         <StatementStrip
                             title={longDay(day)}
+                            asOf={isToday ? (
+                                <>
+                                    {report.final ? t('Final, 7 PM') : t('Live, so far today')}
+                                    {' · '}
+                                    <UpdatedAgo at={at} onRefresh={refresh} busy={refreshing} />
+                                </>
+                            ) : null}
                             items={[
                                 { key: 'worked', label: t('Worked'), value: summary.worked },
                                 { key: 'leave', label: t('On leave'), value: summary.on_leave },
                                 report.is_sunday
                                     ? { key: 'sunday', label: t('Sunday off'), value: summary.sunday }
-                                    : { key: 'idle', label: t('No activity'), value: summary.no_activity, tone: summary.no_activity > 0 ? 'error' : undefined },
+                                    : report.final
+                                        ? { key: 'idle', label: t('No activity'), value: summary.no_activity, tone: summary.no_activity > 0 ? 'error' : undefined }
+                                        : { key: 'idle', label: t('Nothing yet'), value: summary.no_activity },
                             ]}
                         />
 
@@ -222,7 +259,9 @@ export default function EodReportsPage() {
                                         <tbody className="divide-y divide-border-subtle">
                                             {reps.map((rep) => {
                                                 const expanded = open === rep.user_id;
-                                                const [statusLabel, badge] = STATUS[rep.status] || STATUS.no_activity;
+                                                const [statusLabel, badge] = !report.final && rep.status === 'no_activity'
+                                                    ? NOTHING_YET
+                                                    : STATUS[rep.status] || STATUS.no_activity;
                                                 const toggle = () => setOpen(expanded ? null : rep.user_id);
                                                 return (
                                                     <Fragment key={rep.user_id}>
@@ -247,7 +286,7 @@ export default function EodReportsPage() {
                                                         {expanded && (
                                                             <tr className="bg-surface-elevated">
                                                                 <td colSpan={COLUMNS.length + 3} className="px-5 py-4">
-                                                                    <RepDay userId={rep.user_id} day={day} />
+                                                                    <RepDay userId={rep.user_id} day={day} refreshedAt={at} final={report.final} />
                                                                 </td>
                                                             </tr>
                                                         )}
