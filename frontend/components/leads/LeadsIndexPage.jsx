@@ -417,8 +417,8 @@ export default function Leads() {
                       </div>
                       <div className="col-start-2 row-start-1 lg:col-auto lg:row-auto min-w-0">
                         {lead.open_deal ? (
-                          <span className="badge badge-info max-w-full truncate" title={`${t('Deal')}: ${lead.open_deal.stage}`}>
-                            {t('Deal')}: {lead.open_deal.stage}
+                          <span className="badge badge-info max-w-full truncate" title={lead.open_deal.stage}>
+                            {lead.open_deal.stage}
                           </span>
                         ) : (
                           <span className={`badge ${STATUS_STYLES[lead.status] || STATUS_STYLES['Active']}`}>
