@@ -16,6 +16,7 @@ from app.database import SessionLocal
 from app.models.core.company import Company
 from app.models.core.enums import CompanyStatus
 from app.services.predictions.convert import train_convert
+from app.services.sales.call_recordings import copy_exotel_missing as copy_exotel_recordings
 from app.services.sales.call_recordings import copy_missing as copy_call_recordings
 from app.services.sales.outbound_webhooks import retry_due_deliveries
 from app.services.sales.mailbox import sync_company_mailboxes
@@ -46,7 +47,7 @@ def _mailboxes(db, company_id):
 
 
 def _recordings(db, company_id):
-    return copy_call_recordings(db, company_id)
+    return {"twilio": copy_call_recordings(db, company_id), "exotel": copy_exotel_recordings(db, company_id)}
 
 
 def _reminders(db, company_id):

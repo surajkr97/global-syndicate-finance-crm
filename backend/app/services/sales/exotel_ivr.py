@@ -7,6 +7,7 @@ the URL is the credential.
 """
 from __future__ import annotations
 
+import re
 import secrets
 from datetime import date, datetime, timedelta
 from typing import Mapping, Optional
@@ -48,6 +49,7 @@ ANSWERED = "answered"
 MISSED = "missed"
 _RANK = {IN_MENU: 0, RINGING: 1, ANSWERED: 2, MISSED: 2}
 _DIGIT_DEPARTMENT = {"1": "sales", "2": "support"}
+_LEG_TALK = re.compile(r"Legs\[(\d{1,3})\]\[OnCallDuration\]")
 
 
 def new_token() -> str:
@@ -165,6 +167,22 @@ def _int_or_none(value: Optional[str]) -> Optional[int]:
     except (TypeError, ValueError):
         return None
     return seconds if seconds >= 0 else None
+
+
+def _talk_leg(params: Mapping[str, str]) -> tuple[Optional[int], Optional[str]]:
+    """Talk seconds and number of the agent leg that talked longest (Legs[i][OnCallDuration])."""
+    best_seconds: Optional[int] = None
+    best_number: Optional[str] = None
+    for key, value in params.items():
+        match = _LEG_TALK.fullmatch(key)
+        if match is None:
+            continue
+        seconds = _int_or_none(value)
+        if seconds is None or best_seconds is not None and seconds <= best_seconds:
+            continue
+        best_seconds = seconds
+        best_number = params.get(f"Legs[{match.group(1)}][Number]")
+    return best_seconds, best_number
 
 
 def _phone(value: Optional[str]) -> Optional[str]:
@@ -294,14 +312,18 @@ def _finish(db: Session, company_id: int, call: CallLog, params: Mapping[str, st
     dial_status = (params.get("DialCallStatus") or "").strip().lower()
     if dial_status == "completed":
         _advance(call, ANSWERED)
-        agent = _find_agent(
-            db, company_id, [params.get("DialWhomNumber"), params.get("Legs[0][Number]")]
-        )
+        talk_seconds, talk_number = _talk_leg(params)
+        agent = _find_agent(db, company_id, [talk_number]) if talk_seconds else None
+        if agent is None:
+            agent = _find_agent(
+                db, company_id, [params.get("DialWhomNumber"), params.get("Legs[0][Number]")]
+            )
         if agent is not None:
             call.created_by_id = agent.id
-        seconds = _int_or_none(params.get("DialCallDuration"))
+        # DialCallDuration runs from the start of the call, so it includes the ringing.
+        seconds = talk_seconds
         if seconds is None:
-            seconds = _int_or_none(params.get("Legs[0][OnCallDuration]"))
+            seconds = _int_or_none(params.get("DialCallDuration"))
         if seconds is not None:
             call.duration_seconds = seconds
         if call.lead_id is not None:

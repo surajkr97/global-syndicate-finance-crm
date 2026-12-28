@@ -490,16 +490,23 @@ async def exotel_webhook(request: Request, db: Session = Depends(get_db)):
     content_type = (request.headers.get("content-type") or "").lower()
     if "application/json" in content_type:
         payload = await request.json()
-        if isinstance(payload, dict):
-            call_sid = payload.get("CallSid") or payload.get("Sid")
-            status_val = payload.get("Status") or payload.get("CallStatus")
-            duration = payload.get("DialCallDuration") or payload.get("Duration")
+        fields = payload if isinstance(payload, dict) else {}
     else:
-        form = await request.form()
-        call_sid = form.get("CallSid") or form.get("Sid")
-        status_val = form.get("Status") or form.get("CallStatus")
-        duration = form.get("DialCallDuration") or form.get("Duration")
+        fields = await request.form()
+    if fields:
+        call_sid = fields.get("CallSid") or fields.get("Sid")
+        status_val = fields.get("Status") or fields.get("CallStatus")
+        duration = _exotel_talk_seconds(fields)
     await run_in_threadpool(apply_webhook, db, call_sid=str(call_sid or ""), status=status_val, duration=duration)
+    return None
+
+
+def _exotel_talk_seconds(fields) -> Optional[str]:
+    """ConversationDuration is the time both sides were connected; Duration also counts the ringing."""
+    for key in ("ConversationDuration", "DialCallDuration", "Duration"):
+        value = fields.get(key)
+        if value is not None and str(value).strip() != "":
+            return str(value)
     return None
 
 
