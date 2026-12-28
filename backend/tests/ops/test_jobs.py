@@ -43,6 +43,7 @@ def _record(monkeypatch, attr, result):
         ("webhooks", "retry_due_deliveries", 0),
         ("mailboxes", "sync_company_mailboxes", 0),
         ("recordings", "copy_call_recordings", {"copied": 0}),
+        ("recordings", "copy_exotel_recordings", {"copied": 0}),
     ],
 )
 def test_job_runs_per_active_company_with_tenant_bound(db, companies, monkeypatch, job, attr, result):

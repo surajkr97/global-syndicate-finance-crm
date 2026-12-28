@@ -96,6 +96,39 @@ def test_agent_and_duration_fall_back_to_legs(ivr):
     assert (call.created_by_id, call.duration_seconds, call.department) == (ivr.agent.id, 40, "support")
 
 
+def test_duration_is_talk_time_not_time_since_the_call_started(ivr):
+    """The 26 Dec live test: DialCallDuration 25 counted the ringing; the agent talked 9 s."""
+    start(ivr)
+    menu(ivr)
+    end(ivr, DialWhomNumber="09876500001", DialCallDuration="25", **{
+        "Legs[0][Number]": "09876500001", "Legs[0][Type]": "single", "Legs[0][OnCallDuration]": "9",
+    })
+    (call,) = calls(ivr)
+    assert (call.outcome, call.duration_seconds, call.created_by_id) == ("answered", 9, ivr.agent.id)
+
+
+def test_agent_who_talked_is_credited_when_several_were_rung(ivr):
+    other = _user(ivr.db, ivr.company, "other", "sales", phone="9876500002")
+    start(ivr)
+    menu(ivr)
+    end(ivr, DialWhomNumber="09876500001", DialCallDuration="70", **{
+        "Legs[0][Number]": "09876500001", "Legs[0][OnCallDuration]": "0",
+        "Legs[1][Number]": "09876500002", "Legs[1][OnCallDuration]": "38",
+    })
+    (call,) = calls(ivr)
+    assert (call.duration_seconds, call.created_by_id) == (38, other.id)
+
+
+def test_talk_leg_with_unknown_number_falls_back_to_dial_whom(ivr):
+    start(ivr)
+    menu(ivr)
+    end(ivr, DialWhomNumber="09876500001", **{
+        "Legs[0][Number]": "09000000123", "Legs[0][OnCallDuration]": "15",
+    })
+    (call,) = calls(ivr)
+    assert (call.duration_seconds, call.created_by_id) == (15, ivr.agent.id)
+
+
 def test_inactive_agent_not_matched(ivr):
     _user(ivr.db, ivr.company, "gone", "sales", phone="9000000009", active=False)
     start(ivr)
